@@ -1,0 +1,81 @@
+# The pictures of the README, built by plates (github.com/DeadInternetStudios/github-readmes). Edit a number in facts.yml or a
+# sentence in locales/en.yml, then run:  npm run readme
+project: devception
+theme: afterglow
+source: en
+langs: [en]
+plates:
+  hero:
+    type: hero
+    data: { command: "https://devception.com" }
+  proof:
+    type: stats
+    data:
+      items:
+        - { id: ideas, value: { fact: ideas }, format: int, hl: true }
+        - { id: cards, value: { fact: cards }, format: int }
+        - { id: rolls, value: { fact: rolls }, format: int }
+        - { id: runs, value: { fact: runs }, format: int }
+  flow:
+    type: steps
+    data:
+      steps: [{ id: roll }, { id: lock }, { id: five }, { id: pick }, { id: copy }]
+  limit:
+    type: terminal
+    data:
+      lines:
+        - { k: cmd, text: "node scripts/check-rolls.mjs https://devception.com" }
+        - { k: ok, text: "roll 1 of 5 is counted  (status 200, left 4)" }
+        - { k: ok, text: "roll 5 of 5 is counted  (status 200, left 0)" }
+        - { k: ok, text: "roll 6 is refused with 429" }
+        - { k: ok, text: "a refusal still returns the five codes" }
+        - { k: ok, text: "a refusal says when to come back" }
+        - { k: ok, text: "a retry of the fifth tap is answered, not counted twice" }
+        - { k: gap }
+        - { k: dim, key: after }
+  runs:
+    type: table
+    data:
+      columns: [{ id: worker, kind: check }, { id: cost, kind: text }]
+      rows:
+        - { id: page, cells: { worker: false, cost: free } }
+        - { id: reality, cells: { worker: false, cost: free } }
+        - { id: link, cells: { worker: true, cost: link } }
+        - { id: picture, cells: { worker: true, cost: picture } }
+        - { id: roll, ours: true, cells: { worker: true, cost: roll } }
+  bill:
+    type: stats
+    data:
+      items:
+        - { id: month, value: { fact: bill.month }, format: "decimal:2", hl: true }
+        - { id: free, value: { fact: bill.free }, format: int }
+        - { id: worst, value: { fact: bill.worst }, format: "decimal:2" }
+        - { id: bundle, value: { fact: bill.bundle }, format: int }
+  changes:
+    type: compare
+    data:
+      rows: [{ id: rolls }, { id: undo }, { id: pick }, { id: again }]
+  gate:
+    type: terminal
+    data:
+      lines:
+        - { k: cmd, text: "node scripts/lint-deck.mjs --deck planted-deck.json" }
+        - { k: bad, text: "FAIL  twist: Gravity flips now pairs with 22 more verbs" }
+        - { k: dim, key: planted }
+        - { k: gap }
+        - { k: cmd, text: "node scripts/lint-deck.mjs" }
+        - { k: ok, text: "ok: 144 cards; 0 errors, 2 warnings" }
+  why:
+    type: heading
+    data: { level: 1 }
+  how:
+    type: heading
+    data: { level: 2 }
+  cost:
+    type: heading
+    data: { level: 2 }
+  trust:
+    type: heading
+    data: { level: 2 }
+  voice:
+    type: quote

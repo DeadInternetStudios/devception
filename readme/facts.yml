@@ -1,0 +1,13 @@
+# Numbers live here once. Plates and sentences read them.
+ideas: 14100480        # 32 verbs x 45 twists x 18 pressures x 32 worlds x 17 spices, before the filters
+cards: 144             # 32 + 45 + 18 + 32 + 17
+rolls: 5               # per network, per UTC day
+runs: 0                # Worker invocations for a page load (checked with wrangler tail, 2026-12-03)
+synergies: 85
+clashes: 47
+niches: 27
+bill:                  # MODELED, not a bill: node scripts/cost.mjs, prices read 2026-12-03
+  month: 5.56          # dollars a month on the $5 plan at 100,000 visitors a day
+  free: 51800          # visitors a day the free plan carries before rolls fail closed
+  worst: 1.88          # dollars for a million abusive roll calls, each from a new network
+  bundle: 54           # KiB gzipped, the Worker

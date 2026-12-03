@@ -157,6 +157,7 @@ const days = Object.keys(daily).length;
 
 for (const w of warnings) console.log(`warn  ${w}`);
 for (const e of errors) console.log(`FAIL  ${e}`);
-const counts = Object.entries(SLOT_KEYS).map(([s, k]) => `${deck[k].length} ${s}s`).join(', ');
-console.log(`${errors.length ? 'FAILED' : 'ok'}: ${counts}; ${deck.synergies.length} synergies, ${deck.clashes.length} clashes; ${days} curated Dailies; ${errors.length} errors, ${warnings.length} warnings`);
+const cards = Object.values(SLOT_KEYS).reduce((n, k) => n + deck[k].length, 0);
+console.log(`  ${Object.entries(SLOT_KEYS).map(([s, k]) => `${deck[k].length} ${s}s`).join(', ')}; ${deck.synergies.length} synergies, ${deck.clashes.length} clashes; ${days} curated Dailies`);
+console.log(`${errors.length ? 'FAILED' : 'ok'}: ${cards} cards; ${errors.length} errors, ${warnings.length} warnings`);
 process.exit(errors.length ? 1 : 0);

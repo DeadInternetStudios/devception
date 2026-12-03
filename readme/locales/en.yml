@@ -1,0 +1,203 @@
+hero:
+  eyebrow: "A slot machine for game ideas"
+  title: "DEVCEPTION"
+  em: "CEPTION"
+  tagline: "Five slots, five rolls a day, one idea. Then a prompt your AI agent can build."
+proof:
+  kicker: "The machine"
+  title: "A small deck with a lot of games in it"
+  em: "a lot of games"
+  items:
+    ideas: "possible ideas, before the filters take out the ones that cannot work"
+    cards: "cards, in five slots"
+    rolls: "rolls a day for each network, and nothing buys more"
+    runs: "Worker runs to load a page: the site is static files"
+why:
+  kicker: "Why it exists"
+  title: "Most game ideas are a verb and a twist away"
+  em: "a verb and a twist"
+  sub: "The machine deals the five cards. You keep the one you would build."
+voice:
+  text: "Making games is worth it. Expecting a hit is the risk."
+  who: "The first-run card"
+  role: "What the machine says before your first roll"
+how:
+  kicker: "How it works"
+  title: "Roll, lock, pick, copy"
+  em: "pick"
+  sub: "Every dealt idea passes the same filters, and its code decodes to the same five cards everywhere."
+flow:
+  steps:
+    roll:
+      title: "Roll"
+      text: "Five reels stop, the Twist last"
+    lock:
+      title: "Lock"
+      text: "Keep a card, roll the rest"
+    five:
+      title: "Five rolls"
+      text: "Counted on the server"
+    pick:
+      title: "Pick one"
+      text: "Of the five you got today"
+    copy:
+      title: "Copy the prompt"
+      text: "Paste it into your agent"
+limit:
+  title: "The five-roll rule, checked on the live site"
+  em: "checked on the live site"
+  lines:
+    after: "# a cleared browser gets the five ideas back and no sixth roll"
+cost:
+  kicker: "What it costs"
+  title: "Reading is free. Rolling is a few requests."
+  em: "Rolling is a few requests"
+  sub: "The rest of the money question is in docs/cost.md, with the arithmetic."
+runs:
+  kicker: "What runs when"
+  title: "Only four requests run any code"
+  em: "run any code"
+  columns:
+    worker: "Runs the Worker"
+    cost: "What it costs"
+  rows:
+    page: "The page"
+    reality: "The Reality page"
+    link: "A shared idea link"
+    picture: "The preview picture"
+    roll: "A roll"
+  cells:
+    page:
+      cost: "Nothing: static files"
+    reality:
+      cost: "Nothing: static files"
+    link:
+      cost: "About 1 ms, once per opened link"
+    picture:
+      cost: "Drawn once per idea, cached a month"
+    roll:
+      cost: "5 a day per network"
+bill:
+  kicker: "The model, not a bill"
+  title: "About five dollars a month on a very good day"
+  em: "very good day"
+  items:
+    month: "dollars a month on the $5 plan at 100,000 visitors a day"
+    free: "visitors a day on the free plan"
+    worst: "dollars for a million abusive calls"
+    bundle: "KiB of Worker code, gzipped"
+changes:
+  kicker: "Five rolls, so the machine changed"
+  title: "What the five-roll rule took out of the spec"
+  em: "took out of the spec"
+  before: "The spec"
+  after: "Here"
+  rows:
+    rolls:
+      before: "Roll as often as you like"
+      after: "Five rolls a day per network, counted before the idea is shown"
+    undo:
+      before: "Undo, redo and tap a card to reroll one slot"
+      after: "None of them, so a mis-tap cannot burn one of five rolls"
+    pick:
+      before: "A card picker and a favorites list"
+      after: "Pick one of today's five, changeable until midnight UTC"
+    again:
+      before: "A cleared browser starts over"
+      after: "The server hands back the same five ideas"
+trust:
+  kicker: "How the deck is kept honest"
+  title: "A planted defect has to fail by name"
+  em: "fail by name"
+  sub: "Cards, codes and pairings are locked, so a shared link keeps meaning the same game."
+gate:
+  title: "One deleted word in the deck, output abridged"
+  em: "deleted word"
+  lines:
+    planted: "# Gravity flips lost its needs"
+readme:
+  pitch: |
+    *Tap once. Five reels stop. You get a game idea you could build this weekend, with a prompt for your AI agent. Five rolls a day, then you choose.*
+  intro: |
+    DEVCEPTION is a one-tap slot machine for game ideas. Each roll deals five cards (a Verb, a Twist, a Pressure, a World and a Spice), filters out the combinations that cannot work, scores the rest, and ends in a pitch, a four-step plan and a copy-paste prompt for Claude Code, Cursor, Codex or a chat window.
+
+    It is not a random name generator. A dealt idea always passes the filters, its code (`DC-STTI-FLSN-MO`) means the same five cards on every page, picture and prompt, and when a pitch lands in a known genre it shows that genre's real Steam odds, with the source, next to the idea.
+  open: |
+    **Open <https://devception.com>** and tap Roll. Nothing to install, no account, no cookies.
+  rolls: |
+    ## Real rolls
+
+    These are the first Dailies, picked by a script from 60 seeded rolls a day (best score, a lint on the text). The picture next to each one is the preview a chat app shows for its link.
+
+    | Daily | Idea | Code |
+    | --- | --- | --- |
+    | 2 | **Overdue Secret.** A librarian who is secretly a ghost sorts incoming stacks of overdue books into the right bins, but nobody tells you what scores points. | [`DC-SOHI-COLI-MA`](https://devception.com/i/SOHI-COLI-MA) |
+    | 3 | **Buzzfence.** A worker bee on her first day claims ground by running loops out of her territory and getting home safe, but time only moves while you are looping. | [`DC-ENTI-SRBE-NO`](https://devception.com/i/ENTI-SRBE-NO) |
+    | 4 | **Fleece Rewind.** A sky shepherd jumps from platform to platform and can rewind three seconds, and every rewind leaves a frozen copy behind. | [`DC-JURE-FLSK-SI`](https://devception.com/i/JURE-FLSK-SI) |
+    | 5 | **Idolheist.** A treasure hunter with a bad knee sneaks past stone guardians, but every ten seconds you and the guardians swap roles. | [`DC-SNHU-DYJU-FA`](https://devception.com/i/SNHU-DYJU-FA) |
+    | 7 | **Crumbbasket.** A sleep-deprived baker catches falling wedding cakes, but every point makes you heavier and slower. | [`DC-CASC-STNI-OL`](https://devception.com/i/CASC-STNI-OL) |
+
+    ![The preview picture of the idea Overdue Secret](https://devception.com/og/SOHI-COLI-MA.png)
+  reality: |
+    ## The Reality page
+
+    [devception.com/reality](https://devception.com/reality/) is a plain reading page about how games sell on Steam: the money power law, the flood of releases, the odds for 27 niches, a gross-to-net calculator and the myths that sound true. It works with JavaScript off. Every figure names its source and is a third-party estimate.
+  install: |
+    ## Run it yourself
+
+    ```sh
+    npm install
+    npm run dev        # the app, with the roll counter simulated in the dev server
+    npm test           # about 90 tests
+    npm run check      # typecheck, tests, deck lint, size budget
+    ```
+
+    `package.json` asks for Node 22.18 or newer, where TypeScript files run without a build step. It was developed and run on Node 26 only, and CI uses Node 24.
+
+    To deploy your own copy, put your domain in `wrangler.jsonc` and run:
+
+    ```sh
+    npm run deploy     # npm run build && wrangler deploy
+    ```
+
+    `wrangler dev` runs the real Worker and the real counter on your machine, with its state kept in a folder, which is the way to try the five-roll rule: `npm run check:rolls -- http://127.0.0.1:8788 --spoof`.
+  faq: |
+    ## FAQ
+
+    **Why only five rolls?** Because a choice you can redo forever is not a choice. The cap also keeps the machine cheap: a network costs at most five counter requests and one cleanup a day.
+
+    **Can I get more?** No. There is no undo, no reset and no second counter. Clearing your browser does not help: the server remembers the day's five ideas and hands them back. The Daily and shared idea links are fixed ideas and never count.
+
+    **What counts as a roll?** Anything that deals cards: the Roll key and a remix of the Twist. Locking a card does not.
+
+    **Does it work offline?** The machine, the deck, today's picks and the Reality page do, after one visit. A roll does not: it is counted on the server, so offline it says so and spends nothing.
+
+    **Is the idea mine?** Yes. The cards are short descriptions of game mechanics, the deck is in `data/deck.json`, and the code is MIT.
+
+    **Can I add a card?** Open a [card suggestion](https://github.com/DeadInternetStudios/devception/issues/new?template=card.yml). A card's two-letter code never changes once it ships, and the lint refuses a deck that breaks that.
+  docs: |
+    ## Docs
+
+    - [`docs/spec.md`](docs/spec.md): the full spec this was built from.
+    - [`docs/cost.md`](docs/cost.md): what runs when, the bill arithmetic, the measured numbers.
+    - [`docs/deviations.md`](docs/deviations.md): where the build differs from the spec and why.
+    - [`DESIGN.md`](DESIGN.md) and [`board.md`](board.md): the look, its tokens and the references behind it.
+    - [`CONTRIBUTING.md`](CONTRIBUTING.md): how to change the deck, the machine or the Worker.
+  credits: |
+    ## Credits
+
+    The deck, the spec and the idea are by the owner of this repository. The Reality page's figures come from public third-party research, listed with links in its footer: the Niche Index and the HTMAG article by Totally Human Media and VaporLens, Steam Page Analyzer, Chris Zukowski, Simon Carless, Ross Burton and Jiesi Ma. Fonts are Bricolage Grotesque and DM Mono (SIL Open Font License), and the preview picture's 8 x 8 letters come from Press Start 2P (SIL Open Font License). Every icon and picture is drawn for this project. The README is built with [plates](https://github.com/DeadInternetStudios/github-readmes).
+  verified: |
+    ## What has not been verified
+
+    Everything above that says "checked" was run against the live site on 2026-12-03. These were not:
+
+    - **The Reddit share link.** The Post it button opens Reddit's submit page with the title and link filled in, as Reddit documents it. It could not be tested because the build was done logged out, so whether Reddit still honors that URL is unknown.
+    - **Shared networks.** Five rolls are counted per IP address (per /64 for IPv6). A school, an office or a phone carrier that puts many people behind one address shares one set of five. Someone with two networks has ten. There is no account to fix either, on purpose.
+    - **The preview picture on the free Cloudflare plan.** Fresh pictures took up to 51 ms of CPU, past the free plan's 10 ms. They all succeeded on this account, which probably is not on the free plan, but that is a guess ([docs/cost.md](docs/cost.md)).
+    - **The bill.** The cost figures are a model from published prices and guessed habits. No traffic has hit the site yet. There is no rate limit rule and no spending limit set on the account.
+    - **Market figures.** Every number on the Reality page and in the pitches is a third-party estimate copied from the spec's sources, not recomputed here. Two source links (SSRN and Game Oracle) refused an automated check, so they were not confirmed to load.
+    - **Whether the ideas are good.** Rolls are filtered and scored by hand-tuned rules, and the Daily is picked by a script. Nobody has played a hundred of them. The weekly card-health loop (`scripts/card-health.mjs`) needs real traffic, and v1 records copies but not locks or fast rerolls.
+    - **Dropped on purpose:** the Open in ChatGPT and Claude buttons. Their prefill links could not be checked.
+    - **Two long verb phrases.** The deck is the owner's, and two verb phrases (`enclose` and `connect`) run one word over the spec's 12-word guideline. They are flagged, not edited.
+    - **Built by one model.** No second model or person reviewed this code. The judging was the same model checking itself.
