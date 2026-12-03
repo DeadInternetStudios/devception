@@ -31,7 +31,7 @@ visitors/day  rollers  Worker req/day  DO req/day  DO rows/day  fits free?  paid
 
 On the free plan the first limit to give out is Durable Object rows written (100,000 a day), at about 51,800 visitors a day with these habits. Past that, a roll fails closed with a plain message and every static page keeps working. Nothing is billed on the free plan.
 
-On the $5 plan, 10 million Worker requests and 30 million CPU milliseconds a month are included. The Worker side stays inside that to about 330,000 visitors a day, then costs $0.30 per extra million requests. The Durable Object side is the first to cost anything, at $0.15 per million requests past the first million a month.
+On the $5 plan, 10 million Worker requests and 30 million CPU milliseconds a month are included. The Worker side stays inside that to about 200,000 visitors a day, then costs $0.30 per extra million requests. The Durable Object side is the first to cost anything, at $0.15 per million requests past the first million a month.
 
 ## The worst case
 
@@ -48,7 +48,7 @@ The counter is keyed on the network, so someone who sends rolls from a new netwo
 | `/og/<code>.png` drawn fresh | CPU 3 ms median, up to 23 ms | 24 codes never seen before, after a deploy, `wrangler tail` |
 | `/r` | CPU 1 ms | 1 request, `wrangler tail` |
 
-A fresh preview picture is the one place the free plan's 10 ms CPU limit could matter. Three of the 24 fresh pictures in the second batch took over 10 ms and the first batch after a deploy was slower still (median 13 ms, worst 51 ms), which is the cost of a cold JavaScript engine drawing its first pictures. Every one of the 48 fresh pictures I asked for came back with status 200, so either this account is on the paid plan or the limit did not stop them. I cannot see the plan from here. If previews ever fail on the free plan, only the picture is lost: the idea page itself is a different request. The paid plan has no such limit and charges $0.02 per million CPU milliseconds, which makes a million fresh pictures cost well under a dollar.
+A fresh preview picture is the one place the free plan's 10 ms CPU limit could matter. The first batch after a deploy was slow (median 13 ms, worst 51 ms), which is the cost of a cold JavaScript engine drawing its first pictures. The second batch had a median of 3 ms, and 7 of its 24 pictures took over 10 ms. Every one of the 72 fresh pictures I asked for on 2026-12-03 came back with status 200, including those at 51 ms, so either this account is on the paid plan or the limit did not stop them. I cannot see the plan from here. If previews ever fail on the free plan, only the picture is lost: the idea page itself is a different request, and the next fetch retries. The paid plan has no such limit and charges $0.02 per million CPU milliseconds, so a million fresh pictures cost well under a dollar.
 
 ## Ways it stays cheap by design
 
