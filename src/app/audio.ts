@@ -1,0 +1,70 @@
+// Sounds are synthesized with Web Audio, so there are no audio files to download or pay to serve.
+// The context is created on the first tap (browsers require it) and mute is remembered by the store.
+
+let ctx: AudioContext | null = null;
+let muted = false;
+
+export const setMuted = (m: boolean): void => { muted = m; };
+
+function context(): AudioContext | null {
+  if (muted) return null;
+  try {
+    ctx ??= new (window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)();
+    if (ctx.state === 'suspended') void ctx.resume();
+    return ctx;
+  } catch { return null; }
+}
+
+function tone(freq: number, start: number, dur: number, type: OscillatorType, gain: number, c: AudioContext, slideTo?: number): void {
+  const o = c.createOscillator();
+  const g = c.createGain();
+  o.type = type;
+  o.frequency.setValueAtTime(freq, c.currentTime + start);
+  if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, c.currentTime + start + dur);
+  g.gain.setValueAtTime(0.0001, c.currentTime + start);
+  g.gain.exponentialRampToValueAtTime(gain, c.currentTime + start + 0.008);
+  g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + start + dur);
+  o.connect(g).connect(c.destination);
+  o.start(c.currentTime + start);
+  o.stop(c.currentTime + start + dur + 0.02);
+}
+
+/** A tick as a reel item passes. `delay` is in seconds from now and pitch rises with `step` from 0 to 1. */
+export function tick(delay: number, step: number): void {
+  const c = context();
+  if (c) tone(520 + step * 520, delay, 0.035, 'square', 0.025, c);
+}
+
+/** The reel stops. */
+export function clunk(delay = 0): void {
+  const c = context();
+  if (c) tone(150, delay, 0.09, 'triangle', 0.12, c, 70);
+}
+
+/** Rare and up. */
+export function chime(): void {
+  const c = context();
+  if (!c) return;
+  tone(880, 0, 0.35, 'sine', 0.09, c);
+  tone(1320, 0.09, 0.45, 'sine', 0.07, c);
+}
+
+/** Epic and Legendary: a major chord. */
+export function chord(): void {
+  const c = context();
+  if (!c) return;
+  [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, i * 0.045, 0.9, 'triangle', 0.07, c));
+}
+
+export function blip(): void {
+  const c = context();
+  if (c) tone(740, 0, 0.07, 'triangle', 0.07, c, 980);
+}
+
+/** Vibration needs a tap first. Without one Chrome logs an intervention, so wait for it. */
+export const haptic = (ms: number | number[] = 10): void => {
+  try {
+    if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
+    navigator.vibrate?.(ms);
+  } catch { /* not supported */ }
+};

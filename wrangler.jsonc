@@ -1,0 +1,23 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "devception",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    // Only these paths run the Worker. Every other request is a static file and costs nothing.
+    "run_worker_first": ["/r", "/e", "/i/*", "/daily", "/daily/*", "/og/*"]
+  },
+  // The one stateful thing: a per-network counter for the five-rolls rule. SQLite-backed, deleted after each day.
+  "durable_objects": { "bindings": [{ "name": "LEDGER", "class_name": "RollLedger" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["RollLedger"] }],
+  "routes": [
+    { "pattern": "devception.com", "custom_domain": true },
+    { "pattern": "www.devception.com", "custom_domain": true }
+  ],
+  "observability": { "enabled": false }
+}

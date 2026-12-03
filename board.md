@@ -13,7 +13,7 @@ Pages:
 
 ## Slots
 
-- S1 The one big action (spin and reroll): T1
+- S1 The one big action (spin, with the rolls left on the key): T1
 - S2 The pitch card (number, meta line, title): T2
 - S3 Page chrome and where colour lives: T3
 - S4 Display type for titles and headings: T4, T8

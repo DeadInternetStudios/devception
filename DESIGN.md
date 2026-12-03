@@ -90,9 +90,9 @@ components:
 
 SURFACE. Play for the machine: a phone held in one hand, often at night, a few seconds per roll. Reading for the Reality page: a longer sit, a phone or a laptop, a person checking numbers.
 
-TASK. A developer taps once, sees five cards land, reads the pitch in five seconds, holds what they like and rerolls the rest, and copies the build prompt in one tap. A person who is shared a link sees the same idea and can build it or roll their own. A reader of the Reality page sees how rare a Steam hit is and can try their own net revenue against the 20x to 50x band.
+TASK. A developer taps once, sees five cards land, reads the pitch in five seconds, locks what they like and rolls the rest (five rolls a day), picks the one to build, and copies the build prompt in one tap. A person who is shared a link sees the same idea and can build it or roll their own. A reader of the Reality page sees how rare a Steam hit is and can try their own net revenue against the 20x to 50x band.
 
-KEEP. Reels in one row with a payline, a hold key under each reel, one big spin key, a visible sound switch, a collector code on every idea, copy and share within reach of the pitch, Undo and Redo, and the result readable without scrolling on a 390 by 844 phone.
+KEEP. Reels in one row with a payline, a hold key under each reel, one big spin key, a visible sound switch, a collector code on every idea, copy and share within reach of the pitch, a tray of five numbered keys that shows today's rolls, a Roll key that says how many are left, and the result readable without scrolling on a 390 by 844 phone.
 
 SIGNATURE.
 1. One hue, one slot. Verb is coral, Twist violet, Pressure amber, World teal, Spice lime. They mean that slot on the reels, the code, the prompt headings, the share card, the preview image and the confetti, and they mean nothing else. Each slot also has a pip shape (triangle, diamond, square, circle, spark) so no meaning rests on colour.
@@ -125,11 +125,11 @@ Three planes: plane, panel, panel-up. A shadow means pressable and is a solid 4 
 
 ## Icons
 
-One family drawn for this page: 24 px box, 2 px stroke, round caps and joins, 2 px inset from the box. A pressed or selected state fills the icon. Lock, unlock, undo, redo, share, copy, star, tune, dice, ban, sound, mute, close and timer.
+One family drawn for this page: 24 px box, 2 px stroke, round caps and joins, 2 px inset from the box. A pressed or selected state fills the icon. Lock, unlock, share, copy, star, tune, dice, ban, sound, mute, close and timer.
 
 ## Imagery
 
-No stock or generated pictures. The pictures are the cards. Each card's art is the deck's own emoji at a fixed 48 px on a flat disc in the slot hue, so every card fills a similar share of its box. Emoji are drawn by the system, which is declared and accepted. The preview image and the share card are drawn from the same tokens: the five slot hues, the code stamp, the rarity frame and the world palette.
+No stock or generated pictures. The pictures are the cards. Each card's art is the deck's own emoji at a fixed 40 px on a flat tile in the slot hue, so every card fills a similar share of its box. Emoji are drawn by the system, which is declared and accepted. The preview image and the share card are drawn from the same tokens: the five slot hues, the code stamp, the rarity frame and the world palette.
 
 ## Motion
 

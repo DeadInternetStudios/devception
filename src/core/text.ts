@@ -1,7 +1,7 @@
 // Pitch text. Everything is assembled from short card fields (docs/spec.md, "Text templates"),
 // and every function here is pure: the same idea always gives the same words, on the page, in a link and in the prompt.
 
-import type { Deck, Goal, Idea, Rarity, Verb, World } from './types.ts';
+import type { Deck, Goal, Idea, Verb, World } from './types.ts';
 import { pick, rngFromString } from './rng.ts';
 
 export const cap = (s: string): string => (s ? s[0].toUpperCase() + s.slice(1) : s);

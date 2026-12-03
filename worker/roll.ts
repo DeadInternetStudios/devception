@@ -1,0 +1,36 @@
+// POST /r: count one roll for the caller's network and answer with the day's codes.
+// The browser generates the idea, asks here, and shows it only when the answer is ok. Everything cheap is checked
+// before the counter is touched, so a bad request never costs a Durable Object request.
+
+import { CODE_RE, ROLLS_PER_DAY } from '../src/core/rolls.ts';
+import { counterName } from './network.ts';
+import type { Env } from './index.ts';
+
+const MAX_BODY = 256;
+const NONCE_RE = /^[A-Za-z0-9_-]{8,40}$/;
+
+const reply = (body: unknown, status: number, extra: Record<string, string> = {}): Response =>
+  new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store', ...extra } });
+
+export async function handleRoll(req: Request, env: Env): Promise<Response> {
+  if (req.method !== 'POST') return reply({ error: 'POST only' }, 405, { allow: 'POST' });
+  if (req.headers.get('origin') !== new URL(req.url).origin) return reply({ error: 'wrong origin' }, 403);
+  if (!(req.headers.get('content-type') ?? '').startsWith('application/json')) return reply({ error: 'send JSON' }, 415);
+  const length = Number(req.headers.get('content-length') ?? '');
+  if (!Number.isFinite(length) || length < 1 || length > MAX_BODY) return reply({ error: 'bad length' }, 413);
+
+  let code = '';
+  let nonce = '';
+  try {
+    const body = (await req.json()) as { code?: unknown; nonce?: unknown };
+    code = typeof body.code === 'string' ? body.code : '';
+    nonce = typeof body.nonce === 'string' ? body.nonce : '';
+  } catch { return reply({ error: 'bad JSON' }, 400); }
+  if (!CODE_RE.test(code) || !NONCE_RE.test(nonce)) return reply({ error: 'bad code or id' }, 400);
+
+  const ip = req.headers.get('cf-connecting-ip') ?? 'unknown';
+  const stub = env.LEDGER.getByName(await counterName(ip));
+  const r = await stub.take(code, nonce);
+  const body = { ok: r.ok, day: r.day, codes: r.codes, left: Math.max(0, ROLLS_PER_DAY - r.codes.length), resetAt: r.resetAt };
+  return r.ok ? reply(body, 200) : reply(body, 429, { 'retry-after': String(Math.max(1, Math.ceil((r.resetAt - Date.now()) / 1000))) });
+}

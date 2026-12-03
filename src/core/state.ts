@@ -1,16 +1,21 @@
-// The app's state: settings, locks, the roll history with undo and redo, favorites, bans and the recent list.
-// It holds no DOM and takes its storage and random numbers as arguments, so tests drive it directly.
+// The app's state: settings, locks, today's five rolls, the one pick per day, bans and the recent list.
+// It holds no DOM. Storage, random numbers, the clock and the roll counter come in as arguments, so tests drive it directly.
+//
+// The rule (src/core/rolls.ts): five rolls per network per UTC day, counted on the server before an idea is shown.
+// A roll is anything that deals cards: Roll and the remix chips. Opening the Daily or a shared link is not a roll.
 
 import type { Engine } from './engine.ts';
 import type { Conflict, Idea, Locks, Recent, Rng, RolledIdea, Settings, SlotName, Twist } from './types.ts';
 import { DEFAULT_SETTINGS, SLOTS, emptyRecent } from './types.ts';
 import { randomSeed, rngFromString } from './rng.ts';
 import { DAILY_SETTINGS, WEEKLY_SETTINGS, dailyNumber, dailySeed, weeklySeed } from './share.ts';
+import { ROLLS_PER_DAY, mergeTray, nextResetMs, utcDay } from './rolls.ts';
+import type { RollGate } from './rolls.ts';
 
-export const HISTORY_MAX = 50;
-export const STORE_KEY = 'dc:v1';
+export const STORE_KEY = 'dc:v2';
 const RECENT_MAX = 30;
 const CODES_MAX = 50;
+export const PICKS_MAX = 60;
 
 export interface StorageLike { getItem(k: string): string | null; setItem(k: string, v: string): void }
 
@@ -19,23 +24,29 @@ export type Origin =
   | { kind: 'roll' }
   | { kind: 'daily'; date: string; n: number }
   | { kind: 'weekly'; week: string }
-  | { kind: 'shared' };
+  | { kind: 'shared' }
+  | { kind: 'earlier' };
 
 export type Held = Record<SlotName, boolean>;
 
+/** The idea a player chose to build on a given day. */
+export interface PickEntry { day: string; code: string }
+
 export interface Saved {
-  v: 1;
+  v: 2;
   settings: Settings;
-  history: string[];
-  cursor: number;
-  favorites: string[];
+  day: string;
+  rolls: string[];
+  view: number;
+  pick: number | null;
+  picks: PickEntry[];
   banned: string[];
   recent: Recent;
   seen: { hint: boolean; firstRun: boolean };
   muted: boolean;
 }
 
-export interface Notice { kind: 'conflict' | 'invalid' | 'code'; message: string; unlock: SlotName[] }
+export interface Notice { kind: 'conflict' | 'invalid' | 'code' | 'limit' | 'offline'; message: string; unlock: SlotName[] }
 
 export type Listener = () => void;
 
@@ -45,34 +56,53 @@ export class Store {
   engine: Engine;
   settings: Settings = { ...DEFAULT_SETTINGS };
   held: Held = noHeld();
-  history: string[] = [];
-  cursor = -1;
-  favorites: string[] = [];
+  /** The UTC day the rolls below belong to. */
+  day: string;
+  /** Today's rolls, oldest first, at most five. Codes, not ideas. */
+  rolls: string[] = [];
+  /** Which of today's rolls is on screen, or -1 when the idea on screen is a Daily, a shared idea or an earlier day's. */
+  view = -1;
+  /** The roll the player chose to build today, an index into `rolls`. */
+  pick: number | null = null;
+  /** One pick per past or present day, newest first. This is the saved list. */
+  picks: PickEntry[] = [];
   banned = new Set<string>();
   recent: Recent = emptyRecent();
   seen = { hint: false, firstRun: false };
   muted = false;
   origin: Origin = { kind: 'roll' };
   notice: Notice | null = null;
-  /** The slot that changed in the last action, or all of them. Used by the reels to know what to spin. */
+  /** The slots that changed in the last action. Used by the reels to know what to spin. */
   changed: SlotName[] = [];
-  /** The idea on screen. It is always a decoded history entry. */
+  /** The idea on screen. It is always a decoded code. */
   idea: RolledIdea | null = null;
+  /** True while a roll waits for the counter. One at a time. */
+  pending = false;
 
   private storage: StorageLike | null;
   private rng: Rng;
+  private gate: RollGate | null;
+  private now: () => number;
   private listeners = new Set<Listener>();
   private dailyTable: Record<string, string>;
 
-  constructor(engine: Engine, opts: { storage?: StorageLike | null; rng?: Rng; daily?: Record<string, string> } = {}) {
+  /** The curated Daily file loads on demand, so the first page does not pay for it. */
+  setDailyTable(table: Record<string, string>): void { this.dailyTable = table; }
+
+  constructor(engine: Engine, opts: { storage?: StorageLike | null; rng?: Rng; daily?: Record<string, string>; gate?: RollGate | null; now?: () => number } = {}) {
     this.engine = engine;
     this.storage = opts.storage ?? null;
     this.rng = opts.rng ?? rngFromString(randomSeed());
     this.dailyTable = opts.daily ?? {};
+    this.gate = opts.gate ?? null;
+    this.now = opts.now ?? Date.now;
+    this.day = utcDay(this.now());
     this.load();
   }
 
   // ---- persistence ---------------------------------------------------------------------------
+
+  private decodable = (c: unknown): c is string => typeof c === 'string' && this.engine.decode(c).ok;
 
   private load(): void {
     let saved: Partial<Saved> | null = null;
@@ -80,22 +110,24 @@ export class Store {
       const raw = this.storage?.getItem(STORE_KEY);
       if (raw) saved = JSON.parse(raw) as Partial<Saved>;
     } catch { saved = null; }
-    if (!saved || saved.v !== 1) return;
+    if (!saved || saved.v !== 2) return;
     this.settings = { ...DEFAULT_SETTINGS, ...(saved.settings ?? {}) };
-    this.history = (saved.history ?? []).filter((c) => this.engine.decode(c).ok).slice(-HISTORY_MAX);
-    this.cursor = Math.min(Math.max(saved.cursor ?? this.history.length - 1, this.history.length ? 0 : -1), this.history.length - 1);
-    this.favorites = (saved.favorites ?? []).filter((c) => this.engine.decode(c).ok);
     this.banned = new Set(saved.banned ?? []);
     this.recent = { ...emptyRecent(), ...(saved.recent ?? {}) };
     this.seen = { hint: !!saved.seen?.hint, firstRun: !!saved.seen?.firstRun };
     this.muted = !!saved.muted;
-    if (this.cursor >= 0) this.show(this.history[this.cursor]);
+    this.picks = (saved.picks ?? []).filter((p) => p && typeof p.day === 'string' && this.decodable(p.code)).slice(0, PICKS_MAX);
+    if (saved.day !== this.day) return; // a new day: the old rolls are gone, the picks stay
+    this.rolls = (saved.rolls ?? []).filter(this.decodable).slice(0, ROLLS_PER_DAY);
+    this.pick = typeof saved.pick === 'number' && saved.pick >= 0 && saved.pick < this.rolls.length ? saved.pick : null;
+    const v = typeof saved.view === 'number' && saved.view >= 0 && saved.view < this.rolls.length ? saved.view : this.rolls.length - 1;
+    if (v >= 0 && this.show(this.rolls[v])) this.view = v;
   }
 
   save(): void {
     if (!this.storage) return;
     const s: Saved = {
-      v: 1, settings: this.settings, history: this.history, cursor: this.cursor, favorites: this.favorites,
+      v: 2, settings: this.settings, day: this.day, rolls: this.rolls, view: this.view, pick: this.pick, picks: this.picks,
       banned: [...this.banned], recent: this.recent, seen: this.seen, muted: this.muted,
     };
     try { this.storage.setItem(STORE_KEY, JSON.stringify(s)); } catch { /* storage full or blocked: the app keeps working */ }
@@ -113,13 +145,17 @@ export class Store {
 
   // ---- reading -------------------------------------------------------------------------------
 
-  get code(): string | null { return this.cursor >= 0 ? this.history[this.cursor] : null; }
-  get canUndo(): boolean { return this.cursor > 0; }
-  get canRedo(): boolean { return this.cursor < this.history.length - 1; }
+  get code(): string | null { return this.idea ? this.engine.encode(this.idea) : null; }
+  /** Rolls still available today on this device. The server has the final word. */
+  get left(): number { return Math.max(0, ROLLS_PER_DAY - this.rolls.length); }
+  /** When the next five arrive, in ms since the epoch. */
+  get resetAt(): number { return nextResetMs(this.now()); }
+  get isRoll(): boolean { return this.view >= 0; }
+  get isPicked(): boolean { return this.pick !== null && this.pick === this.view; }
+  get pickedCode(): string | null { return this.pick !== null ? (this.rolls[this.pick] ?? null) : null; }
   get unlockedCount(): number {
     return SLOTS.filter((s) => (s !== 'spice' || this.settings.spice) && !this.held[s]).length;
   }
-  get isFavorite(): boolean { return !!this.code && this.favorites.includes(this.code); }
 
   private locks(): Locks {
     const out: Locks = {};
@@ -139,7 +175,24 @@ export class Store {
     return true;
   }
 
-  // ---- history -------------------------------------------------------------------------------
+  /** Midnight UTC passed while the page was open: today's tray is empty again. Returns true when something changed. */
+  refreshDay(): boolean {
+    const today = utcDay(this.now());
+    if (today === this.day) return false;
+    this.startDay(today);
+    this.emit();
+    return true;
+  }
+
+  private startDay(day: string): void {
+    this.day = day;
+    this.rolls = [];
+    this.pick = null;
+    if (this.view >= 0) { this.view = -1; this.origin = { kind: 'earlier' }; }
+    if (this.notice?.kind === 'limit') this.notice = null;
+  }
+
+  // ---- dealing -------------------------------------------------------------------------------
 
   private remember(idea: Idea): void {
     for (const s of SLOTS) {
@@ -148,64 +201,80 @@ export class Store {
       this.recent[s].unshift(c.id);
       this.recent[s].length = Math.min(this.recent[s].length, RECENT_MAX);
     }
-    const code = this.engine.encode(idea);
-    this.recent.codes.unshift(code);
+    this.recent.codes.unshift(this.engine.encode(idea));
     this.recent.codes.length = Math.min(this.recent.codes.length, CODES_MAX);
   }
 
-  private push(idea: Idea, changed: SlotName[], origin: Origin): void {
-    const code = this.engine.encode(idea);
-    this.history = this.history.slice(0, this.cursor + 1);
-    this.history.push(code);
-    if (this.history.length > HISTORY_MAX) this.history.splice(0, this.history.length - HISTORY_MAX);
-    this.cursor = this.history.length - 1;
-    this.show(code);
-    this.remember(idea);
-    this.changed = changed;
-    this.origin = origin;
-    this.notice = null;
+  /**
+   * Spend one roll on `next`. The counter is asked first, and the idea is shown only when it says yes.
+   * Whatever the counter returns, the list of today's codes it sends back is merged into the tray.
+   */
+  private async deal(next: Idea): Promise<boolean> {
+    if (this.pending) return false;
+    this.refreshDay();
+    if (this.left <= 0) return false;
+    const code = this.engine.encode(next);
+    this.pending = true;
+    this.emit();
+    try {
+      const res = this.gate ? await this.gate.commit(code) : { ok: true as const, day: this.day, codes: [...this.rolls, code] };
+      if ('day' in res && res.day !== this.day) this.startDay(res.day);
+      if (!res.ok) {
+        if (res.reason === 'limit') {
+          this.rolls = mergeTray(this.rolls, res.codes);
+          this.notice = { kind: 'limit', message: `This network has already rolled ${ROLLS_PER_DAY} times today. Today's ideas are in the tray.`, unlock: [] };
+        } else {
+          this.notice = { kind: 'offline', message: 'Could not reach the machine, so nothing was rolled. Rolls are counted on our server. Check your connection and try again.', unlock: [] };
+        }
+        this.changed = [];
+        return false;
+      }
+      this.rolls = mergeTray(this.rolls, res.codes, code);
+      if (this.pick !== null && this.pick >= this.rolls.length) this.pick = null;
+      const prev = this.idea;
+      this.show(code);
+      this.view = this.rolls.lastIndexOf(code);
+      this.remember(next);
+      const moved = SLOTS.filter((s) => !this.held[s] && (!prev || prev[s]?.id !== next[s]?.id));
+      this.changed = moved.length ? moved : SLOTS.filter((s) => !this.held[s]);
+      this.origin = { kind: 'roll' };
+      this.notice = null;
+      return true;
+    } finally {
+      this.pending = false;
+      this.emit();
+    }
   }
-
-  // ---- actions -------------------------------------------------------------------------------
 
   /** Roll every unlocked slot. */
-  rollAll(): boolean {
+  async rollAll(): Promise<boolean> {
+    this.refreshDay();
+    if (this.left <= 0 || this.pending) return false;
     const r = this.engine.roll(this.settings, this.locks(), this.recent, this.rng, { banned: this.banned });
     if (!r.ok) return this.conflict(r);
-    const prev = this.idea;
-    const changed = SLOTS.filter((s) => !this.held[s] && (!prev || prev[s]?.id !== r.idea[s]?.id));
-    this.push(r.idea, changed.length ? changed : SLOTS.filter((s) => !this.held[s]), { kind: 'roll' });
-    this.emit();
-    return true;
+    return this.deal(r.idea);
   }
 
-  /** Roll one slot with the other four fixed. */
-  rollOne(slot: SlotName): boolean {
-    if (!this.idea) return this.rollAll();
-    const r = this.engine.rollSlot(this.idea, slot, this.settings, this.recent, this.rng, this.banned);
-    if (!r.ok) return this.conflict(r);
-    this.push(r.idea, [slot], { kind: 'roll' });
-    this.emit();
-    return true;
-  }
-
-  /** Put a chosen card in a slot (the picker). The caller only offers cards that fit. */
-  setCard(slot: SlotName, id: string | null): boolean {
+  /** Swap the twist for one of the remix chips. It costs a roll. */
+  async remix(twist: Twist): Promise<boolean> {
     if (!this.idea) return false;
-    const card = id === null ? null : this.engine.get(slot, id);
-    if (id !== null && !card) return false;
-    if (id === null && slot !== 'spice') return false;
-    const next = { ...this.idea, [slot]: card } as Idea;
+    this.refreshDay();
+    if (this.left <= 0 || this.pending) return false;
+    const next = { ...this.idea, twist } as Idea;
     const why = this.engine.whyInvalid(next, this.settings);
     if (why) {
       this.notice = { kind: 'invalid', message: why.message, unlock: why.slots };
       this.emit();
       return false;
     }
-    this.push(next, [slot], { kind: 'roll' });
-    this.emit();
-    return true;
+    return this.deal(next);
   }
+
+  remixes(): Twist[] {
+    return this.idea ? this.engine.remixes(this.idea, this.settings, this.recent, this.banned) : [];
+  }
+
+  // ---- locks, the tray and the pick (none of these cost a roll) ------------------------------
 
   toggleHold(slot: SlotName): void {
     if (!this.idea) return;
@@ -224,47 +293,59 @@ export class Store {
     this.emit();
   }
 
-  undo(): boolean {
-    if (!this.canUndo) return false;
-    return this.goto(this.cursor - 1);
-  }
-
-  redo(): boolean {
-    if (!this.canRedo) return false;
-    return this.goto(this.cursor + 1);
-  }
-
-  private goto(i: number): boolean {
+  /** Look at one of today's rolls again. */
+  viewRoll(i: number): boolean {
+    if (i < 0 || i >= this.rolls.length) return false;
     const prev = this.idea;
-    if (!this.show(this.history[i])) return false;
-    this.cursor = i;
+    if (!this.show(this.rolls[i])) return false;
+    this.view = i;
+    this.origin = { kind: 'roll' };
     this.changed = prev ? SLOTS.filter((s) => prev[s]?.id !== this.idea![s]?.id) : [...SLOTS];
     this.notice = null;
     this.emit();
     return true;
   }
 
-  /** Swap the twist for one of the remix chips. */
-  remix(twist: Twist): boolean {
-    return this.setCard('twist', twist.id);
+  /** Choose the roll on screen as today's pick, or take the pick back. One pick a day, changeable until the day ends. */
+  togglePick(): boolean {
+    if (this.view < 0) return false;
+    const code = this.rolls[this.view];
+    if (this.pick === this.view) {
+      this.pick = null;
+      this.picks = this.picks.filter((p) => p.day !== this.day);
+    } else {
+      this.pick = this.view;
+      this.picks = [{ day: this.day, code }, ...this.picks.filter((p) => p.day !== this.day)].slice(0, PICKS_MAX);
+    }
+    this.emit();
+    return true;
   }
 
-  remixes(): Twist[] {
-    return this.idea ? this.engine.remixes(this.idea, this.settings, this.recent, this.banned) : [];
-  }
+  // ---- ideas that are not rolls --------------------------------------------------------------
 
-  /** Load an idea from a code (a shared link or typed). Returns an error message when it is not a code of this deck. */
+  /** Show an idea from a code (a shared link or a saved pick). Returns an error message when it is not a code of this deck. */
   loadCode(input: string, origin: Origin = { kind: 'shared' }): string | null {
     const d = this.engine.decode(input);
     if (!d.ok) return d.error;
-    const a = this.engine.analyze(d.idea);
     const why = this.engine.whyInvalid(d.idea, { scope: 'week', weirdness: 'unhinged' });
-    this.held = noHeld();
-    this.push(d.idea, [...SLOTS], origin);
+    this.open(d.idea, origin);
     if (why) this.notice = { kind: 'code', message: `This code was not dealt by the machine. ${why.message}`, unlock: why.slots };
-    void a;
     this.emit();
     return null;
+  }
+
+  /** Put an idea on screen without spending a roll. If it is one of today's rolls, it counts as that roll. */
+  private open(idea: Idea, origin: Origin): void {
+    const code = this.engine.encode(idea);
+    const prev = this.idea;
+    this.held = noHeld();
+    this.show(code);
+    const at = origin.kind === 'shared' ? this.rolls.indexOf(code) : -1;
+    this.view = at;
+    this.origin = at >= 0 ? { kind: 'roll' } : origin;
+    this.changed = prev ? SLOTS.filter((s) => prev[s]?.id !== this.idea![s]?.id) : [...SLOTS];
+    if (!this.changed.length) this.changed = [...SLOTS];
+    this.notice = null;
   }
 
   /** The Daily for a UTC date: the curated pick when there is one, otherwise the seeded roll. */
@@ -283,49 +364,31 @@ export class Store {
   }
 
   openDaily(date: string): void {
-    const code = this.dailyCode(date);
-    this.held = noHeld();
-    const d = this.engine.decode(code);
+    const d = this.engine.decode(this.dailyCode(date));
     if (!d.ok) return;
-    this.push(d.idea, [...SLOTS], { kind: 'daily', date, n: dailyNumber(date) });
+    this.open(d.idea, { kind: 'daily', date, n: dailyNumber(date) });
     this.emit();
   }
 
   openWeekly(date: string): void {
-    const code = this.weeklyCode(date);
-    this.held = noHeld();
-    const d = this.engine.decode(code);
+    const d = this.engine.decode(this.weeklyCode(date));
     if (!d.ok) return;
-    this.push(d.idea, [...SLOTS], { kind: 'weekly', week: weeklySeed(date).replace('weekly-', '') });
+    this.open(d.idea, { kind: 'weekly', week: weeklySeed(date).replace('weekly-', '') });
     this.emit();
   }
 
+  // ---- settings, bans, flags -----------------------------------------------------------------
+
+  /** Settings shape the next roll. They never change the idea on screen. */
   set<K extends keyof Settings>(key: K, value: Settings[K]): void {
     if (this.settings[key] === value) return;
     this.settings = { ...this.settings, [key]: value };
     this.notice = null;
     this.changed = [];
-    // Turning Spice off drops the card. Turning it on deals one with the other four cards held.
-    if (key === 'spice' && this.idea) {
-      if (!value) {
-        this.held.spice = false;
-        const next = { ...this.idea, spice: null } as Idea;
-        this.push(next, ['spice'], this.origin);
-      } else if (!this.idea.spice) {
-        const r = this.engine.rollSlot(this.idea, 'spice', this.settings, this.recent, this.rng, this.banned);
-        if (r.ok) this.push(r.idea, ['spice'], { kind: 'roll' });
-      }
-    }
     this.emit();
   }
 
-  toggleFavorite(): void {
-    const c = this.code;
-    if (!c) return;
-    this.favorites = this.favorites.includes(c) ? this.favorites.filter((x) => x !== c) : [c, ...this.favorites];
-    this.emit();
-  }
-
+  /** Never deal this card again. The idea on screen stays as it is. */
   ban(slot: SlotName): void {
     const c = this.idea?.[slot];
     if (!c) return;
