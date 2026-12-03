@@ -1,0 +1,55 @@
+# made by 100x verify mutate
+# command: node --test --test-name-pattern="round-trips|doubled-rows|deflate writer|crc32|valid 1200" test/og.test.ts
+# defect: worker/png.ts:40 number: 11 becomes 12
+# exit: 1
+# digest: 01d9b281dd79081a
+FAIL  png-valid. a planted defect made the check fail at worker/png.ts:40: number: 11 becomes 12 (exit 1)
+✔ crc32 matches Node (0.89175ms)
+✔ the deflate writer round-trips through zlib for runs of every awkward length (8.625375ms)
+✔ the doubled-rows encoder writes the same stream as the general one over the explicit picture (13.071292ms)
+✖ a picture round-trips: the PNG decodes to the logical pixels, doubled in both directions (0.930084ms)
+✖ every card the deck deals draws to a valid 1200 x 630 PNG under 40 KB, and decodes to what was drawn (67.484666ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 3
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 767.019875
+
+✖ failing tests:
+
+test at test/og.test.ts:116:1
+✖ a picture round-trips: the PNG decodes to the logical pixels, doubled in both directions (0.930084ms)
+  Error: incorrect data check
+      at genericNodeError (node:internal/errors:999:15)
+      at wrappedFn (node:internal/errors:544:14)
+      at Zlib.zlibOnError [as onerror] (node:zlib:210:13)
+      at processChunkSync (node:zlib:458:12)
+      at zlibBufferSync (node:zlib:195:12)
+      at syncBufferWrapper (node:zlib:833:14)
+      at decode (file://<project>/test/og.test.ts:33:15)
+      at TestContext.<anonymous> (file://<project>/test/og.test.ts:122:15)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25) {
+    errno: -3,
+    code: 'Z_DATA_ERROR'
+  }
+
+test at test/og.test.ts:139:1
+✖ every card the deck deals draws to a valid 1200 x 630 PNG under 40 KB, and decodes to what was drawn (67.484666ms)
+  Error: incorrect data check
+      at genericNodeError (node:internal/errors:999:15)
+      at wrappedFn (node:internal/errors:544:14)
+      at Zlib.zlibOnError [as onerror] (node:zlib:210:13)
+      at processChunkSync (node:zlib:458:12)
+      at zlibBufferSync (node:zlib:195:12)
+      at syncBufferWrapper (node:zlib:833:14)
+      at decode (file://<project>/test/og.test.ts:33:15)
+      at TestContext.<anonymous> (file://<project>/test/og.test.ts:152:19)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25) {
+    errno: -3,
+    code: 'Z_DATA_ERROR'
+  }

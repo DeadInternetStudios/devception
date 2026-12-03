@@ -1,0 +1,55 @@
+$ node --test test/rolls.test.ts
+mutate five-rolls
+files src/core/rolls.ts
+planted 25 of 61 possible edits (sampled, seed 1, at most 25).
+killed    14 (1 by a timeout). The check failed on a planted defect.
+survived  11. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     14 of 25 caught of the defects that ran, 56%. Without the 1 that only ran out of time: 13 of 25, 52%.
+
+survivors. Each is a defect the check did not notice.
+  src/core/rolls.ts:13  word: 'ok' becomes 'offline'
+  src/core/rolls.ts:13  word: 'again' becomes 'ok'
+  src/core/rolls.ts:13  word: 'limit' becomes 'again'
+  src/core/rolls.ts:13  word: 'limit' becomes 'offline'
+  src/core/rolls.ts:30  operand: delete nonce &&
+  src/core/rolls.ts:39  boolean: true becomes false
+  src/core/rolls.ts:40  word: 'limit' becomes 'again'
+  src/core/rolls.ts:41  boolean: false becomes true
+  src/core/rolls.ts:41  word: 'offline' becomes 'ok'
+  src/core/rolls.ts:41  word: 'offline' becomes 'again'
+  src/core/rolls.ts:62  number: 1 becomes 0
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  survived  src/core/rolls.ts:13  word: 'ok' becomes 'offline'
+  survived  src/core/rolls.ts:13  word: 'again' becomes 'ok'
+  survived  src/core/rolls.ts:13  word: 'limit' becomes 'again'
+  survived  src/core/rolls.ts:13  word: 'limit' becomes 'offline'
+  killed    src/core/rolls.ts:21  number: 1 becomes 0. exit 1
+  killed    src/core/rolls.ts:29  logic: && becomes ||. exit 1
+  survived  src/core/rolls.ts:30  operand: delete nonce &&
+  killed    src/core/rolls.ts:31  condition: state.c.length >= ROLLS_PER_DAY becomes false. exit 1
+  killed    src/core/rolls.ts:31  compare: >= becomes >. exit 1
+  killed    src/core/rolls.ts:31  word: 'limit' becomes 'again'. exit 1
+  killed    src/core/rolls.ts:31  word: 'limit' becomes 'offline'. exit 1
+  survived  src/core/rolls.ts:39  boolean: true becomes false
+  survived  src/core/rolls.ts:40  word: 'limit' becomes 'again'
+  survived  src/core/rolls.ts:41  boolean: false becomes true
+  survived  src/core/rolls.ts:41  word: 'offline' becomes 'ok'
+  survived  src/core/rolls.ts:41  word: 'offline' becomes 'again'
+  killed    src/core/rolls.ts:44  compare: < becomes <=. exit 1
+  killed    src/core/rolls.ts:44  compare: > becomes >=. exit 1
+  killed    src/core/rolls.ts:53  condition: out.length > ROLLS_PER_DAY becomes false. exit 1
+  killed    src/core/rolls.ts:54  compare: !== becomes ===. exit 1
+  killed    src/core/rolls.ts:55  number: 1 becomes 0. timed out after 120 s
+  survived  src/core/rolls.ts:62  number: 1 becomes 0
+  killed    src/core/rolls.ts:63  arithmetic: / becomes *. exit 1
+  killed    src/core/rolls.ts:63  number: 60 becomes 61. exit 1
+  killed    src/core/rolls.ts:64  arithmetic: % becomes *. exit 1

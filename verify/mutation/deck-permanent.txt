@@ -1,0 +1,39 @@
+$ node --test test/lint.test.ts
+mutate deck-permanent
+files scripts/lint-deck.mjs
+planted 15 of 254 possible edits (sampled, seed 1, at most 15).
+killed    10. The check failed on a planted defect.
+survived  5. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     10 of 15 caught of the defects that ran, 66.7%.
+
+survivors. Each is a defect the check did not notice.
+  scripts/lint-deck.mjs:39  condition: !/^[a-z0-9_]+$/.test(c.id ?? '') becomes false
+  scripts/lint-deck.mjs:49  condition: slot === 'verb' && words(c.phrase) > 12 becomes false
+  scripts/lint-deck.mjs:49  word: 'verb' becomes 'verbs'
+  scripts/lint-deck.mjs:61  condition: !(s.bonus > 0) becomes false
+  scripts/lint-deck.mjs:63  number: 160 becomes 161
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  killed    scripts/lint-deck.mjs:14  word: 'utf8' becomes 'verbs'. exit 1
+  killed    scripts/lint-deck.mjs:16  word: '--deck' becomes 'twists'. exit 1
+  killed    scripts/lint-deck.mjs:25  word: 'verbs' becomes '--deck'. exit 1
+  killed    scripts/lint-deck.mjs:25  word: 'verbs' becomes 'twists'. exit 1
+  killed    scripts/lint-deck.mjs:25  word: 'worlds' becomes 'twists'. exit 1
+  killed    scripts/lint-deck.mjs:39  condition: !/^[a-z0-9_]+$/.test(c.id ?? '') becomes true. exit 1
+  survived  scripts/lint-deck.mjs:39  condition: !/^[a-z0-9_]+$/.test(c.id ?? '') becomes false
+  survived  scripts/lint-deck.mjs:49  condition: slot === 'verb' && words(c.phrase) > 12 becomes false
+  survived  scripts/lint-deck.mjs:49  word: 'verb' becomes 'verbs'
+  survived  scripts/lint-deck.mjs:61  condition: !(s.bonus > 0) becomes false
+  survived  scripts/lint-deck.mjs:63  number: 160 becomes 161
+  killed    scripts/lint-deck.mjs:88  logic: && becomes ||. exit 1
+  killed    scripts/lint-deck.mjs:111  word: 'pressure' becomes '--deck'. exit 1
+  killed    scripts/lint-deck.mjs:126  condition: (gained.length || lost.length) && !updatePairs becomes false. exit 1
+  killed    scripts/lint-deck.mjs:126  logic: && becomes ||. exit 1

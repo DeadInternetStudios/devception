@@ -1,0 +1,40 @@
+# made by 100x verify mutate
+# command: node --test --test-name-pattern="same Daily|Daily preview" test/worker.test.ts
+# defect: src/core/daily.ts:20 compare: !== becomes ===
+# exit: 1
+# digest: cf9d9c9b8055134e
+FAIL  daily-agrees. a planted defect made the check fail at src/core/daily.ts:20: compare: !== becomes === (exit 1)
+✖ the Daily preview names the day and shows the curated idea for it (104.053708ms)
+✔ the page and the Worker pick the same Daily (21.279458ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 648.228084
+
+✖ failing tests:
+
+test at test/worker.test.ts:34:1
+✖ the Daily preview names the day and shows the curated idea for it (104.053708ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'https://devception.com/daily/3'
+  - 'https://devception.com/daily/1'
+                                  ^
+  
+      at TestContext.<anonymous> (file://<project>/test/worker.test.ts:36:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'https://devception.com/daily/3',
+    expected: 'https://devception.com/daily/1',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

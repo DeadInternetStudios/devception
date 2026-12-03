@@ -1,0 +1,52 @@
+# made by 100x verify mutate
+# command: node --test test/engine.test.ts
+# defect: src/core/engine.ts:77 condition: card.needsAny?.length && !intersects(card.needsAny, aff) becomes false
+# exit: 1
+# digest: 13a659c8fc5414a7
+FAIL  roll-valid. a planted defect made the check fail at src/core/engine.ts:77: condition: card.needsAny?.length && !intersects(card.needsAny, aff) becomes false (exit 1)
+✔ the deck has the cards the spec says (0.755917ms)
+✔ every twist and pressure has at least two verbs it can land on (8.395459ms)
+✔ the same seed and settings give the same idea, on a fresh engine too (316.807958ms)
+✔ 4,000 rolls over all 27 setting combinations deal only valid ideas (7565.831125ms)
+✔ every active card can be dealt across the settings (6455.63775ms)
+✔ a code decodes to the same five cards, with or without DC- and in lower case (3581.868708ms)
+✖ valid and whyInvalid agree on arbitrary card combinations (2.486959ms)
+✔ a roll keeps every locked card and still passes the rules (7473.710625ms)
+✔ rolling one slot changes only that slot and never repeats it (2861.755875ms)
+✔ locks that cannot work together give a named conflict with a fix (3.068ms)
+✔ the grounded setting never deals a weird 3 twist (4685.130834ms)
+✔ 50 fresh pitches read cleanly in every part (136.650708ms)
+✔ one idea has one rarity whatever the viewer changes (445.340958ms)
+✔ remixes offer other valid twists for the same combo (702.029291ms)
+✔ a card with a deleted rule is caught by the same checks (planted defect) (1.757708ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 14
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 34816.99525
+
+✖ failing tests:
+
+test at test/engine.test.ts:121:1
+✖ valid and whyInvalid agree on arbitrary card combinations (2.486959ms)
+  AssertionError [ERR_ASSERTION]: JUTI-ALMU-NO null
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file://<project>/test/engine.test.ts:131:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

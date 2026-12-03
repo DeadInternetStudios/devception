@@ -1,0 +1,96 @@
+# made by 100x verify mutate
+# command: node --test test/reality.test.ts
+# defect: src/reality/net.ts:13 number: 100 becomes 101
+# exit: 1
+# digest: bc9941fcd44c12bd
+FAIL  reality-net. a planted defect made the check fail at src/reality/net.ts:13: number: 100 becomes 101 (exit 1)
+✖ the estimate follows the brief: reviews x multiplier x price, then Valve, then the reader's own cut (1.629333ms)
+✖ nonsense in, zero out: never NaN, never negative, never a number that is not a figure (0.332917ms)
+✔ estimates are rounded to two significant figures so they do not look exact (1.372125ms)
+✖ the default the page opens on is 150 reviews at $14.99, and the text under it says what that means (0.626166ms)
+✔ every niche in the deck is on the page once, as a button the script can read (0.477916ms)
+✔ the explorer says the same thing the deck says (0.239375ms)
+✔ bands: the edges belong to the stronger band (0.07275ms)
+✔ the figures on the page are the deck's and the sources' (0.195709ms)
+✔ the page has seven numbered blocks, one headline and no broken text (0.263125ms)
+✔ every link goes to a source we name, over https, and every row names its source (0.563959ms)
+✔ what the page says is estimate is labelled estimate, and the placeholder is called one (0.098959ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 8
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 657.814542
+
+✖ failing tests:
+
+test at test/reality.test.ts:12:1
+✖ the estimate follows the brief: reviews x multiplier x price, then Valve, then the reader's own cut (1.629333ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+  +   high: 50500,
+  +   low: 20200,
+  +   mid: 35350
+  -   high: 50000,
+  -   low: 20000,
+  -   mid: 35000
+    }
+  
+      at TestContext.<anonymous> (file://<project>/test/reality.test.ts:14:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { low: 20200, mid: 35350, high: 50500 },
+    expected: { low: 20000, mid: 35000, high: 50000 },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at test/reality.test.ts:24:1
+✖ nonsense in, zero out: never NaN, never negative, never a number that is not a figure (0.332917ms)
+  AssertionError [ERR_ASSERTION]: reviews are whole numbers
+  
+  202 !== 200
+  
+      at TestContext.<anonymous> (file://<project>/test/reality.test.ts:30:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 202,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/reality.test.ts:48:1
+✖ the default the page opens on is 150 reviews at $14.99, and the text under it says what that means (0.626166ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /about <b>23<\/b> times the median/. Input:
+  
+  "In the middle case that is about <b>24</b> times the median paid game's lifetime gross ($3,349), before your own costs, and it assumes you get the reviews."
+  
+      at TestContext.<anonymous> (file://<project>/test/reality.test.ts:50:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "In the middle case that is about <b>24</b> times the median paid game's lifetime gross ($3,349), before your own costs, and it assumes you get the reviews.",
+    expected: /about <b>23<\/b> times the median/,
+    operator: 'match',
+    diff: 'simple'
+  }

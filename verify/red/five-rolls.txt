@@ -1,0 +1,49 @@
+# made by 100x verify mutate
+# command: node --test test/rolls.test.ts
+# defect: src/core/rolls.ts:21 number: 1 becomes 0
+# exit: 1
+# digest: 848904100c064b01
+FAIL  five-rolls. a planted defect made the check fail at src/core/rolls.ts:21: number: 1 becomes 0 (exit 1)
+✔ take counts five rolls, refuses the sixth and never changes the list when it refuses (15.825084ms)
+✔ take does not mutate what it was given (0.448584ms)
+✔ the same request id is answered again and not counted twice (0.222875ms)
+✔ a new UTC day starts empty, even after a full day (0.213667ms)
+✖ the day and the reset time are UTC (79.467375ms)
+✔ mergeTray puts the server first, adds only what this browser alone knows, and keeps at most five (0.464459ms)
+✔ every code the deck deals is accepted by the Worker's code check (2063.400916ms)
+✔ one network is one IPv4 address or one IPv6 /64 (0.401709ms)
+✔ addresses in the same /64 share a counter, others do not, and the name hides the address (40.654583ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 8
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2988.676667
+
+✖ failing tests:
+
+test at test/rolls.test.ts:54:1
+✖ the day and the reset time are UTC (79.467375ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 1796256000000
+  - 1796342400000
+        ^
+  
+      at TestContext.<anonymous> (file://<project>/test/rolls.test.ts:58:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1796256000000,
+    expected: 1796342400000,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

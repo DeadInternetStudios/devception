@@ -1,0 +1,38 @@
+$ node --test test/health.test.ts test/cost.test.ts
+mutate scripts-math
+files scripts/card-health.mjs, scripts/cost.mjs
+planted 12 of 153 possible edits (sampled, seed 1, at most 12).
+killed    5. The check failed on a planted defect.
+survived  7. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     5 of 12 caught of the defects that ran, 41.7%.
+
+survivors. Each is a defect the check did not notice.
+  scripts/card-health.mjs:53  arithmetic: - becomes +
+  scripts/cost.mjs:15  number: 0.02 becomes 1.02
+  scripts/cost.mjs:48  logic: && becomes ||
+  scripts/cost.mjs:48  compare: <= becomes <
+  scripts/cost.mjs:60  condition: import.meta.url === `file://${process.argv[1]}` becomes true
+  scripts/cost.mjs:60  condition: import.meta.url === `file://${process.argv[1]}` becomes false
+  scripts/cost.mjs:61  number: 2 becomes 3
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  killed    scripts/card-health.mjs:45  condition: import.meta.url === `file://${process.argv[1]}` becomes true. exit 1
+  survived  scripts/card-health.mjs:53  arithmetic: - becomes +
+  survived  scripts/cost.mjs:15  number: 0.02 becomes 1.02
+  killed    scripts/cost.mjs:27  arithmetic: * becomes /. exit 1
+  killed    scripts/cost.mjs:43  number: 0 becomes 1. exit 1
+  killed    scripts/cost.mjs:43  arithmetic: - becomes +. exit 1
+  survived  scripts/cost.mjs:48  logic: && becomes ||
+  survived  scripts/cost.mjs:48  compare: <= becomes <
+  killed    scripts/cost.mjs:53  condition: hi - lo > 100 becomes false. exit 1
+  survived  scripts/cost.mjs:60  condition: import.meta.url === `file://${process.argv[1]}` becomes true
+  survived  scripts/cost.mjs:60  condition: import.meta.url === `file://${process.argv[1]}` becomes false
+  survived  scripts/cost.mjs:61  number: 2 becomes 3

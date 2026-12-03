@@ -1,0 +1,26 @@
+# made by 100x verify mutate
+# command: node --test test/health.test.ts test/cost.test.ts
+# defect: scripts/card-health.mjs:45 condition: import.meta.url === `file://${process.argv[1]}` becomes true
+# exit: 1
+# digest: d03db7e3e16520ac
+FAIL  scripts-math. a planted defect made the check fail at scripts/card-health.mjs:45: condition: import.meta.url === `file://${process.argv[1]}` becomes true (exit 1)
+✔ the traffic model, worked by hand for 1,000 visitors (2.096167ms)
+✔ reading costs nothing: a visitor who never rolls adds only the beacon and link terms (0.798208ms)
+✔ a hundred thousand visitors a day is inside the paid plan but over the free one, and costs about five dollars sixty (0.781958ms)
+✔ the free plan ceiling is where its tightest limit gives out, and it is a real boundary (0.761875ms)
+usage: node scripts/card-health.mjs counts.json
+✖ test/health.test.ts (825.968958ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 4
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 931.963583
+
+✖ failing tests:
+
+test at test/health.test.ts:1:1
+✖ test/health.test.ts (825.968958ms)
+  'test failed'
