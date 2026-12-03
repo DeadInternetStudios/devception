@@ -1,0 +1,189 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { crc32 as nodeCrc32, inflateSync } from 'node:zlib';
+import { H, W, asciiFold, drawCard, renderCard, wrap } from '../worker/og.ts';
+import { crc32, encodeDoubled, zlibRuns } from '../worker/png.ts';
+import { DEFAULT_SPEC, know } from '../worker/card.ts';
+import { engine } from './helpers.ts';
+import { rngFromString } from '../src/core/rng.ts';
+import { DEFAULT_SETTINGS, SLOTS, emptyRecent } from '../src/core/types.ts';
+
+interface Decoded { width: number; height: number; depth: number; colorType: number; palette: number[]; pixels: Uint8Array; chunks: string[] }
+
+/** A small PNG reader: checks every chunk's CRC, inflates with Node's zlib, undoes the Up and None filters. */
+function decode(png: Uint8Array): Decoded {
+  assert.deepEqual([...png.subarray(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10], 'PNG signature');
+  const dv = new DataView(png.buffer, png.byteOffset, png.byteLength);
+  let at = 8;
+  const chunks: string[] = [];
+  let width = 0, height = 0, depth = 0, colorType = 0;
+  let palette: number[] = [];
+  const idat: Uint8Array[] = [];
+  while (at < png.length) {
+    const len = dv.getUint32(at);
+    const type = String.fromCharCode(...png.subarray(at + 4, at + 8));
+    const data = png.subarray(at + 8, at + 8 + len);
+    assert.equal(dv.getUint32(at + 8 + len), nodeCrc32(png.subarray(at + 4, at + 8 + len)), `CRC of ${type}`);
+    chunks.push(type);
+    if (type === 'IHDR') { width = dv.getUint32(at + 8); height = dv.getUint32(at + 12); depth = data[8]; colorType = data[9]; }
+    if (type === 'PLTE') for (let i = 0; i < len; i += 3) palette.push((data[i] << 16) | (data[i + 1] << 8) | data[i + 2]);
+    if (type === 'IDAT') idat.push(data);
+    at += 12 + len;
+  }
+  const raw = inflateSync(Buffer.concat(idat));
+  const rowBytes = Math.ceil((width * depth) / 8);
+  assert.equal(raw.length, (rowBytes + 1) * height, 'inflated size');
+  const out = new Uint8Array(rowBytes * height);
+  for (let y = 0; y < height; y++) {
+    const f = raw[y * (rowBytes + 1)];
+    for (let x = 0; x < rowBytes; x++) {
+      const v = raw[y * (rowBytes + 1) + 1 + x];
+      out[y * rowBytes + x] = f === 0 ? v : f === 2 ? (v + (y ? out[(y - 1) * rowBytes + x] : 0)) & 255 : -1;
+      assert.ok(f === 0 || f === 2, `filter ${f}`);
+    }
+  }
+  palette = palette.slice();
+  return { width, height, depth, colorType, palette, pixels: out, chunks };
+}
+
+test('crc32 matches Node', () => {
+  const data = new Uint8Array(5000).map((_, i) => (i * 31 + 7) & 255);
+  assert.equal(crc32(data), nodeCrc32(data));
+  assert.equal(crc32(new Uint8Array(0)), 0);
+});
+
+test('the deflate writer round-trips through zlib for runs of every awkward length', () => {
+  const lengths = [1, 2, 3, 4, 5, 257, 258, 259, 260, 261, 262, 516, 517, 518, 519, 600, 601, 1000, 70000];
+  for (const n of lengths) {
+    for (const [lead, run] of [[9, 0], [0, 0], [255, 7]] as const) {
+      const data = new Uint8Array(n + 3).fill(run, 2);
+      data[0] = lead; data[1] = 3;
+      assert.deepEqual(new Uint8Array(inflateSync(zlibRuns(data))), data, `run ${n}`);
+    }
+  }
+  const noisy = new Uint8Array(20000).map((_, i) => ((i * 2654435761) >>> 24) & 255);
+  assert.deepEqual(new Uint8Array(inflateSync(zlibRuns(noisy))), noisy, 'noise (all literals)');
+  assert.deepEqual(new Uint8Array(inflateSync(zlibRuns(new Uint8Array(0)))), new Uint8Array(0), 'empty');
+});
+
+test('a picture round-trips: the PNG decodes to the logical pixels, doubled in both directions', () => {
+  const w = 37, h = 11;
+  const rng = rngFromString('png');
+  const pixels = new Uint8Array(w * h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) pixels[y * w + x] = ((x >> 2) + (y >> 1) + (rng() < 0.1 ? 3 : 0)) & 15;
+  const palette = Array.from({ length: 16 }, (_, i) => i * 0x101010);
+  const png = decode(encodeDoubled(pixels, w, h, palette));
+  assert.equal(png.width, w * 2);
+  assert.equal(png.height, h * 2);
+  assert.equal(png.depth, 4);
+  assert.equal(png.colorType, 3);
+  assert.deepEqual(png.chunks, ['IHDR', 'PLTE', 'IDAT', 'IEND']);
+  assert.deepEqual(png.palette, palette);
+  const rowBytes = Math.ceil((w * 2 * 4) / 8);
+  for (let y = 0; y < h * 2; y++) {
+    for (let x = 0; x < w * 2; x++) {
+      const byte = png.pixels[y * rowBytes + (x >> 1)];
+      const px = x & 1 ? byte & 15 : byte >> 4;
+      assert.equal(px, pixels[(y >> 1) * w + (x >> 1)], `pixel ${x},${y}`);
+    }
+  }
+});
+
+test('every card the deck deals draws to a valid 1200 x 630 PNG under 40 KB, and decodes to what was drawn', () => {
+  const rng = rngFromString('og');
+  let n = 0, biggest = 0;
+  const seen = new Set<string>();
+  for (let i = 0; i < 400 && n < 120; i++) {
+    const r = engine.roll({ ...DEFAULT_SETTINGS, weirdness: i % 3 === 0 ? 'unhinged' : 'fresh' }, {}, emptyRecent(), rng);
+    if (!r.ok) continue;
+    const known = know(engine.encode(r.idea))!;
+    seen.add(known.spec.rarity);
+    const bytes = renderCard(known.spec);
+    biggest = Math.max(biggest, bytes.length);
+    assert.ok(bytes.length < 40_000, `${known.code} is ${bytes.length} bytes`);
+    if (n < 12) {
+      const png = decode(bytes);
+      assert.equal(png.width, 1200);
+      assert.equal(png.height, 630);
+      const { pixels, palette } = drawCard(known.spec);
+      assert.deepEqual(png.palette, palette);
+      const rowBytes = 600;
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+        assert.equal(png.pixels[y * 2 * rowBytes + x], pixels[y * W + x] * 17);
+        assert.equal(png.pixels[(y * 2 + 1) * rowBytes + x], pixels[y * W + x] * 17);
+      }
+    }
+    n++;
+  }
+  assert.ok(n >= 100);
+  assert.ok(seen.size >= 3, `rarities seen: ${[...seen].join(', ')}`);
+  console.log(`  ${n} cards, largest ${biggest} bytes, rarities ${[...seen].join(', ')}`);
+});
+
+test('each rarity has its own frame, so one idea has one look in the preview', () => {
+  const base = know('STTI-FLSN-MO')!.spec;
+  const frames = new Map<string, string>();
+  for (const rarity of ['Common', 'Rare', 'Epic', 'Legendary'] as const) {
+    const { pixels } = drawCard({ ...base, rarity });
+    const edge = [...pixels.subarray(0, W * 12), ...pixels.subarray(W * (H - 12))].join('');
+    frames.set(rarity, edge);
+  }
+  assert.equal(new Set(frames.values()).size, 4);
+});
+
+test('the pixel font draws, and text outside ASCII is folded and never throws', () => {
+  assert.equal(asciiFold('You\u2019re a \u201Ccat\u201D \u2014 and 3\u00D7 faster\u2026'), `You're a "cat" - and 3x faster...`);
+  assert.equal(asciiFold('caf\u00E9 \u{1F600}'), 'caf ');
+  const spec = { ...DEFAULT_SPEC, title: 'x'.repeat(200), logline: 'word '.repeat(400), chips: DEFAULT_SPEC.chips.map((c) => ({ ...c, name: 'N'.repeat(80) })) };
+  assert.ok(renderCard(spec).length > 100, 'absurdly long text still renders');
+  const blank = drawCard({ ...DEFAULT_SPEC, title: '', logline: '' });
+  assert.ok(blank.pixels.some((p) => p === 1), 'the code and chips still draw');
+});
+
+test('every card text the deck can put on a preview survives folding without losing a letter', () => {
+  const dropped = new Map<string, number>();
+  const check = (s: string) => {
+    for (const ch of s) { const folded = asciiFold(ch); if (ch !== folded && /[\p{L}\p{N}]/u.test(ch) && !folded) dropped.set(ch, (dropped.get(ch) ?? 0) + 1); }
+  };
+  for (const slot of SLOTS) for (const c of engine.active[slot]) check(c.name);
+  const rng = rngFromString('fold');
+  for (let i = 0; i < 300; i++) {
+    const r = engine.roll({ ...DEFAULT_SETTINGS }, {}, emptyRecent(), rng);
+    if (!r.ok) continue;
+    const k = know(engine.encode(r.idea))!;
+    check(k.title); check(k.description);
+  }
+  assert.deepEqual([...dropped], [], 'letters that would vanish from a preview');
+});
+
+test('wrapping keeps words whole, respects the line count and marks a cut', () => {
+  assert.deepEqual(wrap('one two three', 20, 3), ['one two three']);
+  assert.deepEqual(wrap('one two three four five', 9, 5), ['one two', 'three', 'four five']);
+  const cut = wrap('alpha beta gamma delta epsilon zeta eta theta', 11, 2);
+  assert.equal(cut.length, 2);
+  assert.ok(cut[1].endsWith('...'), cut.join(' | '));
+  assert.ok(cut.every((l) => l.length <= 11), cut.join(' | '));
+  assert.deepEqual(wrap('', 10, 2), []);
+});
+
+test('rendering is fast enough for a free-plan Worker (CPU time, not wall time)', () => {
+  const rng = rngFromString('speed');
+  const specs = [];
+  while (specs.length < 200) {
+    const r = engine.roll({ ...DEFAULT_SETTINGS }, {}, emptyRecent(), rng);
+    if (r.ok) specs.push(know(engine.encode(r.idea))!.spec);
+  }
+  for (let i = 0; i < 20; i++) renderCard(specs[i]); // warm the JIT, as a Worker that has served a few requests is
+  // Wall time on a busy laptop measures the scheduler. CPU time of this process measures the work.
+  const ms: number[] = [];
+  for (const s of specs) {
+    const before = process.cpuUsage();
+    renderCard(s);
+    const d = process.cpuUsage(before);
+    ms.push((d.user + d.system) / 1000);
+  }
+  ms.sort((a, b) => a - b);
+  const p50 = ms[100], p95 = ms[190], max = ms[199];
+  console.log(`  200 renders, Node CPU time: p50 ${p50.toFixed(2)} ms, p95 ${p95.toFixed(2)} ms, max ${max.toFixed(2)} ms`);
+  assert.ok(p95 < 8, `p95 ${p95.toFixed(2)} ms is over the 8 ms budget`);
+});
