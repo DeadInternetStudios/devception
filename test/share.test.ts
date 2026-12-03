@@ -1,0 +1,131 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { engine } from './helpers.ts';
+import { rngFromString } from '../src/core/rng.ts';
+import { DEFAULT_SETTINGS, SLOTS, emptyRecent } from '../src/core/types.ts';
+import type { Idea } from '../src/core/types.ts';
+import { makePitch } from '../src/core/pitch.ts';
+import {
+  DAILY_ONE, ORIGIN, absolute, dailyNumber, dateOfDaily, fullCode, ideaPath, isoWeek, msUntilNextDaily, parseDare, parseSettings,
+  redditSearchUrl, redditSubmitUrl, redditTitle, shareText, utcDate, weeklySeed, dailySeed,
+} from '../src/core/share.ts';
+import { know } from '../worker/card.ts';
+
+function ideas(n: number): Idea[] {
+  const out: Idea[] = [];
+  for (let i = 0; i < n; i++) {
+    const r = engine.roll({ ...DEFAULT_SETTINGS }, {}, emptyRecent(), rngFromString(`share-${i}`));
+    assert.ok(r.ok);
+    out.push(r.idea);
+  }
+  return out;
+}
+
+test('the page and the Worker describe one idea: same title, same logline, same cards, same code', () => {
+  for (const idea of ideas(60)) {
+    const code = engine.encode(idea);
+    const pitch = makePitch(engine, idea, DEFAULT_SETTINGS);
+    for (const form of [code, fullCode(code), code.toLowerCase(), `dc-${code.toLowerCase()}`]) {
+      const k = know(form);
+      assert.ok(k, form);
+      assert.equal(k.code, code);
+      assert.equal(k.title, pitch.title);
+      assert.equal(k.description, pitch.logline);
+      assert.equal(k.spec.rarity, pitch.rarity);
+      assert.deepEqual(k.spec.chips, SLOTS.flatMap((s) => (idea[s] ? [{ slot: s, name: idea[s]!.name }] : [])));
+    }
+  }
+});
+
+test('the copied prompt names the idea it was made for', () => {
+  for (const idea of ideas(30)) {
+    const pitch = makePitch(engine, idea, DEFAULT_SETTINGS);
+    assert.ok(pitch.prompt.includes(pitch.title), 'the prompt carries the title');
+    assert.ok(pitch.prompt.includes(idea.verb.name) || pitch.prompt.toLowerCase().includes(idea.verb.phrase.toLowerCase().slice(0, 12)));
+  }
+});
+
+test('Daily numbers count from the build day and go both ways', () => {
+  assert.equal(DAILY_ONE, '2026-12-03');
+  assert.equal(dailyNumber('2026-12-03'), 1);
+  assert.equal(dailyNumber('2026-12-04'), 2);
+  assert.equal(dailyNumber('2027-01-01'), 30);
+  assert.equal(dateOfDaily(1), '2026-12-03');
+  assert.equal(dateOfDaily(30), '2027-01-01');
+  for (const d of ['2026-12-03', '2027-02-28', '2028-02-29', '2028-03-01', '2030-12-31']) assert.equal(dateOfDaily(dailyNumber(d)), d);
+});
+
+test('the ISO week is the one a calendar prints, including the year-end weeks', () => {
+  assert.equal(isoWeek('2026-12-03'), '2026-W49');
+  assert.equal(isoWeek('2026-01-01'), '2026-W01');
+  assert.equal(isoWeek('2024-12-30'), '2025-W01');
+  assert.equal(isoWeek('2021-01-03'), '2020-W53');
+  assert.equal(isoWeek('2027-01-03'), '2026-W53');
+  assert.equal(isoWeek('2026-12-07'), '2026-W50');
+  assert.equal(weeklySeed('2026-12-03'), 'weekly-2026-W49');
+  assert.equal(dailySeed('2026-12-03'), 'daily-2026-12-03');
+});
+
+test('the next Daily is at midnight UTC', () => {
+  const midnight = Date.UTC(2026, 11, 4);
+  assert.equal(msUntilNextDaily(midnight - 1000), 1000);
+  assert.equal(msUntilNextDaily(midnight), 86_400_000);
+  assert.equal(msUntilNextDaily(midnight + 1), 86_400_000 - 1);
+  assert.equal(utcDate(midnight - 1), '2026-12-03');
+  assert.equal(utcDate(midnight), '2026-12-04');
+});
+
+test('a link holds only the settings that change the idea, and reads back the same', () => {
+  const code = 'STTI-FLSN-MO';
+  assert.equal(ideaPath(code), '/i/STTI-FLSN-MO');
+  assert.equal(ideaPath(code, { weirdness: 'fresh', goal: 'practice', promptType: 'agent' }), '/i/STTI-FLSN-MO');
+  const full = ideaPath(code, { scope: 'hour', stack: 'html', weirdness: 'unhinged', goal: 'ship', promptType: 'chat' }, '1h');
+  const [path, qs] = full.split('?');
+  assert.equal(path, '/i/STTI-FLSN-MO');
+  const q = new URLSearchParams(qs);
+  assert.deepEqual(parseSettings(q), { scope: 'hour', stack: 'html', weirdness: 'unhinged', goal: 'ship', promptType: 'chat' });
+  assert.equal(parseDare(q), '1h');
+  assert.equal(parseDare(new URLSearchParams('dare=weekend')), 'weekend');
+  assert.equal(parseDare(new URLSearchParams('dare=forever')), null);
+  assert.equal(parseDare(new URLSearchParams('')), null);
+});
+
+test('a link with settings the app does not have is read as no setting at all', () => {
+  const q = new URLSearchParams('scope=year&weird=chaos&goal=win&stack=unity&prompt=poem&dare=x');
+  assert.deepEqual(parseSettings(q), {});
+  assert.deepEqual(parseSettings(new URLSearchParams('scope=week&goal=ship')), { scope: 'week', goal: 'ship' });
+  assert.deepEqual(parseSettings(new URLSearchParams('scope=<script>')), {});
+});
+
+test('the share text is the title, the five cards, the rarity with the full code, and the link, one per line', () => {
+  const idea = ideas(1)[0];
+  const code = engine.encode(idea);
+  const rarity = engine.analyze(idea).rarity;
+  const lines = shareText(engine, idea, rarity).split('\n');
+  assert.match(lines[0], /^DEVCEPTION .+/);
+  assert.equal(lines.length, 1 + 5 + 2);
+  assert.equal(lines[lines.length - 2], `${rarity} · DC-${code}`);
+  assert.equal(lines[lines.length - 1], `${ORIGIN}/i/${code}`);
+  for (const [i, slot] of SLOTS.entries()) assert.equal(lines[1 + i], `${idea[slot]!.emoji} ${idea[slot]!.name}`);
+  const daily = shareText(engine, idea, rarity, { daily: 7 }).split('\n');
+  assert.equal(daily[0], 'DEVCEPTION Daily #7');
+  assert.equal(daily[daily.length - 1], `${ORIGIN}/daily/7`);
+  const withSettings = shareText(engine, idea, rarity, { settings: { scope: 'hour' } }).split('\n');
+  assert.equal(withSettings[withSettings.length - 1], `${ORIGIN}/i/${code}?scope=hour`);
+});
+
+test('the Reddit title and links carry the code, and the code is encoded once', () => {
+  const idea = ideas(1)[0];
+  const code = engine.encode(idea);
+  const title = redditTitle(idea, code);
+  assert.ok(title.startsWith(`[DC-${code}] `));
+  assert.ok(title.endsWith(`: ${idea.verb.name} + ${idea.twist.name}`));
+  const url = new URL(redditSubmitUrl(idea, code, { scope: 'hour' }));
+  assert.equal(url.origin + url.pathname, 'https://www.reddit.com/submit');
+  assert.equal(url.searchParams.get('url'), `${ORIGIN}/i/${code}?scope=hour`);
+  assert.equal(url.searchParams.get('title'), title);
+  const search = new URL(redditSearchUrl(code));
+  assert.equal(search.origin + search.pathname, 'https://www.reddit.com/search/');
+  assert.equal(search.searchParams.get('q'), `DC-${code}`);
+  assert.equal(absolute('/x'), `${ORIGIN}/x`);
+});

@@ -375,6 +375,22 @@ dialog.sheet::backdrop { background: color-mix(in oklab, #000 62%, transparent);
   .toast { bottom: var(--s7); }
   .reel__name { -webkit-line-clamp: 1; font-size: 1.1875rem; }
 }
+/* A phone held sideways: five reels are taller than the screen, so the Roll key would sit a scroll away. The settings and the
+   key go beside the machine instead, and the first screen has the one big action on it. */
+@media (orientation: landscape) and (max-height: 520px) and (min-width: 640px) and (max-width: 999px) {
+  .column { --column: 860px; max-width: 860px; }
+  .machine {
+    grid-template-columns: minmax(0, 1fr) minmax(200px, 260px);
+    grid-template-areas: "cab chips" "cab dare" "cab ctl" "cab notice" "cab status" "cab .";
+    column-gap: var(--s4);
+  }
+  .chips { grid-area: chips; grid-template-columns: 1fr; }
+  .dare { grid-area: dare; }
+  .cabinet { grid-area: cab; }
+  .controls { grid-area: ctl; }
+  .notice { grid-area: notice; }
+  .status { grid-area: status; margin-top: 0; }
+}
 @media (max-width: 359px) {
   .brand__word { display: none; }
   .chip--daily .chip__k { display: none; }

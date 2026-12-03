@@ -178,11 +178,13 @@ Pages:
 
 ## Distance
 
-- R47: not measured (the page is not built yet; run `distance` after the build)
-- R49: not measured (the page is not built yet)
-- R48: not measured (the page is not built yet)
-- R46: not measured (the page is not built yet)
-- R37: not measured (the page is not built yet)
+Measured on the live page (`https://devception.com/`, phone size, against the pool) with `unslop-design distance`, 2026-12-03.
+
+- R47: distinct. Palette, type (Bricolage Grotesque against Duolingo Sans), shape and buttons all read distinct; the buttons share radius and weight only.
+- R49: shares one thing. Palette is close: our gold `#ffc53d` against their `#fbcd51`. Type is distinct. Shape and buttons were not read, because a main button was not found in both pages. Kept: the gold is the Pressure hue and the Legendary frame here, so it has a job, and it sits beside a violet, a cyan and a lime that theirs does not.
+- R48: distinct on all four.
+- R46: shares one thing. Palette is close: `#ffc53d` against `#ffc107`. Type, shape and buttons are distinct. Kept for the same reason as R49.
+- R37: distinct on all four.
 
 ## Gaps
 

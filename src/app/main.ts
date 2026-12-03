@@ -234,9 +234,14 @@ function showFirstRun(then: () => void): void {
 async function doRoll(): Promise<void> {
   if (store.pending) return;
   if (introDue) { introDue = false; showFirstRun(() => void doRoll()); return; }
+  // The Roll key is disabled while the reels run, and a disabled key drops focus to the page. Hand it back so a keyboard
+  // player can press Enter again, or Tab on, from where they were.
+  const hadFocus = document.activeElement === rollBtn;
   const run = store.rollAll();
   renderControls();
   const ok = await run;
+  renderControls();
+  if (hadFocus && !rollBtn.disabled) rollBtn.focus({ preventScroll: true });
   if (ok) { leaveSharedUrl(); $('#dare').hidden = true; }
   void render({ animate: ok, celebrate: ok });
 }
@@ -457,7 +462,7 @@ async function boot(): Promise<void> {
 
 boot().catch((err) => {
   console.error(err);
-  toast('Something went wrong loading the deck. Reload the page.');
+  toast('The deck did not load. Reload the page.');
 });
 
 // The count under the Roll key tells the time to the next five, and midnight UTC empties the tray, even in a tab left open.
