@@ -266,3 +266,20 @@ test('a card with a deleted rule is caught by the same checks (planted defect)',
   const real = engine.roll(DEFAULT_SETTINGS, { twist: engine.get('twist', 'gravity_flip') as never, verb: pick(engine.active.verb.filter((v) => !(v as never as { aff: string[] }).aff.includes('gravity')), rng) as never }, emptyRecent(), rng);
   assert.equal(real.ok, false);
 });
+
+test('no idea costs more points of work than its scope allows', () => {
+  const budget = deck.tuning.scopeBudget;
+  const rng = rngFromString('budget');
+  let dealt = 0;
+  for (const scope of ['hour', 'weekend', 'week'] as const) {
+    for (let i = 0; i < 120; i++) {
+      const r = engine.roll({ ...DEFAULT_SETTINGS, scope }, {}, emptyRecent(), rng);
+      if (!r.ok) continue;
+      dealt++;
+      const i2 = r.idea;
+      const cost = (i2.verb.cost ?? 0) + (i2.twist.cost ?? 0) + (i2.pressure.cost ?? 0) + (i2.spice?.cost ?? 0);
+      assert.ok(cost <= budget[scope], `${scope}: ${cost} points`);
+    }
+  }
+  assert.ok(dealt > 300);
+});

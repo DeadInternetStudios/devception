@@ -36,7 +36,7 @@ export function take(before: RollState | null, today: string, code: string, nonc
 
 /** What the server tells the browser. */
 export type GateResult =
-  | { ok: true; day: string; codes: string[] }
+  | { ok: true; day: string; codes: string[]; god?: true }
   | { ok: false; reason: 'limit'; day: string; codes: string[] }
   | { ok: false; reason: 'offline' };
 

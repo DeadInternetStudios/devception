@@ -2,9 +2,10 @@
 // The browser generates the idea, asks here, and shows it only when the answer is ok. Everything cheap is checked
 // before the counter is touched, so a bad request never costs a Durable Object request.
 
-import { CODE_RE, ROLLS_PER_DAY } from '../src/core/rolls.ts';
+import { CODE_RE, ROLLS_PER_DAY, nextResetMs, utcDay } from '../src/core/rolls.ts';
 import { know } from './card.ts';
 import { record } from './events.ts';
+import { isGod } from './god.ts';
 import { counterName } from './network.ts';
 import type { Env } from './index.ts';
 
@@ -32,6 +33,12 @@ export async function handleRoll(req: Request, env: Env): Promise<Response> {
   // The deck is in this Worker already (for the preview pictures), so only a code of five real cards is ever counted, and the
   // five a network gets back are always ideas a browser can show.
   if (know(code)?.code !== code) return reply({ error: 'not an idea code' }, 400);
+
+  // The owner's code skips the counter: no Durable Object request, no event, and the answer is only the roll that was asked for.
+  if (await isGod(req.headers.get('x-god'), env.GOD_HASH)) {
+    const now = Date.now();
+    return reply({ ok: true, god: true, day: utcDay(now), codes: [code], left: ROLLS_PER_DAY, resetAt: nextResetMs(now) }, 200);
+  }
 
   const ip = req.headers.get('cf-connecting-ip') ?? 'unknown';
   const stub = env.LEDGER.getByName(await counterName(ip));

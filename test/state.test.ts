@@ -400,3 +400,71 @@ test('every roll is an idea the deck would deal, and the tray never holds more t
     }
   }
 });
+
+test('a pick on the first roll survives a reload', async () => {
+  const { make, store: a, storage } = setup('pick-zero');
+  await rollN(a, 2);
+  a.viewRoll(0);
+  assert.equal(a.togglePick(), true);
+  assert.equal(a.pick, 0);
+  const b = make('other', { storage });
+  assert.equal(b.pick, 0);
+  assert.equal(b.pickedCode, a.rolls[0]);
+});
+
+test('after midnight the idea still on screen is called an earlier one, and no roll is selected', async () => {
+  const { clock, store: s } = setup('earlier');
+  await rollN(s, 2);
+  assert.deepEqual(s.origin, { kind: 'roll' });
+  clock.t += DAY;
+  assert.equal(s.refreshDay(), true);
+  assert.deepEqual(s.origin, { kind: 'earlier' });
+  assert.equal(s.view, -1);
+});
+
+const unlimitedStore = (seed = 'god') => {
+  const clock = { t: Date.UTC(2026, 11, 3, 12, 0, 0) };
+  const day = utcDay(clock.t);
+  const gate: RollGate = { commit: async (code) => ({ ok: true, day, codes: [code], god: true }) };
+  const s = new Store(engine, { storage: memory(), rng: rngFromString(seed), gate, now: () => clock.t, unlimited: () => true });
+  return s;
+};
+
+test('the owner\'s unlimited rolls keep the newest five in the tray and never run out', async () => {
+  const s = unlimitedStore();
+  const dealt: string[] = [];
+  for (let i = 0; i < 9; i++) {
+    assert.equal(await s.rollAll(), true, `roll ${i + 1}`);
+    dealt.push(s.code!);
+  }
+  assert.equal(s.god, true);
+  assert.equal(s.left, ROLLS_PER_DAY, 'the Roll key never runs out');
+  assert.deepEqual(s.rolls, dealt.slice(-ROLLS_PER_DAY));
+  assert.equal(s.view, ROLLS_PER_DAY - 1);
+  assert.equal(s.code, dealt.at(-1));
+});
+
+test('an unlimited pick follows its roll up the tray and goes when the roll drops out', async () => {
+  const s = unlimitedStore('god-pick');
+  const dealt: string[] = [];
+  const roll = async () => { assert.equal(await s.rollAll(), true); dealt.push(s.code!); };
+  for (let i = 0; i < 5; i++) await roll();
+  s.viewRoll(3);
+  s.togglePick();
+  assert.equal(s.pickedCode, dealt[3]);
+  await roll();
+  assert.equal(s.pick, 2);
+  assert.equal(s.pickedCode, dealt[3]);
+  for (let i = 0; i < 3; i++) await roll();
+  assert.equal(s.pick, null, 'the picked roll was the oldest and is gone from the tray');
+  assert.equal(s.picks.length, 1, 'the day\'s pick is still remembered in the saved list');
+});
+
+test('a store that is not the owner\'s still stops at five, whatever the gate says', async () => {
+  const day = utcDay(Date.UTC(2026, 11, 3, 12));
+  const gate: RollGate = { commit: async (code) => ({ ok: true, day, codes: [code] }) };
+  const s = new Store(engine, { storage: memory(), rng: rngFromString('plain'), gate, now: () => Date.UTC(2026, 11, 3, 12) });
+  assert.equal(s.god, false);
+  await rollN(s, 3);
+  assert.equal(s.left, 2, 'a plain answer from the server counts three local rolls');
+});

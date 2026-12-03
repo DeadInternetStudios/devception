@@ -14,6 +14,8 @@ export interface Env {
   LEDGER: DurableObjectNamespace<RollLedger>;
   /** Optional: anonymous counters. The app works without it. */
   EVENTS?: AnalyticsEngineDataset;
+  /** Optional secret: the SHA-256 of the owner's code for unlimited rolls. Unset, there is no such code. */
+  GOD_HASH?: string;
 }
 
 export default {

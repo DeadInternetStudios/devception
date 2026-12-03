@@ -83,6 +83,7 @@ export class Store {
   private storage: StorageLike | null;
   private rng: Rng;
   private gate: RollGate | null;
+  private unlimited: () => boolean;
   private now: () => number;
   private listeners = new Set<Listener>();
   private dailyTable: Record<string, string>;
@@ -90,12 +91,13 @@ export class Store {
   /** The curated Daily file loads on demand, so the first page does not pay for it. */
   setDailyTable(table: Record<string, string>): void { this.dailyTable = table; }
 
-  constructor(engine: Engine, opts: { storage?: StorageLike | null; rng?: Rng; daily?: Record<string, string>; gate?: RollGate | null; now?: () => number } = {}) {
+  constructor(engine: Engine, opts: { storage?: StorageLike | null; rng?: Rng; daily?: Record<string, string>; gate?: RollGate | null; now?: () => number; unlimited?: () => boolean } = {}) {
     this.engine = engine;
     this.storage = opts.storage ?? null;
     this.rng = opts.rng ?? rngFromString(randomSeed());
     this.dailyTable = opts.daily ?? {};
     this.gate = opts.gate ?? null;
+    this.unlimited = opts.unlimited ?? (() => false);
     this.now = opts.now ?? Date.now;
     this.day = utcDay(this.now());
     this.load();
@@ -148,7 +150,9 @@ export class Store {
 
   get code(): string | null { return this.idea ? this.engine.encode(this.idea) : null; }
   /** Rolls still available today on this device. The server has the final word. */
-  get left(): number { return Math.max(0, ROLLS_PER_DAY - this.rolls.length); }
+  /** The owner's browser only: the server skips its counter, so the tray keeps the newest five and the Roll key never runs out. */
+  get god(): boolean { return this.unlimited(); }
+  get left(): number { return this.god ? ROLLS_PER_DAY : Math.max(0, ROLLS_PER_DAY - this.rolls.length); }
   /** When the next five arrive, in ms since the epoch. */
   get resetAt(): number { return nextResetMs(this.now()); }
   get isRoll(): boolean { return this.view >= 0; }
@@ -230,8 +234,11 @@ export class Store {
         this.changed = [];
         return false;
       }
-      this.rolls = mergeTray(this.rolls, res.codes, code);
-      if (this.pick !== null && this.pick >= this.rolls.length) this.pick = null;
+      if ('god' in res && res.god) this.rollUnlimited(code);
+      else {
+        this.rolls = mergeTray(this.rolls, res.codes, code);
+        if (this.pick !== null && this.pick >= this.rolls.length) this.pick = null;
+      }
       const prev = this.idea;
       this.show(code);
       this.view = this.rolls.lastIndexOf(code);
@@ -244,6 +251,17 @@ export class Store {
     } finally {
       this.pending = false;
       this.emit();
+    }
+  }
+
+  /** An unlimited roll: the new code goes last, the oldest of six drops off, and the pick follows its roll or goes with it. */
+  private rollUnlimited(code: string): void {
+    const before = this.rolls;
+    const next = [...before.filter((c) => c !== code), code];
+    this.rolls = next.slice(Math.max(0, next.length - ROLLS_PER_DAY));
+    if (this.pick !== null) {
+      const at = this.rolls.indexOf(before[this.pick]);
+      this.pick = at >= 0 ? at : null;
     }
   }
 

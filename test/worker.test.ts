@@ -126,3 +126,114 @@ test('a code that looks like an idea code but is not one is refused before the c
   }
   assert.deepEqual(touched, [], 'nothing reached the counter');
 });
+
+test('a preview description keeps exactly 200 characters and cuts 201 at a word', () => {
+  const s200 = 'word '.repeat(40);
+  assert.equal(s200.length, 200);
+  assert.equal(shorten(s200), s200);
+  const cut = shorten(`${s200}x`);
+  assert.ok(cut.endsWith('...') && cut.length < 200, cut.length.toString());
+  assert.ok(!cut.includes('x'));
+});
+
+test('/e tells a GET what it takes, and its answer is never cached', async () => {
+  const { env } = beaconEnv();
+  const get = await handleBeacon(new Request('https://devception.com/e'), env);
+  assert.equal(get.status, 405);
+  assert.equal(get.headers.get('allow'), 'POST');
+  const ok = await handleBeacon(post(JSON.stringify({ t: 'copy', c: 'STTI-FLSN-MO' })), env);
+  assert.equal(ok.status, 204);
+  assert.equal(ok.headers.get('cache-control'), 'no-store');
+});
+
+const rollReqWith = (headers: Record<string, string>, body = JSON.stringify({ code: 'STTI-FLSN-MO', nonce: 'nonce-12345678' }), method = 'POST'): Request =>
+  new Request('https://devception.com/r', { method, body: method === 'GET' ? undefined : body, headers: { origin: 'https://devception.com', 'content-type': 'application/json', 'content-length': String(body.length), ...headers } });
+
+test('/r turns away a wrong method, origin, type, size or body before the counter is touched', async () => {
+  const { env, touched } = rollEnv();
+  const get = await handleRoll(rollReqWith({}, '', 'GET'), env);
+  assert.equal(get.status, 405);
+  assert.equal(get.headers.get('allow'), 'POST');
+  assert.equal((await handleRoll(rollReqWith({ origin: 'https://evil.example' }), env)).status, 403);
+  assert.equal((await handleRoll(new Request('https://devception.com/r', { method: 'POST', body: '{}', headers: { 'content-type': 'application/json', 'content-length': '2' } }), env)).status, 403, 'no Origin at all');
+  assert.equal((await handleRoll(rollReqWith({ 'content-type': 'text/plain' }), env)).status, 415);
+  assert.equal((await handleRoll(rollReqWith({}, JSON.stringify({ code: 'STTI-FLSN-MO', nonce: 'x'.repeat(300) })), env)).status, 413);
+  assert.equal((await handleRoll(rollReqWith({ 'content-length': '0' }), env)).status, 413);
+  assert.equal((await handleRoll(rollReqWith({}, 'not json at all'), env)).status, 400);
+  assert.equal((await handleRoll(rollReqWith({}, JSON.stringify({ code: 'STTI-FLSN-MO', nonce: 'short' })), env)).status, 400, 'the request id is 8 to 40 characters');
+  assert.deepEqual(touched, []);
+});
+
+test('a refused roll answers 429 with the day\'s codes, nothing left and a retry-after in seconds, and is never cached', async () => {
+  const resetAt = Date.now() + 3_600_000;
+  const codes = ['AAAA-BBBB-C1', 'AAAA-BBBB-C2', 'AAAA-BBBB-C3', 'AAAA-BBBB-C4', 'AAAA-BBBB-C5'];
+  const env = { LEDGER: { getByName: () => ({ take: async () => ({ ok: false, day: '2026-12-03', codes, resetAt }) }) } } as unknown as Env;
+  const res = await handleRoll(rollReq('STTI-FLSN-MO'), env);
+  assert.equal(res.status, 429);
+  const wait = Number(res.headers.get('retry-after'));
+  assert.ok(wait >= 3599 && wait <= 3600, `retry-after ${wait}`);
+  assert.equal(res.headers.get('content-type'), 'application/json');
+  assert.equal(res.headers.get('cache-control'), 'no-store');
+  const body = await res.json() as { ok: boolean; codes: string[]; left: number };
+  assert.deepEqual([body.ok, body.codes, body.left], [false, codes, 0]);
+});
+
+test('only a counted roll is written as an event, and its point says which of the five it was', async () => {
+  const points: { indexes: string[]; blobs: string[]; doubles: number[] }[] = [];
+  const envFor = (ok: boolean, codes: string[]): Env => ({
+    LEDGER: { getByName: () => ({ take: async () => ({ ok, day: '2026-12-03', codes, resetAt: Date.now() + 1000 }) }) },
+    EVENTS: { writeDataPoint: (p: { indexes: string[]; blobs: string[]; doubles: number[] }) => { points.push(p); } },
+  } as unknown as Env);
+  await handleRoll(rollReq('STTI-FLSN-MO'), envFor(true, ['AAAA-BBBB-C1', 'STTI-FLSN-MO']));
+  assert.deepEqual(points, [{ indexes: ['roll'], blobs: ['roll', 'STTI-FLSN-MO'], doubles: [2] }]);
+  await handleRoll(rollReq('STTI-FLSN-MO'), envFor(false, ['AAAA-BBBB-C1', 'STTI-FLSN-MO']));
+  await handleRoll(rollReq('STTI-FLSN-MO'), envFor(true, ['STTI-FLSN-MO', 'AAAA-BBBB-C1']));
+  assert.equal(points.length, 1, 'a refusal and a repeat of an earlier tap write nothing');
+});
+
+// ---- The owner's unlimited rolls ----
+
+import { isGod } from '../worker/god.ts';
+
+const OWNER = 'owner-code-0123456789abcdef';
+const sha256 = async (s: string): Promise<string> =>
+  [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map((b) => b.toString(16).padStart(2, '0')).join('');
+
+test('the owner code skips the counter and writes no event, and a wrong code, no secret or a bad idea code gets nothing extra', async () => {
+  const hash = await sha256(OWNER);
+  const points: unknown[] = [];
+  const { env, touched } = rollEnv();
+  const withSecret = { ...env, GOD_HASH: hash, EVENTS: { writeDataPoint: (p: unknown) => { points.push(p); } } } as unknown as Env;
+
+  const yes = await handleRoll(rollReqWith({ 'x-god': OWNER }), withSecret);
+  assert.equal(yes.status, 200);
+  const body = await yes.json() as { ok: boolean; god: boolean; codes: string[]; left: number; day: string; resetAt: number };
+  assert.deepEqual([body.ok, body.god, body.codes, body.left], [true, true, ['STTI-FLSN-MO'], 5]);
+  assert.match(body.day, /^\d{4}-\d{2}-\d{2}$/);
+  assert.ok(body.resetAt > Date.now());
+  assert.deepEqual([touched.length, points.length], [0, 0], 'no Durable Object request and no data point');
+
+  await handleRoll(rollReqWith({ 'x-god': `${OWNER}x` }), withSecret);
+  assert.equal(touched.length, 1, 'a wrong code is an ordinary roll');
+  const plain = await handleRoll(rollReqWith({ 'x-god': OWNER }), env);
+  assert.equal(touched.length, 2, 'with no secret set the right code is only a header');
+  assert.equal(((await plain.json()) as { god?: boolean }).god, undefined);
+
+  const bad = rollReqWith({ 'x-god': OWNER }, JSON.stringify({ code: 'STTI-FLSN-MB', nonce: 'nonce-12345678' }));
+  assert.equal((await handleRoll(bad, withSecret)).status, 400, 'the owner still rolls only real ideas');
+});
+
+test('the owner check says yes to exactly one code, and never when the secret is missing or malformed', async () => {
+  const hash = await sha256(OWNER);
+  assert.equal(await isGod(OWNER, hash), true);
+  assert.equal(await isGod(`${OWNER}x`, hash), false);
+  assert.equal(await isGod(OWNER.slice(1), hash), false);
+  assert.equal(await isGod(null, hash), false);
+  assert.equal(await isGod('', hash), false);
+  assert.equal(await isGod('x'.repeat(65), hash), false);
+  assert.equal(await isGod(OWNER, undefined), false);
+  assert.equal(await isGod(OWNER, ''), false);
+  assert.equal(await isGod(OWNER, hash.toUpperCase()), false, 'the secret is lower-case hex');
+  assert.equal(await isGod(OWNER, hash.slice(0, 63)), false);
+  assert.equal(await isGod(hash, hash), false, 'the hash is not the code');
+});

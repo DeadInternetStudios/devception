@@ -107,3 +107,16 @@ test('addresses in the same /64 share a counter, others do not, and the name hid
   assert.match(a, /^[0-9a-f]{32}$/);
   assert.ok(!a.includes('2001'));
 });
+
+test('a request with no id is never taken for a retry of the one before it', () => {
+  const a = take(null, DAY, 'AAAA-BBBB-CC', '');
+  const b = take(a.state, DAY, 'AAAA-BBBB-DD', '');
+  assert.equal(a.result, 'ok');
+  assert.equal(b.result, 'ok');
+  assert.deepEqual(b.state.c, ['AAAA-BBBB-CC', 'AAAA-BBBB-DD']);
+});
+
+test('an address with two :: is not an address, so it stays as it was sent and shares no counter with a real one', async () => {
+  assert.equal(networkOf('2001::db8::1'), '2001::db8::1');
+  assert.notEqual(await counterName('2001::db8::1'), await counterName('2001:0:0:0::1'));
+});

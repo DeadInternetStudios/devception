@@ -23,7 +23,7 @@ import { dailyForLink } from '../core/daily.ts';
 import { beacon } from './analytics.ts';
 import { drawShareCard, toBlob } from './sharecard.ts';
 import { cardSheet, firstRunSheet, savedSheet, shareSheet, tuneSheet } from './sheets.ts';
-import { httpGate } from './gate.ts';
+import { godCode, httpGate, takeGodFromAddress } from './gate.ts';
 import type { ShareItem } from './sheets.ts';
 
 const engine = createEngine(deckJson as unknown as Deck);
@@ -35,7 +35,7 @@ try {
   storage.removeItem('dc:probe');
 } catch { storage = null; }
 
-const store = new Store(engine, { storage, gate: httpGate });
+const store = new Store(engine, { storage, gate: httpGate, unlimited: () => godCode() !== '' });
 setMuted(store.muted);
 
 const pitchEl = $('#pitch');
@@ -173,7 +173,7 @@ function renderTray(): void {
     t.querySelector<SVGElement>('.ticket__star')!.style.display = picked ? '' : 'none';
     t.setAttribute('aria-label', !filled ? `Roll ${i + 1}, not rolled yet` : `Roll ${i + 1}${i === store.view ? ', on screen' : ''}${picked ? ', your pick' : ''}`);
   });
-  trayEl.setAttribute('aria-label', `Today's rolls. ${store.left} of ${ROLLS_PER_DAY} left.`);
+  trayEl.setAttribute('aria-label', store.god ? "Today's rolls. Unlimited." : `Today's rolls. ${store.left} of ${ROLLS_PER_DAY} left.`);
 }
 
 /** The Roll key and the line under it: how many rolls are left, and what to do when none are. */
@@ -185,12 +185,12 @@ function renderControls(): void {
   const wait = untilReset(Date.now());
   const label = store.pending ? 'Rolling' : out ? 'Out of rolls' : n === 0 ? 'Unlock a card' : shared ? 'Roll your own' : 'Roll';
   $('#roll-label').textContent = label;
-  $('#roll-count').textContent = store.pending || n === 0 ? '' : out ? `back in ${wait}` : `${left} left`;
+  $('#roll-count').textContent = store.pending || n === 0 ? '' : out ? `back in ${wait}` : store.god ? '∞' : `${left} left`;
   rollBtn.disabled = out || n === 0 || store.pending;
-  rollBtn.setAttribute('aria-label', out ? `Out of rolls. New rolls in ${wait}.` : n === 0 ? 'Every card is locked. Unlock one to roll.' : `Roll ${n} unlocked card${n === 1 ? '' : 's'}. ${left} roll${left === 1 ? '' : 's'} left today.`);
+  rollBtn.setAttribute('aria-label', out ? `Out of rolls. New rolls in ${wait}.` : n === 0 ? 'Every card is locked. Unlock one to roll.' : `Roll ${n} unlocked card${n === 1 ? '' : 's'}. ${store.god ? 'Unlimited rolls.' : `${left} roll${left === 1 ? '' : 's'} left today.`}`);
   let text = '';
   if (out) text = store.pick !== null ? `Today's pick is roll ${store.pick + 1}. You can change it until the day ends. New rolls in ${wait}.` : 'That was your last roll. Look through your five, then tap the star on the one you will build.';
-  else if (store.rolls.length === 0) text = `${ROLLS_PER_DAY} rolls a day. Tap a card to lock it, then roll the rest.`;
+  else if (store.rolls.length === 0) text = `${store.god ? 'Unlimited rolls in this browser.' : `${ROLLS_PER_DAY} rolls a day.`} Tap a card to lock it, then roll the rest.`;
   statusEl.hidden = !text;
   statusEl.textContent = text;
 }
@@ -414,6 +414,8 @@ async function loadDailyTable(): Promise<void> {
 }
 
 async function boot(): Promise<void> {
+  const god = takeGodFromAddress();
+  if (god) toast(god === 'on' ? 'Unlimited rolls are on in this browser.' : 'Unlimited rolls are off.');
   const q = new URLSearchParams(location.search);
   const path = location.pathname.replace(/\/+$/, '') || '/';
   const idMatch = /^\/i\/([A-Za-z0-9-]+)$/.exec(path);

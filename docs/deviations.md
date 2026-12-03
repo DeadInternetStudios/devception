@@ -16,6 +16,8 @@ The spec is in [`spec.md`](spec.md). Each row is a place the build does somethin
 
 The Daily, `/i/<code>` links and the weekly idea show a fixed idea. They are not rolls and never count.
 
+The one exception is the owner's code, below.
+
 ## My calls
 
 - **Rarity belongs to the idea, not to the viewer.** The spec scores an idea at the viewer's weirdness setting, so the same code could be Rare on one phone and Common on another. The machine computes rarity once, at Fresh, so one code has one rarity in the page, the share card and the preview picture. The split is in `npm run audit`.
@@ -25,4 +27,5 @@ The Daily, `/i/<code>` links and the weekly idea show a fixed idea. They are not
 - **The preview picture uses a small pixel font.** The Worker draws the 1200 x 630 picture for a shared link in plain JavaScript. It starts from a 600 x 315 canvas of 16 colors, doubles it in both directions, and sets text in an 8 x 8 font made from Press Start 2P. It needs no WebAssembly and no browser, and costs a few milliseconds. The share card you download from the app is different: the browser draws it with the real fonts.
 - **The Reality page is plain HTML first.** The build writes its text and tables as real HTML, so it reads with JavaScript off. A 3 KB script adds the explorer and the calculator.
 - **Offline, rolling stops.** The server counts rolls, so offline the app says so and spends nothing. Everything else works offline after one visit.
+- **The owner has unlimited rolls in their own browser.** The owner asked for this after the five-roll rule. The Worker holds only the SHA-256 of a long random code, as the secret `GOD_HASH`, and the code is in no file of this public repo. Open `/#god=<code>` once to turn it on and `/#god=off` to turn it off. An owner roll skips the counter, so it costs one Worker request and no Durable Object request, and it writes no event. The tray keeps the newest five and the Roll key shows ∞. Without the secret set, no code works. To change the code, run `wrangler secret put GOD_HASH` with the SHA-256 of a new one. If the code leaks, anyone who has it rolls without limit, and each roll costs one Worker request.
 - **Dropped:** the Open in ChatGPT and Claude buttons (a stretch item). Their prefill links could not be checked, and a button that might not work is worse than none.

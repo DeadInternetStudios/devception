@@ -149,7 +149,7 @@ npm run deploy     # npm run build && wrangler deploy
 
 **Why only five rolls?** Because a choice you can redo forever is not a choice. The cap also keeps the machine cheap: a network costs at most five counter requests and one cleanup a day.
 
-**Can I get more?** No. There is no undo, no reset and no second counter. Clearing your browser does not help: the server remembers the day's five ideas and hands them back. The Daily and shared idea links show fixed ideas and never count.
+**Can I get more?** No. There is no undo, no reset and no second counter. Clearing your browser does not help: the server remembers the day's five ideas and hands them back. The Daily and shared idea links show fixed ideas and never count. Only the owner has a way around it: a secret code, kept as a Cloudflare secret and not in this repo, turns on unlimited rolls in one browser.
 
 **What counts as a roll?** Anything that deals cards: the Roll key and a remix of the Twist. Locking a card does not.
 

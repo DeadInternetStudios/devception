@@ -43,6 +43,8 @@ test('estimates are rounded to two significant figures so they do not look exact
   assert.equal(timesMedian(3349, 3349), 1);
   assert.equal(timesMedian(1000, 3349), 0.3);
   assert.equal(timesMedian(5, 0), 0);
+  assert.equal(timesMedian(5, 1), 5, 'a median of exactly one is still a median');
+  assert.equal(timesMedian(0.5, 0.5), 1);
 });
 
 test('the default the page opens on is 150 reviews at $14.99, and the text under it says what that means', () => {
