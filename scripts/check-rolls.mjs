@@ -3,6 +3,8 @@
 //   npm run check:rolls -- https://devception.com             (production: spends the caller's own five rolls for today)
 // Exits 1 on the first thing that does not hold.
 
+import { readFileSync } from 'node:fs';
+
 const base = (process.argv[2] ?? 'http://127.0.0.1:8788').replace(/\/$/, '');
 const spoof = process.argv.includes('--spoof');
 const origin = new URL(base).origin;
@@ -26,7 +28,9 @@ async function roll(code, nonce, { ip, headers = {}, body } = {}) {
 }
 
 const ip = spoof ? `198.51.100.${(Date.now() % 200) + 1}` : undefined;
-const code = (i) => `STTI-FLSN-M${String.fromCharCode(65 + i)}`;
+// Five real idea codes (the Worker refuses a code that does not decode): the first Dailies.
+const REAL = Object.values(JSON.parse(readFileSync(new URL('../data/daily.json', import.meta.url), 'utf8'))).slice(0, 6);
+const code = (i) => REAL[i];
 
 // ---- refusals that must never reach the counter ----
 const get = await fetch(`${base}/r`);

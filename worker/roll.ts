@@ -3,6 +3,7 @@
 // before the counter is touched, so a bad request never costs a Durable Object request.
 
 import { CODE_RE, ROLLS_PER_DAY } from '../src/core/rolls.ts';
+import { know } from './card.ts';
 import { record } from './events.ts';
 import { counterName } from './network.ts';
 import type { Env } from './index.ts';
@@ -28,6 +29,9 @@ export async function handleRoll(req: Request, env: Env): Promise<Response> {
     nonce = typeof body.nonce === 'string' ? body.nonce : '';
   } catch { return reply({ error: 'bad JSON' }, 400); }
   if (!CODE_RE.test(code) || !NONCE_RE.test(nonce)) return reply({ error: 'bad code or id' }, 400);
+  // The deck is in this Worker already (for the preview pictures), so only a code of five real cards is ever counted, and the
+  // five a network gets back are always ideas a browser can show.
+  if (know(code)?.code !== code) return reply({ error: 'not an idea code' }, 400);
 
   const ip = req.headers.get('cf-connecting-ip') ?? 'unknown';
   const stub = env.LEDGER.getByName(await counterName(ip));

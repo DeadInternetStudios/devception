@@ -94,3 +94,35 @@ test('without the Analytics Engine binding the beacon still answers', async () =
   const res = await handleBeacon(post(JSON.stringify({ t: 'copy', c: 'STTI-FLSN-MO' })), {} as Env);
   assert.equal(res.status, 204);
 });
+
+// ---- POST /r, with a stand-in for the counter so no Durable Object is needed ----
+
+import { handleRoll } from '../worker/roll.ts';
+
+function rollEnv(): { env: Env; touched: string[] } {
+  const touched: string[] = [];
+  const env = {
+    LEDGER: { getByName: () => ({ take: async (code: string) => { touched.push(code); return { ok: true, day: '2026-12-03', codes: [code], resetAt: Date.now() + 1000 }; } }) },
+  } as unknown as Env;
+  return { env, touched };
+}
+const rollReq = (code: string, nonce = 'nonce-12345678'): Request => {
+  const body = JSON.stringify({ code, nonce });
+  return new Request('https://devception.com/r', { method: 'POST', body, headers: { origin: 'https://devception.com', 'content-type': 'application/json', 'content-length': String(body.length), 'cf-connecting-ip': '203.0.113.9' } });
+};
+
+test('a roll of a real idea reaches the counter', async () => {
+  const { env, touched } = rollEnv();
+  const res = await handleRoll(rollReq('STTI-FLSN-MO'), env);
+  assert.equal(res.status, 200);
+  assert.deepEqual(touched, ['STTI-FLSN-MO']);
+});
+
+test('a code that looks like an idea code but is not one is refused before the counter, so the day only ever holds real ideas', async () => {
+  const { env, touched } = rollEnv();
+  for (const code of ['STTI-FLSN-MB', 'ZZZZ-ZZZZ-ZZ', '0000-0000-00', 'STTI-FLSN-M0']) {
+    const res = await handleRoll(rollReq(code), env);
+    assert.equal(res.status, 400, code);
+  }
+  assert.deepEqual(touched, [], 'nothing reached the counter');
+});
