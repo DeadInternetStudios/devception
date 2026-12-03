@@ -17,5 +17,5 @@
     "isolatedModules": true
   },
   "include": ["src", "test", "vite.config.ts"],
-  "exclude": ["worker", "node_modules", "dist"]
+  "exclude": ["worker", "test/worker.test.ts", "node_modules", "dist"]
 }

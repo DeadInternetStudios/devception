@@ -2,9 +2,10 @@
   "extends": "../tsconfig.json",
   "compilerOptions": {
     "lib": ["ES2023"],
-    "types": ["@cloudflare/workers-types"],
+    "types": ["@cloudflare/workers-types", "node"],
     "noEmit": true
   },
-  "include": ["./*.ts", "../src/core/rolls.ts"],
+  // The Worker's own code, the shared rules it imports, and the one test that runs Worker modules in Node.
+  "include": ["./*.ts", "../src/core/*.ts", "../test/worker.test.ts"],
   "exclude": []
 }

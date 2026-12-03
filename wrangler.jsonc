@@ -15,6 +15,8 @@
   // The one stateful thing: a per-network counter for the five-rolls rule. SQLite-backed, deleted after each day.
   "durable_objects": { "bindings": [{ "name": "LEDGER", "class_name": "RollLedger" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["RollLedger"] }],
+  // Anonymous counters: one data point per roll cap reached, prompt copy, share. Optional in code, so the app runs without it.
+  "analytics_engine_datasets": [{ "binding": "EVENTS", "dataset": "devception" }],
   "routes": [
     { "pattern": "devception.com", "custom_domain": true },
     { "pattern": "www.devception.com", "custom_domain": true }

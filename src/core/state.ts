@@ -8,7 +8,8 @@ import type { Engine } from './engine.ts';
 import type { Conflict, Idea, Locks, Recent, Rng, RolledIdea, Settings, SlotName, Twist } from './types.ts';
 import { DEFAULT_SETTINGS, SLOTS, emptyRecent } from './types.ts';
 import { randomSeed, rngFromString } from './rng.ts';
-import { DAILY_SETTINGS, WEEKLY_SETTINGS, dailyNumber, dailySeed, weeklySeed } from './share.ts';
+import { dailyCodeFor } from './daily.ts';
+import { WEEKLY_SETTINGS, dailyNumber, weeklySeed } from './share.ts';
 import { ROLLS_PER_DAY, mergeTray, nextResetMs, utcDay } from './rolls.ts';
 import type { RollGate } from './rolls.ts';
 
@@ -349,13 +350,7 @@ export class Store {
   }
 
   /** The Daily for a UTC date: the curated pick when there is one, otherwise the seeded roll. */
-  dailyCode(date: string): string {
-    const curated = this.dailyTable[date];
-    if (curated && this.engine.decode(curated).ok) return curated;
-    const r = this.engine.roll(DAILY_SETTINGS, {}, emptyRecent(), rngFromString(dailySeed(date)));
-    if (!r.ok) throw new Error('the deck cannot deal a daily');
-    return this.engine.encode(r.idea);
-  }
+  dailyCode(date: string): string { return dailyCodeFor(this.engine, this.dailyTable, date); }
 
   weeklyCode(date: string): string {
     const r = this.engine.roll(WEEKLY_SETTINGS, {}, emptyRecent(), rngFromString(weeklySeed(date)));

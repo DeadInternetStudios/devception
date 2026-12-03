@@ -1,12 +1,13 @@
-// A tiny, anonymous counter. A tab sends at most three beacons (the first roll, a prompt copy, a share), carries no user id,
+// A tiny, anonymous counter. A tab sends at most three beacons (a prompt copy, a share, a Reddit post), carries no user id,
 // and is skipped when the browser says Do Not Track. The Worker writes one data point per beacon and nothing else.
+// Rolls are not sent from here: the Worker counts them itself, because it is the one that allows them.
 
 const MAX = 3;
 let sent = 0;
 const seen = new Set<string>();
 
 export type Beacon = {
-  t: 'roll' | 'copy' | 'share' | 'post';
+  t: 'copy' | 'share' | 'post';
   /** Idea code without DC-. */
   c: string;
   /** scope, weirdness, goal and stack at the time. */

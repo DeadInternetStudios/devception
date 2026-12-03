@@ -19,6 +19,7 @@ import { GOAL_LABEL, SCOPE_LABEL, WEIRD_LABEL, renderNotice, renderPitch } from 
 import { blip, chord, chime, haptic, setMuted } from './audio.ts';
 import { confetti } from './confetti.ts';
 import { Jam } from './jam.ts';
+import { dailyForLink } from '../core/daily.ts';
 import { beacon } from './analytics.ts';
 import { drawShareCard, toBlob } from './sharecard.ts';
 import { cardSheet, firstRunSheet, savedSheet, shareSheet, tuneSheet } from './sheets.ts';
@@ -95,7 +96,7 @@ async function copyText(text: string): Promise<boolean> {
 
 const isDaily = (): boolean => store.origin.kind === 'daily';
 const nextOf = <T extends string>(list: readonly T[], v: T): T => list[(list.indexOf(v) + 1) % list.length];
-const beaconBase = (t: 'roll' | 'copy' | 'share' | 'post') => ({
+const beaconBase = (t: 'copy' | 'share' | 'post') => ({
   t, c: store.code ?? '', s: store.settings.scope, w: store.settings.weirdness, g: store.settings.goal, st: store.settings.stack, d: (isDaily() ? 1 : 0) as 0 | 1,
 });
 
@@ -221,7 +222,7 @@ async function doRoll(): Promise<void> {
   const run = store.rollAll();
   renderControls();
   const ok = await run;
-  if (ok) { leaveSharedUrl(); $('#dare').hidden = true; beacon(beaconBase('roll')); }
+  if (ok) { leaveSharedUrl(); $('#dare').hidden = true; }
   void render({ animate: ok, celebrate: ok });
 }
 
@@ -344,7 +345,7 @@ pitchEl.addEventListener('click', (e) => {
   const run = store.remix(tw as never);
   renderControls();
   void run.then((ok) => {
-    if (ok) { blip(); leaveSharedUrl(); beacon(beaconBase('roll')); }
+    if (ok) { blip(); leaveSharedUrl(); }
     void render({ animate: ok, celebrate: false });
   });
 });
@@ -414,9 +415,10 @@ async function boot(): Promise<void> {
     }
   } else if (dailyMatch) {
     await loadDailyTable();
-    const n = dailyMatch[1] ? Number(dailyMatch[1]) : dailyNumber(utcDate());
-    const date = new Date(Date.parse('2026-12-03T00:00:00Z') + (n - 1) * 86_400_000).toISOString().slice(0, 10);
-    if (n >= 1 && date <= utcDate()) { store.openDaily(date); fromLink = true; } else store.openDaily(utcDate());
+    const asked = dailyMatch[1] ? Number(dailyMatch[1]) : null;
+    const link = dailyForLink(asked, Date.now());
+    store.openDaily(link.date);
+    fromLink = asked === null || asked === link.n;
   } else if (path === '/weekly') {
     store.openWeekly(utcDate());
     fromLink = true;

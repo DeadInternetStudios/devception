@@ -3,6 +3,7 @@
 // before the counter is touched, so a bad request never costs a Durable Object request.
 
 import { CODE_RE, ROLLS_PER_DAY } from '../src/core/rolls.ts';
+import { record } from './events.ts';
 import { counterName } from './network.ts';
 import type { Env } from './index.ts';
 
@@ -31,6 +32,7 @@ export async function handleRoll(req: Request, env: Env): Promise<Response> {
   const ip = req.headers.get('cf-connecting-ip') ?? 'unknown';
   const stub = env.LEDGER.getByName(await counterName(ip));
   const r = await stub.take(code, nonce);
+  if (r.ok && r.codes.at(-1) === code) record(env, 'roll', [code], [r.codes.length]); // the last of five is the one that says a player used them all
   const body = { ok: r.ok, day: r.day, codes: r.codes, left: Math.max(0, ROLLS_PER_DAY - r.codes.length), resetAt: r.resetAt };
   return r.ok ? reply(body, 200) : reply(body, 429, { 'retry-after': String(Math.max(1, Math.ceil((r.resetAt - Date.now()) / 1000))) });
 }
