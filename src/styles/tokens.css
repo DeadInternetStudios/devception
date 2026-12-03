@@ -1,0 +1,120 @@
+/*
+  DEVCEPTION tokens. The spec is in DESIGN.md and every value in the app reads from here.
+  Never type a colour, radius or size inline in another stylesheet.
+*/
+
+@font-face {
+  font-family: "Bricolage Grotesque";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url("@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2") format("woff2-variations");
+}
+@font-face {
+  font-family: "DM Mono";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url("@fontsource/dm-mono/files/dm-mono-latin-500-normal.woff2") format("woff2");
+}
+
+:root {
+  color-scheme: dark;
+
+  /* Cabinet (surface: play). Warm black, cream ink. No hue anywhere in the chrome. */
+  --plane: #0f0e13;
+  --panel: #1a1921;
+  --panel-up: #23212c;
+  --line: #34313f;
+  --ink: #f3eee4;
+  --ink-muted: #a8a3b3;
+  --on-key: #17151c;
+  --key: #f3eee4;
+  --key-edge: #b3ac9c;
+
+  /* One hue, one slot. These mean the slot on the reels, the code, the prompt headings, the share card, the preview image and the confetti. */
+  --verb: #ff7a59;
+  --twist: #b592ff;
+  --pressure: #ffc53d;
+  --world: #3ccfc0;
+  --spice: #b4e94a;
+  --on-hue: #17151c;
+
+  /* The rolled world re-themes the pitch card. app code writes these four, with contrast ensured. */
+  --w-bg: #2b1d14;
+  --w-ink: #fff4e0;
+  --w-a: #f2c78a;
+  --w-b: #e26d3d;
+
+  /* Type. Display is for titles only. Mono is for identifiers and numbers only. */
+  --font-ui: "Bricolage Grotesque", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "DM Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+  --t-label: 700 0.75rem/1rem var(--font-ui); /* 12 px, uppercase, tracking 0.06em */
+  --t-note: 500 0.875rem/1.25rem var(--font-ui); /* 14 px */
+  --t-body: 450 1rem/1.5rem var(--font-ui); /* 16 px */
+  --t-lead: 600 1.25rem/1.6rem var(--font-ui); /* 20 px */
+  --t-code: 500 0.875rem/1.25rem var(--font-mono); /* 14 px */
+  --t-display: 800 clamp(2.25rem, 11vw, 4.5rem) / 0.92 var(--font-ui); /* 36 to 72 px, uppercase */
+  --track-label: 0.06em;
+  --track-code: 0.08em;
+  --track-display: -0.01em;
+
+  /* Shape. Inner radius is outer radius minus padding (20 - 8 = 12, 12 - 6 = 6). */
+  --r-cabinet: 20px;
+  --r-key: 12px;
+  --r-chip: 6px;
+
+  /* Space. One scale on a 4 px base. */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --s7: 48px;
+  --s8: 64px;
+  --column: 480px;
+  --column-wide: 720px;
+  --touch: 44px;
+
+  /* Depth: a key has a solid underside and nothing else has a shadow. Three planes: plane, panel, panel-up. */
+  --key-travel: 4px;
+
+  /* Motion roles: spin (reels), press (keys), reveal (rarity). */
+  --spin-ease: cubic-bezier(0.12, 0.7, 0.18, 1);
+  --press-in: 80ms;
+  --press-out: 120ms;
+  --spin-total: 880ms;
+  --stop-gap: 120ms;
+  --fade: 150ms;
+}
+
+/* Paper ledger (surface: reading). The Reality page and the README share the same tokens with a cream plane. */
+[data-surface="paper"] {
+  color-scheme: light;
+  --plane: #f3eee4;
+  --panel: #ebe5d8;
+  --panel-up: #e2dbcb;
+  --line: #cbc3b0;
+  --ink: #17151c;
+  --ink-muted: #5c5766;
+  --verb: #b8401f;
+  --twist: #6b43c9;
+  --pressure: #8a5f00;
+  --world: #09736a;
+  --spice: #456c00;
+  --on-hue: #f3eee4;
+  --key: #17151c;
+  --key-edge: #000000;
+  --on-key: #f3eee4;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --press-in: 0ms;
+    --press-out: 0ms;
+    --spin-total: 0ms;
+    --stop-gap: 0ms;
+  }
+}

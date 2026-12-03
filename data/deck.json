@@ -1,0 +1,5595 @@
+{
+ "version": 1.1,
+ "about": "DEVCEPTION starter deck v1 (devception.com). Idea codes are DC- plus five 2-char card codes. Card codes are permanent: never reuse a code, even after deleting a card.",
+ "tuning": {
+  "scopeBudget": {
+   "hour": 4,
+   "weekend": 6,
+   "week": 8
+  },
+  "weirdTarget": {
+   "grounded": 3.5,
+   "fresh": 5.0,
+   "unhinged": 7.0
+  },
+  "fitBonus": {
+   "grounded": 2.5,
+   "fresh": 1.5,
+   "unhinged": 0.5
+  },
+  "synergyWeight": 0.5,
+  "synergyCap": 4,
+  "clonePenalty": 2,
+  "weirdPenalty": 0.6,
+  "slackPenalty": 0.5,
+  "recentPenalty": 1.0,
+  "noise": 0.5,
+  "rarity": {
+   "legendary": 6,
+   "epic": 5,
+   "rare": 3
+  },
+  "sampling": {
+   "candidates": 250,
+   "twistTop": 12,
+   "twistTemp": 1.0,
+   "pressureTop": 8,
+   "pressureTemp": 1.0,
+   "finalTop": 6,
+   "finalTemp": 0.8
+  }
+ },
+ "verbs": [
+  {
+   "id": "stack",
+   "code": "ST",
+   "emoji": "🧱",
+   "name": "Stack",
+   "phrase": "stack {objects} into a tower as tall as you dare",
+   "forms": [
+    "stack",
+    "stacks",
+    "drop",
+    "drops",
+    "stacking"
+   ],
+   "aff": [
+    "place",
+    "build",
+    "physics",
+    "gravity",
+    "discrete",
+    "realtime",
+    "timing"
+   ],
+   "inputs": [
+    "onebutton",
+    "mouse",
+    "touch",
+    "keys"
+   ],
+   "controls": "A piece swings above the tower. Click, tap or press Space to drop it.",
+   "loop": "watch the swing, drop, see it land and wobble, adjust for the next one",
+   "greed": "build higher than is wise",
+   "score": "Height of the tower.",
+   "cost": 1,
+   "genre": "stacker",
+   "tags": [
+    "build",
+    "precision",
+    "vertical"
+   ],
+   "title": [
+    "Stack",
+    "Tower",
+    "Pile"
+   ],
+   "m1": "A box swings left and right above a platform. Pressing drops it; boxes land and stack with simple physics.",
+   "juice": [
+    "squash and stretch on every landing",
+    "the camera rises with the tower"
+   ],
+   "niches": [
+    "puzzle"
+   ]
+  },
+  {
+   "id": "sling",
+   "code": "SL",
+   "emoji": "🪃",
+   "name": "Sling",
+   "phrase": "slingshot yourself from anchor to anchor",
+   "forms": [
+    "sling",
+    "slings",
+    "sling",
+    "slings",
+    "slinging"
+   ],
+   "aff": [
+    "avatar",
+    "moves",
+    "aim",
+    "physics",
+    "gravity",
+    "discrete",
+    "realtime",
+    "travel"
+   ],
+   "inputs": [
+    "mouse",
+    "touch"
+   ],
+   "controls": "Drag back from your character and release to launch. You stick to the next anchor you touch.",
+   "loop": "aim, launch, fly, grab the next anchor",
+   "greed": "chain long, risky slings to keep your momentum",
+   "score": "Distance travelled.",
+   "cost": 1,
+   "genre": "flinger",
+   "tags": [
+    "momentum",
+    "airborne",
+    "aim"
+   ],
+   "title": [
+    "Sling",
+    "Fling",
+    "Launch"
+   ],
+   "m1": "A circle sits on an anchor. Drag-and-release launches it under gravity; touching another anchor sticks it there.",
+   "juice": [
+    "a rubber-band line while aiming",
+    "0.2 s of slow motion at the top of each arc"
+   ],
+   "niches": [
+    "precision_platformer"
+   ]
+  },
+  {
+   "id": "dash",
+   "code": "DA",
+   "emoji": "💨",
+   "name": "Dash",
+   "phrase": "dash through the gaps between {foes}",
+   "forms": [
+    "dash",
+    "dashes",
+    "dash",
+    "dashes",
+    "dashing"
+   ],
+   "aff": [
+    "avatar",
+    "moves",
+    "discrete",
+    "realtime",
+    "timing",
+    "foes",
+    "topdown",
+    "dirs"
+   ],
+   "inputs": [
+    "keys",
+    "mouse",
+    "touch"
+   ],
+   "controls": "Move with WASD or the arrow keys. Space dashes the way you're moving; you can't be hit mid-dash.",
+   "loop": "read the danger, wait, dash through it, reposition",
+   "greed": "dash through danger at the last possible moment",
+   "score": "Seconds survived, multiplied by close calls.",
+   "cost": 1,
+   "genre": "dodger",
+   "tags": [
+    "dodge",
+    "timing",
+    "closecall",
+    "spam"
+   ],
+   "title": [
+    "Dash",
+    "Blink",
+    "Rush"
+   ],
+   "m1": "A square moves with the arrow keys. Space makes it dash 120 px in 0.12 s with invincibility frames.",
+   "juice": [
+    "an after-image trail on every dash",
+    "a freeze-frame and flash on close calls"
+   ],
+   "niches": [
+    "action_roguelike"
+   ]
+  },
+  {
+   "id": "jump",
+   "code": "JU",
+   "emoji": "🦘",
+   "name": "Jump",
+   "phrase": "jump from platform to platform",
+   "forms": [
+    "jump",
+    "jumps",
+    "jump",
+    "jumps",
+    "jumping"
+   ],
+   "aff": [
+    "avatar",
+    "moves",
+    "gravity",
+    "discrete",
+    "realtime",
+    "timing",
+    "dirs"
+   ],
+   "inputs": [
+    "keys",
+    "onebutton",
+    "touch"
+   ],
+   "controls": "Move with A/D or the arrow keys, Space to jump. Hold Space to jump higher.",
+   "loop": "run, judge the gap, jump, land, repeat",
+   "greed": "take the higher, riskier route",
+   "score": "Height or distance reached.",
+   "cost": 1,
+   "genre": "platformer",
+   "tags": [
+    "platform",
+    "vertical",
+    "timing"
+   ],
+   "title": [
+    "Hop",
+    "Leap",
+    "Jump"
+   ],
+   "m1": "A square runs and jumps on a few rectangles, with variable jump height and a little coyote time.",
+   "juice": [
+    "dust puffs on jump and landing",
+    "squash on landing"
+   ],
+   "niches": [
+    "platformer_2d"
+   ]
+  },
+  {
+   "id": "shoot",
+   "code": "SH",
+   "emoji": "🔫",
+   "name": "Shoot",
+   "phrase": "blast {foes} with a single weapon",
+   "forms": [
+    "shoot",
+    "shoots",
+    "shot",
+    "shots",
+    "shooting"
+   ],
+   "aff": [
+    "avatar",
+    "moves",
+    "aim",
+    "projectile",
+    "discrete",
+    "realtime",
+    "targets",
+    "foes",
+    "topdown",
+    "dirs"
+   ],
+   "inputs": [
+    "mouse",
+    "keys"
+   ],
+   "controls": "Move with WASD, aim with the mouse, click to fire.",
+   "loop": "position, aim, fire, dodge what comes back",
+   "greed": "fire constantly",
+   "score": "Foes defeated.",
+   "cost": 1,
+   "genre": "shooter",
+   "tags": [
+    "combat",
+    "aim",
+    "spam"
+   ],
+   "title": [
+    "Blast",
+    "Shot",
+    "Gun"
+   ],
+   "m1": "A circle moves with WASD and fires toward the mouse. Red squares walk toward it and die in one hit.",
+   "juice": [
+    "recoil and a muzzle flash",
+    "a 30 ms freeze on every hit"
+   ],
+   "niches": [
+    "bullet_heaven",
+    "boomer_shooter"
+   ]
+  },
+  {
+   "id": "grapple",
+   "code": "GR",
+   "emoji": "🪝",
+   "name": "Grapple",
+   "phrase": "swing from hook to hook on a grappling rope",
+   "forms": [
+    "swing",
+    "swings",
+    "swing",
+    "swings",
+    "swinging"
+   ],
+   "aff": [
+    "avatar",
+    "moves",
+    "aim",
+    "physics",
+    "gravity",
+    "discrete",
+    "realtime",
+    "travel"
+   ],
+   "inputs": [
+    "mouse",
+    "touch",
+    "onebutton"
+   ],
+   "controls": "Hold the mouse button or Space to fire a rope at the nearest hook; let go to fly.",
+   "loop": "latch, swing, let go at the right moment, latch again",
+   "greed": "let go late for huge, fast arcs",
+   "score": "Distance before you hit the ground.",
+   "cost": 2,
+   "genre": "swinger",
+   "tags": [
+    "momentum",
+    "airborne",
+    "timing"
+   ],
+   "title": [
+    "Swing",
+    "Rope",
+    "Hook"
+   ],
+   "m1": "While the button is held, a circle hangs from a rope (a distance constraint) to the nearest hook point. Letting go keeps its velocity.",
+   "juice": [
+    "a rope that stretches and twangs",
+    "wind lines at high speed"
+   ],
+   "niches": [
+    "precision_platformer"
+   ]
+  },
+  {
+   "id": "herd",
+   "code": "HE",
+   "emoji": "🐑",
+   "name": "Herd",
+   "phrase": "herd a flock of {critters} into the pen",
+   "forms": [
+    "herd",
+    "herds",
+    "nudge",
+    "nudges",
+    "herding"
+   ],
+   "aff": [
+    "avatar",
+    "moves",
+    "crowd",
+    "realtime",
+    "targets",
+    "topdown",
+    "dirs"
+   ],
+   "inputs": [
+    "keys",
+    "mouse",
+    "touch"
+   ],
+   "controls": "Move with WASD, or follow the mouse. Critters flee from you, so you steer them by where you stand.",
+   "loop": "circle the flock, push it, catch the stragglers, guide it home",
+   "greed": "drive the whole flock at once",
+   "score": "Critters penned before time runs out.",
+   "cost": 2,
+   "genre": "herding",
+   "tags": [
+    "crowd",
+    "indirect",
+    "steering"
+   ],
+   "title": [
+    "Herd",
+    "Flock",
+    "Roundup"
+   ],
+   "m1": "Twenty dots wander and flee from the player (simple separation plus flee). A rectangle pen counts the dots inside it.",
+   "juice": [
+    "panicked little hops when critters flee",
+    "a pop and a counter tick per penned critter"
+   ],
+   "niches": [
+    "cozy"
+   ]
+  },
+  {
+   "id": "draw",
+   "code": "DR",
+   "emoji": "✏️",
+   "name": "Draw",
+   "phrase": "draw lines that turn solid, to guide rolling {objects} to the goal",
+   "forms": [
+    "draw",
+    "draws",
+    "line",
+    "lines",
+    "drawing"
+   ],
+   "aff": [
+    "place",
+    "physics",
+    "gravity",
+    "discrete",
+    "realtime",
+    "aim"
+   ],
+   "inputs": [
+    "mouse",
+    "touch"
+   ],
+   "controls": "Click and drag to draw a line. When you let go, it becomes a solid ramp.",
+   "loop": "watch things fall, sketch a ramp, adjust, guide them home",
+   "greed": "draw long, clever routes",
+   "score": "Objects delivered to the goal.",
+   "cost": 2,
+   "genre": "physics-puzzle",
+   "tags": [
+    "draw",
+    "routing"
+   ],
+   "title": [
+    "Ink",
+    "Line",
+    "Sketch"
+   ],
+   "m1": "Dragging the mouse draws a polyline that becomes a static physics body. Balls drop from a spawner and roll on it toward a goal.",
+   "juice": [
+    "ink that wobbles as it hardens",
+    "chimes pitched by ball speed"
+   ],
+   "niches": [
+    "puzzle"
+   ]
+  },
+  {
+   "id": "merge",
+   "code": "ME",
+   "emoji": "🫧",
+   "name": "Merge",
+   "phrase": "drop {objects} into a box and merge matching ones into bigger ones",
+   "forms": [
+    "drop",
+    "drops",
+    "drop",
+    "drops",
+    "merging"
+   ],
+   "aff": [
+    "place",
+    "physics",
+    "gravity",
+    "discrete",
+    "build",
+    "aim",
+    "realtime"
+   ],
+   "inputs": [
+    "mouse",
+    "touch",
+    "keys"
+   ],
+   "controls": "Move the dropper left and right, click to drop. Two matching pieces that touch merge into the next size up.",
+   "loop": "choose where to drop, watch it settle, set up a chain",
+   "greed": "set up huge chain merges",
+   "score": "Points per merge, more for bigger pieces.",
+   "cost": 1,
+   "genre": "merge",
+   "tags": [
+    "combine",
+    "chain"
+   ],
+   "title": [
+    "Merge",
+    "Fuse",
+    "Blend"
+   ],
+   "m1": "Circles in 5 sizes drop into a box with physics. Two touching circles of the same size merge into the next size.",
+   "juice": [
+    "a pop and burst on every merge",
+    "bigger pieces make deeper sounds"
+   ],
+   "niches": [
+    "puzzle"
+   ]
+  },
+  {
+   "id": "dig",
+   "code": "DI",
+   "emoji": "⛏️",
+   "name": "Dig",
+   "phrase": "dig down through layer after layer of ground",
+   "forms": [
+    "dig",
+    "digs",
+    "dig",
+    "digs",
+    "digging"
+   ],
+   "aff": [
+    "avatar",
+    "moves",
+    "grid",
+    "gravity",
+    "discrete",
+    "realtime",
+    "dirs"
+   ],
+   "inputs": [
+    "keys",
+    "touch"
+   ],
+   "controls": "Arrow keys move. Moving into dirt digs it. You can't dig upward.",
+   "loop": "pick a column, dig, grab finds, dodge falling rocks",
+   "greed": "dig deeper for rarer finds",
+   "score": "Depth plus the value of your finds.",
+   "cost": 1,
+   "genre": "digger",
+   "tags": [
+    "grid",
+    "descent",
+    "resource"
+   ],
+   "title": [
+    "Dig",
+    "Tunnel",
+    "Burrow"
+   ],
+   "m1": "A grid of dirt tiles. The player tile moves with the arrow keys and clears the dirt it moves into; gravity drops it into empty cells.",
+   "juice": [
+    "dirt particles for every tile",
+    "rare finds sparkle before you reach them"
+   ],
+   "niches": [
+    "action_roguelike"
+   ]
+  },
+  {
+   "id": "catch",
+   "code": "CA",
+   "emoji": "🧺",
+   "name": "Catch",
+   "phrase": "catch falling {objects} before they hit the floor",
+   "forms": [
+    "catch",
+    "catches",
+    "catch",
+    "catches",
+    "catching"
+   ],
+   "aff": [
+    "avatar",
+    "moves",
+    "gravity",
+    "realtime",
+    "targets",
+    "timing"
+   ],
+   "inputs": [
+    "mouse",
+    "keys",
+    "touch"
+   ],
+   "controls": "Move left and right with the mouse or arrow keys. Touching something that's falling catches it.",
+   "loop": "spot what's falling, get under it, catch, repeat faster",
+   "greed": "catch everything, even the far ones",
+   "score": "Catches in a row.",
+   "cost": 1,
+   "genre": "catcher",
+   "tags": [
+    "reflex",
+    "collect"
+   ],
+   "title": [
+    "Catch",
+    "Grab",
+    "Basket"
+   ],
+   "m1": "A paddle follows the mouse along the bottom. Circles fall at random x; catching scores, missing loses a life.",
+   "juice": [
+    "the basket squashes on each catch",
+    "misses shatter on the floor"
+   ],
+   "niches": []
+  },
+  {
+   "id": "parry",
+   "code": "PA",
+   "emoji": "🛡️",
+   "name": "Parry",
+   "phrase": "parry attacks from {foes} straight back at them",
+   "forms": [
+    "parry",
+    "parries",
+    "parry",
+    "parries",
+    "parrying"
+   ],
+   "aff": [
+    "avatar",
+    "timing",
+    "discrete",
+    "realtime",
+    "foes"
+   ],
+   "inputs": [
+    "onebutton",
+    "keys",
+    "mouse",
+    "touch"
+   ],
+   "controls": "Press Space or tap just before an attack lands to reflect it. Too early or too late and it hits you.",
+   "loop": "read the wind-up, wait, parry, watch it fly back",
+   "greed": "wait for the frame-perfect parry",
+   "score": "Perfect parries in a row.",
+   "cost": 1,
+   "genre": "parry",
+   "tags": [
+    "timing",
+    "reflect",
+    "combat"
+   ],
+   "title": [
+    "Parry",
+    "Riposte",
+    "Deflect"
+   ],
+   "m1": "Projectiles fly toward a stationary player. Pressing within 150 ms of impact reflects them; otherwise you lose a heart.",
+   "juice": [
+    "a freeze-frame and white flash on every parry",
+    "a clang that rises in pitch with your combo"
+   ],
+   "niches": []
+  },
+  {
+   "id": "defend",
+   "code": "DE",
+   "emoji": "🏰",
+   "name": "Defend",
+   "phrase": "place defenses along the path the {foes} take",
+   "forms": [
+    "place",
+    "places",
+    "defense",
+    "defenses",
+    "placing"
+   ],
+   "aff": [
+    "place",
+    "discrete",
+    "realtime",
+    "targets",
+    "build",
+    "foes",
+    "economy"
+   ],
+   "inputs": [
+    "mouse",
+    "touch"
+   ],
+   "controls": "Click a tile to place a defense. Defenses fire on their own at anything in range.",
+   "loop": "spend, place, watch the wave, fix the leak, spend again",
+   "greed": "spend everything on one killer setup",
+   "score": "Waves survived.",
+   "cost": 2,
+   "genre": "tower-defense",
+   "tags": [
+    "strategy",
+    "economy",
+    "combat"
+   ],
+   "title": [
+    "Hold",
+    "Bastion",
+    "Guard"
+   ],
+   "m1": "Foes follow a fixed path of waypoints. Clicking a grid cell places a turret that shoots the nearest foe in range.",
+   "juice": [
+    "turrets recoil and turn smoothly",
+    "coins fly up to the counter"
+   ],
+   "niches": [
+    "tower_defense"
+   ]
+  },
+  {
+   "id": "steer",
+   "code": "SE",
+   "emoji": "🏎️",
+   "name": "Steer",
+   "phrase": "steer a vehicle that never stops moving",
+   "forms": [
+    "steer",
+    "steers",
+    "turn",
+    "turns",
+    "steering"
+   ],
+   "aff": [
+    "avatar",
+    "moves",
+    "realtime",
+    "always_on",
+    "topdown",
+    "dirs"
+   ],
+   "inputs": [
+    "keys",
+    "onebutton",
+    "touch",
+    "mouse"
+   ],
+   "controls": "Your vehicle always moves forward. Hold left or right to steer (one-button: hold to turn).",
+   "loop": "read the road, steer, cut corners, recover",
+   "greed": "take corners as tight as possible",
+   "score": "Distance or laps.",
+   "cost": 1,
+   "genre": "racer",
+   "tags": [
+    "driving",
+    "momentum",
+    "lines"
+   ],
+   "title": [
+    "Drift",
+    "Steer",
+    "Rally"
+   ],
+   "m1": "A triangle moves forward at a constant speed. Left and right rotate it; touching a wall ends the run.",
+   "juice": [
+    "skid marks that stay on the ground",
+    "engine pitch that rises with speed"
+   ],
+   "niches": [
+    "racing"
+   ]
+  },
+  {
+   "id": "orbit",
+   "code": "OR",
+   "emoji": "🪐",
+   "name": "Orbit",
+   "phrase": "hop between orbits around spinning planets",
+   "forms": [
+    "hop",
+    "hops",
+    "hop",
+    "hops",
+    "hopping"
+   ],
+   "aff": [
+    "avatar",
+    "moves",
+    "discrete",
+    "timing",
+    "realtime",
+    "travel"
+   ],
+   "inputs": [
+    "onebutton",
+    "touch",
+    "keys",
+    "mouse"
+   ],
+   "controls": "You circle a planet automatically. Tap to fly off at a tangent; the next planet's ring catches you.",
+   "loop": "circle, wait for the angle, launch, get caught, repeat",
+   "greed": "jump for the far orbits worth more",
+   "score": "Planets reached.",
+   "cost": 1,
+   "genre": "orbiter",
+   "tags": [
+    "timing",
+    "space"
+   ],
+   "title": [
+    "Orbit",
+    "Loop",
+    "Halo"
+   ],
+   "m1": "A dot circles a planet. Tapping releases it along the tangent; entering another planet's ring captures it into orbit.",
+   "juice": [
+    "glowing orbit trails",
+    "a wobble when you're captured"
+   ],
+   "niches": []
+  },
+  {
+   "id": "swap",
+   "code": "SW",
+   "emoji": "🔀",
+   "name": "Swap",
+   "phrase": "swap places with anything you hit",
+   "forms": [
+    "swap",
+    "swaps",
+    "swap orb",
+    "swap orbs",
+    "swapping"
+   ],
+   "aff": [
+    "avatar",
+    "moves",
+    "aim",
+    "projectile",
+    "discrete",
+    "realtime",
+    "foes",
+    "topdown",
+    "dirs"
+   ],
+   "inputs": [
+    "mouse",
+    "touch"
+   ],
+   "controls": "Move with WASD and click to throw a swap orb. Whatever it hits trades places with you, instantly.",
+   "loop": "throw, swap, land somewhere new, think again",
+   "greed": "swap into the middle of danger for big plays",
+   "score": "Foes tricked into hazards.",
+   "cost": 2,
+   "genre": "teleport",
+   "tags": [
+    "position",
+    "trick",
+    "aim"
+   ],
+   "title": [
+    "Swap",
+    "Switch",
+    "Trade Places"
+   ],
+   "m1": "Clicking throws a projectile. When it hits an object, the player and that object swap positions.",
+   "juice": [
+    "both swap spots flash with a ring",
+    "a brief time slow after each swap"
+   ],
+   "niches": [
+    "action_roguelike"
+   ]
+  },
+  {
+   "id": "push",
+   "code": "PU",
+   "emoji": "📦",
+   "name": "Push",
+   "phrase": "push heavy {objects} onto their marks",
+   "forms": [
+    "push",
+    "pushes",
+    "move",
+    "moves",
+    "pushing"
+   ],
+   "aff": [
+    "avatar",
+    "moves",
+    "grid",
+    "turns",
+    "discrete",
+    "topdown",
+    "dirs"
+   ],
+   "inputs": [
+    "keys",
+    "touch"
+   ],
+   "controls": "Arrow keys move one tile. Walk into an object to push it; you can't pull. Z undoes.",
+   "loop": "look, plan, push, undo, solve",
+   "greed": "solve it in the fewest moves",
+   "score": "Moves used against par.",
+   "cost": 2,
+   "genre": "puzzle",
+   "tags": [
+    "puzzle",
+    "grid",
+    "plan"
+   ],
+   "title": [
+    "Shove",
+    "Push",
+    "Nudge"
+   ],
+   "m1": "A tile grid with walls, boxes and targets. Arrow keys move and push; Z undoes; covering every target clears the level.",
+   "juice": [
+    "boxes slide with an ease-out",
+    "targets light up when covered"
+   ],
+   "niches": [
+    "puzzle"
+   ]
+  },
+  {
+   "id": "enclose",
+   "code": "EN",
+   "emoji": "🔲",
+   "name": "Enclose",
+   "phrase": "claim ground by running loops out of your territory and getting home safe",
+   "forms": [
+    "loop",
+    "loops",
+    "loop",
+    "loops",
+    "looping"
+   ],
+   "aff": [
+    "avatar",
+    "moves",
+    "realtime",
+    "build",
+    "grid",
+    "topdown",
+    "dirs"
+   ],
+   "inputs": [
+    "keys",
+    "mouse",
+    "touch"
+   ],
+   "controls": "Move with the arrow keys. Outside your territory you leave a trail; get back home to claim everything inside it.",
+   "loop": "venture out, draw, race home, claim",
+   "greed": "run bigger loops for more land",
+   "score": "Percent of the map you own.",
+   "cost": 2,
+   "genre": "territory",
+   "tags": [
+    "territory",
+    "risk",
+    "trail"
+   ],
+   "title": [
+    "Claim",
+    "Turf",
+    "Fence"
+   ],
+   "m1": "On a grid, the player leaves a trail outside its territory. Reaching home again flood-fills the enclosed cells as owned.",
+   "juice": [
+    "claimed land fills with a ripple",
+    "a percent counter that rolls up"
+   ],
+   "niches": []
+  },
+  {
+   "id": "trade",
+   "code": "TR",
+   "emoji": "⚖️",
+   "name": "Trade",
+   "phrase": "buy low and sell high, hauling {objects} between markets",
+   "forms": [
+    "trade",
+    "trades",
+    "trade",
+    "trades",
+    "trading"
+   ],
+   "aff": [
+    "discrete",
+    "turns",
+    "economy"
+   ],
+   "inputs": [
+    "mouse",
+    "touch"
+   ],
+   "controls": "Click a market to travel there (one day). Buy and sell with one click per unit.",
+   "loop": "check prices, travel, sell, buy, travel again",
+   "greed": "hold out for a better price",
+   "score": "Money after 30 days.",
+   "cost": 2,
+   "genre": "trading",
+   "tags": [
+    "economy",
+    "risk",
+    "numbers"
+   ],
+   "title": [
+    "Haggle",
+    "Market",
+    "Barter"
+   ],
+   "m1": "Three markets with randomly drifting prices for three goods. Travel takes a day; buy and sell buttons; a day counter runs to 30.",
+   "juice": [
+    "prices tick like a departures board",
+    "coins burst on a profit"
+   ],
+   "niches": [
+    "shop_keeper"
+   ]
+  },
+  {
+   "id": "cook",
+   "code": "CO",
+   "emoji": "🍳",
+   "name": "Serve",
+   "phrase": "grab, combine and serve {objects} before the orders go cold",
+   "forms": [
+    "serve",
+    "serves",
+    "order",
+    "orders",
+    "serving"
+   ],
+   "aff": [
+    "avatar",
+    "moves",
+    "discrete",
+    "realtime",
+    "targets",
+    "economy",
+    "topdown",
+    "dirs",
+    "orders"
+   ],
+   "inputs": [
+    "mouse",
+    "keys",
+    "touch"
+   ],
+   "controls": "Click a station to grab its item, click another to combine, click a customer to serve.",
+   "loop": "read the order, grab, combine, serve, next",
+   "greed": "juggle several orders at once for bigger tips",
+   "score": "Tips earned.",
+   "cost": 2,
+   "genre": "kitchen",
+   "tags": [
+    "orders",
+    "multitask",
+    "rush"
+   ],
+   "title": [
+    "Rush",
+    "Order Up",
+    "Shift"
+   ],
+   "m1": "Three ingredient stations and a counter. Orders appear as icon pairs; clicking the right ingredients in order fills them.",
+   "juice": [
+    "a bounce on every serve",
+    "order tickets shake when running late"
+   ],
+   "niches": [
+    "cooking"
+   ]
+  },
+  {
+   "id": "sort",
+   "code": "SO",
+   "emoji": "🗂️",
+   "name": "Sort",
+   "phrase": "sort incoming {objects} into the right bins",
+   "forms": [
+    "sort",
+    "sorts",
+    "flick",
+    "flicks",
+    "sorting"
+   ],
+   "aff": [
+    "discrete",
+    "realtime",
+    "targets",
+    "timing"
+   ],
+   "inputs": [
+    "keys",
+    "mouse",
+    "touch"
+   ],
+   "controls": "Items arrive on a belt. Press left or right (or swipe) to send each one to a bin.",
+   "loop": "read the item, flick it, read the next",
+   "greed": "sort faster for combo multipliers",
+   "score": "Correct sorts in a row.",
+   "cost": 1,
+   "genre": "sorting",
+   "tags": [
+    "rules",
+    "speed",
+    "reading"
+   ],
+   "title": [
+    "Sort",
+    "Bin",
+    "File"
+   ],
+   "m1": "Shapes in two colors slide down a conveyor. Left or right sends the front one to that bin; the wrong bin costs a life.",
+   "juice": [
+    "items arc into their bins",
+    "the belt visibly speeds up"
+   ],
+   "niches": [
+    "simulation"
+   ]
+  },
+  {
+   "id": "grow",
+   "code": "GO",
+   "emoji": "🫠",
+   "name": "Grow",
+   "phrase": "eat anything smaller than you to grow, and flee anything bigger",
+   "forms": [
+    "eat",
+    "eats",
+    "bite",
+    "bites",
+    "eating"
+   ],
+   "aff": [
+    "avatar",
+    "moves",
+    "realtime",
+    "targets",
+    "topdown",
+    "dirs"
+   ],
+   "inputs": [
+    "mouse",
+    "keys",
+    "touch"
+   ],
+   "controls": "Your blob follows the mouse (or the arrow keys). Touch something smaller to eat it.",
+   "loop": "hunt, eat, grow, flee bigger things, hunt bigger prey",
+   "greed": "get as big as possible, as fast as possible",
+   "score": "Peak size.",
+   "cost": 1,
+   "genre": "eat-grow",
+   "tags": [
+    "growth",
+    "chase",
+    "size"
+   ],
+   "title": [
+    "Gulp",
+    "Blob",
+    "Grow"
+   ],
+   "m1": "A circle follows the mouse. Smaller circles wander; touching one absorbs it and grows you. Touching a bigger one kills you.",
+   "juice": [
+    "a wobbly blob outline",
+    "the camera zooms out as you grow"
+   ],
+   "niches": []
+  },
+  {
+   "id": "sneak",
+   "code": "SN",
+   "emoji": "🥷",
+   "name": "Sneak",
+   "phrase": "sneak past patrolling {foes} without being seen",
+   "forms": [
+    "sneak",
+    "sneaks",
+    "step",
+    "steps",
+    "sneaking"
+   ],
+   "aff": [
+    "avatar",
+    "moves",
+    "realtime",
+    "foes",
+    "topdown",
+    "dirs"
+   ],
+   "inputs": [
+    "keys",
+    "mouse",
+    "touch"
+   ],
+   "controls": "Move with WASD. Stay out of vision cones. Hold Shift to move slowly and silently.",
+   "loop": "watch the patrols, wait, move, hide, grab the goal",
+   "greed": "grab loot right under their noses",
+   "score": "Loot stolen without being spotted.",
+   "cost": 2,
+   "genre": "stealth",
+   "tags": [
+    "stealth",
+    "patience"
+   ],
+   "title": [
+    "Sneak",
+    "Shadow",
+    "Heist"
+   ],
+   "m1": "Guards walk between waypoints with a triangle vision cone. Entering a cone (with a line-of-sight check against walls) is a fail.",
+   "juice": [
+    "cones flicker yellow when you're nearly seen",
+    "a heartbeat that speeds up near a cone"
+   ],
+   "niches": [
+    "psychological_horror"
+   ]
+  },
+  {
+   "id": "lob",
+   "code": "LO",
+   "emoji": "⛳",
+   "name": "Lob",
+   "phrase": "lob a ball into the hole in as few shots as possible",
+   "forms": [
+    "lob",
+    "lobs",
+    "shot",
+    "shots",
+    "lobbing"
+   ],
+   "aff": [
+    "aim",
+    "physics",
+    "gravity",
+    "discrete",
+    "turns",
+    "projectile"
+   ],
+   "inputs": [
+    "mouse",
+    "touch"
+   ],
+   "controls": "Drag back from the ball to aim and set power; release to shoot.",
+   "loop": "read the course, aim, shoot, watch it roll, adjust",
+   "greed": "go for the impossible trick shot",
+   "score": "Shots used against par.",
+   "cost": 1,
+   "genre": "golf",
+   "tags": [
+    "aim",
+    "trickshot"
+   ],
+   "title": [
+    "Putt",
+    "Lob",
+    "Tee"
+   ],
+   "m1": "A ball you drag to shoot, with physics, bouncy walls, and a hole that ends the level.",
+   "juice": [
+    "a dotted aim line",
+    "a crowd 'ooh' on near misses"
+   ],
+   "niches": []
+  },
+  {
+   "id": "balance",
+   "code": "BA",
+   "emoji": "🤹",
+   "name": "Balance",
+   "phrase": "carry a wobbling pile of {objects} without dropping any",
+   "forms": [
+    "step",
+    "steps",
+    "step",
+    "steps",
+    "balancing"
+   ],
+   "aff": [
+    "avatar",
+    "moves",
+    "physics",
+    "gravity",
+    "realtime",
+    "dirs"
+   ],
+   "inputs": [
+    "keys",
+    "mouse",
+    "touch"
+   ],
+   "controls": "Walk with A/D. The pile leans when you speed up or stop; lean with the mouse to correct.",
+   "loop": "walk, feel the lean, correct, keep going",
+   "greed": "carry more than you should",
+   "score": "Distance with the pile intact.",
+   "cost": 2,
+   "genre": "balance",
+   "tags": [
+    "carry",
+    "wobble"
+   ],
+   "title": [
+    "Wobble",
+    "Tilt",
+    "Teeter"
+   ],
+   "m1": "A player box with five physics boxes stacked on top. Walking accelerates the base; any box touching the ground ends the run.",
+   "juice": [
+    "creaks as the pile leans",
+    "slow motion when something is about to fall"
+   ],
+   "niches": []
+  },
+  {
+   "id": "connect",
+   "code": "CN",
+   "emoji": "🚇",
+   "name": "Route",
+   "phrase": "connect stops with routes that can't cross, so {critters} get where they're going",
+   "forms": [
+    "connect",
+    "connects",
+    "route",
+    "routes",
+    "routing"
+   ],
+   "aff": [
+    "place",
+    "discrete",
+    "realtime",
+    "crowd",
+    "build",
+    "orders"
+   ],
+   "inputs": [
+    "mouse",
+    "touch"
+   ],
+   "controls": "Drag from one stop to another to draw a route. Riders travel along routes on their own.",
+   "loop": "spot the crowded stop, draw or redraw a route, watch the flow",
+   "greed": "build long, efficient routes",
+   "score": "Riders delivered.",
+   "cost": 3,
+   "genre": "network",
+   "tags": [
+    "network",
+    "flow",
+    "planning"
+   ],
+   "title": [
+    "Line",
+    "Route",
+    "Transit"
+   ],
+   "m1": "Stops appear over time with shapes. Riders spawn at stops; dragging between stops creates a line with a shuttle that carries riders.",
+   "juice": [
+    "lines draw with an eased stroke",
+    "stops pulse when overcrowded"
+   ],
+   "niches": [
+    "automation"
+   ]
+  },
+  {
+   "id": "juggle",
+   "code": "JG",
+   "emoji": "🎪",
+   "name": "Juggle",
+   "phrase": "keep several {objects} in the air at once",
+   "forms": [
+    "juggle",
+    "juggles",
+    "tap",
+    "taps",
+    "juggling"
+   ],
+   "aff": [
+    "discrete",
+    "timing",
+    "realtime",
+    "targets",
+    "physics",
+    "gravity"
+   ],
+   "inputs": [
+    "mouse",
+    "touch"
+   ],
+   "controls": "Click or tap a falling object to bounce it back up.",
+   "loop": "track them all, tap the lowest, add one more",
+   "greed": "add one more object",
+   "score": "Seconds without a drop, times objects in the air.",
+   "cost": 1,
+   "genre": "juggler",
+   "tags": [
+    "multitask",
+    "reflex"
+   ],
+   "title": [
+    "Juggle",
+    "Keepy-Up",
+    "Toss"
+   ],
+   "m1": "Balls fall with gravity. Clicking a ball gives it an upward kick; a ball touching the floor ends the run.",
+   "juice": [
+    "each tap boings a little higher in pitch",
+    "a shadow under each object that grows as it falls"
+   ],
+   "niches": []
+  },
+  {
+   "id": "slice",
+   "code": "SI",
+   "emoji": "🔪",
+   "name": "Slice",
+   "phrase": "slice flying {objects} out of the air",
+   "forms": [
+    "slice",
+    "slices",
+    "swipe",
+    "swipes",
+    "slicing"
+   ],
+   "aff": [
+    "aim",
+    "discrete",
+    "realtime",
+    "targets",
+    "timing"
+   ],
+   "inputs": [
+    "mouse",
+    "touch"
+   ],
+   "controls": "Click and drag (or swipe) across objects to slice them.",
+   "loop": "wait for the toss, swipe through as many as you can, avoid the bad ones",
+   "greed": "slice as many as possible in one swipe",
+   "score": "Objects sliced, with a bonus for multi-slices.",
+   "cost": 1,
+   "genre": "slicer",
+   "tags": [
+    "swipe",
+    "reflex",
+    "spam"
+   ],
+   "title": [
+    "Slice",
+    "Swipe",
+    "Cut"
+   ],
+   "m1": "Objects are tossed up in arcs. Dragging fast draws a blade trail; any trail segment crossing an object splits it in two.",
+   "juice": [
+    "halves fly apart spinning",
+    "combo text pops on multi-slices"
+   ],
+   "niches": []
+  },
+  {
+   "id": "reel",
+   "code": "RE",
+   "emoji": "🎣",
+   "name": "Reel",
+   "phrase": "hook and reel in {critters} without snapping the line",
+   "forms": [
+    "reel",
+    "reels",
+    "cast",
+    "casts",
+    "reeling"
+   ],
+   "aff": [
+    "timing",
+    "realtime",
+    "discrete"
+   ],
+   "inputs": [
+    "onebutton",
+    "mouse",
+    "touch",
+    "keys"
+   ],
+   "controls": "Hold to reel in, release to give slack. If the tension maxes out, the line snaps.",
+   "loop": "cast, wait for the bite, reel against the pull, land it",
+   "greed": "go for the big one",
+   "score": "Total weight landed.",
+   "cost": 1,
+   "genre": "fishing",
+   "tags": [
+    "tension",
+    "hold",
+    "patience"
+   ],
+   "title": [
+    "Reel",
+    "Hook",
+    "Catch"
+   ],
+   "m1": "A tension bar. The catch pulls at random; holding reels in and raises tension, releasing lowers it. Distance 0 means landed.",
+   "juice": [
+    "the rod bends with tension",
+    "the line vibrates near breaking"
+   ],
+   "niches": [
+    "cozy"
+   ]
+  },
+  {
+   "id": "deliver",
+   "code": "DL",
+   "emoji": "📮",
+   "name": "Deliver",
+   "phrase": "carry {objects} from where they are to where they're needed",
+   "forms": [
+    "deliver",
+    "delivers",
+    "drop-off",
+    "drop-offs",
+    "delivering"
+   ],
+   "aff": [
+    "avatar",
+    "moves",
+    "realtime",
+    "targets",
+    "economy",
+    "topdown",
+    "dirs",
+    "orders"
+   ],
+   "inputs": [
+    "keys",
+    "mouse",
+    "touch"
+   ],
+   "controls": "Move with WASD. Walk over an item to pick it up; walk into the glowing spot to deliver it.",
+   "loop": "pick up, plan a route, run, deliver, pick up the next",
+   "greed": "carry more at once for a bigger payout",
+   "score": "Deliveries before time runs out.",
+   "cost": 1,
+   "genre": "delivery",
+   "tags": [
+    "route",
+    "carry",
+    "rush"
+   ],
+   "title": [
+    "Courier",
+    "Express",
+    "Drop"
+   ],
+   "m1": "Items spawn at random spots. The player picks them up (they stack on their back) and drops them at a highlighted target for points.",
+   "juice": [
+    "items bob on your back",
+    "a cha-ching and a confetti pop on each delivery"
+   ],
+   "niches": [
+    "simulation"
+   ]
+  },
+  {
+   "id": "glide",
+   "code": "GL",
+   "emoji": "🪽",
+   "name": "Glide",
+   "phrase": "glide on the air, flapping as little as you can",
+   "forms": [
+    "flap",
+    "flaps",
+    "flap",
+    "flaps",
+    "flapping"
+   ],
+   "aff": [
+    "avatar",
+    "moves",
+    "physics",
+    "gravity",
+    "discrete",
+    "realtime",
+    "timing",
+    "travel"
+   ],
+   "inputs": [
+    "onebutton",
+    "touch",
+    "keys"
+   ],
+   "controls": "Tap to flap. Gliding keeps your speed; flapping costs some. Updrafts lift you for free.",
+   "loop": "glide, read the next updraft, flap only when you must",
+   "greed": "fly low and fast for bonus points",
+   "score": "Distance flown.",
+   "cost": 1,
+   "genre": "flyer",
+   "tags": [
+    "airborne",
+    "momentum"
+   ],
+   "title": [
+    "Glide",
+    "Soar",
+    "Drift"
+   ],
+   "m1": "A triangle drifts forward under gravity. Tapping gives an upward kick; tall blue zones push it up.",
+   "juice": [
+    "feathers on every flap",
+    "wind lines inside updrafts"
+   ],
+   "niches": []
+  },
+  {
+   "id": "possess",
+   "code": "PO",
+   "emoji": "👻",
+   "name": "Possess",
+   "phrase": "leap into the bodies of {foes} and use whatever they can do",
+   "forms": [
+    "possess",
+    "possesses",
+    "possession",
+    "possessions",
+    "possessing"
+   ],
+   "aff": [
+    "avatar",
+    "moves",
+    "aim",
+    "discrete",
+    "realtime",
+    "foes",
+    "topdown",
+    "dirs"
+   ],
+   "inputs": [
+    "mouse",
+    "keys",
+    "touch"
+   ],
+   "controls": "Move with WASD. Click a nearby creature to leap into it; you get its body and its one ability.",
+   "loop": "scout, possess, use the ability, abandon it, possess the next",
+   "greed": "grab the strongest body and keep it",
+   "score": "Exits reached, fewer bodies used is better.",
+   "cost": 2,
+   "genre": "possession",
+   "tags": [
+    "identity",
+    "ability"
+   ],
+   "title": [
+    "Haunt",
+    "Possess",
+    "Body"
+   ],
+   "m1": "Three creature types with one ability each (fast, high jump, breaks walls). Clicking one in range moves control into it.",
+   "juice": [
+    "a ghost streak when you change bodies",
+    "a glowing outline on the body you're in"
+   ],
+   "niches": []
+  }
+ ],
+ "twists": [
+  {
+   "id": "health_ammo",
+   "code": "HE",
+   "emoji": "🩸",
+   "name": "Health is ammo",
+   "clause": "every {noun} costs you health",
+   "rule": "Each {noun} spends 1 HP from a pool of 10. A {noun} that scores refunds 2 HP. At 0 HP the run ends.",
+   "why": "You'll want to {greed}, but every {noun} is paid for in health, so only the good ones are worth it.",
+   "needs": [
+    "discrete"
+   ],
+   "tension": "cost",
+   "weird": 1,
+   "cost": 1,
+   "tags": [
+    "cost",
+    "hp"
+   ],
+   "title": [
+    "Lifeblood",
+    "Bloodline"
+   ],
+   "m": "Add an HP pool of 10. Each {noun} costs 1 HP; a {noun} that scores refunds 2. Show HP big. 0 HP ends the run."
+  },
+  {
+   "id": "time_moves",
+   "code": "TI",
+   "emoji": "⏸️",
+   "name": "Time moves when you do",
+   "clause": "time only moves while you're {ing}",
+   "rule": "The world runs at full speed while the player is {ing} and crawls at 5% speed otherwise. For a press-based action, 'while {ing}' means the 0.75 s after each {noun}. Every timer, foe and physics step uses this time scale.",
+   "why": "You get all the time you want to plan, but every {noun} lets the danger move too.",
+   "needs": [
+    "realtime"
+   ],
+   "avoid": [
+    "always_on",
+    "turns"
+   ],
+   "tension": "time",
+   "weird": 2,
+   "cost": 1,
+   "tags": [
+    "time",
+    "slowmo",
+    "plan"
+   ],
+   "title": [
+    "Still",
+    "Freeze"
+   ],
+   "m": "Add a global timeScale: 1 while the player is {ing} (or for 0.75 s after each {noun}), 0.05 otherwise. Multiply every dt in the game by it."
+  },
+  {
+   "id": "echo",
+   "code": "EC",
+   "emoji": "👥",
+   "name": "Echo",
+   "clause": "a ghost of you repeats every {noun} you make, five seconds later",
+   "rule": "Record the player's inputs. A ghost copy replays them exactly 5 seconds later from where the player was. The ghost's actions affect the world too, for better or worse.",
+   "why": "Every {noun} counts twice: once now, and once in five seconds when you might be standing somewhere else.",
+   "needs": [
+    "avatar",
+    "realtime"
+   ],
+   "tension": "coupling",
+   "weird": 2,
+   "cost": 2,
+   "tags": [
+    "ghost",
+    "replay",
+    "time"
+   ],
+   "title": [
+    "Echo",
+    "Ghost"
+   ],
+   "m": "Log the player's inputs with timestamps. Spawn a ghost that replays the log 5 s behind and runs the same actions."
+  },
+  {
+   "id": "trail_wall",
+   "code": "TR",
+   "emoji": "🧵",
+   "name": "Your trail is a wall",
+   "clause": "everywhere you've been turns into a wall for 20 seconds",
+   "rule": "The player leaves a solid trail that lasts 20 seconds. Everything collides with it, including the player.",
+   "why": "You'll want to {greed}, but every path you take shrinks the space you have left.",
+   "needs": [
+    "avatar",
+    "topdown"
+   ],
+   "avoidIds": [
+    "enclose"
+   ],
+   "tension": "accumulation",
+   "weird": 1,
+   "cost": 1,
+   "tags": [
+    "trail",
+    "space"
+   ],
+   "title": [
+    "Trail",
+    "Wake"
+   ],
+   "m": "Every 0.1 s, store the player's position as a solid segment that expires after 20 s. Collide with it."
+  },
+  {
+   "id": "exactly_one",
+   "code": "EX",
+   "emoji": "☝️",
+   "name": "Exactly one",
+   "clause": "you get exactly one {noun} per level, so it has to count",
+   "rule": "The player can {act} only once per level. Each level is a small puzzle built around getting that single {noun} exactly right, often by setting off physics or a chain reaction. Restart is instant.",
+   "why": "All the fun moves into the planning: one {noun}, perfectly judged, has to carry the whole level.",
+   "needs": [
+    "discrete"
+   ],
+   "avoid": [
+    "crowd",
+    "always_on"
+   ],
+   "avoidIds": [
+    "stack",
+    "merge",
+    "juggle",
+    "sort",
+    "slice",
+    "dig",
+    "trade",
+    "push",
+    "orbit",
+    "reel",
+    "cook",
+    "parry"
+   ],
+   "tension": "greed",
+   "weird": 2,
+   "cost": 2,
+   "tags": [
+    "puzzle",
+    "chain",
+    "oneshot"
+   ],
+   "title": [
+    "One Shot",
+    "Solo"
+   ],
+   "m": "Limit the player to one {noun} per level. Build 5 tiny levels where that single {noun} decides everything. R restarts instantly."
+  },
+  {
+   "id": "gravity_flip",
+   "code": "GR",
+   "emoji": "🙃",
+   "name": "Gravity flips",
+   "clause": "gravity flips every time you {act}",
+   "rule": "Each {noun} inverts gravity for everything in the world, the player included.",
+   "why": "Every {noun} helps you now and turns the whole world upside down a second later.",
+   "needs": [
+    "gravity",
+    "discrete"
+   ],
+   "tension": "coupling",
+   "weird": 2,
+   "cost": 1,
+   "tags": [
+    "gravity",
+    "chaos"
+   ],
+   "title": [
+    "Flip",
+    "Topsy"
+   ],
+   "m": "On each {noun}, set gravity.y = -gravity.y and flip the sprites. Make the flip readable with a quick screen rotation shake."
+  },
+  {
+   "id": "mirror_twin",
+   "code": "MI",
+   "emoji": "🪞",
+   "name": "Mirrored twin",
+   "clause": "your controls also move a mirrored twin on the other side of the screen",
+   "rule": "A second character mirrors the player's movement horizontally. Both must survive, and both can score.",
+   "why": "Every {noun} has to work in two places at once, and the two sides are never quite the same.",
+   "needs": [
+    "avatar",
+    "dirs"
+   ],
+   "avoid": [
+    "crowd"
+   ],
+   "tension": "coupling",
+   "weird": 2,
+   "cost": 1,
+   "tags": [
+    "twin",
+    "split",
+    "attention"
+   ],
+   "title": [
+    "Twin",
+    "Mirror"
+   ],
+   "m": "Spawn a twin at the mirrored x position. Apply the same input with horizontal direction flipped. If either dies, the run ends."
+  },
+  {
+   "id": "bank_it",
+   "code": "BA",
+   "emoji": "🏦",
+   "name": "Bank it or lose it",
+   "clause": "points only count once you bank them, and failing wipes everything unbanked",
+   "rule": "Score goes into an at-risk pot with a multiplier that grows the longer you go without banking. Reaching a bank spot (or holding B for 1 s) locks the pot into your safe score. Failing empties the pot.",
+   "why": "You'll want to {greed}, and the multiplier begs you to keep going, but one mistake wipes the pot.",
+   "tension": "greed",
+   "weird": 1,
+   "cost": 1,
+   "tags": [
+    "greed",
+    "risk",
+    "score"
+   ],
+   "title": [
+    "Jackpot",
+    "Bank"
+   ],
+   "m": "Split the score into pot and banked. The pot multiplier rises 0.1 every 5 s without banking. Bank on a bank spot or by holding B; failing clears the pot."
+  },
+  {
+   "id": "score_weight",
+   "code": "SC",
+   "emoji": "🏋️",
+   "name": "Score is weight",
+   "clause": "every point you score makes you heavier and slower",
+   "rule": "Each point adds 3% to the player's mass: slower acceleration, lower jumps, heavier landings. Dropping points at a drop-off spot makes you light again (and banks them).",
+   "why": "Getting rich is how you die: every point makes you a little slower.",
+   "needs": [
+    "avatar",
+    "moves",
+    "targets"
+   ],
+   "tension": "cost",
+   "weird": 1,
+   "cost": 1,
+   "tags": [
+    "weight",
+    "cost"
+   ],
+   "title": [
+    "Weight",
+    "Ballast"
+   ],
+   "m": "Scale player speed and jump by 1 / (1 + 0.03 x carried points). Add a drop-off spot that banks points and resets the weight."
+  },
+  {
+   "id": "echolocation",
+   "code": "EH",
+   "emoji": "🦇",
+   "name": "Echolocation",
+   "clause": "the world is pitch black, and every {noun} sends out a pulse that lights it up",
+   "rule": "Render the scene in darkness. Each {noun} emits an expanding ring that briefly reveals whatever it touches, fading over 1.5 s. Dangers are invisible until pulsed.",
+   "why": "Every {noun} is also your only light, and the dark is where the danger lives.",
+   "needs": [
+    "discrete",
+    "realtime"
+   ],
+   "tension": "perception",
+   "weird": 2,
+   "cost": 2,
+   "tags": [
+    "dark",
+    "reveal"
+   ],
+   "title": [
+    "Pulse",
+    "Sonar"
+   ],
+   "m": "Draw the scene, then a black overlay. On each {noun}, cut out an expanding circle (destination-out) that fades over 1.5 s."
+  },
+  {
+   "id": "see_once",
+   "code": "SE",
+   "emoji": "👁️",
+   "name": "See it once",
+   "clause": "you see the level for three seconds, then play it from memory",
+   "rule": "Each level is fully visible for 3 seconds, then hazards and goals turn invisible. Only the player and the outer walls stay visible. Touching a hazard reveals it for good.",
+   "why": "The plan you make in those three seconds is the one you'll trust in the dark.",
+   "needs": [
+    "avatar",
+    "moves"
+   ],
+   "avoid": [
+    "crowd",
+    "travel"
+   ],
+   "tension": "perception",
+   "weird": 2,
+   "cost": 2,
+   "tags": [
+    "memory",
+    "puzzle",
+    "dark"
+   ],
+   "title": [
+    "Memory",
+    "Glimpse"
+   ],
+   "m": "Show everything for 3 s, then set hazard alpha to 0. Reveal each hazard permanently when touched."
+  },
+  {
+   "id": "hunter_hunted",
+   "code": "HU",
+   "emoji": "🔄",
+   "name": "Hunter becomes hunted",
+   "clause": "every 10 seconds, you and the {foes} swap roles",
+   "rule": "A 10-second cycle alternates between 'you hunt' (foes flee, touching them scores) and 'you're hunted' (they chase, touching them hurts). A ring timer shows the phase.",
+   "why": "You'll want to {greed} while you're the hunter, and still be close to safety when the clock flips.",
+   "needs": [
+    "avatar",
+    "moves",
+    "realtime",
+    "foes"
+   ],
+   "tension": "inversion",
+   "weird": 1,
+   "cost": 1,
+   "tags": [
+    "swap",
+    "chase",
+    "rhythm"
+   ],
+   "title": [
+    "Turnabout",
+    "Prey"
+   ],
+   "m": "Add a 10 s phase timer. Flip foe behaviour between chase and flee, and swap who damages whom. Recolor everything on each flip."
+  },
+  {
+   "id": "bullets_bounce",
+   "code": "BU",
+   "emoji": "🎱",
+   "name": "Nothing disappears",
+   "clause": "every {noun} you fire keeps bouncing around forever, and it can hit you too",
+   "rule": "Projectiles never despawn and bounce off walls. They hurt foes and the player alike. A rare pickup clears them all.",
+   "why": "You'll want to {greed}, but every {noun} becomes a permanent hazard you'll have to dodge.",
+   "needs": [
+    "projectile",
+    "realtime"
+   ],
+   "tension": "accumulation",
+   "weird": 1,
+   "cost": 1,
+   "tags": [
+    "bullets",
+    "chaos",
+    "cost"
+   ],
+   "title": [
+    "Ricochet",
+    "Bounce"
+   ],
+   "m": "Remove projectile lifetimes. Make them bounce off walls and collide with the player. Add a rare clear-all pickup."
+  },
+  {
+   "id": "corpse_platform",
+   "code": "CO",
+   "emoji": "🪦",
+   "name": "Your corpses are platforms",
+   "clause": "every time you die, your body stays behind as a platform",
+   "rule": "On death, the player's body stays where it fell as a solid block, and you respawn at the checkpoint. Lives are unlimited, but each level has a par for deaths.",
+   "why": "Dying is a tool: every death builds the path forward, and par says spend them wisely.",
+   "needs": [
+    "avatar",
+    "gravity",
+    "discrete"
+   ],
+   "tension": "accumulation",
+   "weird": 2,
+   "cost": 1,
+   "tags": [
+    "death",
+    "build"
+   ],
+   "title": [
+    "Grave",
+    "Afterlife"
+   ],
+   "m": "On death, leave a static solid block at the player's position and respawn at the checkpoint. Show deaths against par."
+  },
+  {
+   "id": "loop_30",
+   "code": "LO",
+   "emoji": "🔁",
+   "name": "30-second loop",
+   "clause": "the world resets every 30 seconds, and only you remember what happened",
+   "rule": "Every 30 seconds the level resets to its start state. The player keeps their knowledge and one carried item. Some goals need several loops of setup.",
+   "why": "Each loop is a rehearsal: you learn the 30 seconds by heart, then break them open.",
+   "needs": [
+    "avatar",
+    "realtime"
+   ],
+   "avoid": [
+    "travel"
+   ],
+   "tension": "time",
+   "weird": 2,
+   "cost": 3,
+   "tags": [
+    "loop",
+    "memory",
+    "puzzle"
+   ],
+   "title": [
+    "Loop",
+    "Rewind"
+   ],
+   "m": "Snapshot the start state. Every 30 s, restore it except the player's carried item. Show a countdown ring."
+  },
+  {
+   "id": "shrink_cost",
+   "code": "SH",
+   "emoji": "🔻",
+   "name": "Shrink to act",
+   "clause": "every {noun} makes you smaller, and pickups grow you back",
+   "rule": "Each {noun} shrinks the player by 8%. Small means faster and harder to hit but weaker. Pickups grow you by 10%. Below 30% size you vanish.",
+   "why": "You'll want to {greed}, but every {noun} eats away at you.",
+   "needs": [
+    "avatar",
+    "discrete"
+   ],
+   "tension": "cost",
+   "weird": 2,
+   "cost": 1,
+   "tags": [
+    "size",
+    "cost"
+   ],
+   "title": [
+    "Shrink",
+    "Dwindle"
+   ],
+   "m": "Give the player a size value that scales radius, speed and power. Multiply it by 0.92 per {noun} and 1.1 per pickup."
+  },
+  {
+   "id": "on_beat",
+   "code": "ON",
+   "emoji": "🥁",
+   "name": "On the beat",
+   "clause": "you can only {act} on the beat of the music",
+   "rule": "A beat plays at 100 BPM. Inputs within 100 ms of a beat work (within 40 ms is perfect and scores double). Off-beat inputs fizzle and break the combo.",
+   "why": "Every {noun} becomes a note: rush and you fizzle, wait and you might be too late.",
+   "needs": [
+    "discrete",
+    "realtime"
+   ],
+   "tension": "time",
+   "weird": 1,
+   "cost": 2,
+   "tags": [
+    "rhythm",
+    "timing",
+    "music"
+   ],
+   "title": [
+    "Beat",
+    "Tempo"
+   ],
+   "m": "Play a click every 600 ms with Web Audio. Accept the {noun} only within 100 ms of a beat; flash the screen on the beat."
+  },
+  {
+   "id": "shuffle_controls",
+   "code": "SU",
+   "emoji": "🎲",
+   "name": "Shuffled controls",
+   "clause": "every hit you take scrambles your controls",
+   "rule": "Each hit randomly remaps the movement directions (up might become left). The current mapping is shown as an arrow diagram at the bottom of the screen.",
+   "why": "Getting hit doesn't just hurt; it turns the next ten seconds of {ing} into a puzzle.",
+   "needs": [
+    "avatar",
+    "dirs",
+    "realtime"
+   ],
+   "needsInput": [
+    "keys"
+   ],
+   "tension": "mutation",
+   "weird": 2,
+   "cost": 1,
+   "tags": [
+    "chaos",
+    "control"
+   ],
+   "title": [
+    "Scramble",
+    "Muddle"
+   ],
+   "m": "Keep a direction map. On each hit, shuffle it and show it as four arrows in a small panel."
+  },
+  {
+   "id": "rule_shift",
+   "code": "RU",
+   "emoji": "🌀",
+   "name": "New rule every 20 s",
+   "clause": "a new random rule kicks in every 20 seconds",
+   "rule": "Every 20 seconds, draw one modifier from a list of 8 (low gravity, double speed, reversed controls, tiny player, invisible foes, everything bouncy, screen mirrored, giant pieces) and announce it with a big banner.",
+   "why": "Just when you've mastered {ing}, the rules change under your feet.",
+   "needs": [
+    "realtime"
+   ],
+   "tension": "mutation",
+   "weird": 2,
+   "cost": 2,
+   "tags": [
+    "chaos",
+    "variety"
+   ],
+   "title": [
+    "Chaos",
+    "Remix"
+   ],
+   "m": "Write each modifier as a small apply/undo pair. Every 20 s, undo the current one, apply a random new one, show a banner."
+  },
+  {
+   "id": "hud_solid",
+   "code": "HD",
+   "emoji": "🔢",
+   "name": "The HUD is solid",
+   "clause": "the score and health bar are solid objects you can stand on",
+   "rule": "The HUD lives inside the level as physical objects: the score is a row of solid digits (a higher score is a taller platform), and the health bar is a ledge that shrinks as you lose health.",
+   "why": "Doing well literally reshapes the level: a better score is a bigger platform.",
+   "needs": [
+    "avatar",
+    "gravity",
+    "discrete"
+   ],
+   "tension": "meta",
+   "weird": 3,
+   "cost": 2,
+   "tags": [
+    "meta",
+    "ui"
+   ],
+   "title": [
+    "Meta",
+    "Score"
+   ],
+   "m": "Render the score digits as solid blocks with colliders in the level, and rebuild them whenever the value changes."
+  },
+  {
+   "id": "wrecking_ball",
+   "code": "WR",
+   "emoji": "⛓️",
+   "name": "Wrecking ball",
+   "clause": "you drag a heavy wrecking ball on a chain, and it smashes whatever it hits",
+   "rule": "A heavy physics ball is chained to the player. It swings with your motion, knocks foes away and breaks walls, but it also slows you down and can drag you into hazards.",
+   "why": "Every {noun} swings the ball: your best weapon is also the thing pulling you toward danger.",
+   "needs": [
+    "avatar",
+    "moves"
+   ],
+   "avoid": [
+    "grid"
+   ],
+   "tension": "physics",
+   "weird": 1,
+   "cost": 2,
+   "tags": [
+    "rope",
+    "momentum"
+   ],
+   "title": [
+    "Wreck",
+    "Flail"
+   ],
+   "m": "Add a heavy ball attached to the player by a distance constraint. Let it collide with foes and breakable walls."
+  },
+  {
+   "id": "magnetic",
+   "code": "MA",
+   "emoji": "🧲",
+   "name": "Magnetic",
+   "clause": "you pull everything nearby toward you, good and bad",
+   "rule": "Everything within 200 px is pulled toward the player, weaker with distance: pickups, hazards, projectiles and foes. Holding a button repels for 1 s (3 s cooldown).",
+   "why": "You'll want to {greed}, but the same pull that brings rewards in drags danger in too.",
+   "needs": [
+    "avatar",
+    "moves",
+    "realtime"
+   ],
+   "tension": "coupling",
+   "weird": 1,
+   "cost": 1,
+   "tags": [
+    "magnet",
+    "pull"
+   ],
+   "title": [
+    "Magnet",
+    "Pull"
+   ],
+   "m": "Each frame, add a force toward the player to every object within a radius. Add a repel button with a cooldown."
+  },
+  {
+   "id": "copycats",
+   "code": "CP",
+   "emoji": "🐒",
+   "name": "Copycats",
+   "clause": "the {foes} copy every {noun} you make, one second later",
+   "rule": "Every foe performs the player's last action one second later, from its own position and facing.",
+   "why": "Every {noun} is also an order to your enemies, so the best moves are the ones that only work for you.",
+   "needs": [
+    "avatar",
+    "discrete",
+    "realtime",
+    "foes"
+   ],
+   "tension": "coupling",
+   "weird": 2,
+   "cost": 2,
+   "tags": [
+    "mimic",
+    "mirror"
+   ],
+   "title": [
+    "Copycat",
+    "Mimic"
+   ],
+   "m": "Keep a queue of player actions. Each foe replays them from its own position after a 1 s delay."
+  },
+  {
+   "id": "noise",
+   "code": "NO",
+   "emoji": "📣",
+   "name": "Loud is fast",
+   "clause": "every {noun} makes noise that brings the {foes} running",
+   "rule": "Each {noun} emits a noise ring; bigger actions make bigger rings. Foes inside a ring head for its center. Quiet play is slow and safe; loud play is fast and crowded.",
+   "why": "You'll want to {greed}, but every {noun} rings the dinner bell.",
+   "needs": [
+    "realtime",
+    "foes"
+   ],
+   "tension": "cost",
+   "weird": 1,
+   "cost": 1,
+   "tags": [
+    "noise",
+    "stealth",
+    "cost"
+   ],
+   "title": [
+    "Noise",
+    "Hush"
+   ],
+   "m": "On each {noun}, spawn a growing noise circle. Foes inside it set their target to its center."
+  },
+  {
+   "id": "split",
+   "code": "SP",
+   "emoji": "🧬",
+   "name": "Split on hit",
+   "clause": "getting hit splits you into two smaller copies, and you control both",
+   "rule": "When hit, the player splits into two half-size copies that both follow your input. Copies that touch merge back. Losing every copy ends the run.",
+   "why": "A hit is chaos you control: more bodies, more reach, more ways to die.",
+   "needs": [
+    "avatar",
+    "moves",
+    "realtime"
+   ],
+   "tension": "coupling",
+   "weird": 2,
+   "cost": 2,
+   "tags": [
+    "split",
+    "crowd"
+   ],
+   "title": [
+    "Split",
+    "Mitosis"
+   ],
+   "m": "Store the player as a list of bodies. On hit, replace one body with two at half size, pushed apart. One input moves them all."
+  },
+  {
+   "id": "tiny_planet",
+   "code": "TN",
+   "emoji": "🌍",
+   "name": "Tiny planet",
+   "clause": "the whole level wraps around a planet you can circle in eight seconds",
+   "rule": "The world is a small circle with gravity pointing to its center. Everything you leave behind comes back around within seconds.",
+   "why": "There's no escaping forward: everything you skip comes back around to meet you.",
+   "needs": [
+    "avatar",
+    "gravity",
+    "discrete"
+   ],
+   "avoid": [
+    "grid"
+   ],
+   "tension": "space",
+   "weird": 2,
+   "cost": 2,
+   "tags": [
+    "wrap",
+    "planet"
+   ],
+   "title": [
+    "Planet",
+    "Globe"
+   ],
+   "m": "Store positions as angle plus height around a circle. Point gravity at the center and rotate the camera with the player."
+  },
+  {
+   "id": "time_is_money",
+   "code": "TM",
+   "emoji": "⏳",
+   "name": "Time is money",
+   "clause": "your timer is also your wallet, and upgrades cost seconds",
+   "rule": "You start with 60 seconds on the clock. Doing well adds seconds. At any moment, press 1, 2 or 3 to spend 10, 20 or 30 seconds on an upgrade.",
+   "why": "Every upgrade makes you better at {ing}, and brings the end closer.",
+   "needs": [
+    "realtime"
+   ],
+   "tension": "greed",
+   "weird": 1,
+   "cost": 2,
+   "tags": [
+    "economy",
+    "timer"
+   ],
+   "title": [
+    "Clockwork",
+    "Seconds"
+   ],
+   "m": "Use one 'seconds' value that ticks down. Successes add seconds; keys 1 to 3 spend 10, 20 or 30 s on three upgrades."
+  },
+  {
+   "id": "inherit",
+   "code": "IN",
+   "emoji": "🧟",
+   "name": "Become your killer",
+   "clause": "when you die, you come back as whatever killed you",
+   "rule": "On death, the player takes control of the foe that killed them, with its speed, size and attack. The run only ends when you die as the last foe type.",
+   "why": "Dying is just a body swap, so sometimes you'll want to die on purpose.",
+   "needs": [
+    "avatar",
+    "moves",
+    "realtime",
+    "foes"
+   ],
+   "avoidIds": [
+    "possess"
+   ],
+   "tension": "inversion",
+   "weird": 2,
+   "cost": 2,
+   "tags": [
+    "identity",
+    "death"
+   ],
+   "title": [
+    "Rebirth",
+    "Usurper"
+   ],
+   "m": "On death, hand player control to the killing foe: copy its stats into the player and remove it from the foe list."
+  },
+  {
+   "id": "rewind_statue",
+   "code": "RE",
+   "emoji": "⏪",
+   "name": "Rewind leaves a statue",
+   "clause": "you can rewind three seconds, and every rewind leaves a frozen copy of you behind",
+   "rule": "Hold R to rewind the last 3 seconds. The version of you that got rewound stays in the world as a solid statue.",
+   "why": "Mistakes are free to undo, but every undo litters the level with yourself.",
+   "needs": [
+    "avatar",
+    "realtime"
+   ],
+   "tension": "time",
+   "weird": 2,
+   "cost": 2,
+   "tags": [
+    "rewind",
+    "build"
+   ],
+   "title": [
+    "Rewind",
+    "Statue"
+   ],
+   "m": "Store 3 s of player state history. On rewind, restore the old state and drop a solid statue where the player was."
+  },
+  {
+   "id": "pacifist",
+   "code": "PA",
+   "emoji": "🕊️",
+   "name": "No hurting",
+   "clause": "you can't hurt the {foes}, only trick them into hurting each other",
+   "rule": "The player has no attack. Foes damage each other on contact, and hazards hurt everyone. Lure them into each other.",
+   "why": "Every {noun} is bait: the danger is your only weapon.",
+   "needs": [
+    "avatar",
+    "moves",
+    "foes"
+   ],
+   "avoidTags": [
+    "combat"
+   ],
+   "tension": "inversion",
+   "weird": 1,
+   "cost": 2,
+   "tags": [
+    "pacifist",
+    "lure"
+   ],
+   "title": [
+    "Peace",
+    "Lure"
+   ],
+   "m": "Remove the player's attack. Make foes and hazards damage foes. Score points when a foe is defeated by another."
+  },
+  {
+   "id": "crumbling",
+   "code": "CR",
+   "emoji": "🧇",
+   "name": "Crumbling ground",
+   "clause": "every tile you step on crumbles a moment after you leave it",
+   "rule": "Ground tiles crumble 0.5 s after the player leaves them. Crumbled tiles are gone for good (or regrow after 30 s).",
+   "why": "You can never go back, so every {noun} also has to leave you somewhere to go next.",
+   "needs": [
+    "avatar",
+    "moves"
+   ],
+   "avoid": [
+    "travel"
+   ],
+   "tension": "accumulation",
+   "weird": 1,
+   "cost": 1,
+   "tags": [
+    "space",
+    "trail"
+   ],
+   "title": [
+    "Crumble",
+    "Rubble"
+   ],
+   "m": "Make the floor a tile grid. When the player leaves a tile, start a 0.5 s timer, then remove it with a falling animation."
+  },
+  {
+   "id": "loaded_dice",
+   "code": "LA",
+   "emoji": "🎲",
+   "name": "Loaded dice",
+   "clause": "every {noun} rolls a die, and you can always see the next roll coming",
+   "rule": "Each {noun} rolls 1 to 6: a 1 backfires, 2 to 5 is normal, a 6 is triple strength. The next roll is shown above the player before they act.",
+   "why": "You can see the roll coming: {act} now on a 2, or wait for the 6 and risk everything?",
+   "needs": [
+    "discrete"
+   ],
+   "tension": "greed",
+   "weird": 1,
+   "cost": 1,
+   "tags": [
+    "luck",
+    "greed"
+   ],
+   "title": [
+    "Dice",
+    "Gamble"
+   ],
+   "m": "Pre-roll the next die and show it. On each {noun}, apply the effect (1 backfire, 6 triple), then roll the next."
+  },
+  {
+   "id": "hot_potato",
+   "code": "HO",
+   "emoji": "💣",
+   "name": "Hot potato",
+   "clause": "you're holding a bomb with a 10-second fuse, and touching one of the {foes} passes it on",
+   "rule": "A visible fuse counts down from 10. Touching a foe passes the bomb (they then chase you to give it back). If it hits 0 on you, the run ends; if it blows up on a foe, it clears everything nearby.",
+   "why": "You'll want to {greed}, but the fuse is always burning in your hand.",
+   "needs": [
+    "avatar",
+    "topdown",
+    "realtime",
+    "foes"
+   ],
+   "tension": "greed",
+   "weird": 2,
+   "cost": 2,
+   "tags": [
+    "bomb",
+    "timer",
+    "chase"
+   ],
+   "title": [
+    "Fuse",
+    "Boom"
+   ],
+   "m": "Add a bomb holder and a 10 s fuse. Contact passes the bomb; the new holder chases the old one. Explode at 0."
+  },
+  {
+   "id": "camera_foe",
+   "code": "CA",
+   "emoji": "🎥",
+   "name": "The camera hates you",
+   "clause": "the camera follows the {foes}, not you",
+   "rule": "The camera centers on the nearest foe. You're often at the edge of the screen or off it, shown by an arrow.",
+   "why": "You'll want to {greed}, but you only ever see what the enemy sees.",
+   "needs": [
+    "avatar",
+    "moves",
+    "realtime",
+    "foes"
+   ],
+   "avoid": [
+    "travel"
+   ],
+   "tension": "perception",
+   "weird": 2,
+   "cost": 1,
+   "tags": [
+    "camera",
+    "perception"
+   ],
+   "title": [
+    "Lens",
+    "Watcher"
+   ],
+   "m": "Point the camera at the nearest foe instead of the player. Draw an arrow at the screen edge when the player is off screen."
+  },
+  {
+   "id": "lovestruck",
+   "code": "LV",
+   "emoji": "💘",
+   "name": "Lovestruck",
+   "clause": "the {foes} don't attack you; they fall in love and follow you everywhere",
+   "rule": "Foes that touch the player become fans and follow in a growing conga line. Fans block your path and your {nouns}. Passing through a heartbreak zone sheds them.",
+   "why": "Nothing wants to hurt you, and that's the problem: every fan is in the way.",
+   "needs": [
+    "avatar",
+    "topdown",
+    "realtime",
+    "foes"
+   ],
+   "tension": "accumulation",
+   "weird": 3,
+   "cost": 1,
+   "tags": [
+    "crowd",
+    "follow",
+    "comedy"
+   ],
+   "title": [
+    "Crush",
+    "Romance"
+   ],
+   "m": "When a foe touches the player, turn it into a follower that trails the last follower. Followers are solid. Add a zone that clears them."
+  },
+  {
+   "id": "midas",
+   "code": "MD",
+   "emoji": "👑",
+   "name": "Midas touch",
+   "clause": "everything you touch turns to gold: worth points, and solid forever",
+   "rule": "Anything the player touches becomes gold, worth 10 points, and turns into an immovable solid block. Touch too much and you wall yourself in.",
+   "why": "You'll want to {greed}, but every touch builds a wall around you.",
+   "needs": [
+    "avatar",
+    "moves"
+   ],
+   "tension": "greed",
+   "weird": 2,
+   "cost": 1,
+   "tags": [
+    "greed",
+    "build",
+    "trap"
+   ],
+   "title": [
+    "Gold",
+    "Midas"
+   ],
+   "m": "On contact, convert the touched object into a static gold block and add 10 points."
+  },
+  {
+   "id": "turncoats",
+   "code": "TU",
+   "emoji": "🤝",
+   "name": "Turncoats",
+   "clause": "every one of the {foes} you beat switches sides and fights for you",
+   "rule": "Defeated foes become allies with their old behaviour aimed at the remaining foes. Allies are solid and can block you.",
+   "why": "Winning snowballs, but your growing army also clogs the screen.",
+   "needs": [
+    "realtime",
+    "foes"
+   ],
+   "needsAny": [
+    "projectile",
+    "place",
+    "timing"
+   ],
+   "tension": "accumulation",
+   "weird": 1,
+   "cost": 2,
+   "tags": [
+    "allies",
+    "crowd"
+   ],
+   "title": [
+    "Turncoat",
+    "Recruit"
+   ],
+   "m": "When a foe is defeated, flip its team flag instead of removing it. Allies target foes and are solid."
+  },
+  {
+   "id": "two_heroes",
+   "code": "TW",
+   "emoji": "🎭",
+   "name": "Two heroes",
+   "clause": "every 10 seconds, control jumps between two heroes in different places",
+   "rule": "Two characters share the level. Control switches every 10 seconds; the one you're not controlling stands still and is vulnerable.",
+   "why": "While you're {ing} with one, the other is stranded and in danger.",
+   "needs": [
+    "avatar",
+    "dirs",
+    "realtime"
+   ],
+   "tension": "coupling",
+   "weird": 1,
+   "cost": 2,
+   "tags": [
+    "split",
+    "attention"
+   ],
+   "title": [
+    "Duo",
+    "Relay"
+   ],
+   "m": "Spawn two player bodies. Every 10 s, switch which one receives input. The idle one stays where it is and can be hit."
+  },
+  {
+   "id": "speed_power",
+   "code": "SD",
+   "emoji": "⚡",
+   "name": "Speed is power",
+   "clause": "the faster you're going, the stronger every {noun}, and you can't brake",
+   "rule": "Each {noun}'s strength scales with the player's current speed. There is no brake; you only slow down by hitting things or turning hard.",
+   "why": "You'll want to {greed}, and speed makes every {noun} devastating, until you can't stop.",
+   "needs": [
+    "avatar",
+    "moves",
+    "discrete"
+   ],
+   "tension": "greed",
+   "weird": 1,
+   "cost": 1,
+   "tags": [
+    "momentum",
+    "speed"
+   ],
+   "title": [
+    "Velocity",
+    "Rush"
+   ],
+   "m": "Scale the effect of each {noun} by the player's current speed. Remove braking; slow down only on collisions and sharp turns."
+  },
+  {
+   "id": "hidden_rule",
+   "code": "HI",
+   "emoji": "❓",
+   "name": "Secret rule",
+   "clause": "nobody tells you what scores points; you have to work it out",
+   "rule": "Each run picks one hidden scoring rule from 6 (for example: {ing} near the edges, standing still, using certain colors, going fast). A meter glows while you're scoring.",
+   "why": "Every {noun} is an experiment, and figuring out the rule is the real game.",
+   "tension": "meta",
+   "weird": 3,
+   "cost": 2,
+   "tags": [
+    "mystery",
+    "meta"
+   ],
+   "title": [
+    "Riddle",
+    "Secret"
+   ],
+   "m": "Write 6 scoring rules as functions of game state. Pick one at random per run, hide it, and show a meter that glows while it's true."
+  },
+  {
+   "id": "paint_floor",
+   "code": "PI",
+   "emoji": "🎨",
+   "name": "Paint the floor",
+   "clause": "you can only stand on ground you've painted, and the paint runs out",
+   "rule": "Unpainted floor is deadly. Moving onto a tile paints it from a limited tank; standing on paint is safe. Pickups refill the tank.",
+   "why": "Every {noun} spends paint, so the route you paint is the only safe ground you'll have.",
+   "needs": [
+    "avatar",
+    "topdown"
+   ],
+   "tension": "cost",
+   "weird": 2,
+   "cost": 1,
+   "tags": [
+    "paint",
+    "resource",
+    "space"
+   ],
+   "title": [
+    "Paint",
+    "Ink"
+   ],
+   "m": "Make the floor a grid. Moving onto an unpainted tile paints it and costs 1 paint; with no paint left, unpainted tiles kill."
+  },
+  {
+   "id": "restless",
+   "code": "RS",
+   "emoji": "🦵",
+   "name": "Restless pieces",
+   "clause": "everything you place grows legs and wanders off after five seconds",
+   "rule": "Five seconds after landing, placed objects sprout little legs and walk slowly in a random direction until something blocks them.",
+   "why": "You can't just build: the things you place have their own plans.",
+   "needs": [
+    "place"
+   ],
+   "tension": "accumulation",
+   "weird": 3,
+   "cost": 1,
+   "tags": [
+    "chaos",
+    "comedy",
+    "build"
+   ],
+   "title": [
+    "Legs",
+    "Wanderlust"
+   ],
+   "m": "Give each placed object a timer. After 5 s, apply a slow walking velocity in a random direction; reverse when blocked."
+  },
+  {
+   "id": "sticky",
+   "code": "ST",
+   "emoji": "🍯",
+   "name": "Everything is sticky",
+   "clause": "everything is sticky: whatever touches sticks together for good",
+   "rule": "When two physics objects touch, weld them together permanently. Clumps get heavy and awkward.",
+   "why": "A good {noun} glues your plan together, and a bad one glues it together forever.",
+   "needs": [
+    "physics"
+   ],
+   "needsAny": [
+    "place",
+    "targets"
+   ],
+   "tension": "physics",
+   "weird": 2,
+   "cost": 1,
+   "tags": [
+    "physics",
+    "build"
+   ],
+   "title": [
+    "Glue",
+    "Goo"
+   ],
+   "m": "On contact between two physics bodies, create a weld joint between them (or merge them into one compound body)."
+  },
+  {
+   "id": "underwater",
+   "code": "UN",
+   "emoji": "🌊",
+   "name": "Underwater",
+   "clause": "everything happens underwater, so it all drifts, floats and sinks slowly",
+   "rule": "High drag, low gravity and buoyancy: light objects float up, heavy ones sink slowly, everything keeps drifting after it moves.",
+   "why": "Every {noun} keeps drifting long after you've made it, so you plan three moves ahead.",
+   "needs": [
+    "physics"
+   ],
+   "tension": "physics",
+   "weird": 1,
+   "cost": 1,
+   "tags": [
+    "physics",
+    "drift"
+   ],
+   "title": [
+    "Deep",
+    "Drift"
+   ],
+   "m": "Lower gravity to 30%, add strong linear drag and an upward buoyancy force for light objects."
+  },
+  {
+   "id": "wind",
+   "code": "WI",
+   "emoji": "🌬️",
+   "name": "Changing wind",
+   "clause": "a strong wind keeps changing direction, and a weathervane shows where it's blowing next",
+   "rule": "A wind force pushes everything. Every 8 seconds it changes direction and strength; a weathervane shows the next wind 2 seconds early.",
+   "why": "Every {noun} has to account for the wind now and the wind that's coming.",
+   "needs": [
+    "physics"
+   ],
+   "tension": "physics",
+   "weird": 1,
+   "cost": 1,
+   "tags": [
+    "weather",
+    "physics"
+   ],
+   "title": [
+    "Gale",
+    "Breeze"
+   ],
+   "m": "Apply a global wind force. Every 8 s pick a new one, and show it on a weathervane 2 s before it arrives."
+  }
+ ],
+ "pressures": [
+  {
+   "id": "flood",
+   "code": "FL",
+   "emoji": "🌊",
+   "name": "Rising flood",
+   "line": "The water is rising. Stay above it.",
+   "rule": "Water rises from the bottom of the screen at a slowly increasing speed.",
+   "lose": "the water catches up",
+   "goal": "Get as high as you can.",
+   "screen": "a water line creeping up the screen",
+   "needs": [
+    "gravity"
+   ],
+   "needsAny": [
+    "avatar",
+    "build"
+   ],
+   "avoidIds": [
+    "catch",
+    "balance",
+    "dig",
+    "merge",
+    "juggle"
+   ],
+   "tags": [
+    "vertical",
+    "rising"
+   ],
+   "weird": 1,
+   "cost": 1,
+   "genreHint": [
+    "platformer"
+   ],
+   "m": "Add a water rectangle that rises from the bottom at 10 px/s, 2% faster every 10 s. Touching it ends the run."
+  },
+  {
+   "id": "chaser",
+   "code": "CH",
+   "emoji": "🐺",
+   "name": "Relentless chaser",
+   "line": "A pack of {foes} is always right behind you.",
+   "rule": "A pack of {foes} follows the player at just under their top speed, and gets faster over time.",
+   "lose": "they catch you",
+   "goal": "Survive as long as you can.",
+   "screen": "the pack, always on screen behind you",
+   "needs": [
+    "avatar",
+    "moves",
+    "realtime"
+   ],
+   "adds": [
+    "foes"
+   ],
+   "tags": [
+    "chase"
+   ],
+   "weird": 1,
+   "cost": 1,
+   "genreHint": [
+    "dodger"
+   ],
+   "m": "Spawn a chaser that moves toward the player at 90% of top speed, gaining 1% every 10 s. Contact ends the run."
+  },
+  {
+   "id": "waves",
+   "code": "WA",
+   "emoji": "🌀",
+   "name": "Waves",
+   "line": "The {foes} come in waves, and every wave is bigger.",
+   "rule": "Every 15 seconds a new wave of {foes} spawns from the edges, two more than the last.",
+   "lose": "they overwhelm you",
+   "goal": "Survive as many waves as you can.",
+   "screen": "a wave counter and foes entering from the edges",
+   "needs": [
+    "realtime"
+   ],
+   "needsAny": [
+    "projectile",
+    "place",
+    "timing"
+   ],
+   "adds": [
+    "foes"
+   ],
+   "tags": [
+    "escalation"
+   ],
+   "weird": 0,
+   "cost": 2,
+   "genreHint": [
+    "shooter",
+    "tower-defense",
+    "parry"
+   ],
+   "m": "Spawn waves of n + 2 foes every 15 s from the screen edges; they head for the player or the goal."
+  },
+  {
+   "id": "countdown",
+   "code": "CO",
+   "emoji": "⏱️",
+   "name": "Feed the clock",
+   "line": "The clock never stops, and only doing well buys more time.",
+   "rule": "A 30-second timer ticks down. Every successful {noun} adds 2 seconds.",
+   "lose": "the timer hits zero",
+   "goal": "Keep the clock alive as long as you can.",
+   "screen": "a big timer that flashes when low",
+   "needs": [
+    "realtime"
+   ],
+   "tags": [
+    "timer"
+   ],
+   "weird": 0,
+   "cost": 1,
+   "m": "Add a 30 s countdown in big type. Every successful {noun} adds 2 s; zero ends the run."
+  },
+  {
+   "id": "shrinking",
+   "code": "SH",
+   "emoji": "⭕",
+   "name": "Shrinking arena",
+   "line": "The arena gets smaller every few seconds.",
+   "rule": "The playable area shrinks steadily toward the center.",
+   "lose": "you're squeezed out",
+   "goal": "Last as long as you can.",
+   "screen": "walls visibly closing in",
+   "needs": [
+    "realtime"
+   ],
+   "needsAny": [
+    "avatar",
+    "place"
+   ],
+   "tags": [
+    "space",
+    "squeeze"
+   ],
+   "weird": 1,
+   "cost": 1,
+   "m": "Move the arena edges inward 4 px per second. Anything outside them is lost."
+  },
+  {
+   "id": "one_hit",
+   "code": "ON",
+   "emoji": "🥚",
+   "name": "One mistake",
+   "line": "One mistake and it's over.",
+   "rule": "The first hit, drop or wrong move ends the run.",
+   "lose": "you make a single mistake",
+   "goal": "Chase the perfect run.",
+   "screen": "a perfect-run streak counter",
+   "tags": [
+    "fragile"
+   ],
+   "weird": 0,
+   "cost": 0,
+   "m": "Make any failure end the run instantly, and restart in under a second with no menus."
+  },
+  {
+   "id": "speedup",
+   "code": "SP",
+   "emoji": "🚀",
+   "name": "Ever faster",
+   "line": "Everything speeds up every 15 seconds.",
+   "rule": "Game speed rises 10% every 15 seconds, shown as a speed level.",
+   "lose": "you can't keep up",
+   "goal": "See how fast you can go.",
+   "screen": "a speed level that ticks up",
+   "needs": [
+    "realtime"
+   ],
+   "tags": [
+    "speed",
+    "escalation"
+   ],
+   "weird": 0,
+   "cost": 0,
+   "genreHint": [
+    "catcher",
+    "sorting",
+    "slicer",
+    "juggler"
+   ],
+   "m": "Multiply global game speed by 1.1 every 15 s and show the current level."
+  },
+  {
+   "id": "limited_moves",
+   "code": "LI",
+   "emoji": "🔢",
+   "name": "Limited moves",
+   "line": "You only get 12 {nouns} to finish each level.",
+   "rule": "Each level allows 12 {nouns}. Finishing with spares earns stars.",
+   "lose": "you run out of {nouns}",
+   "goal": "Finish every level with {nouns} to spare.",
+   "screen": "the number of {nouns} left, big",
+   "needs": [
+    "discrete"
+   ],
+   "avoidIds": [
+    "dash",
+    "parry",
+    "juggle",
+    "slice",
+    "sort",
+    "reel",
+    "cook",
+    "catch"
+   ],
+   "tags": [
+    "puzzle",
+    "budget"
+   ],
+   "weird": 0,
+   "cost": 1,
+   "genreHint": [
+    "puzzle",
+    "golf"
+   ],
+   "m": "Count {nouns} and show the remainder big. At zero without meeting the goal, the level fails."
+  },
+  {
+   "id": "overload",
+   "code": "OV",
+   "emoji": "🏚️",
+   "name": "Breaking point",
+   "line": "The more you build, the closer it all comes to collapse.",
+   "rule": "Every piece adds stress. Past a threshold, weak joints crack and break.",
+   "lose": "it all collapses",
+   "goal": "Build as much as you can before it breaks.",
+   "screen": "cracks that spread before things break",
+   "needs": [
+    "build"
+   ],
+   "tags": [
+    "weight",
+    "collapse"
+   ],
+   "weird": 1,
+   "cost": 1,
+   "m": "Track total weight. Above a limit, break random joints, showing a crack 1 s before each break."
+  },
+  {
+   "id": "rival",
+   "code": "RI",
+   "emoji": "🥊",
+   "name": "The rival",
+   "line": "A rival is doing the same thing right next to you, and they're good.",
+   "rule": "An AI rival performs the same verb alongside the player and gets a little better each round.",
+   "lose": "the rival beats you",
+   "goal": "Beat the rival three rounds in a row.",
+   "screen": "the rival's progress next to yours",
+   "needs": [
+    "realtime"
+   ],
+   "tags": [
+    "race",
+    "rival"
+   ],
+   "weird": 1,
+   "cost": 2,
+   "genreHint": [
+    "racer"
+   ],
+   "m": "Add an AI rival that does the same verb with a simple strategy. It gets 10% better each round."
+  },
+  {
+   "id": "storm",
+   "code": "ST",
+   "emoji": "⛈️",
+   "name": "Storm season",
+   "line": "A storm hits every 20 seconds.",
+   "rule": "Every 20 seconds a 5-second storm brings strong random wind and three lightning strikes, each with a 1-second warning.",
+   "lose": "the storm breaks you",
+   "goal": "Survive as many storms as you can.",
+   "screen": "dark clouds and warning circles before each strike",
+   "needs": [
+    "realtime"
+   ],
+   "needsAny": [
+    "physics",
+    "moves"
+   ],
+   "tags": [
+    "weather",
+    "event"
+   ],
+   "weird": 1,
+   "cost": 1,
+   "m": "Every 20 s, run a 5 s storm: a strong random wind force plus 3 lightning strikes, each with a 1 s warning circle."
+  },
+  {
+   "id": "alarm",
+   "code": "AL",
+   "emoji": "🚨",
+   "name": "Alarm meter",
+   "line": "Every mistake fills an alarm meter.",
+   "rule": "Mistakes and noise fill a meter that drains slowly. A full meter ends the run.",
+   "lose": "the alarm goes off",
+   "goal": "Get through without setting it off.",
+   "screen": "an alarm meter that pulses red",
+   "needsAny": [
+    "foes",
+    "turns"
+   ],
+   "tags": [
+    "meter"
+   ],
+   "weird": 1,
+   "cost": 1,
+   "genreHint": [
+    "stealth"
+   ],
+   "m": "Add a meter that fills 25% per mistake and drains 5% per second. Full means game over."
+  },
+  {
+   "id": "gravity_well",
+   "code": "GR",
+   "emoji": "🕳️",
+   "name": "Black hole",
+   "line": "A black hole in the middle pulls everything in.",
+   "rule": "A force toward the center pulls on everything, stronger the closer it gets.",
+   "lose": "you (or your work) fall in",
+   "goal": "Survive as long as you can.",
+   "screen": "a swirling hole in the middle of the screen",
+   "needs": [
+    "realtime"
+   ],
+   "needsAny": [
+    "moves",
+    "physics"
+   ],
+   "tags": [
+    "pull"
+   ],
+   "weird": 2,
+   "cost": 1,
+   "m": "Apply a force toward the screen center to every object, scaled by 1 / distance. Touching the core destroys it."
+  },
+  {
+   "id": "auto_scroll",
+   "code": "AU",
+   "emoji": "➡️",
+   "name": "The screen won't wait",
+   "line": "The screen scrolls on its own; fall behind and you're gone.",
+   "rule": "The camera moves forward at a steady, slowly rising speed.",
+   "lose": "you fall off the edge of the screen",
+   "goal": "Go as far as you can.",
+   "screen": "the trailing edge of the screen",
+   "needs": [
+    "avatar",
+    "moves",
+    "realtime"
+   ],
+   "tags": [
+    "scroll",
+    "speed"
+   ],
+   "weird": 0,
+   "cost": 1,
+   "genreHint": [
+    "platformer",
+    "flyer",
+    "flinger"
+   ],
+   "m": "Move the camera at 60 px/s, slowly rising. Leaving the screen ends the run."
+  },
+  {
+   "id": "spreading",
+   "code": "SR",
+   "emoji": "🦠",
+   "name": "Spreading rot",
+   "line": "Something is spreading across the map, one tile at a time.",
+   "rule": "Rot spreads to neighbouring tiles at random. Some actions clear it.",
+   "lose": "the rot reaches you",
+   "goal": "Hold it back as long as you can.",
+   "screen": "rot creeping across the tiles",
+   "needs": [
+    "realtime"
+   ],
+   "needsAny": [
+    "grid",
+    "topdown"
+   ],
+   "tags": [
+    "spread",
+    "space"
+   ],
+   "weird": 1,
+   "cost": 1,
+   "m": "Each second, every rotten cell has a 10% chance to spread to a neighbour. Touching rot ends the run."
+  },
+  {
+   "id": "dying_light",
+   "code": "DY",
+   "emoji": "🕯️",
+   "name": "Dying light",
+   "line": "Your light is burning out, and the dark is full of {foes}.",
+   "rule": "The player sees only a circle of light that shrinks over 45 seconds. Light pickups refill it.",
+   "lose": "the light goes out",
+   "goal": "Reach as many lights as you can.",
+   "screen": "the shrinking circle of light itself",
+   "needs": [
+    "avatar",
+    "moves",
+    "realtime"
+   ],
+   "adds": [
+    "foes"
+   ],
+   "tags": [
+    "dark",
+    "resource"
+   ],
+   "weird": 1,
+   "cost": 1,
+   "m": "Cover the screen in darkness except a circle around the player that shrinks over 45 s. Pickups reset it."
+  },
+  {
+   "id": "patience",
+   "code": "PA",
+   "emoji": "😤",
+   "name": "Impatient crowd",
+   "line": "Every request comes with a patience bar that's already draining.",
+   "rule": "Requests appear with a 15-second patience bar. Three empty bars end the run.",
+   "lose": "you let three requests run out",
+   "goal": "Keep everyone happy as long as you can.",
+   "screen": "a draining bar on every request",
+   "needs": [
+    "realtime",
+    "orders"
+   ],
+   "tags": [
+    "timer",
+    "orders"
+   ],
+   "weird": 0,
+   "cost": 1,
+   "genreHint": [
+    "kitchen"
+   ],
+   "m": "Show each request with a draining 15 s bar. Three empty bars end the run."
+  },
+  {
+   "id": "debt",
+   "code": "DE",
+   "emoji": "💸",
+   "name": "Rent day",
+   "line": "Rent is due every minute, and it keeps going up.",
+   "rule": "Every 60 seconds rent is charged from the player's money. It rises 20% each time.",
+   "lose": "you can't pay the rent",
+   "goal": "Stay solvent as long as you can.",
+   "screen": "a rent countdown next to your money",
+   "needs": [
+    "economy"
+   ],
+   "tags": [
+    "economy",
+    "timer"
+   ],
+   "weird": 0,
+   "cost": 1,
+   "m": "Charge rent every 60 s from the player's money, 20% more each time. Can't pay means game over."
+  }
+ ],
+ "worlds": [
+  {
+   "id": "night_bakery",
+   "code": "NI",
+   "emoji": "🥐",
+   "name": "Night Bakery",
+   "hero": "a sleep-deprived baker",
+   "place": "in a bakery at three in the morning",
+   "objects": "wobbly wedding cakes",
+   "critters": "runaway gingerbread men",
+   "foes": "flour-thieving rats",
+   "title": [
+    "Crumb",
+    "Dough",
+    "Night Oven",
+    "Proof"
+   ],
+   "palette": [
+    "#2B1D14",
+    "#F2C78A",
+    "#E26D3D",
+    "#FFF4E0"
+   ],
+   "mood": "warm, flour-dusted, sleepy jazz",
+   "weird": 1,
+   "fits": [
+    "stack",
+    "catch",
+    "juggle",
+    "cook",
+    "deliver",
+    "herd",
+    "merge",
+    "balance"
+   ],
+   "juice": "flour puffs on every impact",
+   "audience": [
+    "cozy"
+   ]
+  },
+  {
+   "id": "sunken_liner",
+   "code": "SU",
+   "emoji": "🤿",
+   "name": "Sunken Liner",
+   "hero": "a salvage diver in a brass helmet",
+   "place": "inside a sunken cruise ship",
+   "objects": "barnacled treasure chests",
+   "critters": "nosy lanternfish",
+   "foes": "grumpy anglerfish",
+   "title": [
+    "Brass",
+    "Abyss",
+    "Salvage",
+    "Fathom"
+   ],
+   "palette": [
+    "#06141F",
+    "#0E4D64",
+    "#3FA7A3",
+    "#F4D58D"
+   ],
+   "mood": "murky, muffled, bioluminescent",
+   "weird": 1,
+   "fits": [
+    "dig",
+    "deliver",
+    "sneak",
+    "reel",
+    "grapple",
+    "catch",
+    "push"
+   ],
+   "juice": "bubbles trailing every movement",
+   "audience": []
+  },
+  {
+   "id": "snow_globe",
+   "code": "SN",
+   "emoji": "🔮",
+   "name": "Snow Globe",
+   "hero": "a tiny ice skater",
+   "place": "inside a snow globe on a kid's shelf",
+   "objects": "snowballs",
+   "critters": "panicking penguins",
+   "foes": "snowmen with bad intentions",
+   "title": [
+    "Glitter",
+    "Frost",
+    "Globe",
+    "Flurry"
+   ],
+   "palette": [
+    "#0D1B2A",
+    "#E0F2FF",
+    "#9DC9F5",
+    "#FF6B8B"
+   ],
+   "mood": "glassy, sparkly, music-box",
+   "weird": 2,
+   "fits": [
+    "steer",
+    "herd",
+    "stack",
+    "glide",
+    "enclose",
+    "catch"
+   ],
+   "juice": "a shaken-globe snow swirl whenever the screen shakes",
+   "audience": [
+    "cozy"
+   ]
+  },
+  {
+   "id": "laundromat",
+   "code": "LA",
+   "emoji": "🧦",
+   "name": "Haunted Laundromat",
+   "hero": "a night-shift laundromat attendant",
+   "place": "in a 24-hour laundromat after midnight",
+   "objects": "baskets of warm laundry",
+   "critters": "escaped socks",
+   "foes": "dryer ghosts",
+   "title": [
+    "Spin Cycle",
+    "Lint",
+    "Tumble",
+    "Rinse"
+   ],
+   "palette": [
+    "#14121F",
+    "#7FD1C7",
+    "#F5E9FF",
+    "#FF8A5B"
+   ],
+   "mood": "fluorescent hum, spooky but cozy",
+   "weird": 2,
+   "fits": [
+    "sort",
+    "herd",
+    "catch",
+    "deliver",
+    "sneak",
+    "parry",
+    "possess"
+   ],
+   "juice": "a little static spark on everything you touch",
+   "audience": [
+    "horror"
+   ]
+  },
+  {
+   "id": "orbital_junkyard",
+   "code": "OR",
+   "emoji": "🛰️",
+   "name": "Orbital Junkyard",
+   "hero": "a space janitor with a jetpack",
+   "place": "in a junkyard orbiting a gas giant",
+   "objects": "scrap satellites",
+   "critters": "feral cleaning drones",
+   "foes": "scavenger tugboats",
+   "title": [
+    "Scrap",
+    "Orbit",
+    "Junk",
+    "Debris"
+   ],
+   "palette": [
+    "#0B0B1A",
+    "#F2A541",
+    "#5B5F97",
+    "#EDE6E3"
+   ],
+   "mood": "lonely, floaty, synthy",
+   "weird": 1,
+   "fits": [
+    "orbit",
+    "sling",
+    "grapple",
+    "merge",
+    "shoot",
+    "swap",
+    "trade"
+   ],
+   "juice": "debris that tumbles slowly forever",
+   "audience": []
+  },
+  {
+   "id": "ant_picnic",
+   "code": "AN",
+   "emoji": "🐜",
+   "name": "Under the Picnic",
+   "hero": "an ant scout",
+   "place": "in an ant colony under a family picnic",
+   "objects": "sugar cubes",
+   "critters": "lost aphids",
+   "foes": "fire ants",
+   "title": [
+    "Crumb",
+    "Colony",
+    "Sugar",
+    "Tunnel"
+   ],
+   "palette": [
+    "#2E1F12",
+    "#7AA95C",
+    "#E94F37",
+    "#FFF3B0"
+   ],
+   "mood": "busy, tiny, sunny",
+   "weird": 1,
+   "fits": [
+    "dig",
+    "deliver",
+    "herd",
+    "stack",
+    "connect",
+    "enclose",
+    "balance"
+   ],
+   "juice": "tiny dust clouds at ant scale",
+   "audience": []
+  },
+  {
+   "id": "volcano_spa",
+   "code": "VO",
+   "emoji": "🌋",
+   "name": "Volcano Spa",
+   "hero": "a lava golem spa attendant",
+   "place": "in a luxury spa inside an active volcano",
+   "objects": "hot stones",
+   "critters": "salamander guests",
+   "foes": "cold-snap spirits",
+   "title": [
+    "Magma",
+    "Ember",
+    "Soak",
+    "Steam"
+   ],
+   "palette": [
+    "#1A0A0A",
+    "#FF5F1F",
+    "#FFC15E",
+    "#5CC8D7"
+   ],
+   "mood": "steamy, relaxing, slightly on fire",
+   "weird": 2,
+   "fits": [
+    "cook",
+    "deliver",
+    "stack",
+    "juggle",
+    "balance",
+    "herd"
+   ],
+   "juice": "steam bursts on every action",
+   "audience": [
+    "cozy"
+   ]
+  },
+  {
+   "id": "worst_wedding",
+   "code": "WO",
+   "emoji": "💒",
+   "name": "Worst Wedding",
+   "hero": "a wedding planner having the worst day of their life",
+   "place": "at a garden wedding that's going wrong",
+   "objects": "champagne glasses",
+   "critters": "tipsy uncles",
+   "foes": "cake-stealing seagulls",
+   "title": [
+    "Vows",
+    "Toast",
+    "Bouquet",
+    "I Do"
+   ],
+   "palette": [
+    "#FFF8F0",
+    "#E8A0BF",
+    "#6C4F70",
+    "#C3D69B"
+   ],
+   "mood": "frantic, romantic, string quartet",
+   "weird": 2,
+   "fits": [
+    "herd",
+    "balance",
+    "catch",
+    "juggle",
+    "deliver",
+    "stack",
+    "sneak"
+   ],
+   "juice": "petals bursting from everything",
+   "audience": []
+  },
+  {
+   "id": "moth_dream",
+   "code": "MO",
+   "emoji": "🦋",
+   "name": "Moth Dream",
+   "hero": "a moth",
+   "place": "in a dream made of porch lights",
+   "objects": "flickering bulbs",
+   "critters": "fireflies",
+   "foes": "bats",
+   "title": [
+    "Lamp",
+    "Dusk",
+    "Flicker",
+    "Wing"
+   ],
+   "palette": [
+    "#0A0614",
+    "#3B2C5A",
+    "#F7D08A",
+    "#C9A7EB"
+   ],
+   "mood": "dreamy, soft, slightly eerie",
+   "weird": 2,
+   "fits": [
+    "glide",
+    "orbit",
+    "catch",
+    "sneak",
+    "dash",
+    "grow"
+   ],
+   "juice": "glowing dust motes that drift",
+   "audience": [
+    "horror"
+   ]
+  },
+  {
+   "id": "library",
+   "code": "LI",
+   "emoji": "📚",
+   "name": "Library After Hours",
+   "hero": "a librarian who is secretly a ghost",
+   "place": "in a library after closing time",
+   "objects": "stacks of overdue books",
+   "critters": "escaped bookworms",
+   "foes": "shushing statues",
+   "title": [
+    "Hush",
+    "Ink",
+    "Overdue",
+    "Shelf"
+   ],
+   "palette": [
+    "#1F1A14",
+    "#8C5E3C",
+    "#E6D5B8",
+    "#4F7C6E"
+   ],
+   "mood": "quiet, dusty, candlelit",
+   "weird": 2,
+   "fits": [
+    "sort",
+    "stack",
+    "sneak",
+    "catch",
+    "push",
+    "deliver"
+   ],
+   "juice": "pages fluttering on impacts, and a SHHH on loud actions",
+   "audience": []
+  },
+  {
+   "id": "lily_pond",
+   "code": "LL",
+   "emoji": "🐸",
+   "name": "Lily Pond",
+   "hero": "a frog",
+   "place": "on a pond at sunset",
+   "objects": "lily pads",
+   "critters": "tadpoles",
+   "foes": "herons",
+   "title": [
+    "Ribbit",
+    "Lily",
+    "Pond",
+    "Splash"
+   ],
+   "palette": [
+    "#1D3B2A",
+    "#7CC47F",
+    "#F7B267",
+    "#3D7AA6"
+   ],
+   "mood": "lazy, wet, golden hour",
+   "weird": 1,
+   "fits": [
+    "jump",
+    "catch",
+    "grow",
+    "herd",
+    "orbit",
+    "reel"
+   ],
+   "juice": "ripples wherever anything touches water",
+   "audience": [
+    "cozy"
+   ]
+  },
+  {
+   "id": "neon_noodle",
+   "code": "NE",
+   "emoji": "🍜",
+   "name": "Neon Noodle Stand",
+   "hero": "a noodle cook",
+   "place": "at a noodle stand under a highway in a neon megacity",
+   "objects": "steaming noodle bowls",
+   "critters": "delivery drones",
+   "foes": "health-code robots",
+   "title": [
+    "Neon",
+    "Broth",
+    "Slurp",
+    "Wok"
+   ],
+   "palette": [
+    "#0D0221",
+    "#FF2A6D",
+    "#05D9E8",
+    "#F9F871"
+   ],
+   "mood": "rainy, neon, lo-fi beats",
+   "weird": 1,
+   "fits": [
+    "cook",
+    "deliver",
+    "juggle",
+    "slice",
+    "sort",
+    "catch",
+    "dash"
+   ],
+   "juice": "neon flicker and rain streaks",
+   "audience": []
+  },
+  {
+   "id": "last_castle",
+   "code": "LS",
+   "emoji": "🏯",
+   "name": "Last Castle",
+   "hero": "the castle's last cook",
+   "place": "in a castle under siege",
+   "objects": "cannonballs",
+   "critters": "panicked chickens",
+   "foes": "siege trolls",
+   "title": [
+    "Siege",
+    "Rampart",
+    "Keep",
+    "Moat"
+   ],
+   "palette": [
+    "#2B2D42",
+    "#8D99AE",
+    "#EDF2F4",
+    "#D90429"
+   ],
+   "mood": "epic, muddy, kettle drums",
+   "weird": 1,
+   "fits": [
+    "defend",
+    "lob",
+    "stack",
+    "catch",
+    "shoot",
+    "herd",
+    "parry"
+   ],
+   "juice": "dust and rubble chunks on every hit",
+   "audience": []
+  },
+  {
+   "id": "desert_caravan",
+   "code": "DE",
+   "emoji": "🐪",
+   "name": "Desert Caravan",
+   "hero": "a camel courier",
+   "place": "at the edge of a desert sandstorm",
+   "objects": "water jugs",
+   "critters": "desert foxes",
+   "foes": "sand wyrms",
+   "title": [
+    "Dune",
+    "Mirage",
+    "Oasis",
+    "Caravan"
+   ],
+   "palette": [
+    "#3D2B1F",
+    "#E9B872",
+    "#C1440E",
+    "#7EC8E3"
+   ],
+   "mood": "hot, wide, shimmering",
+   "weird": 1,
+   "fits": [
+    "deliver",
+    "balance",
+    "steer",
+    "trade",
+    "dig",
+    "sneak"
+   ],
+   "juice": "heat shimmer and sand trails",
+   "audience": []
+  },
+  {
+   "id": "petri_dish",
+   "code": "PE",
+   "emoji": "🧫",
+   "name": "Petri Dish",
+   "hero": "a single ambitious cell",
+   "place": "in a petri dish in a forgotten lab",
+   "objects": "nutrient bubbles",
+   "critters": "friendly bacteria",
+   "foes": "antibodies",
+   "title": [
+    "Cell",
+    "Agar",
+    "Mitosis",
+    "Blob"
+   ],
+   "palette": [
+    "#F1FAEE",
+    "#A8DADC",
+    "#457B9D",
+    "#E63946"
+   ],
+   "mood": "squishy, clinical, pulsing",
+   "weird": 2,
+   "fits": [
+    "grow",
+    "merge",
+    "enclose",
+    "herd",
+    "swap",
+    "possess"
+   ],
+   "juice": "everything wobbles like jelly",
+   "audience": []
+  },
+  {
+   "id": "arctic_station",
+   "code": "AR",
+   "emoji": "🧊",
+   "name": "Arctic Station",
+   "hero": "a stranded researcher",
+   "place": "at a research station in a whiteout",
+   "objects": "ice core samples",
+   "critters": "curious penguins",
+   "foes": "grumpy yetis",
+   "title": [
+    "Whiteout",
+    "Polar",
+    "Frost",
+    "Ice Core"
+   ],
+   "palette": [
+    "#E8F1F2",
+    "#A3BAC3",
+    "#1B3B6F",
+    "#FF7F11"
+   ],
+   "mood": "howling wind, cold, lonely",
+   "weird": 1,
+   "fits": [
+    "deliver",
+    "steer",
+    "dig",
+    "herd",
+    "sneak",
+    "reel"
+   ],
+   "juice": "snow piling up on anything that stays still",
+   "audience": []
+  },
+  {
+   "id": "toy_box",
+   "code": "TO",
+   "emoji": "🧸",
+   "name": "Toy Box at Night",
+   "hero": "a wind-up tin knight",
+   "place": "in a kid's bedroom after lights-out",
+   "objects": "wooden building blocks",
+   "critters": "runaway marbles",
+   "foes": "robot vacuums",
+   "title": [
+    "Wind-Up",
+    "Toy",
+    "Tin",
+    "Bedtime"
+   ],
+   "palette": [
+    "#22223B",
+    "#F2E9E4",
+    "#C9ADA7",
+    "#F4A259"
+   ],
+   "mood": "moonlit, plasticky, music box",
+   "weird": 2,
+   "fits": [
+    "stack",
+    "defend",
+    "push",
+    "lob",
+    "catch",
+    "jump",
+    "parry"
+   ],
+   "juice": "a winding-key tick on every move",
+   "audience": []
+  },
+  {
+   "id": "underworld_ferry",
+   "code": "UN",
+   "emoji": "🛶",
+   "name": "Underworld Ferry",
+   "hero": "the ferryman's new intern",
+   "place": "on the river of the underworld",
+   "objects": "coins for the ferry",
+   "critters": "lost souls",
+   "foes": "angry harpies",
+   "title": [
+    "Styx",
+    "Obol",
+    "Shade",
+    "Ferry"
+   ],
+   "palette": [
+    "#0F0F14",
+    "#4E5D6C",
+    "#B3E5BE",
+    "#F2C14E"
+   ],
+   "mood": "foggy, ancient, oddly bureaucratic",
+   "weird": 2,
+   "fits": [
+    "herd",
+    "steer",
+    "sort",
+    "deliver",
+    "catch",
+    "possess",
+    "connect"
+   ],
+   "juice": "soft ghostly trails and echoing sounds",
+   "audience": [
+    "horror"
+   ]
+  },
+  {
+   "id": "closing_time",
+   "code": "CL",
+   "emoji": "🛒",
+   "name": "Closing Time",
+   "hero": "a runaway shopping cart",
+   "place": "in a supermarket at closing time",
+   "objects": "cereal boxes",
+   "critters": "escaped lobsters",
+   "foes": "security bots",
+   "title": [
+    "Aisle",
+    "Cart",
+    "Checkout",
+    "Cleanup"
+   ],
+   "palette": [
+    "#FFFFFF",
+    "#FFCB05",
+    "#E4002B",
+    "#2E3192"
+   ],
+   "mood": "fluorescent, bouncy, elevator music",
+   "weird": 2,
+   "fits": [
+    "steer",
+    "stack",
+    "catch",
+    "herd",
+    "deliver",
+    "sort",
+    "balance"
+   ],
+   "juice": "price tags popping off whatever you hit",
+   "audience": []
+  },
+  {
+   "id": "sky_pastures",
+   "code": "SK",
+   "emoji": "☁️",
+   "name": "Sky Pastures",
+   "hero": "a sky shepherd",
+   "place": "on floating islands above the clouds",
+   "objects": "cloud bricks",
+   "critters": "fluffy sky sheep",
+   "foes": "storm crows",
+   "title": [
+    "Cloud",
+    "Drift",
+    "Updraft",
+    "Fleece"
+   ],
+   "palette": [
+    "#BDE0FE",
+    "#FFFFFF",
+    "#FFAFCC",
+    "#6D597A"
+   ],
+   "mood": "breezy, pastel, flute melody",
+   "weird": 1,
+   "fits": [
+    "herd",
+    "glide",
+    "grapple",
+    "sling",
+    "jump",
+    "stack"
+   ],
+   "juice": "cloud puffs on every landing",
+   "audience": [
+    "cozy"
+   ]
+  },
+  {
+   "id": "beehive",
+   "code": "BE",
+   "emoji": "🐝",
+   "name": "Beehive",
+   "hero": "a worker bee on her first day",
+   "place": "in a beehive in a summer garden",
+   "objects": "honeycomb cells",
+   "critters": "lost pollen sprites",
+   "foes": "wasps",
+   "title": [
+    "Buzz",
+    "Comb",
+    "Honey",
+    "Nectar"
+   ],
+   "palette": [
+    "#2D1E0F",
+    "#F6AE2D",
+    "#F26419",
+    "#FFF8E7"
+   ],
+   "mood": "warm, humming, golden",
+   "weird": 1,
+   "fits": [
+    "deliver",
+    "merge",
+    "enclose",
+    "defend",
+    "connect",
+    "glide"
+   ],
+   "juice": "honey drips on everything",
+   "audience": [
+    "cozy"
+   ]
+  },
+  {
+   "id": "mars_greenhouse",
+   "code": "MA",
+   "emoji": "🥔",
+   "name": "Mars Greenhouse",
+   "hero": "a lonely botanist",
+   "place": "in a greenhouse dome on Mars",
+   "objects": "potato crates",
+   "critters": "runaway seedlings",
+   "foes": "dust devils",
+   "title": [
+    "Red",
+    "Dome",
+    "Sprout",
+    "Regolith"
+   ],
+   "palette": [
+    "#3B1F1A",
+    "#C1440E",
+    "#E8A87C",
+    "#8FC93A"
+   ],
+   "mood": "dusty, quiet, hopeful",
+   "weird": 1,
+   "fits": [
+    "dig",
+    "deliver",
+    "defend",
+    "stack",
+    "connect",
+    "catch"
+   ],
+   "juice": "red dust hanging in the air",
+   "audience": []
+  },
+  {
+   "id": "arcade_cabinet",
+   "code": "AC",
+   "emoji": "🕹️",
+   "name": "Inside the Cabinet",
+   "hero": "a forgotten sprite from an old arcade game",
+   "place": "inside a dusty arcade cabinet",
+   "objects": "loose pixels",
+   "critters": "lost extra lives",
+   "foes": "glitches",
+   "title": [
+    "Pixel",
+    "Glitch",
+    "Coin",
+    "Insert"
+   ],
+   "palette": [
+    "#000000",
+    "#39FF14",
+    "#FF00FF",
+    "#00FFFF"
+   ],
+   "mood": "scanlines, chiptune, buzzing CRT",
+   "weird": 2,
+   "fits": [
+    "shoot",
+    "dash",
+    "jump",
+    "grow",
+    "swap",
+    "enclose",
+    "possess"
+   ],
+   "juice": "scanlines and color-split flashes on hits",
+   "audience": []
+  },
+  {
+   "id": "jungle_temple",
+   "code": "JU",
+   "emoji": "🗿",
+   "name": "Jungle Temple",
+   "hero": "a treasure hunter with a bad knee",
+   "place": "in a jungle temple full of traps",
+   "objects": "golden idols",
+   "critters": "thieving monkeys",
+   "foes": "stone guardians",
+   "title": [
+    "Idol",
+    "Vine",
+    "Relic",
+    "Ruin"
+   ],
+   "palette": [
+    "#1B2D1B",
+    "#4F772D",
+    "#D4A373",
+    "#F2E8CF"
+   ],
+   "mood": "humid, ancient, drums",
+   "weird": 1,
+   "fits": [
+    "grapple",
+    "jump",
+    "sneak",
+    "dig",
+    "push",
+    "swap"
+   ],
+   "juice": "dust falling from the ceiling on big actions",
+   "audience": []
+  },
+  {
+   "id": "tea_garden",
+   "code": "TE",
+   "emoji": "🍵",
+   "name": "Tea Garden",
+   "hero": "a monk preparing tea",
+   "place": "in a quiet temple garden",
+   "objects": "porcelain teacups",
+   "critters": "koi",
+   "foes": "mischievous wind spirits",
+   "title": [
+    "Matcha",
+    "Koi",
+    "Still",
+    "Zen"
+   ],
+   "palette": [
+    "#F4F1DE",
+    "#81B29A",
+    "#3D405B",
+    "#E07A5F"
+   ],
+   "mood": "calm, soft, wind chimes",
+   "weird": 1,
+   "fits": [
+    "balance",
+    "stack",
+    "draw",
+    "catch",
+    "enclose",
+    "reel"
+   ],
+   "juice": "ink-wash brush strokes on impacts",
+   "audience": [
+    "cozy"
+   ]
+  },
+  {
+   "id": "divine_post",
+   "code": "DI",
+   "emoji": "📦",
+   "name": "Post Office of the Gods",
+   "hero": "a mail sorter for the gods",
+   "place": "in a post office above the clouds",
+   "objects": "glowing parcels",
+   "critters": "carrier pigeons",
+   "foes": "paper-cut gremlins",
+   "title": [
+    "Parcel",
+    "Stamp",
+    "Express",
+    "Divine"
+   ],
+   "palette": [
+    "#FDF0D5",
+    "#003049",
+    "#C1121F",
+    "#669BBC"
+   ],
+   "mood": "busy, bureaucratic, heavenly choir",
+   "weird": 2,
+   "fits": [
+    "sort",
+    "deliver",
+    "catch",
+    "stack",
+    "connect",
+    "lob"
+   ],
+   "juice": "a rubber-stamp thunk on everything",
+   "audience": []
+  },
+  {
+   "id": "bathtub_seas",
+   "code": "BA",
+   "emoji": "🦆",
+   "name": "Bathtub Seas",
+   "hero": "a rubber duck captain",
+   "place": "in a bathtub at bathtime",
+   "objects": "bars of soap",
+   "critters": "wind-up toy fish",
+   "foes": "toy sharks",
+   "title": [
+    "Bubble",
+    "Rubber",
+    "Suds",
+    "Splash"
+   ],
+   "palette": [
+    "#E0FBFC",
+    "#98C1D9",
+    "#FFD23F",
+    "#EE6C4D"
+   ],
+   "mood": "squeaky, bubbly, sea shanty",
+   "weird": 2,
+   "fits": [
+    "steer",
+    "catch",
+    "herd",
+    "shoot",
+    "orbit",
+    "reel"
+   ],
+   "juice": "bubbles popping off every collision",
+   "audience": []
+  },
+  {
+   "id": "mushroom_hollow",
+   "code": "MU",
+   "emoji": "🍄",
+   "name": "Mushroom Hollow",
+   "hero": "a mushroom forager",
+   "place": "in a glowing fungus forest",
+   "objects": "glowing mushrooms",
+   "critters": "spore sprites",
+   "foes": "giant slugs",
+   "title": [
+    "Spore",
+    "Myco",
+    "Glow",
+    "Hollow"
+   ],
+   "palette": [
+    "#120E1F",
+    "#6A4C93",
+    "#8AC926",
+    "#FFCA3A"
+   ],
+   "mood": "damp, glowing, dreamy",
+   "weird": 2,
+   "fits": [
+    "dig",
+    "catch",
+    "enclose",
+    "herd",
+    "grow",
+    "connect"
+   ],
+   "juice": "spores that puff out and float",
+   "audience": [
+    "cozy"
+   ]
+  },
+  {
+   "id": "robot_factory",
+   "code": "RO",
+   "emoji": "🤖",
+   "name": "Robot Factory",
+   "hero": "a robot with a factory defect",
+   "place": "in a robot factory on the night shift",
+   "objects": "crates of bolts",
+   "critters": "tiny roombas",
+   "foes": "quality-control drones",
+   "title": [
+    "Bolt",
+    "Defect",
+    "Assembly",
+    "Gear"
+   ],
+   "palette": [
+    "#1C1C1C",
+    "#F9C80E",
+    "#EA3546",
+    "#43BCCD"
+   ],
+   "mood": "clanky, industrial, rhythmic",
+   "weird": 1,
+   "fits": [
+    "sort",
+    "stack",
+    "dash",
+    "parry",
+    "swap",
+    "push",
+    "possess"
+   ],
+   "juice": "sparks on every impact",
+   "audience": []
+  },
+  {
+   "id": "four_fifty_nine",
+   "code": "FO",
+   "emoji": "🗄️",
+   "name": "4:59 PM",
+   "hero": "an intern on their last day",
+   "place": "in an office one minute before the weekend",
+   "objects": "stacks of paperwork",
+   "critters": "escaped office plants",
+   "foes": "possessed printers",
+   "title": [
+    "Memo",
+    "Overtime",
+    "Cubicle",
+    "Deadline"
+   ],
+   "palette": [
+    "#EDEDE9",
+    "#D6CCC2",
+    "#4A4E69",
+    "#F28482"
+   ],
+   "mood": "beige, fluorescent, frantic",
+   "weird": 2,
+   "fits": [
+    "sort",
+    "sneak",
+    "stack",
+    "catch",
+    "deliver",
+    "dash"
+   ],
+   "juice": "paper flying everywhere",
+   "audience": []
+  },
+  {
+   "id": "rainy_rooftops",
+   "code": "RA",
+   "emoji": "🐦",
+   "name": "Rainy Rooftops",
+   "hero": "a pigeon courier",
+   "place": "on the rooftops of a rainy city",
+   "objects": "lost umbrellas",
+   "critters": "fledgling pigeons",
+   "foes": "seagull gangs",
+   "title": [
+    "Coo",
+    "Rooftop",
+    "Drizzle",
+    "Chimney"
+   ],
+   "palette": [
+    "#2F3E46",
+    "#84A98C",
+    "#CAD2C5",
+    "#F4A261"
+   ],
+   "mood": "rainy, cozy, city hum",
+   "weird": 1,
+   "fits": [
+    "glide",
+    "deliver",
+    "jump",
+    "dash",
+    "grapple",
+    "catch"
+   ],
+   "juice": "raindrops splashing on every surface",
+   "audience": []
+  },
+  {
+   "id": "museum_night",
+   "code": "MS",
+   "emoji": "🦴",
+   "name": "Museum After Dark",
+   "hero": "a night guard on their first shift",
+   "place": "in a natural history museum after dark",
+   "objects": "dinosaur bones",
+   "critters": "living fossils",
+   "foes": "awakened skeletons",
+   "title": [
+    "Fossil",
+    "Bone",
+    "Exhibit",
+    "Night Shift"
+   ],
+   "palette": [
+    "#1A1A2E",
+    "#E2D1B3",
+    "#A07855",
+    "#4ECCA3"
+   ],
+   "mood": "echoing halls, flashlight beams",
+   "weird": 1,
+   "fits": [
+    "sneak",
+    "stack",
+    "push",
+    "catch",
+    "deliver",
+    "possess"
+   ],
+   "juice": "a flashlight cone that wobbles as you move",
+   "audience": [
+    "horror"
+   ]
+  }
+ ],
+ "spices": [
+  {
+   "id": "one_button",
+   "code": "ON",
+   "emoji": "🔘",
+   "name": "One button",
+   "rule": "The whole game is played with a single button (Space, click or tap).",
+   "needsInput": [
+    "onebutton"
+   ],
+   "weird": 1,
+   "cost": 0
+  },
+  {
+   "id": "mouse_only",
+   "code": "MO",
+   "emoji": "🖱️",
+   "name": "Mouse only",
+   "rule": "The whole game is played with the mouse alone.",
+   "needsInput": [
+    "mouse"
+   ],
+   "weird": 0,
+   "cost": 0
+  },
+  {
+   "id": "four_colors",
+   "code": "FO",
+   "emoji": "🎨",
+   "name": "Four colors",
+   "rule": "Use only the four palette colors. No gradients, no other colors.",
+   "weird": 0,
+   "cost": 0
+  },
+  {
+   "id": "no_words",
+   "code": "NO",
+   "emoji": "🤐",
+   "name": "No words",
+   "rule": "No text anywhere in the game, not even the title or the score. Use icons, shapes and sound.",
+   "weird": 1,
+   "cost": 0
+  },
+  {
+   "id": "sixty_seconds",
+   "code": "SI",
+   "emoji": "⌛",
+   "name": "60-second runs",
+   "rule": "Every run lasts exactly 60 seconds, win or lose.",
+   "tags": [
+    "timer"
+   ],
+   "weird": 0,
+   "cost": 0
+  },
+  {
+   "id": "one_screen",
+   "code": "OE",
+   "emoji": "🖼️",
+   "name": "One screen",
+   "rule": "Everything happens on one screen. No scrolling, no moving camera.",
+   "avoid": [
+    "travel"
+   ],
+   "weird": 0,
+   "cost": -1
+  },
+  {
+   "id": "only_circles",
+   "code": "OL",
+   "emoji": "⚪",
+   "name": "Only circles",
+   "rule": "Every object in the game is a circle.",
+   "weird": 2,
+   "cost": 0
+  },
+  {
+   "id": "no_hud",
+   "code": "NH",
+   "emoji": "🫥",
+   "name": "No HUD",
+   "rule": "No interface overlay. Health, score and timers must be shown inside the world itself.",
+   "weird": 1,
+   "cost": 0
+  },
+  {
+   "id": "tiny_code",
+   "code": "TI",
+   "emoji": "📏",
+   "name": "Under 300 lines",
+   "rule": "The finished game must be under 300 lines of code.",
+   "weird": 1,
+   "cost": -1
+  },
+  {
+   "id": "by_ear",
+   "code": "BY",
+   "emoji": "👂",
+   "name": "Play by ear",
+   "rule": "At least one important thing can only be noticed through sound.",
+   "weird": 2,
+   "cost": 1
+  },
+  {
+   "id": "phone_first",
+   "code": "PH",
+   "emoji": "📱",
+   "name": "Phone first",
+   "rule": "Design for a phone held upright with touch controls. It must still work with a mouse.",
+   "needsInput": [
+    "touch"
+   ],
+   "weird": 0,
+   "cost": 0
+  },
+  {
+   "id": "no_killing",
+   "code": "NK",
+   "emoji": "🌼",
+   "name": "No killing",
+   "rule": "Nothing in the game can be killed or destroyed by the player.",
+   "avoidTags": [
+    "combat"
+   ],
+   "weird": 1,
+   "cost": 0
+  },
+  {
+   "id": "boss_only",
+   "code": "BO",
+   "emoji": "👹",
+   "name": "Boss only",
+   "rule": "The whole game is one boss fight against a giant made of {foes}.",
+   "needs": [
+    "foes"
+   ],
+   "weird": 1,
+   "cost": 1
+  },
+  {
+   "id": "max_juice",
+   "code": "MA",
+   "emoji": "🧃",
+   "name": "Max juice",
+   "rule": "Spend half the effort on game feel: screen shake, hit-stop, particles, squash and stretch, and a sound for every action.",
+   "weird": 0,
+   "cost": 0
+  },
+  {
+   "id": "ten_levels",
+   "code": "TE",
+   "emoji": "🔟",
+   "name": "Ten tiny levels",
+   "rule": "Ten hand-made levels under 20 seconds each, each teaching one new idea with the same mechanic.",
+   "avoid": [
+    "travel"
+   ],
+   "weird": 0,
+   "cost": 1
+  },
+  {
+   "id": "fail_funny",
+   "code": "FA",
+   "emoji": "🤡",
+   "name": "Fail funny",
+   "rule": "Losing has to be funnier than winning: make every failure a little slapstick moment.",
+   "weird": 2,
+   "cost": 0
+  },
+  {
+   "id": "couch_coop",
+   "code": "CO",
+   "emoji": "🛋️",
+   "name": "Couch co-op",
+   "rule": "Two players share one keyboard (WASD and the arrow keys).",
+   "needs": [
+    "avatar"
+   ],
+   "needsInput": [
+    "keys"
+   ],
+   "weird": 1,
+   "cost": 1
+  }
+ ],
+ "synergies": [
+  {
+   "a": "verb:stack",
+   "b": "pressure:flood",
+   "bonus": 3,
+   "reason": "The tower you're building is also your only way out of the water."
+  },
+  {
+   "a": "verb:stack",
+   "b": "twist:restless",
+   "bonus": 2,
+   "reason": "Pieces that walk off turn stacking into a frantic herding game."
+  },
+  {
+   "a": "verb:stack",
+   "b": "twist:gravity_flip",
+   "bonus": 2,
+   "reason": "Every drop turns the tower upside down, so you build from both ends."
+  },
+  {
+   "a": "verb:stack",
+   "b": "twist:wind",
+   "bonus": 2,
+   "reason": "You stack against the wind you can see coming."
+  },
+  {
+   "a": "verb:jump",
+   "b": "twist:corpse_platform",
+   "bonus": 3,
+   "reason": "Dying builds the stairs."
+  },
+  {
+   "a": "verb:jump",
+   "b": "pressure:flood",
+   "bonus": 2,
+   "reason": "Climb or drown: the cleanest vertical panic there is."
+  },
+  {
+   "a": "verb:jump",
+   "b": "twist:time_moves",
+   "bonus": 2,
+   "reason": "Every jump is planned in slow motion and executed in panic."
+  },
+  {
+   "a": "verb:shoot",
+   "b": "twist:bullets_bounce",
+   "bonus": 3,
+   "reason": "Your own firepower becomes the bullet hell."
+  },
+  {
+   "a": "verb:shoot",
+   "b": "twist:health_ammo",
+   "bonus": 3,
+   "reason": "Every shot is a little piece of you."
+  },
+  {
+   "a": "verb:shoot",
+   "b": "twist:turncoats",
+   "bonus": 2,
+   "reason": "Beaten enemies join you, until your own army blocks your shots."
+  },
+  {
+   "a": "verb:shoot",
+   "b": "twist:time_moves",
+   "bonus": 2,
+   "reason": "Bullet-time by design: you aim in stillness and dodge in motion."
+  },
+  {
+   "a": "verb:dash",
+   "b": "twist:trail_wall",
+   "bonus": 3,
+   "reason": "Every escape draws a wall, so escape routes run out."
+  },
+  {
+   "a": "verb:dash",
+   "b": "twist:time_moves",
+   "bonus": 2,
+   "reason": "You plan each dash in frozen time."
+  },
+  {
+   "a": "verb:dash",
+   "b": "twist:echo",
+   "bonus": 2,
+   "reason": "Your own ghost dashes through the spot you just left."
+  },
+  {
+   "a": "verb:parry",
+   "b": "twist:on_beat",
+   "bonus": 3,
+   "reason": "A rhythm game with a sword: every parry lands on the beat."
+  },
+  {
+   "a": "verb:parry",
+   "b": "twist:copycats",
+   "bonus": 2,
+   "reason": "Enemies copy your parries, so you bait them into parrying each other."
+  },
+  {
+   "a": "verb:parry",
+   "b": "twist:turncoats",
+   "bonus": 2,
+   "reason": "Every parried enemy joins your side of the fight."
+  },
+  {
+   "a": "verb:herd",
+   "b": "twist:lovestruck",
+   "bonus": 3,
+   "reason": "Everything wants to follow you except the flock you're herding."
+  },
+  {
+   "a": "verb:herd",
+   "b": "twist:magnetic",
+   "bonus": 2,
+   "reason": "You pull the flock in, but your presence still scares it off."
+  },
+  {
+   "a": "verb:herd",
+   "b": "pressure:chaser",
+   "bonus": 2,
+   "reason": "A sheepdog with a wolf pack on its tail."
+  },
+  {
+   "a": "verb:herd",
+   "b": "pressure:storm",
+   "bonus": 2,
+   "reason": "Storms scatter the flock you just gathered."
+  },
+  {
+   "a": "verb:sling",
+   "b": "twist:health_ammo",
+   "bonus": 2,
+   "reason": "Every launch costs health, and only a clean landing pays it back."
+  },
+  {
+   "a": "verb:sling",
+   "b": "twist:tiny_planet",
+   "bonus": 3,
+   "reason": "You slingshot around a world so small you lap yourself."
+  },
+  {
+   "a": "verb:grapple",
+   "b": "twist:echo",
+   "bonus": 2,
+   "reason": "Your ghost swings through the same arcs, right where you're headed."
+  },
+  {
+   "a": "verb:grapple",
+   "b": "pressure:flood",
+   "bonus": 2,
+   "reason": "Swing upward faster than the water rises."
+  },
+  {
+   "a": "verb:merge",
+   "b": "twist:gravity_flip",
+   "bonus": 3,
+   "reason": "Each drop flips the box and reshuffles the whole pile."
+  },
+  {
+   "a": "verb:merge",
+   "b": "twist:restless",
+   "bonus": 2,
+   "reason": "Pieces that wander make chains impossible to plan and glorious when they happen."
+  },
+  {
+   "a": "verb:merge",
+   "b": "twist:sticky",
+   "bonus": 2,
+   "reason": "Mismatched pieces glue together into clumps you have to merge around."
+  },
+  {
+   "a": "verb:dig",
+   "b": "twist:echolocation",
+   "bonus": 3,
+   "reason": "Every swing of the pick is a sonar ping in solid rock."
+  },
+  {
+   "a": "verb:dig",
+   "b": "twist:loaded_dice",
+   "bonus": 2,
+   "reason": "You can see whether the next dig strikes gold or a cave-in."
+  },
+  {
+   "a": "verb:catch",
+   "b": "twist:score_weight",
+   "bonus": 2,
+   "reason": "Every catch weighs you down for the next one."
+  },
+  {
+   "a": "verb:catch",
+   "b": "twist:magnetic",
+   "bonus": 2,
+   "reason": "You pull in the catches and the bombs alike."
+  },
+  {
+   "a": "verb:deliver",
+   "b": "twist:score_weight",
+   "bonus": 3,
+   "reason": "The more you carry, the slower you go."
+  },
+  {
+   "a": "verb:deliver",
+   "b": "twist:midas",
+   "bonus": 2,
+   "reason": "Everything you brush past turns to gold and blocks your route."
+  },
+  {
+   "a": "verb:deliver",
+   "b": "twist:two_heroes",
+   "bonus": 2,
+   "reason": "Two couriers, one pair of hands."
+  },
+  {
+   "a": "verb:sneak",
+   "b": "twist:noise",
+   "bonus": 3,
+   "reason": "Every step is a bet between speed and silence."
+  },
+  {
+   "a": "verb:sneak",
+   "b": "twist:camera_foe",
+   "bonus": 3,
+   "reason": "You only ever see what the guard sees."
+  },
+  {
+   "a": "verb:sneak",
+   "b": "twist:see_once",
+   "bonus": 2,
+   "reason": "Memorise the patrol, then move in the dark."
+  },
+  {
+   "a": "verb:sneak",
+   "b": "pressure:dying_light",
+   "bonus": 2,
+   "reason": "Stealth with a candle that keeps burning down."
+  },
+  {
+   "a": "verb:steer",
+   "b": "twist:trail_wall",
+   "bonus": 2,
+   "reason": "Every corner you take walls off the road behind you."
+  },
+  {
+   "a": "verb:steer",
+   "b": "twist:mirror_twin",
+   "bonus": 2,
+   "reason": "Two cars, one steering wheel."
+  },
+  {
+   "a": "verb:steer",
+   "b": "twist:wrecking_ball",
+   "bonus": 2,
+   "reason": "Drift to swing a wrecking ball through everything."
+  },
+  {
+   "a": "verb:orbit",
+   "b": "twist:on_beat",
+   "bonus": 2,
+   "reason": "Launches land on the beat while the planets pulse to the music."
+  },
+  {
+   "a": "verb:glide",
+   "b": "twist:exactly_one",
+   "bonus": 2,
+   "reason": "One flap per level: the rest is pure gliding."
+  },
+  {
+   "a": "verb:glide",
+   "b": "pressure:storm",
+   "bonus": 2,
+   "reason": "Ride the storm's wind instead of fighting it."
+  },
+  {
+   "a": "verb:sort",
+   "b": "twist:hidden_rule",
+   "bonus": 3,
+   "reason": "Work out the sorting rule while the belt speeds up."
+  },
+  {
+   "a": "verb:sort",
+   "b": "twist:rule_shift",
+   "bonus": 2,
+   "reason": "The sorting rule changes every 20 seconds."
+  },
+  {
+   "a": "verb:sort",
+   "b": "twist:on_beat",
+   "bonus": 2,
+   "reason": "Sorting to the beat turns paperwork into a rhythm game."
+  },
+  {
+   "a": "verb:trade",
+   "b": "twist:loaded_dice",
+   "bonus": 2,
+   "reason": "You can see tomorrow's luck, so markets become a puzzle."
+  },
+  {
+   "a": "verb:trade",
+   "b": "twist:bank_it",
+   "bonus": 2,
+   "reason": "Cash out now or let it ride."
+  },
+  {
+   "a": "verb:grow",
+   "b": "twist:split",
+   "bonus": 3,
+   "reason": "Getting hit splits you into smaller, faster blobs."
+  },
+  {
+   "a": "verb:grow",
+   "b": "twist:inherit",
+   "bonus": 3,
+   "reason": "Get eaten, and you become the thing that ate you."
+  },
+  {
+   "a": "verb:juggle",
+   "b": "twist:sticky",
+   "bonus": 2,
+   "reason": "Objects that touch fuse into heavy, weird clumps mid-air."
+  },
+  {
+   "a": "verb:juggle",
+   "b": "twist:loaded_dice",
+   "bonus": 2,
+   "reason": "You can see which tap will be a monster kick."
+  },
+  {
+   "a": "verb:lob",
+   "b": "twist:tiny_planet",
+   "bonus": 3,
+   "reason": "Golf around a planet the size of a roundabout."
+  },
+  {
+   "a": "verb:lob",
+   "b": "twist:exactly_one",
+   "bonus": 2,
+   "reason": "One shot per hole, Rube Goldberg style."
+  },
+  {
+   "a": "verb:lob",
+   "b": "twist:wind",
+   "bonus": 2,
+   "reason": "Golf in a gale you can read a moment ahead."
+  },
+  {
+   "a": "verb:balance",
+   "b": "twist:magnetic",
+   "bonus": 2,
+   "reason": "Everything is drawn toward the pile you're trying to keep upright."
+  },
+  {
+   "a": "verb:balance",
+   "b": "pressure:storm",
+   "bonus": 2,
+   "reason": "Carry a wobbling tower through gusts."
+  },
+  {
+   "a": "verb:balance",
+   "b": "twist:underwater",
+   "bonus": 2,
+   "reason": "A slow-motion wobble you can see coming and still can't stop."
+  },
+  {
+   "a": "verb:draw",
+   "b": "twist:time_moves",
+   "bonus": 2,
+   "reason": "Time only runs while you draw, so every line is a race."
+  },
+  {
+   "a": "verb:draw",
+   "b": "twist:exactly_one",
+   "bonus": 2,
+   "reason": "One line per level: the perfect stroke."
+  },
+  {
+   "a": "verb:draw",
+   "b": "twist:restless",
+   "bonus": 2,
+   "reason": "Your ramps get up and walk away."
+  },
+  {
+   "a": "verb:defend",
+   "b": "twist:restless",
+   "bonus": 2,
+   "reason": "Your defenses wander off their posts."
+  },
+  {
+   "a": "verb:defend",
+   "b": "twist:turncoats",
+   "bonus": 2,
+   "reason": "Every enemy you beat joins the defense."
+  },
+  {
+   "a": "verb:defend",
+   "b": "twist:exactly_one",
+   "bonus": 2,
+   "reason": "One tower per level, placed perfectly."
+  },
+  {
+   "a": "verb:push",
+   "b": "twist:loop_30",
+   "bonus": 2,
+   "reason": "The level resets every 30 seconds; solve it across loops."
+  },
+  {
+   "a": "verb:slice",
+   "b": "twist:on_beat",
+   "bonus": 2,
+   "reason": "Everything is thrown on the beat; slice in rhythm."
+  },
+  {
+   "a": "verb:slice",
+   "b": "twist:loaded_dice",
+   "bonus": 2,
+   "reason": "You can see which swipe will be a triple."
+  },
+  {
+   "a": "verb:connect",
+   "b": "twist:restless",
+   "bonus": 2,
+   "reason": "The stops wander, so your routes keep breaking."
+  },
+  {
+   "a": "verb:enclose",
+   "b": "pressure:spreading",
+   "bonus": 3,
+   "reason": "Claim the land before the rot does."
+  },
+  {
+   "a": "verb:enclose",
+   "b": "twist:magnetic",
+   "bonus": 1,
+   "reason": "Your loops drag everything inside them."
+  },
+  {
+   "a": "verb:swap",
+   "b": "pressure:chaser",
+   "bonus": 2,
+   "reason": "Swap places with whatever's chasing you."
+  },
+  {
+   "a": "verb:swap",
+   "b": "twist:copycats",
+   "bonus": 2,
+   "reason": "Enemies copy your swaps and teleport themselves into trouble."
+  },
+  {
+   "a": "verb:possess",
+   "b": "twist:see_once",
+   "bonus": 2,
+   "reason": "Memorise the room, then borrow bodies in the dark."
+  },
+  {
+   "a": "verb:possess",
+   "b": "pressure:dying_light",
+   "bonus": 2,
+   "reason": "Each body you borrow carries its own little light."
+  },
+  {
+   "a": "verb:reel",
+   "b": "pressure:storm",
+   "bonus": 2,
+   "reason": "Land the big one before the storm snaps your line."
+  },
+  {
+   "a": "verb:reel",
+   "b": "twist:loaded_dice",
+   "bonus": 2,
+   "reason": "You can see when the next pull will be a monster."
+  },
+  {
+   "a": "verb:cook",
+   "b": "twist:time_moves",
+   "bonus": 2,
+   "reason": "The kitchen freezes while you think and explodes when you move."
+  },
+  {
+   "a": "verb:cook",
+   "b": "twist:on_beat",
+   "bonus": 2,
+   "reason": "A kitchen run like a rhythm game: every serve on the beat."
+  },
+  {
+   "a": "tag:cost",
+   "b": "tag:spam",
+   "bonus": 1,
+   "reason": "A cost bites hardest on a verb you want to spam."
+  },
+  {
+   "a": "tag:accumulation",
+   "b": "tag:place",
+   "bonus": 1,
+   "reason": ""
+  },
+  {
+   "a": "tag:dark",
+   "b": "tag:chase",
+   "bonus": 1,
+   "reason": "You can't see what's chasing you."
+  },
+  {
+   "a": "tag:vertical",
+   "b": "tag:rising",
+   "bonus": 1,
+   "reason": ""
+  },
+  {
+   "a": "tag:rhythm",
+   "b": "tag:timing",
+   "bonus": 1,
+   "reason": ""
+  }
+ ],
+ "clashes": [
+  [
+   "pressure:auto_scroll",
+   "spice:one_screen"
+  ],
+  [
+   "pressure:auto_scroll",
+   "twist:exactly_one"
+  ],
+  [
+   "pressure:auto_scroll",
+   "twist:loop_30"
+  ],
+  [
+   "pressure:auto_scroll",
+   "twist:tiny_planet"
+  ],
+  [
+   "pressure:chaser",
+   "twist:exactly_one"
+  ],
+  [
+   "pressure:countdown",
+   "spice:sixty_seconds"
+  ],
+  [
+   "pressure:countdown",
+   "twist:exactly_one"
+  ],
+  [
+   "pressure:countdown",
+   "twist:time_is_money"
+  ],
+  [
+   "pressure:debt",
+   "spice:sixty_seconds"
+  ],
+  [
+   "pressure:debt",
+   "twist:exactly_one"
+  ],
+  [
+   "pressure:debt",
+   "twist:time_is_money"
+  ],
+  [
+   "pressure:dying_light",
+   "twist:echolocation"
+  ],
+  [
+   "pressure:dying_light",
+   "twist:exactly_one"
+  ],
+  [
+   "pressure:dying_light",
+   "twist:see_once"
+  ],
+  [
+   "pressure:flood",
+   "twist:exactly_one"
+  ],
+  [
+   "pressure:limited_moves",
+   "twist:exactly_one"
+  ],
+  [
+   "pressure:one_hit",
+   "twist:corpse_platform"
+  ],
+  [
+   "pressure:one_hit",
+   "twist:health_ammo"
+  ],
+  [
+   "pressure:one_hit",
+   "twist:inherit"
+  ],
+  [
+   "pressure:one_hit",
+   "twist:rewind_statue"
+  ],
+  [
+   "pressure:one_hit",
+   "twist:shrink_cost"
+  ],
+  [
+   "pressure:one_hit",
+   "twist:split"
+  ],
+  [
+   "pressure:patience",
+   "twist:exactly_one"
+  ],
+  [
+   "pressure:patience",
+   "twist:time_is_money"
+  ],
+  [
+   "pressure:rival",
+   "spice:couch_coop"
+  ],
+  [
+   "pressure:shrinking",
+   "twist:exactly_one"
+  ],
+  [
+   "pressure:speedup",
+   "twist:exactly_one"
+  ],
+  [
+   "pressure:speedup",
+   "twist:loop_30"
+  ],
+  [
+   "pressure:speedup",
+   "twist:time_moves"
+  ],
+  [
+   "pressure:spreading",
+   "twist:exactly_one"
+  ],
+  [
+   "pressure:waves",
+   "twist:exactly_one"
+  ],
+  [
+   "spice:by_ear",
+   "twist:on_beat"
+  ],
+  [
+   "spice:couch_coop",
+   "twist:mirror_twin"
+  ],
+  [
+   "spice:couch_coop",
+   "twist:two_heroes"
+  ],
+  [
+   "spice:mouse_only",
+   "twist:shuffle_controls"
+  ],
+  [
+   "spice:no_hud",
+   "twist:hud_solid"
+  ],
+  [
+   "spice:no_killing",
+   "twist:hunter_hunted"
+  ],
+  [
+   "spice:no_killing",
+   "twist:pacifist"
+  ],
+  [
+   "spice:no_words",
+   "twist:hidden_rule"
+  ],
+  [
+   "spice:no_words",
+   "twist:hud_solid"
+  ],
+  [
+   "spice:no_words",
+   "twist:rule_shift"
+  ],
+  [
+   "spice:one_button",
+   "twist:shuffle_controls"
+  ],
+  [
+   "spice:one_screen",
+   "twist:camera_foe"
+  ],
+  [
+   "spice:sixty_seconds",
+   "twist:loop_30"
+  ],
+  [
+   "spice:sixty_seconds",
+   "twist:time_is_money"
+  ],
+  [
+   "twist:lovestruck",
+   "twist:pacifist"
+  ],
+  [
+   "twist:on_beat",
+   "twist:time_moves"
+  ]
+ ],
+ "stacks": {
+  "html": "One self-contained index.html: vanilla JavaScript and a canvas, no libraries, no build step. It must run by opening the file in a browser.",
+  "phaser": "One index.html that loads Phaser 3 from a CDN. Draw everything with Phaser's graphics API. No build step.",
+  "three": "One index.html that loads three.js from a CDN through an import map. Low-poly primitives, a fixed or gently following camera, no build step.",
+  "godot": "Godot 4 with GDScript. Use simple nodes (Polygon2D, ColorRect, CollisionShape2D) instead of art.",
+  "pygame": "Python 3 with pygame in a single main.py. Shapes only. It must run with `pip install pygame` and `python main.py`."
+ },
+ "market": {
+  "about": "Hit rate = share of a niche's games that reached 1,000 user reviews. ratio = hitRate / baseline of the same source. Sources measure differently; treat bands as rough. Update yearly.",
+  "bands": [
+   {
+    "min": 2,
+    "label": "Strong"
+   },
+   {
+    "min": 1,
+    "label": "Fair"
+   },
+   {
+    "min": 0.5,
+    "label": "Tough"
+   },
+   {
+    "min": 0,
+    "label": "Very tough"
+   }
+  ],
+  "weights": {
+   "practice": 0,
+   "prototype": 0.3,
+   "ship": 1.0
+  },
+  "unknownSignal": -0.5,
+  "sources": {
+   "steam_niche_index_2026_09": "https://www.steampageanalyzer.com/niches",
+   "htmag_2025": "https://howtomarketagame.com/2026/01/27/what-the-hell-happened-in-2025/",
+   "revenue_report_2026_12": "https://weloveit.io/developers/steam-revenue-report/"
+  },
+  "niches": {
+   "open_world_survival_craft": {
+    "hitRate": 28.3,
+    "baseline": 4.2,
+    "ratio": 6.74,
+    "source": "steam_niche_index_2026_09"
+   },
+   "colony_sim": {
+    "hitRate": 13.7,
+    "baseline": 4.2,
+    "ratio": 3.26,
+    "source": "steam_niche_index_2026_09"
+   },
+   "shop_keeper": {
+    "hitRate": 13.2,
+    "baseline": 4.2,
+    "ratio": 3.14,
+    "source": "steam_niche_index_2026_09"
+   },
+   "bullet_heaven": {
+    "hitRate": 13.1,
+    "baseline": 4.2,
+    "ratio": 3.12,
+    "source": "steam_niche_index_2026_09"
+   },
+   "cozy": {
+    "hitRate": 11.0,
+    "baseline": 4.2,
+    "ratio": 2.62,
+    "source": "steam_niche_index_2026_09"
+   },
+   "city_builder": {
+    "hitRate": 10.5,
+    "baseline": 4.2,
+    "ratio": 2.5,
+    "source": "steam_niche_index_2026_09"
+   },
+   "souls_like": {
+    "hitRate": 8.9,
+    "baseline": 4.2,
+    "ratio": 2.12,
+    "source": "steam_niche_index_2026_09"
+   },
+   "life_sim": {
+    "hitRate": 8.6,
+    "baseline": 4.2,
+    "ratio": 2.05,
+    "source": "steam_niche_index_2026_09"
+   },
+   "automation": {
+    "hitRate": 8.4,
+    "baseline": 4.2,
+    "ratio": 2.0,
+    "source": "steam_niche_index_2026_09"
+   },
+   "farming_sim": {
+    "hitRate": 8.0,
+    "baseline": 4.2,
+    "ratio": 1.9,
+    "source": "steam_niche_index_2026_09"
+   },
+   "cooking": {
+    "hitRate": 7.9,
+    "baseline": 4.2,
+    "ratio": 1.88,
+    "source": "steam_niche_index_2026_09"
+   },
+   "roguelike_deckbuilder": {
+    "hitRate": 7.8,
+    "baseline": 4.2,
+    "ratio": 1.86,
+    "source": "steam_niche_index_2026_09"
+   },
+   "boomer_shooter": {
+    "hitRate": 7.4,
+    "baseline": 4.2,
+    "ratio": 1.76,
+    "source": "steam_niche_index_2026_09"
+   },
+   "metroidvania": {
+    "hitRate": 6.2,
+    "baseline": 4.2,
+    "ratio": 1.48,
+    "source": "steam_niche_index_2026_09"
+   },
+   "creature_collector": {
+    "hitRate": 5.9,
+    "baseline": 4.2,
+    "ratio": 1.4,
+    "source": "steam_niche_index_2026_09"
+   },
+   "psychological_horror": {
+    "hitRate": 5.8,
+    "baseline": 4.2,
+    "ratio": 1.38,
+    "source": "steam_niche_index_2026_09"
+   },
+   "idler": {
+    "hitRate": 5.6,
+    "baseline": 4.2,
+    "ratio": 1.33,
+    "source": "steam_niche_index_2026_09"
+   },
+   "tactical_rpg": {
+    "hitRate": 5.4,
+    "baseline": 4.2,
+    "ratio": 1.29,
+    "source": "steam_niche_index_2026_09"
+   },
+   "survival_horror": {
+    "hitRate": 5.1,
+    "baseline": 4.2,
+    "ratio": 1.21,
+    "source": "steam_niche_index_2026_09"
+   },
+   "visual_novel": {
+    "hitRate": 4.0,
+    "baseline": 4.2,
+    "ratio": 0.95,
+    "source": "steam_niche_index_2026_09"
+   },
+   "action_roguelike": {
+    "hitRate": 3.5,
+    "baseline": 4.2,
+    "ratio": 0.83,
+    "source": "steam_niche_index_2026_09"
+   },
+   "tower_defense": {
+    "hitRate": 3.5,
+    "baseline": 4.2,
+    "ratio": 0.83,
+    "source": "steam_niche_index_2026_09"
+   },
+   "precision_platformer": {
+    "hitRate": 1.4,
+    "baseline": 4.2,
+    "ratio": 0.33,
+    "source": "steam_niche_index_2026_09"
+   },
+   "puzzle": {
+    "hitRate": 0.34,
+    "baseline": 2.99,
+    "ratio": 0.11,
+    "source": "htmag_2025"
+   },
+   "platformer_2d": {
+    "hitRate": 0.18,
+    "baseline": 2.99,
+    "ratio": 0.06,
+    "source": "htmag_2025"
+   },
+   "racing": {
+    "hitRate": 2.1,
+    "baseline": 2.99,
+    "ratio": 0.7,
+    "source": "htmag_2025"
+   },
+   "simulation": {
+    "hitRate": 4.1,
+    "baseline": 2.99,
+    "ratio": 1.37,
+    "source": "htmag_2025"
+   }
+  },
+  "steamFacts": {
+   "medianLifetimeGross": 3349,
+   "p90LifetimeGross": 213832,
+   "top1ShareOfRevenue": 0.849,
+   "bottomHalfShareOfRevenue": 0.0004,
+   "paidGamesMeasured": 107497,
+   "hitRate1000ReviewsCohort": 0.042,
+   "medianReviewsCohort": 11
+  }
+ }
+}

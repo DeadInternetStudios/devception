@@ -1,0 +1,47 @@
+{
+  "name": "devception",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A one-tap slot machine for game ideas small enough to build this weekend and strange enough to be worth building.",
+  "license": "MIT",
+  "homepage": "https://devception.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/DeadInternetStudios/devception.git"
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "npm run build && wrangler dev",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test \"test/*.test.ts\"",
+    "test:full": "ROLLS=20000 node --test \"test/*.test.ts\"",
+    "lint:deck": "node scripts/lint-deck.mjs",
+    "audit": "node scripts/audit-rolls.mjs",
+    "daily": "node scripts/make-daily.mjs",
+    "font": "node scripts/make-font.mjs",
+    "cost": "node scripts/cost.mjs",
+    "budget": "node scripts/budget.mjs",
+    "check": "npm run typecheck && npm run lint:deck && npm test",
+    "deploy": "npm run build && wrangler deploy",
+    "readme": "plates build ."
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261202.1",
+    "@fontsource-variable/bricolage-grotesque": "^5.3.0",
+    "@fontsource/dm-mono": "^5.3.0",
+    "@fontsource/press-start-2p": "^5.3.0",
+    "opentype.js": "^2.0.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1",
+    "wrangler": "^4.170.0"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "workerd@1.20261129.1": true
+  }
+}

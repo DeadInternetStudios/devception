@@ -1,0 +1,105 @@
+// Codes, links, the Daily and share text. No browser APIs here, so the Worker and the tests use the same file.
+
+import type { Engine } from './engine.ts';
+import type { Goal, Idea, Rarity, Scope, Settings, StackId, Weirdness } from './types.ts';
+import { DEFAULT_SETTINGS } from './types.ts';
+import { titleFor } from './text.ts';
+
+export const ORIGIN = 'https://devception.com';
+export const DAILY_ONE = '2026-12-03';
+
+export const fullCode = (code: string): string => `DC-${code}`;
+
+// ---- dates -------------------------------------------------------------------------------------
+
+export const utcDate = (now: Date | number = Date.now()): string => new Date(now).toISOString().slice(0, 10);
+
+const dayMs = 86_400_000;
+const dayIndex = (date: string): number => Math.floor(Date.parse(`${date}T00:00:00Z`) / dayMs);
+
+/** Daily number, like Wordle: the build day is #1. */
+export const dailyNumber = (date: string): number => dayIndex(date) - dayIndex(DAILY_ONE) + 1;
+export const dateOfDaily = (n: number): string => new Date((dayIndex(DAILY_ONE) + n - 1) * dayMs).toISOString().slice(0, 10);
+export const dailySeed = (date: string): string => `daily-${date}`;
+
+/** ISO 8601 week as `2026-W49`. */
+export function isoWeek(date: string): string {
+  const d = new Date(`${date}T00:00:00Z`);
+  const day = d.getUTCDay() || 7;
+  d.setUTCDate(d.getUTCDate() + 4 - day);
+  const year = d.getUTCFullYear();
+  const week = Math.ceil(((d.getTime() - Date.UTC(year, 0, 1)) / dayMs + 1) / 7);
+  return `${year}-W${String(week).padStart(2, '0')}`;
+}
+export const weeklySeed = (date: string): string => `weekly-${isoWeek(date)}`;
+
+export const msUntilNextDaily = (now: number = Date.now()): number => (Math.floor(now / dayMs) + 1) * dayMs - now;
+
+/** The Daily is rolled with fixed settings, whatever the visitor has chosen. */
+export const DAILY_SETTINGS: Settings = { ...DEFAULT_SETTINGS, scope: 'hour', weirdness: 'fresh', goal: 'practice', input: 'any', spice: true };
+export const WEEKLY_SETTINGS: Settings = { ...DEFAULT_SETTINGS, scope: 'weekend', weirdness: 'fresh', goal: 'practice', input: 'any', spice: true };
+
+// ---- URLs ----------------------------------------------------------------------------------------
+
+const SCOPES: Scope[] = ['hour', 'weekend', 'week'];
+const WEIRDS: Weirdness[] = ['grounded', 'fresh', 'unhinged'];
+const GOALS: Goal[] = ['practice', 'prototype', 'ship'];
+const STACKS: StackId[] = ['html', 'phaser', 'three', 'godot', 'pygame'];
+
+export interface LinkState { code: string; settings: Partial<Settings>; dare: '1h' | 'weekend' | null }
+
+/** `/i/STTI-FLSN-MO?scope=hour&stack=html&dare=1h`. Only settings that matter to the idea are written. */
+export function ideaPath(code: string, s?: Partial<Settings>, dare?: LinkState['dare']): string {
+  const q = new URLSearchParams();
+  if (s?.scope) q.set('scope', s.scope);
+  if (s?.stack) q.set('stack', s.stack);
+  if (s?.weirdness && s.weirdness !== 'fresh') q.set('weird', s.weirdness);
+  if (s?.goal && s.goal !== 'practice') q.set('goal', s.goal);
+  if (s?.promptType && s.promptType !== 'agent') q.set('prompt', s.promptType);
+  if (dare) q.set('dare', dare);
+  const qs = q.toString();
+  return `/i/${code}${qs ? `?${qs}` : ''}`;
+}
+
+const oneOf = <T extends string>(list: readonly T[], v: string | null): T | undefined => (v && (list as readonly string[]).includes(v) ? (v as T) : undefined);
+
+export function parseSettings(q: URLSearchParams): Partial<Settings> {
+  const out: Partial<Settings> = {};
+  const scope = oneOf(SCOPES, q.get('scope'));
+  const weirdness = oneOf(WEIRDS, q.get('weird'));
+  const goal = oneOf(GOALS, q.get('goal'));
+  const stack = oneOf(STACKS, q.get('stack'));
+  const prompt = oneOf(['agent', 'chat'] as const, q.get('prompt'));
+  if (scope) out.scope = scope;
+  if (weirdness) out.weirdness = weirdness;
+  if (goal) out.goal = goal;
+  if (stack) out.stack = stack;
+  if (prompt) out.promptType = prompt;
+  return out;
+}
+
+export const parseDare = (q: URLSearchParams): LinkState['dare'] => {
+  const d = q.get('dare');
+  return d === '1h' || d === 'weekend' ? d : null;
+};
+
+export const absolute = (path: string): string => `${ORIGIN}${path}`;
+
+// ---- share text ----------------------------------------------------------------------------------
+
+export function shareText(engine: Engine, idea: Idea, rarity: Rarity, opts: { daily?: number; settings?: Partial<Settings> } = {}): string {
+  const code = engine.encode(idea);
+  const head = opts.daily ? `DEVCEPTION Daily #${opts.daily}` : `DEVCEPTION ${titleFor(idea, code)}`;
+  const cards = [idea.verb, idea.twist, idea.pressure, idea.world, idea.spice].filter(Boolean).map((c) => `${c!.emoji} ${c!.name}`);
+  const link = opts.daily ? `${ORIGIN}/daily/${opts.daily}` : absolute(ideaPath(code, opts.settings));
+  return [head, ...cards, `${rarity} · ${fullCode(code)}`, link].join('\n');
+}
+
+/** `[DC-STTI-FLSN-MO] Frost Still: Stack + Time moves when you do` */
+export const redditTitle = (idea: Idea, code: string): string =>
+  `[${fullCode(code)}] ${titleFor(idea, code)}: ${idea.verb.name} + ${idea.twist.name}`;
+
+export const redditSubmitUrl = (idea: Idea, code: string, settings?: Partial<Settings>): string =>
+  `https://www.reddit.com/submit?${new URLSearchParams({ url: absolute(ideaPath(code, settings)), title: redditTitle(idea, code) }).toString()}`;
+
+export const redditSearchUrl = (code: string): string => `https://www.reddit.com/search/?${new URLSearchParams({ q: fullCode(code) }).toString()}`;
