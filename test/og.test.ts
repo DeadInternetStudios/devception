@@ -66,6 +66,53 @@ test('the deflate writer round-trips through zlib for runs of every awkward leng
   assert.deepEqual(new Uint8Array(inflateSync(zlibRuns(new Uint8Array(0)))), new Uint8Array(0), 'empty');
 });
 
+test('the doubled-rows encoder writes the same stream as the general one over the explicit picture', () => {
+  const idatOf = (png: Uint8Array): Uint8Array => {
+    const parts: Uint8Array[] = [];
+    for (let at = 8; at < png.length; ) {
+      const len = new DataView(png.buffer, png.byteOffset + at, 4).getUint32(0);
+      const type = String.fromCharCode(...png.subarray(at + 4, at + 8));
+      if (type === 'IDAT') parts.push(png.subarray(at + 8, at + 8 + len));
+      at += 12 + len;
+    }
+    return Buffer.concat(parts);
+  };
+  const explicit = (pixels: Uint8Array, w: number, h: number): Uint8Array => {
+    const stride = w + 1;
+    const raw = new Uint8Array(stride * h * 2);
+    for (let y = 0; y < h; y++) {
+      const o = y * 2 * stride;
+      raw[o] = y === 0 ? 0 : 2;
+      for (let x = 0; x < w; x++) {
+        const v = pixels[y * w + x] * 17;
+        const up = y === 0 ? 0 : pixels[(y - 1) * w + x] * 17;
+        raw[o + 1 + x] = (v - up) & 255;
+      }
+      raw[o + stride] = 2; // the repeat line, zeros after it
+    }
+    return raw;
+  };
+  const palette = Array.from({ length: 16 }, (_, i) => i * 0x101010);
+  const rng = rngFromString('same-stream');
+  const cases: [string, number, number, (x: number, y: number) => number][] = [
+    ['flat', 600, 40, () => 5],
+    ['stripes', 600, 40, (x) => (x >> 3) & 15],
+    ['noise', 97, 33, () => Math.floor(rng() * 16)],
+    ['blocks and noise', 600, 60, (x, y) => ((x >> 5) + (y >> 4)) % 16 + (rng() < 0.02 ? 1 : 0) & 15],
+    ['aligned, pairs of equal lines', 100, 24, (x, y) => (((y >> 1) * 3) + (x >> 3)) & 15],
+    ['aligned, a line equal to the one above only in the middle', 8, 7, (x, y) => (y === 3 ? x & 15 : 4)],
+    ['one column wide', 1, 9, (_x, y) => y & 15],
+    ['two columns wide', 2, 9, (x, y) => (x + y) & 15],
+  ];
+  for (const [name, w, h, f] of cases) {
+    const pixels = new Uint8Array(w * h);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) pixels[y * w + x] = f(x, y);
+    const mine = idatOf(encodeDoubled(pixels, w, h, palette));
+    const general = zlibRuns(explicit(pixels, w, h));
+    assert.deepEqual(new Uint8Array(mine), new Uint8Array(general), name);
+  }
+});
+
 test('a picture round-trips: the PNG decodes to the logical pixels, doubled in both directions', () => {
   const w = 37, h = 11;
   const rng = rngFromString('png');

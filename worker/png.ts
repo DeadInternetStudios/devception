@@ -75,6 +75,21 @@ class Bits {
 /** Scratch space that lives as long as the isolate: encoding is synchronous, so nothing else uses it meanwhile. */
 let scratchBits: Uint8Array = new Uint8Array(1 << 16);
 let scratchRaw: Uint8Array = new Uint8Array(0);
+let scratchPrev: Uint8Array = new Uint8Array(0);
+let scratchSame: Uint8Array = new Uint8Array(0);
+
+/** A run of `run` equal bytes after its first one, as distance-1 matches. Never leaves a remainder of 1 or 2 after a full match. */
+function putRun(w: Bits, run: number): number {
+  while (run >= 3) {
+    let len = run > 258 ? 258 : run;
+    if (run - len > 0 && run - len < 3) len -= 3 - (run - len);
+    w.put(LIT_CODE[LEN_SYM[len]], LIT_BITS[LEN_SYM[len]]);
+    if (LEN_XBITS[len]) w.put(LEN_XVAL[len], LEN_XBITS[len]);
+    w.put(0, 5); // distance code 0 = 1 byte back, no extra bits
+    run -= len;
+  }
+  return run;
+}
 
 /** zlib stream: header, one fixed-Huffman deflate block of literals and distance-1 repeats, Adler-32. */
 export function zlibRuns(data: Uint8Array): Uint8Array {
@@ -88,30 +103,73 @@ export function zlibRuns(data: Uint8Array): Uint8Array {
     w.put(LIT_CODE[b], LIT_BITS[b]);
     let run = 0;
     while (i + run < n && data[i + run] === b) run++;
-    while (run >= 3) {
-      let len = run > 258 ? 258 : run;
-      if (run - len > 0 && run - len < 3) len -= 3 - (run - len); // never leave a remainder of 1 or 2 that has to be a literal after a full match
-      w.put(LIT_CODE[LEN_SYM[len]], LIT_BITS[LEN_SYM[len]]);
-      if (LEN_XBITS[len]) w.put(LEN_XVAL[len], LEN_XBITS[len]);
-      w.put(0, 5); // distance code 0 = 1 byte back, no extra bits
-      i += len;
-      run -= len;
-    }
+    i += run - putRun(w, run);
   }
+  let a = 1, sum = 0;
+  for (let k = 0; k < n; k += 3800) {
+    const end = Math.min(n, k + 3800);
+    for (let j = k; j < end; j++) { a += data[j]; sum += a; }
+    a %= 65521; sum %= 65521;
+  }
+  return closeStream(w, a, sum);
+}
+
+/** End of block, then the Adler-32 of everything that was written. */
+function closeStream(w: Bits, a: number, sum: number): Uint8Array {
   w.put(LIT_CODE[256], LIT_BITS[256]);
   const body = w.finish();
   scratchBits = w.buf; // keep the grown buffer for the next image
-  let a = 1, s = 0;
-  for (let k = 0; k < n; k += 3800) {
-    const end = Math.min(n, k + 3800);
-    for (let j = k; j < end; j++) { a += data[j]; s += a; }
-    a %= 65521; s %= 65521;
-  }
   const out = new Uint8Array(body.length + 4);
   out.set(body);
-  const adler = ((s << 16) | a) >>> 0;
+  const adler = ((sum << 16) | a) >>> 0;
   out[body.length] = adler >>> 24; out[body.length + 1] = (adler >>> 16) & 255; out[body.length + 2] = (adler >>> 8) & 255; out[body.length + 3] = adler & 255;
   return out;
+}
+
+/** The tokens of a line that is a filter byte 2 and `stride - 1` zeros: literal 2, literal 0, the other zeros as matches. */
+function repeatLine(w: Bits, stride: number): void {
+  w.put(LIT_CODE[2], LIT_BITS[2]);
+  w.put(LIT_CODE[0], LIT_BITS[0]);
+  for (let left = putRun(w, stride - 2); left > 0; left--) w.put(LIT_CODE[0], LIT_BITS[0]); // a remainder of 1 or 2 zeros is literals
+}
+
+/**
+ * The stream `zlibRuns` would write for these rows with an all-zero repeat row after each one, without ever building or
+ * scanning the repeats. A repeat row is the filter byte 2 and `stride - 1` zeros, so its tokens and its effect on the
+ * Adler-32 are known. The two streams are the same bytes as long as no data byte equals 2, which the Up filter of a
+ * 4-bit picture guarantees (every byte is 17 times a difference, never 2). test/og.test.ts holds the two to that.
+ */
+export function zlibDoubledRows(rows: Uint8Array, stride: number, h: number, same?: Uint8Array): Uint8Array {
+  const w = new Bits(scratchBits);
+  w.put(0x78, 8); w.put(0x01, 8);
+  w.put(1, 1); w.put(1, 2);
+  let a = 1, sum = 0;
+  for (let y = 0; y < h; y++) {
+    const end = (y + 1) * stride;
+    let i = y * stride;
+    if (same !== undefined && same[y] === 1) {
+      // A line equal to the one above is the same bytes as a repeat line (a 2, then zeros), so it needs no scan.
+      repeatLine(w, stride);
+      a = (a + 2) % 65521;
+      sum = (sum + stride * a) % 65521;
+      i = end;
+    }
+    while (i < end) {
+      const b = rows[i++];
+      w.put(LIT_CODE[b], LIT_BITS[b]);
+      a += b; sum += a;
+      let run = 0;
+      while (i + run < end && rows[i + run] === b) run++;
+      const used = run - putRun(w, run); // the bytes the matches took; the Adler-32 takes them in one step
+      if (used) { sum += used * a + b * ((used * (used + 1)) / 2); a += used * b; i += used; }
+    }
+    a %= 65521; sum %= 65521;
+    // the repeat line of this row
+    repeatLine(w, stride);
+    a = (a + 2) % 65521;
+    sum = (sum + stride * a) % 65521;
+  }
+  return closeStream(w, a, sum);
 }
 
 // ---- the PNG ------------------------------------------------------------------------------------------------
@@ -133,20 +191,35 @@ function chunk(type: string, data: Uint8Array): Uint8Array {
  */
 export function encodeDoubled(pixels: Uint8Array, w: number, h: number, palette: readonly number[]): Uint8Array {
   const stride = w + 1; // a filter byte, then w bytes of two equal nibbles each
-  const need = stride * h * 2;
+  const need = stride * h; // the doubled lines are not stored: they are the same line again, all zeros under the Up filter
   if (scratchRaw.length < need) scratchRaw = new Uint8Array(need);
   const raw = scratchRaw.subarray(0, need); // every byte below is written, so a reused buffer is as good as a new one
-  let prev: Uint8Array | null = null;
-  const cur = new Uint8Array(w);
+  if (scratchPrev.length < w) scratchPrev = new Uint8Array(w);
+  const prev = scratchPrev;
+  if (scratchSame.length < h) scratchSame = new Uint8Array(h);
+  const same = scratchSame;
+  // Words are four pixels, so a line is compared in w / 4 steps when the picture is aligned for it.
+  const words = w % 4 === 0 && pixels.byteOffset % 4 === 0 ? new Uint32Array(pixels.buffer, pixels.byteOffset, pixels.length >> 2) : null;
+  const ww = w >> 2;
   for (let y = 0; y < h; y++) {
-    for (let x = 0; x < w; x++) cur[x] = pixels[y * w + x] * 17;
-    const o = y * 2 * stride;
-    if (!prev) { raw[o] = 0; raw.set(cur, o + 1); } // first line: no filter
-    else { raw[o] = 2; for (let x = 0; x < w; x++) raw[o + 1 + x] = (cur[x] - prev[x]) & 255; }
-    raw[o + stride] = 2; // the doubled line: same as the one above, so all zeros under the Up filter
-    prev = prev ? (prev.set(cur), prev) : new Uint8Array(cur);
+    const o = y * stride;
+    const row = y * w;
+    let equal = y > 0;
+    if (equal) {
+      if (words) { const a0 = y * ww, b0 = a0 - ww; for (let k = 0; k < ww; k++) if (words[a0 + k] !== words[b0 + k]) { equal = false; break; } }
+      else for (let x = 0; x < w; x++) if (pixels[row + x] !== pixels[row - w + x]) { equal = false; break; }
+    }
+    same[y] = equal ? 1 : 0;
+    if (equal) { raw[o] = 2; raw.fill(0, o + 1, o + stride); continue; } // same as above: all zeros under the Up filter, and prev stays
+    if (y === 0) {
+      raw[o] = 0; // first line: no filter
+      for (let x = 0; x < w; x++) { const v = pixels[row + x] * 17; raw[o + 1 + x] = v; prev[x] = v; }
+    } else {
+      raw[o] = 2;
+      for (let x = 0; x < w; x++) { const v = pixels[row + x] * 17; raw[o + 1 + x] = (v - prev[x]) & 255; prev[x] = v; }
+    }
   }
-  const idat = zlibRuns(raw);
+  const idat = zlibDoubledRows(raw, stride, h, same);
 
   const ihdr = new Uint8Array(13);
   const dv = new DataView(ihdr.buffer);

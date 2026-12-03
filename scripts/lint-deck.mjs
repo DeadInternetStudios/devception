@@ -1,6 +1,8 @@
 // Deck lint: the checks that keep shared links alive and the cards readable. Run on every deck change (CI does).
 //   node scripts/lint-deck.mjs            check
 //   node scripts/lint-deck.mjs --update   add new cards to data/codes.lock.json (never changes or removes an entry)
+//   node scripts/lint-deck.mjs --deck f   check another deck file, for example a copy with a planted defect
+//   node scripts/lint-deck.mjs --update-pairs   accept the pairings the deck now has (data/pairs.lock.json)
 //
 // A card's two-letter code is permanent: an idea code like DC-STTI-FLSN-MO in someone's post must keep meaning the same
 // five cards. The lock file is what makes that a failing check instead of a promise.
@@ -10,11 +12,16 @@ import { createEngine } from '../src/core/engine.ts';
 import { DAILY_ONE } from '../src/core/share.ts';
 
 const read = (p) => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'));
-const deck = read('../data/deck.json');
+const flag = (name) => { const i = process.argv.indexOf(name); return i > -1 ? process.argv[i + 1] : undefined; };
+const deckFile = flag('--deck');
+const deck = deckFile ? JSON.parse(readFileSync(deckFile, 'utf8')) : read('../data/deck.json');
 const daily = read('../data/daily.json');
 const lockUrl = new URL('../data/codes.lock.json', import.meta.url);
 const update = process.argv.includes('--update');
+const updatePairs = process.argv.includes('--update-pairs');
+const pairsUrl = new URL('../data/pairs.lock.json', import.meta.url);
 
+const engineForPairs = createEngine(deck);
 const SLOT_KEYS = { verb: 'verbs', twist: 'twists', pressure: 'pressures', world: 'worlds', spice: 'spices' };
 const errors = [];
 const warnings = [];
@@ -95,9 +102,48 @@ if (update && !errors.length) {
   console.log('wrote data/codes.lock.json');
 }
 
+// ---- who pairs with whom ---------------------------------------------------------------------------------------------
+// A twist, pressure or spice fits a verb through its `needs`, `avoid` and friends. One deleted word in one of those lists
+// quietly changes which ideas the machine deals, and nothing else in the deck notices. So the pairings are locked too: a
+// card that gains or loses a verb fails the lint, named, until the owner says (--update-pairs) that it was meant.
+
+const pairsNow = {};
+for (const slot of ['twist', 'pressure', 'spice']) {
+  pairsNow[slot] = {};
+  for (const card of deck[SLOT_KEYS[slot]]) {
+    pairsNow[slot][card.id] = deck.verbs.filter((v) => engineForPairs.fits(card, v, v.aff)).map((v) => v.id).sort();
+  }
+}
+const pairsLocked = existsSync(pairsUrl) ? JSON.parse(readFileSync(pairsUrl, 'utf8')) : null;
+if (pairsLocked) {
+  for (const slot of ['twist', 'pressure', 'spice']) {
+    for (const card of deck[SLOT_KEYS[slot]]) {
+      const was = pairsLocked[slot]?.[card.id];
+      if (!was) { warnings.push(`${slot}: ${card.name} (${card.id}) has no locked pairings yet. Run with --update-pairs before you ship.`); continue; }
+      const now = pairsNow[slot][card.id];
+      const gained = now.filter((v) => !was.includes(v));
+      const lost = was.filter((v) => !now.includes(v));
+      if ((gained.length || lost.length) && !updatePairs) {
+        const name = (id) => deck.verbs.find((v) => v.id === id)?.name ?? id;
+        const parts = [];
+        if (gained.length) parts.push(`now pairs with ${gained.length} more verb${gained.length === 1 ? '' : 's'} (${gained.slice(0, 4).map(name).join(', ')}${gained.length > 4 ? ', ...' : ''})`);
+        if (lost.length) parts.push(`no longer pairs with ${lost.length} verb${lost.length === 1 ? '' : 's'} (${lost.slice(0, 4).map(name).join(', ')}${lost.length > 4 ? ', ...' : ''})`);
+        err(`${slot}: ${card.name} (${card.id}) ${parts.join(' and ')}. Check its needs, avoid and avoidTags. If that was meant, run with --update-pairs.`);
+      }
+    }
+  }
+}
+if (updatePairs && !deckFile && !errors.length) {
+  writeFileSync(pairsUrl, `${JSON.stringify(pairsNow, null, 1)}\n`);
+  console.log('wrote data/pairs.lock.json');
+} else if (!pairsLocked && !deckFile) {
+  writeFileSync(pairsUrl, `${JSON.stringify(pairsNow, null, 1)}\n`);
+  console.log('wrote data/pairs.lock.json (first run)');
+}
+
 // ---- the curated Daily -----------------------------------------------------------------------------------------------
 
-const engine = createEngine(deck);
+const engine = engineForPairs;
 let prev = '';
 for (const [date, code] of Object.entries(daily)) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) err(`daily ${date}: not a date`);
