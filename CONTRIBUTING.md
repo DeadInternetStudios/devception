@@ -40,6 +40,10 @@ npm run budget       # size budgets for the first load of each page
 - `worker/` is the only code that runs on a request. Anything new that runs the Worker costs money per request, so say in the pull request what path it adds and why a static file would not do. `npm run cost` has the arithmetic.
 - To try the real Worker and counter on your machine: `npx wrangler dev --port 8788` in one shell, `npm run check:rolls -- http://127.0.0.1:8788 --spoof` in another.
 
+## The README
+
+`README.md` and the pictures in `assets/readme/` are built from the files in `readme/` by a small tool called plates, which is not published yet, so there is no command for it in this repo. For a mistake in the README, open an issue or edit `readme/locales/en.yml` and say so in the pull request; the maintainer rebuilds it.
+
 ## Say what you checked
 
 For anything you claim works, include the command or the steps. "I ran `npm run check` and the three screenshots are attached" is a better pull request than "this should work".

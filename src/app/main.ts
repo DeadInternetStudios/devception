@@ -217,8 +217,23 @@ function syncChips(): void {
 
 // ---- actions ------------------------------------------------------------------------------------------------
 
+// True until the four first-run cards have been shown. The first tap on Roll opens them, and closing them deals the roll.
+let introDue = false;
+
+function showFirstRun(then: () => void): void {
+  const f = deckJson.market.steamFacts;
+  const niches = deckJson.market.niches;
+  firstRunSheet({
+    median: `$${f.medianLifetimeGross.toLocaleString('en-US')}`,
+    top1: `${Math.round(f.top1ShareOfRevenue * 100)}%`,
+    shop: `${niches.shop_keeper.hitRate}%`,
+    puzzle: `${niches.puzzle.hitRate}%`,
+  }, () => { store.markFirstRunSeen(); then(); });
+}
+
 async function doRoll(): Promise<void> {
   if (store.pending) return;
+  if (introDue) { introDue = false; showFirstRun(() => void doRoll()); return; }
   const run = store.rollAll();
   renderControls();
   const ok = await run;
@@ -431,17 +446,9 @@ async function boot(): Promise<void> {
   if (!fromLink && store.idea) store.changed = [...SLOTS];
   await render({ animate: !fromLink && !reducedMotion(), celebrate: false });
 
-  // Four short cards before the first roll, once, on the front page only.
-  if (path === '/' && !store.seen.firstRun) {
-    const f = deckJson.market.steamFacts;
-    const niches = deckJson.market.niches;
-    firstRunSheet({
-      median: `$${f.medianLifetimeGross.toLocaleString('en-US')}`,
-      top1: `${Math.round(f.top1ShareOfRevenue * 100)}%`,
-      shop: `${niches.shop_keeper.hitRate}%`,
-      puzzle: `${niches.puzzle.hitRate}%`,
-    }, () => store.markFirstRunSeen());
-  }
+  // Four short cards before the first roll, once, on the front page only. They wait for the first tap on Roll, so the first
+  // screen is an idea and not a sheet over half of it.
+  introDue = path === '/' && !store.seen.firstRun;
 
   if ('serviceWorker' in navigator && import.meta.env.PROD) {
     window.addEventListener('load', () => { navigator.serviceWorker.register('/sw.js').catch(() => undefined); });

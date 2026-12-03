@@ -384,6 +384,7 @@ dialog.sheet::backdrop { background: color-mix(in oklab, #000 62%, transparent);
   .reel__item { padding-left: var(--s2); gap: var(--s2); }
   .reel__tile { width: 36px; height: 36px; font-size: 1.25rem; }
   .key--big { padding: 0 var(--s3); }
+  .tray { gap: var(--s1); }
 }
 
 @media (prefers-reduced-motion: reduce) {
