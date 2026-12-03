@@ -391,3 +391,14 @@ dialog.sheet::backdrop { background: color-mix(in oklab, #000 62%, transparent);
   .cabinet.is-revealed[data-rarity="Epic"]::after, .cabinet.is-revealed[data-rarity="Legendary"]::after { animation: none; opacity: 0; }
   .confetti { display: none; }
 }
+
+/* ---- links that are keys, and the page for a path that is not here ------------------------------------------------- */
+
+.key--text { text-decoration: none; font-size: 0.75rem; }
+.lost { display: grid; gap: var(--s4); padding-top: var(--s6); padding-bottom: var(--s7); justify-items: start; }
+.lost__code { font: var(--t-code); letter-spacing: var(--track-code); color: var(--ink-muted); }
+.lost__title { font: var(--t-display); letter-spacing: var(--track-display); text-transform: uppercase; text-wrap: balance; }
+.lost__body { font: var(--t-lead); max-width: 30ch; }
+.lost__actions { display: flex; flex-wrap: wrap; gap: var(--s3); margin: var(--s2) 0; }
+.lost__hint { font: var(--t-note); color: var(--ink-muted); max-width: 46ch; }
+.lost__stamp, .lost__hint code { font: var(--t-code); letter-spacing: var(--track-code); color: var(--ink); white-space: nowrap; }

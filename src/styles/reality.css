@@ -1,0 +1,126 @@
+/*
+  The Reality page: a paper ledger. Ink on cream, numbers in DM Mono, charts in ink only, no hue anywhere.
+  Tokens, base and the header come from the machine's stylesheet; the paper surface is a token set in tokens.css.
+*/
+@import "./app.css";
+
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+
+.ledger { max-width: var(--column-wide); margin: 0 auto; padding: var(--s5) var(--s4) var(--s7); display: grid; gap: var(--s7); }
+.ledger > * { min-width: 0; }
+.ledger figure { margin: 0; }
+
+/* One kind of small caps line above things: a source, a count, a date. DM Mono, because it is made of identifiers and numbers. */
+.src { font: var(--t-code); font-size: 0.75rem; line-height: 1.1rem; letter-spacing: var(--track-code); text-transform: uppercase; color: var(--ink-muted); }
+.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; letter-spacing: 0; font-weight: 500; }
+.note { font: var(--t-note); color: var(--ink-muted); max-width: 62ch; }
+.note b { color: var(--ink); }
+.cap { font: var(--t-note); font-weight: 700; color: var(--ink); max-width: 62ch; }
+.cap--second { margin-top: var(--s4); }
+.from { display: block; margin-top: var(--s1); font: var(--t-note); color: var(--ink-muted); }
+.ledger a { text-decoration-thickness: 1px; }
+
+/* ---- headline ---------------------------------------------------------------------------------- */
+
+.hero { display: grid; gap: var(--s4); }
+.title { font: var(--t-display); letter-spacing: var(--track-display); text-transform: uppercase; text-wrap: balance; max-width: 14ch; }
+.lede { font: var(--t-lead); max-width: 40ch; }
+.jump { display: flex; flex-wrap: wrap; gap: 0 var(--s5); margin-top: var(--s2); }
+.jump a { display: inline-flex; align-items: center; min-height: var(--touch); font: var(--t-label); letter-spacing: var(--track-label); text-transform: uppercase; }
+
+/* ---- a block: a numbered pill, a source line, a heavy sentence that states the finding, then the chart ---------------------- */
+
+.block { display: grid; gap: var(--s4); border-top: 2px solid var(--ink); padding-top: var(--s5); scroll-margin-top: var(--s4); }
+.block > * { min-width: 0; }
+.pill { justify-self: start; border: 1.5px solid var(--ink); border-radius: var(--r-chip); padding: 2px 10px; font: var(--t-label); letter-spacing: var(--track-label); font-variant-numeric: tabular-nums; }
+.finding { font: 800 clamp(1.5rem, 5.4vw, 2rem) / 1.08 var(--font-ui); letter-spacing: -0.01em; text-wrap: balance; max-width: 26ch; }
+.block--end { gap: var(--s3); }
+.small-head { font: var(--t-label); letter-spacing: var(--track-label); text-transform: uppercase; }
+
+/* ---- charts: bars in ink, a hatch where a second ink is needed -------------------------------------------------------------------- */
+
+.track { position: relative; display: block; height: 20px; background: var(--panel-up); border-radius: 4px; }
+.fill { display: block; height: 100%; width: var(--w); background: var(--ink); border-radius: 4px; }
+.fill--hatch, .stack__seg--mid, .swatch--mid { background: repeating-linear-gradient(135deg, var(--ink) 0 2px, transparent 2px 6px); }
+
+.stack { display: flex; height: 40px; border: 2px solid var(--ink); border-radius: var(--r-chip); overflow: hidden; background: var(--plane); }
+.stack__seg { flex: 0 0 var(--w); height: 100%; }
+.stack__seg--top { background: var(--ink); }
+.stack__seg--low { background: var(--ink); min-width: 3px; margin-left: auto; }
+.legend { display: grid; gap: var(--s2); margin-top: var(--s3); }
+.legend li { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; gap: var(--s3); align-items: baseline; font: var(--t-note); }
+.legend b { font-weight: 500; }
+.swatch { align-self: center; width: 20px; height: 12px; border: 1.5px solid var(--ink); border-radius: 3px; }
+.swatch--top { background: var(--ink); }
+.swatch--low { background: var(--ink); width: 6px; justify-self: center; }
+
+.rows { display: grid; gap: var(--s2); margin-top: var(--s3); }
+.row { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr) auto; gap: var(--s3); align-items: center; min-height: var(--touch); }
+.row__label { font-size: 0.875rem; }
+.row__fig { font-size: 0.875rem; text-align: right; }
+.row__fig small { display: block; font: var(--t-note); font-size: 0.75rem; color: var(--ink-muted); }
+
+/* ---- the explorer ----------------------------------------------------------------------------------------------------------------- */
+
+.niches { display: grid; gap: 2px; margin-top: var(--s2); }
+.niche {
+  display: grid; grid-template-columns: minmax(6.5rem, 12rem) minmax(0, 1fr) 3.75rem; gap: var(--s3); align-items: center;
+  width: 100%; min-height: var(--touch); padding: 0 var(--s2); background: none; border: 0; border-radius: var(--r-key);
+  text-align: left; color: var(--ink);
+}
+.niche:hover { background: var(--panel); }
+.niche[aria-pressed="true"] { background: var(--panel-up); box-shadow: inset 0 0 0 2px var(--ink); }
+.niche__name { font: var(--t-note); font-weight: 600; }
+.niche__fig { text-align: right; font-size: 0.875rem; }
+/* The tick is 1x, the Steam rate. A bar is ratio / 7 of the track, so the tick sits at 1/7. */
+.niche .track::after { content: ""; position: absolute; left: calc(100% / 7 - 1px); top: -5px; bottom: -5px; width: 2px; background: var(--ink-muted); }
+.detail { display: grid; gap: var(--s3); margin-top: var(--s4); padding: var(--s5); background: var(--panel); border-radius: var(--r-cabinet); }
+.detail__name { font: 800 1.5rem / 1.05 var(--font-ui); text-transform: uppercase; letter-spacing: var(--track-display); }
+.detail__band { font: var(--t-body); max-width: 56ch; }
+.detail__facts { display: flex; flex-wrap: wrap; gap: var(--s3) var(--s6); }
+.detail__facts dt { font: var(--t-label); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--ink-muted); }
+.detail__facts dd { margin: 0; font-size: 1.5rem; line-height: 1.3; }
+
+/* ---- the calculator -------------------------------------------------------------------------------------------------------------- */
+
+.calc { display: grid; gap: var(--s5); }
+.field { display: grid; gap: var(--s2); }
+.field label { font: var(--t-label); letter-spacing: var(--track-label); text-transform: uppercase; }
+.field label output { text-transform: none; font-size: 0.875rem; }
+.field input[type="number"] {
+  width: 100%; max-width: 14rem; min-height: var(--touch); padding: 0 var(--s3);
+  border: 2px solid var(--ink); border-radius: var(--r-key); background: var(--plane); color: var(--ink);
+  font: var(--t-code); letter-spacing: 0;
+}
+.range { width: 100%; max-width: 28rem; min-height: var(--touch); accent-color: var(--ink); }
+.read { font: var(--t-lead); max-width: 40ch; }
+.read b { font-family: var(--font-mono); font-weight: 500; }
+
+/* ---- tables: no box. On a phone a row becomes a stack with its labels. ------------------------------------------------------------ */
+
+.tbl { width: 100%; border-collapse: collapse; }
+.tbl th, .tbl td { text-align: left; vertical-align: top; padding: var(--s3) var(--s3) var(--s3) 0; border-top: 1px solid var(--line); font: var(--t-body); }
+.tbl thead th { border-top: 0; font: var(--t-label); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--ink-muted); }
+.tbl tbody th { font-weight: 700; }
+.tbl td.num { font-family: var(--font-mono); }
+.tbl--est th, .tbl--est td { padding: var(--s2) var(--s2) var(--s2) 0; font-size: 0.875rem; line-height: 1.25rem; }
+.tbl--est td { text-align: right; font-size: 0.8125rem; }
+.tbl--est thead th:not(:first-child) { text-align: right; }
+.est__net th, .est__net td { border-top: 2px solid var(--ink); font-weight: 700; }
+
+@media (max-width: 640px) {
+  .tbl:not(.tbl--est) thead { display: none; } /* each cell carries its own label below */
+  .tbl:not(.tbl--est) tr { display: grid; gap: var(--s1); padding: var(--s3) 0; border-top: 1px solid var(--line); }
+  .tbl:not(.tbl--est) th, .tbl:not(.tbl--est) td { display: block; padding: 0; border: 0; }
+  .tbl:not(.tbl--est) td::before { content: attr(data-label); display: block; font: var(--t-label); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--ink-muted); }
+  /* The facts table is short rows, so keep the figure beside its name and the source under both. */
+  .tbl--facts tr { grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--s4); }
+  .tbl--facts td[data-label="Source"] { grid-column: 1 / -1; font: var(--t-note); color: var(--ink-muted); }
+  .tbl--facts td::before { display: none !important; }
+  .niche { grid-template-columns: minmax(5.5rem, 8rem) minmax(0, 1fr) 3.25rem; gap: var(--s2); }
+}
+
+.sources li { display: flex; align-items: center; min-height: var(--touch); font: var(--t-note); }
+
+.ledger-foot { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s5); justify-content: center; padding: var(--s5) var(--s4) max(var(--s6), env(safe-area-inset-bottom)); font: var(--t-note); color: var(--ink-muted); }
+.ledger-foot a { display: inline-flex; align-items: center; min-height: var(--touch); }

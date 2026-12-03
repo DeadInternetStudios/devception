@@ -5,6 +5,9 @@ import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { CODE_RE, ROLLS_PER_DAY, nextResetMs, take, utcDay } from './src/core/rolls.ts';
 import type { RollState } from './src/core/rolls.ts';
+import deck from './data/deck.json' with { type: 'json' };
+import { renderReality } from './src/reality/render.ts';
+import type { Market } from './src/reality/render.ts';
 
 const sprite = () => readFileSync(new URL('./src/styles/sprite.html', import.meta.url), 'utf8');
 
@@ -12,6 +15,22 @@ const sprite = () => readFileSync(new URL('./src/styles/sprite.html', import.met
 const inlineSprite = (): Plugin => ({
   name: 'devception-sprite',
   transformIndexHtml: { order: 'pre', handler: (html) => html.replace('<!--sprite-->', sprite()) },
+});
+
+/** `virtual:market` is the deck's market numbers alone, so the Reality page does not download the 126 KB deck for them. */
+const marketModule = (): Plugin => ({
+  name: 'devception-market',
+  resolveId: (id) => (id === 'virtual:market' ? '\0virtual:market' : null),
+  load: (id) => (id === '\0virtual:market' ? `export default ${JSON.stringify((deck as unknown as { market: Market }).market)};` : null),
+});
+
+/** Write the Reality page's text, tables and charts into reality/index.html. Real HTML, so it reads with no script. */
+const realityPage = (): Plugin => ({
+  name: 'devception-reality',
+  transformIndexHtml: {
+    order: 'pre',
+    handler: (html, ctx) => (ctx.path.startsWith('/reality') ? html.replace('<!--reality-->', renderReality((deck as unknown as { market: Market }).market)) : html),
+  },
 });
 
 /**
@@ -75,7 +94,7 @@ const serviceWorker = (): Plugin => ({
 });
 
 export default defineConfig({
-  plugins: [inlineSprite(), devLedger(), serviceWorker()],
+  plugins: [inlineSprite(), marketModule(), realityPage(), devLedger(), serviceWorker()],
   build: {
     target: 'es2022',
     cssCodeSplit: true,

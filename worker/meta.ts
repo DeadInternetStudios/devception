@@ -55,7 +55,11 @@ export async function previewShell(req: Request, env: Env, meta: Meta | null): P
   url.search = '';
   // No headers on purpose: a browser's If-None-Match would get a 304 with no body to rewrite.
   const page = await env.ASSETS.fetch(new Request(url, { method: 'GET' }));
-  const headers = new Headers({ 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache', 'x-content-type-options': 'nosniff' });
+  // The page's own headers (the security ones from public/_headers) carry over; the body changes, so the validators go.
+  const headers = new Headers(page.headers);
+  for (const h of ['etag', 'content-length', 'content-encoding', 'last-modified']) headers.delete(h);
+  headers.set('content-type', 'text/html; charset=utf-8');
+  headers.set('cache-control', 'no-cache');
   if (!meta) {
     headers.set('x-robots-tag', 'noindex');
     return new Response(page.body, { status: page.status, headers });
