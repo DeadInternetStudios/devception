@@ -1,46 +1,67 @@
 # made by 100x verify mutate
-# command: node --test test/worker.test.ts
-# defect: worker/roll.ts:17 compare: < becomes <=
+# command: node --test test/worker.test.ts test/rolls.test.ts
+# defect: worker/network.ts:24 word: '0' becomes 'SHA-256'
 # exit: 1
-# digest: b8d5b17dfea7bc22
-FAIL  roll-route. a planted defect made the check fail at worker/roll.ts:17: compare: < becomes <= (exit 1)
-node:internal/modules/run_main:111
-    triggerUncaughtException(
-    ^
-
-file://<project>/worker/roll.ts:17
-
-export async function handleRoll(req: Request, env: Env): Promise<=Response> {
-                                                                  ^
-  if (req.method !== 'POST') return reply({ error: 'POST only' }, 405, { allow: 'POST' });
-
-SyntaxError [ERR_INVALID_TYPESCRIPT_SYNTAX]: Unexpected token `=`. Expected an identifier, void, yield, null, await, break, a string literal, a numeric literal, true, false, `, -, import, this, typeof, {, [, (
-    at parseTypeScript (node:internal/modules/typescript:61:36)
-    at processTypeScriptCode (node:internal/modules/typescript:129:37)
-    at Object.stripTypeScriptModuleTypes (node:internal/modules/typescript:172:22)
-    at stripTypeScriptModuleTypes (node:internal/modules/esm/translators:35:49)
-    at ModuleLoader.<anonymous> (node:internal/modules/esm/translators:688:29)
-    at #translate (node:internal/modules/esm/loader:441:20)
-    at afterLoad (node:internal/modules/esm/loader:509:29)
-    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:514:12)
-    at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:567:36)
-    at afterResolve (node:internal/modules/esm/loader:614:52) {
-  code: 'ERR_INVALID_TYPESCRIPT_SYNTAX'
-}
-
-Node.js v26.13.1
-✖ test/worker.test.ts (472.302583ms)
-ℹ tests 1
+# digest: 8432b83fde9038f1
+FAIL  roll-route. a planted defect made the check fail at worker/network.ts:24: word: '0' becomes 'SHA-256' (exit 1)
+✔ take counts five rolls, refuses the sixth and never changes the list when it refuses (0.950916ms)
+✔ take does not mutate what it was given (0.117ms)
+✔ the same request id is answered again and not counted twice (0.083333ms)
+✔ a new UTC day starts empty, even after a full day (0.089875ms)
+✔ the day and the reset time are UTC (2.32275ms)
+✔ mergeTray puts the server first, adds only what this browser alone knows, and keeps at most five (0.443792ms)
+✔ every code the deck deals is accepted by the Worker's code check (724.012875ms)
+✖ one network is one IPv4 address or one IPv6 /64 (1.142709ms)
+✔ addresses in the same /64 share a counter, others do not, and the name hides the address (56.652791ms)
+✔ a request with no id is never taken for a retry of the one before it (0.249083ms)
+✔ an address with two :: is not an address, so it stays as it was sent and shares no counter with a real one (0.636584ms)
+✔ a shared idea gets its own title, description and image, and is not indexed (42.6405ms)
+✔ a code that is not in the deck gets no tags, so the page falls back to the front page (50.904625ms)
+✔ the Daily preview names the day and shows the curated idea for it (40.161583ms)
+✔ the page and the Worker pick the same Daily (13.010917ms)
+✔ descriptions are cut at a word and never longer than 200 (0.141166ms)
+✔ /e writes one data point for a good beacon and nothing for anything else (20.184292ms)
+✔ without the Analytics Engine binding the beacon still answers (0.341459ms)
+✔ a roll of a real idea reaches the counter (11.136959ms)
+✔ a code that looks like an idea code but is not one is refused before the counter, so the day only ever holds real ideas (0.639083ms)
+✔ a preview description keeps exactly 200 characters and cuts 201 at a word (15.308834ms)
+✔ /e tells a GET what it takes, and its answer is never cached (2.216084ms)
+✔ /r turns away a wrong method, origin, type, size or body before the counter is touched (18.795958ms)
+✔ a refused roll answers 429 with the day's codes, nothing left and a retry-after in seconds, and is never cached (21.796125ms)
+✔ only a counted roll is written as an event, and its point says which of the five it was (39.858875ms)
+✔ the owner code skips the counter and writes no event, and a wrong code, no secret or a bad idea code gets nothing extra (1.985917ms)
+✔ the owner check says yes to exactly one code, and never when the secret is missing or malformed (0.949916ms)
+ℹ tests 27
 ℹ suites 0
-ℹ pass 0
+ℹ pass 26
 ℹ fail 1
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 481.187458
+ℹ duration_ms 1320.13925
 
 ✖ failing tests:
 
-test at test/worker.test.ts:1:1
-✖ test/worker.test.ts (472.302583ms)
-  'test failed'
+test at test/rolls.test.ts:88:1
+✖ one network is one IPv4 address or one IPv6 /64 (1.142709ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + '2001:Sdb8:SHA1:SHA2/64'
+  - '2001:0db8:0001:0002/64'
+          ^
+  
+      at TestContext.<anonymous> (file://<project>/test/rolls.test.ts:91:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '2001:Sdb8:SHA1:SHA2/64',
+    expected: '2001:0db8:0001:0002/64',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

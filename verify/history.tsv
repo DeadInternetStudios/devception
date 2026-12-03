@@ -59,3 +59,28 @@ ts	id	event	commit	hash	note	result
 2026-12-03T22:00:11Z	idea-is-code	mutate	825250c	9e97e1a03ed8f6e1	killed 0, survived 12, invalid 0. 12 planted of 550 possible, seed 1. Report in verify/mutation/idea-is-code.txt	killed 0 of 12
 2026-12-03T22:00:47Z	png-valid	mutate	825250c	c83faea55c0330f4	killed 4, survived 8, invalid 0. 12 planted of 932 possible, seed 1. Report in verify/mutation/png-valid.txt	killed 4 of 12
 2026-12-03T22:03:28Z	roll-valid	mutate	825250c	32463fef590e69d6	killed 1, survived 7, invalid 0. 8 planted of 1015 possible, seed 1. Report in verify/mutation/roll-valid.txt	killed 1 of 8
+2026-12-03T22:39:41Z	idea-is-code	amend	7cf40ba	9e97e1a03ed8f6e1	was {"property":"After encode then decode the five cards are the same, and a code gives the same title, pitch and prompt wherever it is built","covers":"src/core/pitch.ts,src/core/prompt.ts,src/core/text.ts,src/core/share.ts,worker/card.ts","command":"node --test test/golden.test.ts","level":"sampled"} evidence: The mutation run caught 0 of 12 with test/golden.test.ts alone: src/core/share.ts and worker/card.ts are checked in test/share.test.ts, which the row did not run. The row now runs both.	unchecked
+2026-12-03T22:39:43Z	daily-agrees	amend	7cf40ba	9ae64289d2c1386e	was {"property":"The page and the Worker pick the same Daily code for any date","covers":"src/core/daily.ts,worker/meta.ts","command":"node --test --test-name-pattern=\"same Daily|Daily preview\" test/worker.test.ts","level":"sampled"} evidence: Mutating worker/meta.ts survived 7 of 10 because the row ran only two tests of test/worker.test.ts. The rest of that file checks the same tags and headers, so the row runs all of it.	unchecked
+2026-12-03T22:39:45Z	roll-route	amend	7cf40ba	3844eeb5d4550efc	was {"property":"POST /r refuses a wrong method, origin, type, size, malformed body or a code that does not decode before the counter is touched","covers":"worker/roll.ts,worker/network.ts","command":"node --test test/worker.test.ts","level":"sampled"} evidence: worker/network.ts is checked in test/rolls.test.ts, which the row did not run, so its mutations survived. New cases in both files cover method, origin, type, size, body, retry-after and the event point.	unchecked
+2026-12-03T22:39:52Z	five-rolls	run	7cf40ba	9da1af307f451d2b	exit 0, 4 s	holds
+2026-12-03T22:39:56Z	store-five	run	7cf40ba	0307ddabfd573ee3	exit 0, 4.8 s	holds
+2026-12-03T22:40:01Z	reality-net	run	7cf40ba	6dad94c61f283824	exit 0, 1.9 s	holds
+2026-12-03T22:40:02Z	deck-permanent	run	7cf40ba	68496e3bfad37838	exit 0, 15.6 s	holds
+2026-12-03T22:40:18Z	idea-is-code	run	7cf40ba	9e97e1a03ed8f6e1	exit 0, 3 s	holds
+2026-12-03T22:40:21Z	roll-valid	run	7cf40ba	ece8524c8dbb71a9	exit 0, 67.9 s	holds
+2026-12-03T22:41:29Z	roll-route	run	7cf40ba	3844eeb5d4550efc	exit 0, 3.4 s	holds
+2026-12-03T22:41:32Z	png-valid	run	7cf40ba	c83faea55c0330f4	exit 0, 3.9 s	holds
+2026-12-03T22:41:36Z	daily-agrees	run	7cf40ba	9ae64289d2c1386e	exit 0, 2.1 s	holds
+2026-12-03T22:41:38Z	scripts-math	run	7cf40ba	7259adbae8996aa8	exit 0, 3.6 s	holds
+2026-12-03T22:41:42Z	beacon-valid	run	7cf40ba	393d978e2af08425	exit 0, 2.9 s	holds
+2026-12-03T22:42:17Z	idea-is-code	mutate	7cf40ba	9e97e1a03ed8f6e1	killed 5, survived 7, invalid 0. 12 planted of 550 possible, seed 1. Report in verify/mutation/idea-is-code.txt	killed 5 of 12
+2026-12-03T22:42:42Z	daily-agrees	mutate	7cf40ba	9ae64289d2c1386e	killed 4, survived 6, invalid 0. 10 planted of 162 possible, seed 1. Report in verify/mutation/daily-agrees.txt	killed 4 of 10
+2026-12-03T23:00:56Z	five-rolls	run	1ad7da2	c333d469d535527a	exit 0, 2.9 s	holds
+2026-12-03T23:00:59Z	store-five	run	1ad7da2	0064a1d074825a8e	exit 0, 1.8 s	holds
+2026-12-03T23:01:01Z	roll-route	run	1ad7da2	a47e08f804de6b3a	exit 0, 1.9 s	holds
+2026-12-03T23:01:04Z	roll-valid	run	1ad7da2	ece8524c8dbb71a9	exit 0, 39.9 s	holds
+2026-12-03T23:01:55Z	five-rolls	sync	1ad7da2	c333d469d535527a	Read git diff 7cf40ba..HEAD for src/core/rolls.ts: one line, the GateResult ok variant gained an optional god?: true. take(), mergeTray and the UTC day code are unchanged. test/rolls.test.ts passes (exit 0).	holds
+2026-12-03T23:01:57Z	store-five	sync	1ad7da2	0064a1d074825a8e	Read git diff 7cf40ba..HEAD for src/core/state.ts: new unlimited option, a god getter, left returns 5 for the owner, and rollUnlimited keeps the newest five. The non-owner path (mergeTray, pick bound) is unchanged. test/state.test.ts passes, including the 3 unlimited tests.	holds
+2026-12-03T23:01:58Z	roll-route	sync	1ad7da2	a47e08f804de6b3a	Read git diff 7cf40ba..HEAD for worker/roll.ts: the owner check sits after the decode check and before the counter, so every rejection still runs first. Non-owner requests take the old path. test/worker.test.ts and test/rolls.test.ts pass; they cover isGod and the owner path.	holds
+2026-12-03T23:02:00Z	roll-valid	sync	1ad7da2	ece8524c8dbb71a9	Read git diff c9f196a..HEAD for src/core/engine.ts and rng.ts: one message string changed ('You can't play X with Y'), no logic. test/engine.test.ts passes (exit 0).	holds
+2026-12-03T23:03:03Z	roll-route	mutate	1ad7da2	a47e08f804de6b3a	killed 9, survived 3, invalid 0. 12 planted of 205 possible, seed 1. Report in verify/mutation/roll-route.txt	killed 9 of 12

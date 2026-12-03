@@ -1,14 +1,13 @@
-$ node --test --test-name-pattern="same Daily|Daily preview" test/worker.test.ts
+$ node --test test/worker.test.ts
 mutate daily-agrees
 files src/core/daily.ts, worker/meta.ts
 planted 10 of 162 possible edits (sampled, seed 1, at most 10).
-killed    3. The check failed on a planted defect.
-survived  7. The check passed with the defect in place.
+killed    4. The check failed on a planted defect.
+survived  6. The check passed with the defect in place.
 invalid   0. The edit left code that does not parse, so it was not run.
-score     3 of 10 caught of the defects that ran, 30%.
+score     4 of 10 caught of the defects that ran, 40%.
 
 survivors. Each is a defect the check did not notice.
-  worker/meta.ts:16  number: 200 becomes 201
   worker/meta.ts:60  word: 'etag' becomes 'json'
   worker/meta.ts:64  word: 'noindex' becomes 'GET'
   worker/meta.ts:71  word: 'content' becomes 'last-modified'
@@ -27,7 +26,7 @@ every defect
   killed    src/core/daily.ts:20  compare: !== becomes ===. exit 1
   killed    src/core/daily.ts:20  logic: && becomes ||. exit 1
   killed    worker/meta.ts:4  word: 'json' becomes 'etag'. exit 1
-  survived  worker/meta.ts:16  number: 200 becomes 201
+  killed    worker/meta.ts:16  number: 200 becomes 201. exit 1
   survived  worker/meta.ts:60  word: 'etag' becomes 'json'
   survived  worker/meta.ts:64  word: 'noindex' becomes 'GET'
   survived  worker/meta.ts:71  word: 'content' becomes 'last-modified'

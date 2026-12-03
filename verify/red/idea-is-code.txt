@@ -1,0 +1,51 @@
+# made by 100x verify mutate
+# command: node --test test/golden.test.ts test/share.test.ts
+# defect: src/core/share.ts:31 arithmetic: + becomes -
+# exit: 1
+# digest: 28f1717ae646ea23
+FAIL  idea-is-code. a planted defect made the check fail at src/core/share.ts:31: arithmetic: + becomes - (exit 1)
+✔ the Frost Still prompt matches the spec character for character (1.758041ms)
+✔ Frost Still is Legendary in the spec and here (0.360166ms)
+✔ the page and the Worker describe one idea: same title, same logline, same cards, same code (505.619208ms)
+✔ the copied prompt names the idea it was made for (36.8395ms)
+✔ Daily numbers count from the build day and go both ways (2.704167ms)
+✖ the ISO week is the one a calendar prints, including the year-end weeks (0.834166ms)
+✔ the next Daily is at midnight UTC (0.12325ms)
+✔ a link holds only the settings that change the idea, and reads back the same (0.251083ms)
+✔ a link with settings the app does not have is read as no setting at all (0.096917ms)
+✔ the share text is the title, the five cards, the rarity with the full code, and the link, one per line (1.249541ms)
+✔ the Reddit title and links carry the code, and the code is encoded once (8.811709ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 10
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1634.092959
+
+✖ failing tests:
+
+test at test/share.test.ts:58:1
+✖ the ISO week is the one a calendar prints, including the year-end weeks (0.834166ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + '2026-W48'
+  - '2026-W49'
+            ^
+  
+      at TestContext.<anonymous> (file://<project>/test/share.test.ts:59:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '2026-W48',
+    expected: '2026-W49',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

@@ -1,24 +1,36 @@
 # made by 100x verify mutate
-# command: node --test --test-name-pattern="same Daily|Daily preview" test/worker.test.ts
+# command: node --test test/worker.test.ts
 # defect: src/core/daily.ts:20 compare: !== becomes ===
 # exit: 1
-# digest: cf9d9c9b8055134e
+# digest: d931646087387dbf
 FAIL  daily-agrees. a planted defect made the check fail at src/core/daily.ts:20: compare: !== becomes === (exit 1)
-✖ the Daily preview names the day and shows the curated idea for it (104.053708ms)
-✔ the page and the Worker pick the same Daily (21.279458ms)
-ℹ tests 2
+✔ a shared idea gets its own title, description and image, and is not indexed (2.008209ms)
+✔ a code that is not in the deck gets no tags, so the page falls back to the front page (0.156542ms)
+✖ the Daily preview names the day and shows the curated idea for it (16.246334ms)
+✔ the page and the Worker pick the same Daily (167.8525ms)
+✔ descriptions are cut at a word and never longer than 200 (0.156084ms)
+✔ /e writes one data point for a good beacon and nothing for anything else (28.986541ms)
+✔ without the Analytics Engine binding the beacon still answers (0.195625ms)
+✔ a roll of a real idea reaches the counter (152.903125ms)
+✔ a code that looks like an idea code but is not one is refused before the counter, so the day only ever holds real ideas (4.873708ms)
+✔ a preview description keeps exactly 200 characters and cuts 201 at a word (0.176667ms)
+✔ /e tells a GET what it takes, and its answer is never cached (0.2245ms)
+✔ /r turns away a wrong method, origin, type, size or body before the counter is touched (0.48275ms)
+✔ a refused roll answers 429 with the day's codes, nothing left and a retry-after in seconds, and is never cached (6.151958ms)
+✔ only a counted roll is written as an event, and its point says which of the five it was (1.372375ms)
+ℹ tests 14
 ℹ suites 0
-ℹ pass 1
+ℹ pass 13
 ℹ fail 1
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 648.228084
+ℹ duration_ms 2637.361625
 
 ✖ failing tests:
 
 test at test/worker.test.ts:34:1
-✖ the Daily preview names the day and shows the curated idea for it (104.053708ms)
+✖ the Daily preview names the day and shows the curated idea for it (16.246334ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
   + actual - expected
   
@@ -29,8 +41,10 @@ test at test/worker.test.ts:34:1
       at TestContext.<anonymous> (file://<project>/test/worker.test.ts:36:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
-      at Test.start (node:internal/test_runner/test:1262:17)
-      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: true,
     code: 'ERR_ASSERTION',
     actual: 'https://devception.com/daily/3',

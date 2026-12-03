@@ -1,19 +1,16 @@
-$ node --test test/worker.test.ts
+$ node --test test/worker.test.ts test/rolls.test.ts
 mutate roll-route
 files worker/network.ts, worker/roll.ts
-planted 12 of 194 possible edits (sampled, seed 1, at most 12).
-killed    6. The check failed on a planted defect.
-survived  6. The check passed with the defect in place.
+planted 12 of 205 possible edits (sampled, seed 1, at most 12).
+killed    9. The check failed on a planted defect.
+survived  3. The check passed with the defect in place.
 invalid   0. The edit left code that does not parse, so it was not run.
-score     6 of 12 caught of the defects that ran, 50%.
+score     9 of 12 caught of the defects that ran, 75%.
 
 survivors. Each is a defect the check did not notice.
-  worker/network.ts:11  condition: halves.length > 2 becomes false
-  worker/network.ts:16  number: 8 becomes 9
-  worker/network.ts:30  condition: mapped becomes false
-  worker/roll.ts:15  word: 'content-type' becomes 'POST'
-  worker/roll.ts:39  operand: delete r.ok &&
-  worker/roll.ts:40  arithmetic: - becomes +
+  worker/network.ts:13  logic: && becomes ||
+  worker/network.ts:23  condition: !groups.every((g) => /^[0-9a-f]{1,4}$/.test(g)) becomes false
+  worker/roll.ts:12  number: 256 becomes 257
 
 next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
 
@@ -23,15 +20,15 @@ Edits are single and come from a fixed list, so a defect that needs two is not m
 The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
 
 every defect
-  survived  worker/network.ts:11  condition: halves.length > 2 becomes false
-  survived  worker/network.ts:16  number: 8 becomes 9
-  survived  worker/network.ts:30  condition: mapped becomes false
-  survived  worker/roll.ts:15  word: 'content-type' becomes 'POST'
-  killed    worker/roll.ts:17  compare: < becomes <=. exit 1
-  killed    worker/roll.ts:18  compare: !== becomes ===. exit 1
-  killed    worker/roll.ts:19  word: 'origin' becomes 'POST'. exit 1
-  killed    worker/roll.ts:28  compare: === becomes !==. exit 1
-  killed    worker/roll.ts:31  condition: !CODE_RE.test(code) || !NONCE_RE.test(nonce) becomes true. exit 1
-  killed    worker/roll.ts:34  number: 400 becomes 401. exit 1
-  survived  worker/roll.ts:39  operand: delete r.ok &&
-  survived  worker/roll.ts:40  arithmetic: - becomes +
+  survived  worker/network.ts:13  logic: && becomes ||
+  survived  worker/network.ts:23  condition: !groups.every((g) => /^[0-9a-f]{1,4}$/.test(g)) becomes false
+  killed    worker/network.ts:24  word: '0' becomes 'SHA-256'. exit 1
+  killed    worker/network.ts:31  condition: !ip.includes(':') becomes true. exit 1
+  survived  worker/roll.ts:12  number: 256 becomes 257
+  killed    worker/roll.ts:16  word: 'content-type' becomes 'no-store'. exit 1
+  killed    worker/roll.ts:19  word: 'POST' becomes 'content-type'. exit 1
+  killed    worker/roll.ts:19  word: 'POST' becomes 'origin'. exit 1
+  killed    worker/roll.ts:21  word: 'content-type' becomes 'POST'. exit 1
+  killed    worker/roll.ts:30  word: 'string' becomes 'content-type'. exit 1
+  killed    worker/roll.ts:32  operand: delete || !NONCE_RE.test(nonce). exit 1
+  killed    worker/roll.ts:48  word: 'retry-after' becomes 'origin'. exit 1

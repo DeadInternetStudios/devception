@@ -1,24 +1,19 @@
-$ node --test test/golden.test.ts
+$ node --test test/golden.test.ts test/share.test.ts
 mutate idea-is-code
 files src/core/pitch.ts, src/core/prompt.ts, src/core/share.ts, src/core/text.ts, worker/card.ts
 planted 12 of 550 possible edits (sampled, seed 1, at most 12).
-killed    0. The check failed on a planted defect.
-survived  12. The check passed with the defect in place.
+killed    5. The check failed on a planted defect.
+survived  7. The check passed with the defect in place.
 invalid   0. The edit left code that does not parse, so it was not run.
-score     0 of 12 caught of the defects that ran, 0%.
+score     5 of 12 caught of the defects that ran, 41.7%.
 
 survivors. Each is a defect the check did not notice.
-  src/core/share.ts:31  arithmetic: + becomes -
   src/core/share.ts:39  word: 'practice' becomes 'hour'
   src/core/share.ts:39  word: 'practice' becomes 'weekend'
   src/core/share.ts:39  boolean: true becomes false
   src/core/share.ts:44  word: 'weekend' becomes 'practice'
   src/core/share.ts:47  word: 'pygame' becomes 'hour'
-  src/core/share.ts:56  word: 'fresh' becomes '2026-12-03'
-  src/core/share.ts:58  word: 'prompt' becomes 'fresh'
-  src/core/share.ts:71  word: 'stack' becomes 'any'
   src/core/share.ts:81  word: 'dare' becomes 'practice'
-  src/core/share.ts:82  word: 'dare' becomes 'weekend'
   worker/card.ts:43  word: 'twist' becomes 'json'
 
 next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
@@ -29,15 +24,15 @@ Edits are single and come from a fixed list, so a defect that needs two is not m
 The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
 
 every defect
-  survived  src/core/share.ts:31  arithmetic: + becomes -
+  killed    src/core/share.ts:31  arithmetic: + becomes -. exit 1
   survived  src/core/share.ts:39  word: 'practice' becomes 'hour'
   survived  src/core/share.ts:39  word: 'practice' becomes 'weekend'
   survived  src/core/share.ts:39  boolean: true becomes false
   survived  src/core/share.ts:44  word: 'weekend' becomes 'practice'
   survived  src/core/share.ts:47  word: 'pygame' becomes 'hour'
-  survived  src/core/share.ts:56  word: 'fresh' becomes '2026-12-03'
-  survived  src/core/share.ts:58  word: 'prompt' becomes 'fresh'
-  survived  src/core/share.ts:71  word: 'stack' becomes 'any'
+  killed    src/core/share.ts:56  word: 'fresh' becomes '2026-12-03'. exit 1
+  killed    src/core/share.ts:58  word: 'prompt' becomes 'fresh'. exit 1
+  killed    src/core/share.ts:71  word: 'stack' becomes 'any'. exit 1
   survived  src/core/share.ts:81  word: 'dare' becomes 'practice'
-  survived  src/core/share.ts:82  word: 'dare' becomes 'weekend'
+  killed    src/core/share.ts:82  word: 'dare' becomes 'weekend'. exit 1
   survived  worker/card.ts:43  word: 'twist' becomes 'json'
