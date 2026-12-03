@@ -1,5 +1,5 @@
-# The pictures of the README, built by plates (github.com/DeadInternetStudios/github-readmes). Edit a number in facts.yml or a
-# sentence in locales/en.yml, then run:  npm run readme
+# The pictures of the README, built by plates (a local tool, not published yet). Edit a number in facts.yml or a
+# sentence in locales/en.yml, then run:  plates build .
 project: devception
 theme: afterglow
 source: en

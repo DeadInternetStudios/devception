@@ -133,7 +133,7 @@ npm test           # about 90 tests
 npm run check      # typecheck, tests, deck lint, size budget
 ```
 
-Developed on Node 26, which runs the TypeScript tests without a build step. Node 24 should do the same; that has not been tried.
+`package.json` asks for Node 22.18 or newer, where TypeScript files run without a build step. It was developed and run on Node 26 only, and CI uses Node 24.
 
 To deploy your own copy, put your domain in `wrangler.jsonc` and run:
 
@@ -174,7 +174,7 @@ Read [`CONTRIBUTING.md`](CONTRIBUTING.md). The short version: `npm run check` mu
 
 ## Credits
 
-The deck, the spec and the idea are by the owner of this repository. The Reality page's figures come from public third-party research, listed with links in its footer: the Niche Index and the HTMAG article by Totally Human Media and VaporLens, Steam Page Analyzer, Chris Zukowski, Simon Carless, Ross Burton and Jiesi Ma. Fonts are Bricolage Grotesque and DM Mono (SIL Open Font License), and the preview picture's 8 x 8 letters come from Press Start 2P (SIL Open Font License). Every icon and picture is drawn for this project. The README is built with [plates](https://github.com/DeadInternetStudios/github-readmes).
+The deck, the spec and the idea are by the owner of this repository. The Reality page's figures come from public third-party research, listed with links in its footer: the Niche Index and the HTMAG article by Totally Human Media and VaporLens, Steam Page Analyzer, Chris Zukowski, Simon Carless, Ross Burton and Jiesi Ma. Fonts are Bricolage Grotesque and DM Mono (SIL Open Font License), and the preview picture's 8 x 8 letters come from Press Start 2P (SIL Open Font License). Every icon and picture is drawn for this project. The README's pictures are built by plates, a small local tool that is not published yet, from the files in `readme/`. The built pictures are in `assets/readme/`, so you do not need it to read or fork this.
 
 
 ## What has not been verified
