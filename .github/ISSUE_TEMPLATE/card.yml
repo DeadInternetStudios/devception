@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        The deck is short on purpose, so a card has to earn its place. Read the card tests in [CONTRIBUTING.md](https://github.com/DeadInternetStudios/devception/blob/main/CONTRIBUTING.md) first. Nothing here is published until a maintainer adds it to `data/deck.json`.
+        The deck is short on purpose, so a card has to earn its place. Read the card tests in [CONTRIBUTING.md](https://github.com/DeadInternetStudios/devception/blob/main/CONTRIBUTING.md) first. A card goes live only when a maintainer adds it to `data/deck.json`.
   - type: dropdown
     id: slot
     attributes:

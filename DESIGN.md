@@ -90,7 +90,7 @@ components:
 
 SURFACE. Play for the machine: a phone held in one hand, often at night, a few seconds per roll. Reading for the Reality page: a longer sit, a phone or a laptop, a person checking numbers.
 
-TASK. A developer taps once, sees five cards land, reads the pitch in five seconds, locks what they like and rolls the rest (five rolls a day), picks the one to build, and copies the build prompt in one tap. A person who is shared a link sees the same idea and can build it or roll their own. A reader of the Reality page sees how rare a Steam hit is and can try their own net revenue against the 20x to 50x band.
+TASK. A developer taps once, sees five cards land, reads the pitch in five seconds, locks what they like and rolls the rest (five rolls a day). Then they pick the one to build and copy the build prompt in one tap. A person who opens a shared link sees the same idea and can build it or roll their own. A reader of the Reality page sees how rare a Steam hit is and can try their own net revenue against the 20x to 50x band.
 
 KEEP. Reels in one row with a payline, a hold key under each reel, one big spin key, a visible sound switch, a collector code on every idea, copy and share within reach of the pitch, a tray of five numbered keys that shows today's rolls, a Roll key that says how many are left, and the result readable without scrolling on a 390 by 844 phone.
 

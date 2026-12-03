@@ -46,7 +46,7 @@
 
 ## Contributing
 
-Read [`CONTRIBUTING.md`](CONTRIBUTING.md). The short version: `npm run check` must pass, a card's id and two-letter code are never edited or reused, and anything you claim in a pull request should come with the command that shows it.
+Read [`CONTRIBUTING.md`](CONTRIBUTING.md). The short version: `npm run check` must pass, never edit or reuse a card's id or two-letter code, and give the command that shows anything you claim in a pull request.
 
 {{t readme.credits}}
 

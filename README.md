@@ -19,9 +19,9 @@
   <img src="assets/readme/en/proof.sm.svg" alt="A small deck with a lot of games in it. possible ideas, before the filters take out the ones that cannot work 14,100,480, cards, in five slots 144, rolls a day for each network, and nothing buys more 5, and Worker runs to load a page: the site is static files 0.">
 </picture>
 
-DEVCEPTION is a one-tap slot machine for game ideas. Each roll deals five cards (a Verb, a Twist, a Pressure, a World and a Spice), filters out the combinations that cannot work, scores the rest, and ends in a pitch, a four-step plan and a copy-paste prompt for Claude Code, Cursor, Codex or a chat window.
+DEVCEPTION is a one-tap slot machine for game ideas. Each roll deals five cards: a Verb, a Twist, a Pressure, a World and a Spice. The machine filters out the combinations that cannot work and scores the rest. The result is a pitch, a four-step plan and a copy-paste prompt for Claude Code, Cursor, Codex or a chat window.
 
-It is not a random name generator. A dealt idea always passes the filters, its code (`DC-STTI-FLSN-MO`) means the same five cards on every page, picture and prompt, and when a pitch lands in a known genre it shows that genre's real Steam odds, with the source, next to the idea.
+It is not a random name generator. A dealt idea always passes the filters. Its code (`DC-STTI-FLSN-MO`) means the same five cards on every page, picture and prompt. When a pitch lands in a known genre, the machine shows that genre's real Steam odds next to the idea, with the source.
 
 
 **Open <https://devception.com>** and tap Roll. Nothing to install, no account, no cookies.
@@ -71,7 +71,7 @@ It is not a random name generator. A dealt idea always passes the filters, its c
 
 ## Real rolls
 
-These are the first Dailies, picked by a script from 60 seeded rolls a day (best score, a lint on the text). The picture next to each one is the preview a chat app shows for its link.
+A script picked these first Dailies from 60 seeded rolls a day (best score, a lint on the text). The picture next to each one is the preview a chat app shows for its link.
 
 | Daily | Idea | Code |
 | --- | --- | --- |
@@ -142,18 +142,18 @@ To deploy your own copy, put your domain in `wrangler.jsonc` and run:
 npm run deploy     # npm run build && wrangler deploy
 ```
 
-`wrangler dev` runs the real Worker and the real counter on your machine, with its state kept in a folder, which is the way to try the five-roll rule: `npm run check:rolls -- http://127.0.0.1:8788 --spoof`.
+`wrangler dev` runs the real Worker and the real counter on your machine and keeps its state in a folder. That is the way to try the five-roll rule: `npm run check:rolls -- http://127.0.0.1:8788 --spoof`.
 
 
 ## FAQ
 
 **Why only five rolls?** Because a choice you can redo forever is not a choice. The cap also keeps the machine cheap: a network costs at most five counter requests and one cleanup a day.
 
-**Can I get more?** No. There is no undo, no reset and no second counter. Clearing your browser does not help: the server remembers the day's five ideas and hands them back. The Daily and shared idea links are fixed ideas and never count.
+**Can I get more?** No. There is no undo, no reset and no second counter. Clearing your browser does not help: the server remembers the day's five ideas and hands them back. The Daily and shared idea links show fixed ideas and never count.
 
 **What counts as a roll?** Anything that deals cards: the Roll key and a remix of the Twist. Locking a card does not.
 
-**Does it work offline?** The machine, the deck, today's picks and the Reality page do, after one visit. A roll does not: it is counted on the server, so offline it says so and spends nothing.
+**Does it work offline?** The machine, the deck, today's picks and the Reality page do, after one visit. A roll does not. The server counts it, so offline the machine says so and spends nothing.
 
 **Is the idea mine?** Yes. The cards are short descriptions of game mechanics, the deck is in `data/deck.json`, and the code is MIT.
 
@@ -171,18 +171,18 @@ npm run deploy     # npm run build && wrangler deploy
 
 ## Contributing
 
-Read [`CONTRIBUTING.md`](CONTRIBUTING.md). The short version: `npm run check` must pass, a card's id and two-letter code are never edited or reused, and anything you claim in a pull request should come with the command that shows it.
+Read [`CONTRIBUTING.md`](CONTRIBUTING.md). The short version: `npm run check` must pass, never edit or reuse a card's id or two-letter code, and give the command that shows anything you claim in a pull request.
 
 ## Credits
 
-The deck, the spec and the idea are by the owner of this repository. The Reality page's figures come from public third-party research, listed with links in its footer: the Niche Index and the HTMAG article by Totally Human Media and VaporLens, Steam Page Analyzer, Chris Zukowski, Simon Carless, Ross Burton and Jiesi Ma. Fonts are Bricolage Grotesque and DM Mono (SIL Open Font License), and the preview picture's 8 x 8 letters come from Press Start 2P (SIL Open Font License). Every icon and picture is drawn for this project. The README's pictures are built by plates, a small local tool that is not published yet, from the files in `readme/`. The built pictures are in `assets/readme/`, so you do not need it to read or fork this.
+The deck, the spec and the idea are by the owner of this repository. The Reality page's figures come from public third-party research, with links in its footer. The sources are the Niche Index and the HTMAG article by Totally Human Media and VaporLens, Steam Page Analyzer, Chris Zukowski, Simon Carless, Ross Burton and Jiesi Ma. Fonts are Bricolage Grotesque and DM Mono (SIL Open Font License), and the preview picture's 8 x 8 letters come from Press Start 2P (SIL Open Font License). Every icon and picture is drawn for this project. Plates, a small local tool that is not published yet, builds the README's pictures from the files in `readme/`. The built pictures are in `assets/readme/`, so you do not need plates to read or fork this.
 
 
 ## What has not been verified
 
-Everything above that says "checked" was run against the live site on 2026-12-03. These were not:
+Everything above that says "checked" ran against the live site on 2026-12-03. These did not:
 
-- **The Reddit share link.** The Post it button opens Reddit's submit page with the title and link filled in, as Reddit documents it. It could not be tested because the build was done logged out, so whether Reddit still honors that URL is unknown.
+- **The Reddit share link.** The Post it button opens Reddit's submit page with the title and link filled in, as Reddit documents it. I built this logged out, so I could not test it. Whether Reddit still honors that URL is unknown.
 - **Shared networks.** Five rolls are counted per IP address (per /64 for IPv6). A school, an office or a phone carrier that puts many people behind one address shares one set of five. Someone with two networks has ten. There is no account to fix either, on purpose.
 - **The preview picture on the free Cloudflare plan.** Fresh pictures took up to 51 ms of CPU, past the free plan's 10 ms. They all succeeded on this account, which probably is not on the free plan, but that is a guess ([docs/cost.md](docs/cost.md)).
 - **The bill.** The cost figures are a model from published prices and guessed habits. No traffic has hit the site yet. There is no rate limit rule and no spending limit set on the account.

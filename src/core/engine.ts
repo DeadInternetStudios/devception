@@ -398,7 +398,7 @@ export function createEngine(deck: Deck) {
     const L = locks;
     if (L.verb) {
       if (!supportsInput(L.verb, settings.input)) {
-        return { ok: false, kind: 'input', message: `${L.verb.name} can't be played with ${settings.input === 'any' ? 'any input' : INPUT_WORDS[settings.input]}. Change the input in Tune, or unlock ${L.verb.name}.`, unlock: ['verb'] };
+        return { ok: false, kind: 'input', message: `You can't play ${L.verb.name} with ${settings.input === 'any' ? 'any input' : INPUT_WORDS[settings.input]}. Change the input in Tune, or unlock ${L.verb.name}.`, unlock: ['verb'] };
       }
       if (L.pressure) {
         const r = fitReason(L.pressure, L.verb, L.verb.aff);

@@ -198,7 +198,7 @@ export function calcRead(reviews: number, price: number, other: number, median: 
   const e = estimate(reviews, price, other);
   if (e.gross.mid <= 0) return 'Enter a number of reviews and a price to see what they could mean.';
   const x = timesMedian(e.gross.mid, median);
-  return `In the middle case that is about <b>${x}</b> times the median paid game's lifetime gross ($${n0(median)}), before your own costs, and it assumes you get the reviews.`;
+  return `In the middle case that is about <b>${x}</b> times the median paid game's lifetime gross ($${n0(median)}), before your own costs. It assumes you get the reviews.`;
 }
 
 function calculator(m: Market): string {
@@ -242,7 +242,7 @@ function kinds(): string {
       ${GENRE_KINDS.map((k) => `<tr><th scope="row" data-label="Type">${esc(k.type)}</th><td data-label="What happens">${esc(k.what)}</td><td data-label="Examples">${esc(k.examples)}</td></tr>`).join('\n      ')}
     </tbody>
   </table>
-  <p class="note">The same study found the typical top-quartile game's revenue fell from about $300,000 in 2013 to about $130,000 in 2023 as genres filled up. Its design finding matters here: genres last when they mix familiar mechanics into moderate complexity, which is the Verb + Twist approach (${cite('ssrn')}).</p>`;
+  <p class="note">The same study found the typical top-quartile game's revenue fell from about $300,000 in 2013 to about $130,000 in 2023 as genres filled up. Its design finding matters here. Genres last when they mix familiar mechanics into moderate complexity. That is the Verb + Twist approach (${cite('ssrn')}).</p>`;
   return block(5, TOTAL, 'kinds', 'MA, 2024 · SSRN · 62,750 PAID GAMES', 'Genres do four different things over time, and two of them are bad for a newcomer.', body);
 }
 
