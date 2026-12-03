@@ -130,7 +130,8 @@ These are the first Dailies, picked by a script from 60 seeded rolls a day (best
 npm install
 npm run dev        # the app, with the roll counter simulated in the dev server
 npm test           # about 90 tests
-npm run check      # typecheck, tests, deck lint, size budget
+npm run check      # typecheck, deck lint, tests
+npm run budget     # size budgets for the first load of each page (after a build)
 ```
 
 `package.json` asks for Node 22.18 or newer, where TypeScript files run without a build step. It was developed and run on Node 26 only, and CI uses Node 24.
