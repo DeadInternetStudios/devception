@@ -20,9 +20,7 @@
 
 {{plate flow}}
 
-{{plate limit}}
-
-{{plate changes}}
+{{t readme.tune}}
 
 {{t readme.rolls}}
 
@@ -46,7 +44,7 @@
 
 ## Contributing
 
-Read [`CONTRIBUTING.md`](CONTRIBUTING.md). The short version: `npm run check` must pass, never edit or reuse a card's id or two-letter code, and give the command that shows anything you claim in a pull request.
+Read [`CONTRIBUTING.md`](CONTRIBUTING.md). The short version: `npm run check` must pass. Never edit or reuse a card's id or two-letter code. Give the command that shows anything you claim in a pull request.
 
 {{t readme.credits}}
 

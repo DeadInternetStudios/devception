@@ -10,12 +10,15 @@
     "binding": "ASSETS",
     "not_found_handling": "404-page",
     // Only these paths run the Worker. Every other request is a static file and costs nothing.
-    "run_worker_first": ["/r", "/e", "/i/*", "/daily", "/daily/*", "/og/*"]
+    "run_worker_first": ["/e", "/i/*", "/daily", "/daily/*", "/og/*"]
   },
-  // The one stateful thing: a per-network counter for the five-rolls rule. SQLite-backed, deleted after each day.
-  "durable_objects": { "bindings": [{ "name": "LEDGER", "class_name": "RollLedger" }] },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["RollLedger"] }],
-  // Anonymous counters: one data point per counted roll, prompt copy, share and post. Optional in code, so the app runs without it.
+  // The roll counter is gone: rolling happens in the browser. Migration v2 deletes its Durable Object class (v1 made it), so
+  // nothing stateful is left on Cloudflare. Keep both lines: wrangler checks the tags against what is deployed.
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["RollLedger"] },
+    { "tag": "v2", "deleted_classes": ["RollLedger"] }
+  ],
+  // Anonymous counters: one data point per prompt copy, share and post. Optional in code, so the app runs without it.
   "analytics_engine_datasets": [{ "binding": "EVENTS", "dataset": "devception" }],
   "routes": [
     { "pattern": "devception.com", "custom_domain": true },

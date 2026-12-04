@@ -1,0 +1,42 @@
+$ node --test --test-name-pattern="does not answer|deploy file|front page shell|GET and HEAD|never reach" test/worker.test.ts
+mutate worker-routes
+files worker/index.ts
+planted 27 edits, every one this command can make here.
+killed    27. The check failed on a planted defect.
+survived  0. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     27 of 27 caught of the defects that ran, 100%.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  killed    worker/index.ts:15  compare: < becomes <=. exit 1
+  killed    worker/index.ts:15  compare: > becomes >=. exit 1
+  killed    worker/index.ts:17  condition: pathname === '/e' becomes true. exit 1
+  killed    worker/index.ts:17  condition: pathname === '/e' becomes false. exit 1
+  killed    worker/index.ts:17  compare: === becomes !==. exit 1
+  killed    worker/index.ts:18  condition: pathname.startsWith('/og/') becomes true. exit 1
+  killed    worker/index.ts:18  condition: pathname.startsWith('/og/') becomes false. exit 1
+  killed    worker/index.ts:19  condition: pathname.startsWith('/i/') || pathname === '/daily' || pathname.startsWith('/daily/') becomes true. exit 1
+  killed    worker/index.ts:19  condition: pathname.startsWith('/i/') || pathname === '/daily' || pathname.startsWith('/daily/') becomes false. exit 1
+  killed    worker/index.ts:19  operand: delete pathname.startsWith('/i/') ||. exit 1
+  killed    worker/index.ts:19  operand: delete || pathname === '/daily'. exit 1
+  killed    worker/index.ts:19  operand: delete || pathname.startsWith('/daily/'). exit 1
+  killed    worker/index.ts:19  logic: || becomes &&. exit 1
+  killed    worker/index.ts:19  compare: === becomes !==. exit 1
+  killed    worker/index.ts:19  logic: || becomes &&. exit 1
+  killed    worker/index.ts:20  condition: req.method !== 'GET' && req.method !== 'HEAD' becomes true. exit 1
+  killed    worker/index.ts:20  condition: req.method !== 'GET' && req.method !== 'HEAD' becomes false. exit 1
+  killed    worker/index.ts:20  operand: delete req.method !== 'GET' &&. exit 1
+  killed    worker/index.ts:20  operand: delete && req.method !== 'HEAD'. exit 1
+  killed    worker/index.ts:20  compare: !== becomes ===. exit 1
+  killed    worker/index.ts:20  word: 'GET' becomes 'HEAD'. exit 1
+  killed    worker/index.ts:20  logic: && becomes ||. exit 1
+  killed    worker/index.ts:20  compare: !== becomes ===. exit 1
+  killed    worker/index.ts:20  word: 'HEAD' becomes 'GET'. exit 1
+  killed    worker/index.ts:20  number: 405 becomes 406. exit 1
+  killed    worker/index.ts:25  compare: < becomes <=. exit 1
+  killed    worker/index.ts:25  compare: > becomes >=. exit 1

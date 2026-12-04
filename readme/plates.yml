@@ -14,25 +14,12 @@ plates:
       items:
         - { id: ideas, value: { fact: ideas }, format: int, hl: true }
         - { id: cards, value: { fact: cards }, format: int }
-        - { id: rolls, value: { fact: rolls }, format: int }
-        - { id: runs, value: { fact: runs }, format: int }
+        - { id: tools, value: { fact: tools }, format: int }
+        - { id: styles, value: { fact: styles }, format: int }
   flow:
     type: steps
     data:
-      steps: [{ id: roll }, { id: lock }, { id: five }, { id: pick }, { id: copy }]
-  limit:
-    type: terminal
-    data:
-      lines:
-        - { k: cmd, text: "node scripts/check-rolls.mjs https://devception.com" }
-        - { k: ok, text: "roll 1 of 5 is counted  (status 200, left 4)" }
-        - { k: ok, text: "roll 5 of 5 is counted  (status 200, left 0)" }
-        - { k: ok, text: "roll 6 is refused with 429" }
-        - { k: ok, text: "a refusal still returns the five codes" }
-        - { k: ok, text: "a refusal says when to come back" }
-        - { k: ok, text: "a retry of the fifth tap is answered, not counted twice" }
-        - { k: gap }
-        - { k: dim, key: after }
+      steps: [{ id: roll }, { id: lock }, { id: tune }, { id: pick }, { id: copy }]
   runs:
     type: table
     data:
@@ -40,9 +27,9 @@ plates:
       rows:
         - { id: page, cells: { worker: false, cost: free } }
         - { id: reality, cells: { worker: false, cost: free } }
+        - { id: roll, ours: true, cells: { worker: false, cost: roll } }
         - { id: link, cells: { worker: true, cost: link } }
         - { id: picture, cells: { worker: true, cost: picture } }
-        - { id: roll, ours: true, cells: { worker: true, cost: roll } }
   bill:
     type: stats
     data:
@@ -51,10 +38,6 @@ plates:
         - { id: free, value: { fact: bill.free }, format: int }
         - { id: worst, value: { fact: bill.worst }, format: "decimal:2" }
         - { id: bundle, value: { fact: bill.bundle }, format: int }
-  changes:
-    type: compare
-    data:
-      rows: [{ id: rolls }, { id: undo }, { id: pick }, { id: again }]
   gate:
     type: terminal
     data:

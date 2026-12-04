@@ -4,10 +4,10 @@
   <source media="(prefers-reduced-motion: reduce) and (min-width: 760px)" srcset="assets/readme/en/hero.lg.still.svg">
   <source media="(prefers-reduced-motion: reduce)" srcset="assets/readme/en/hero.sm.still.svg">
   <source media="(min-width: 760px)" srcset="assets/readme/en/hero.lg.svg">
-  <img src="assets/readme/en/hero.sm.svg" alt="DEVCEPTION. Five slots, five rolls a day, one idea. Then a prompt your AI agent can build. https://devception.com">
+  <img src="assets/readme/en/hero.sm.svg" alt="DEVCEPTION. Five slots, one idea. Then a prompt your AI agent can build. https://devception.com">
 </picture>
 
-*Tap once. Five reels stop. You get a game idea you could build this weekend, with a prompt for your AI agent. Five rolls a day, then you choose.*
+*Tap once. Five reels spin and stop. You get a game idea you could build this weekend, with a prompt for your AI agent. Roll as often as you like.*
 
 
 </div>
@@ -16,12 +16,14 @@
   <source media="(prefers-reduced-motion: reduce) and (min-width: 760px)" srcset="assets/readme/en/proof.lg.still.svg">
   <source media="(prefers-reduced-motion: reduce)" srcset="assets/readme/en/proof.sm.still.svg">
   <source media="(min-width: 760px)" srcset="assets/readme/en/proof.lg.svg">
-  <img src="assets/readme/en/proof.sm.svg" alt="A small deck with a lot of games in it. possible ideas, before the filters take out the ones that cannot work 14,100,480, cards, in five slots 144, rolls a day for each network, and nothing buys more 5, and Worker runs to load a page: the site is static files 0.">
+  <img src="assets/readme/en/proof.sm.svg" alt="A small deck with a lot of games in it. possible ideas, before the filters take out the ones that cannot work 14,100,480, cards, in five slots 144, tools to build with, from Unity to plain HTML 14, and art styles to ask for, from pixel art to watercolor 74.">
 </picture>
 
-DEVCEPTION is a one-tap slot machine for game ideas. Each roll deals five cards: a Verb, a Twist, a Pressure, a World and a Spice. The machine filters out the combinations that cannot work and scores the rest. The result is a pitch, a four-step plan and a copy-paste prompt for Claude Code, Cursor, Codex or a chat window.
+DEVCEPTION is a one-tap slot machine for game ideas. Each roll deals five cards: a Verb, a Twist, a Pressure, a World and a Spice. The machine drops the combinations that cannot work and scores the rest. You get a pitch, a four-step plan and a prompt to paste into Claude Code, Cursor, Codex or a chat window.
 
-It is not a random name generator. A dealt idea always passes the filters. Its code (`DC-STTI-FLSN-MO`) means the same five cards on every page, picture and prompt. When a pitch lands in a known genre, the machine shows that genre's real Steam odds next to the idea, with the source.
+It is not a random name generator. Every idea it deals passes the same checks. The code on each idea (`DC-STTI-FLSN-MO`) always means the same five cards, on every page, picture and prompt. If an idea fits a known genre, the machine shows that genre's real Steam odds next to it, with the source.
+
+Roll as often as you like. The five numbered keys under the reels hold your newest five rolls of the day. Star the one you want to build.
 
 
 **Open <https://devception.com>** and tap Roll. Nothing to install, no account, no cookies.
@@ -45,33 +47,40 @@ It is not a random name generator. A dealt idea always passes the filters. Its c
   <source media="(prefers-reduced-motion: reduce) and (min-width: 760px)" srcset="assets/readme/en/how.lg.still.svg">
   <source media="(prefers-reduced-motion: reduce)" srcset="assets/readme/en/how.sm.still.svg">
   <source media="(min-width: 760px)" srcset="assets/readme/en/how.lg.svg">
-  <img src="assets/readme/en/how.sm.svg" alt="Roll, lock, pick, copy. Every dealt idea passes the same filters, and its code decodes to the same five cards everywhere.">
+  <img src="assets/readme/en/how.sm.svg" alt="Roll, lock, pick, copy. Every idea the machine deals passes the same checks. Its code means the same five cards everywhere.">
 </picture>
 
 <picture>
   <source media="(prefers-reduced-motion: reduce) and (min-width: 760px)" srcset="assets/readme/en/flow.lg.still.svg">
   <source media="(prefers-reduced-motion: reduce)" srcset="assets/readme/en/flow.sm.still.svg">
   <source media="(min-width: 760px)" srcset="assets/readme/en/flow.lg.svg">
-  <img src="assets/readme/en/flow.sm.svg" alt="1. Roll: Five reels stop, the Twist last, 2. Lock: Keep a card, roll the rest, 3. Five rolls: Counted on the server, 4. Pick one: Of the five you got today, and 5. Copy the prompt: Paste it into your agent.">
+  <img src="assets/readme/en/flow.sm.svg" alt="1. Roll: Five reels stop, the Twist last, 2. Lock: Keep a card, roll the rest, 3. Tune: Pick the tool, art style and view, 4. Pick one: Star the roll you would build, and 5. Copy the prompt: Paste it into your agent.">
 </picture>
 
-<picture>
-  <source media="(prefers-reduced-motion: reduce) and (min-width: 760px)" srcset="assets/readme/en/limit.lg.still.svg">
-  <source media="(prefers-reduced-motion: reduce)" srcset="assets/readme/en/limit.sm.still.svg">
-  <source media="(min-width: 760px)" srcset="assets/readme/en/limit.lg.svg">
-  <img src="assets/readme/en/limit.sm.svg" alt="The five-roll rule, checked on the live site. node scripts/check-rolls.mjs https://devception.com. roll 1 of 5 is counted  (status 200, left 4). roll 5 of 5 is counted  (status 200, left 0). roll 6 is refused with 429. a refusal still returns the five codes. a refusal says when to come back. a retry of the fifth tap is answered, not counted twice. # a cleared browser gets the five ideas back and no sixth roll">
-</picture>
+## Build it your way
 
-<picture>
-  <source media="(prefers-reduced-motion: reduce) and (min-width: 760px)" srcset="assets/readme/en/changes.lg.still.svg">
-  <source media="(prefers-reduced-motion: reduce)" srcset="assets/readme/en/changes.sm.still.svg">
-  <source media="(min-width: 760px)" srcset="assets/readme/en/changes.lg.svg">
-  <img src="assets/readme/en/changes.sm.svg" alt="What the five-roll rule took out of the spec. Roll as often as you like → Five rolls a day per network, counted before the idea is shown, Undo, redo and tap a card to reroll one slot → None of them, so a mis-tap cannot burn one of five rolls, A card picker and a favorites list → Pick one of today's five, changeable until midnight UTC, and A cleared browser starts over → The server hands back the same five ideas.">
-</picture>
+Open Tune to choose what the prompt asks your AI for.
+
+- **Build with** (14 tools)
+  - In the browser: HTML canvas, Phaser, Three.js, p5.js.
+  - Game engines: Unity, Unreal Engine, Godot, GameMaker, Defold, Roblox Studio.
+  - Code libraries: Love2D, Raylib, Bevy, Pygame.
+- **Art style** (74 looks)
+  - Pixel art: Game Boy green, 16-bit console, HD pixel art and more.
+  - Flat and vector: Vexel, Bauhaus, Stained glass and more.
+  - Drawn and printed: Watercolor, Manga, Risograph and more.
+  - Handmade and toys: Origami, Felt, Clay and more.
+  - Retro screens: Old CRT, Vaporwave, ASCII and more.
+  - 3D looks: Low poly, Voxels, PlayStation 1 and more.
+  - Mood and mix: Film noir, Cozy storybook and more.
+- **View** (9 choices): side view, top down, three-quarter, isometric, first person, third person, front-on and 2.5D.
+
+The prompt tells your AI how to get the look from code, so your game needs no image files. Plain shapes and Any view are the defaults and add nothing. Your choices go into the link when you share an idea.
+
 
 ## Real rolls
 
-A script picked these first Dailies from 60 seeded rolls a day (best score, a lint on the text). The picture next to each one is the preview a chat app shows for its link.
+A script picked these first Dailies. Each day it makes 60 seeded rolls and keeps the best one by score and a text check. The picture below is the preview a chat app shows for a link.
 
 | Daily | Idea | Code |
 | --- | --- | --- |
@@ -86,55 +95,55 @@ A script picked these first Dailies from 60 seeded rolls a day (best score, a li
 
 ## The Reality page
 
-[devception.com/reality](https://devception.com/reality/) is a plain reading page about how games sell on Steam: the money power law, the flood of releases, the odds for 27 niches, a gross-to-net calculator and the myths that sound true. It works with JavaScript off. Every figure names its source and is a third-party estimate.
+[devception.com/reality](https://devception.com/reality/) is a plain reading page about how games sell on Steam. It covers the money power law, the flood of releases, the odds for 27 niches, a gross-to-net calculator and the myths that sound true. It works with JavaScript off. Every figure names its source and is a third-party estimate.
 
 
 <picture>
   <source media="(prefers-reduced-motion: reduce) and (min-width: 760px)" srcset="assets/readme/en/cost.lg.still.svg">
   <source media="(prefers-reduced-motion: reduce)" srcset="assets/readme/en/cost.sm.still.svg">
   <source media="(min-width: 760px)" srcset="assets/readme/en/cost.lg.svg">
-  <img src="assets/readme/en/cost.sm.svg" alt="Reading is free. Rolling is a few requests.. The rest of the money question is in docs/cost.md, with the arithmetic.">
+  <img src="assets/readme/en/cost.sm.svg" alt="Reading is free, and so is rolling. The rest of the money question is in docs/cost.md, with the arithmetic.">
 </picture>
 
 <picture>
   <source media="(prefers-reduced-motion: reduce) and (min-width: 760px)" srcset="assets/readme/en/runs.lg.still.svg">
   <source media="(prefers-reduced-motion: reduce)" srcset="assets/readme/en/runs.sm.still.svg">
   <source media="(min-width: 760px)" srcset="assets/readme/en/runs.lg.svg">
-  <img src="assets/readme/en/runs.sm.svg" alt="Only four requests run any code. The page: Runs the Worker ✗, What it costs Nothing: static files, The Reality page: Runs the Worker ✗, What it costs Nothing: static files, A shared idea link: Runs the Worker ✓, What it costs About 1 ms, once per opened link, The preview picture: Runs the Worker ✓, What it costs Drawn once per idea, cached a month, and A roll: Runs the Worker ✓, What it costs 5 a day per network.">
+  <img src="assets/readme/en/runs.sm.svg" alt="Only a few requests run any code. The page: Runs on the server ✗, What it costs Nothing: static files, The Reality page: Runs on the server ✗, What it costs Nothing: static files, A roll: Runs on the server ✗, What it costs Nothing: it runs in your browser, A shared idea link: Runs on the server ✓, What it costs About 1 ms, once per opened link, and The preview picture: Runs on the server ✓, What it costs Drawn once per idea, cached a month.">
 </picture>
 
 <picture>
   <source media="(prefers-reduced-motion: reduce) and (min-width: 760px)" srcset="assets/readme/en/bill.lg.still.svg">
   <source media="(prefers-reduced-motion: reduce)" srcset="assets/readme/en/bill.sm.still.svg">
   <source media="(min-width: 760px)" srcset="assets/readme/en/bill.lg.svg">
-  <img src="assets/readme/en/bill.sm.svg" alt="About five dollars a month on a very good day. dollars a month on the $5 plan at 100,000 visitors a day 5.56, visitors a day on the free plan 51,800, dollars for a million abusive calls 1.88, and KiB of Worker code, gzipped 54.">
+  <img src="assets/readme/en/bill.sm.svg" alt="About five dollars a month on a very good day. dollars a month at 100,000 visitors a day 5.00, visitors a day the free plan can carry 222,200, dollars for a million junk requests 0.38, and KiB of server code, gzipped 58.">
 </picture>
 
 <picture>
   <source media="(prefers-reduced-motion: reduce) and (min-width: 760px)" srcset="assets/readme/en/trust.lg.still.svg">
   <source media="(prefers-reduced-motion: reduce)" srcset="assets/readme/en/trust.sm.still.svg">
   <source media="(min-width: 760px)" srcset="assets/readme/en/trust.lg.svg">
-  <img src="assets/readme/en/trust.sm.svg" alt="A planted defect has to fail by name. Cards, codes and pairings are locked, so a shared link keeps meaning the same game.">
+  <img src="assets/readme/en/trust.sm.svg" alt="A broken card has to fail by name. Cards, codes and pairings are locked, so a shared link keeps meaning the same game.">
 </picture>
 
 <picture>
   <source media="(prefers-reduced-motion: reduce) and (min-width: 760px)" srcset="assets/readme/en/gate.lg.still.svg">
   <source media="(prefers-reduced-motion: reduce)" srcset="assets/readme/en/gate.sm.still.svg">
   <source media="(min-width: 760px)" srcset="assets/readme/en/gate.lg.svg">
-  <img src="assets/readme/en/gate.sm.svg" alt="One deleted word in the deck, output abridged. node scripts/lint-deck.mjs --deck planted-deck.json. FAIL  twist: Gravity flips now pairs with 22 more verbs. # Gravity flips lost its needs. node scripts/lint-deck.mjs. ok: 144 cards; 0 errors, 2 warnings">
+  <img src="assets/readme/en/gate.sm.svg" alt="Delete one word in the deck and the check fails. node scripts/lint-deck.mjs --deck planted-deck.json. FAIL  twist: Gravity flips now pairs with 22 more verbs. # Gravity flips lost its needs. node scripts/lint-deck.mjs. ok: 144 cards; 0 errors, 2 warnings">
 </picture>
 
 ## Run it yourself
 
 ```sh
 npm install
-npm run dev        # the app, with the roll counter simulated in the dev server
-npm test           # about 90 tests
+npm run dev        # the app
+npm test           # about 120 tests
 npm run check      # typecheck, deck lint, tests
-npm run budget     # size budgets for the first load of each page (after a build)
+npm run budget     # size limits for the first load of each page (after a build)
 ```
 
-`package.json` asks for Node 22.18 or newer, where TypeScript files run without a build step. It was developed and run on Node 26 only, and CI uses Node 24.
+`package.json` asks for Node 22.18 or newer, where TypeScript files run without a build step. I developed and ran it on Node 26 only. CI uses Node 24.
 
 To deploy your own copy, put your domain in `wrangler.jsonc` and run:
 
@@ -142,18 +151,20 @@ To deploy your own copy, put your domain in `wrangler.jsonc` and run:
 npm run deploy     # npm run build && wrangler deploy
 ```
 
-`wrangler dev` runs the real Worker and the real counter on your machine and keeps its state in a folder. That is the way to try the five-roll rule: `npm run check:rolls -- http://127.0.0.1:8788 --spoof`.
+`npx wrangler dev` runs the real server code on your machine, after a build. It serves the link previews and the preview pictures.
 
 
 ## FAQ
 
-**Why only five rolls?** Because a choice you can redo forever is not a choice. The cap also keeps the machine cheap: a network costs at most five counter requests and one cleanup a day.
+**Is there a limit on rolls?** No. Roll as often as you like. A roll happens in your browser and sends nothing, so it costs nothing to run.
 
-**Can I get more?** No. There is no undo, no reset and no second counter. Clearing your browser does not help: the server remembers the day's five ideas and hands them back. The Daily and shared idea links show fixed ideas and never count. Only the owner has a way around it: a secret code, kept as a Cloudflare secret and not in this repo, turns on unlimited rolls in one browser.
+**What are the five numbered keys?** They hold your newest five rolls of the day. Tap one to look at it again. Tap the star to pick the one you want to build. You can change your pick until midnight UTC. Then the keys start empty again, and your picks stay in your saved list.
 
 **What counts as a roll?** Anything that deals cards: the Roll key and a remix of the Twist. Locking a card does not.
 
-**Does it work offline?** The machine, the deck, today's picks and the Reality page do, after one visit. A roll does not. The server counts it, so offline the machine says so and spends nothing.
+**Can I stop the reels early?** Yes. While they spin, the Roll key says Stop. Tap it and the result shows at once.
+
+**Does it work offline?** Yes, after one visit. Rolling, the deck, your picks and the Reality page all work offline. Link previews and the anonymous counters need a connection.
 
 **Is the idea mine?** Yes. The cards are short descriptions of game mechanics, the deck is in `data/deck.json`, and the code is MIT.
 
@@ -162,32 +173,38 @@ npm run deploy     # npm run build && wrangler deploy
 
 ## Docs
 
-- [`docs/spec.md`](docs/spec.md): the full spec this was built from.
+- [`docs/spec.md`](docs/spec.md): the full spec I built this from.
 - [`docs/cost.md`](docs/cost.md): what runs when, the bill arithmetic, the measured numbers.
 - [`docs/deviations.md`](docs/deviations.md): where the build differs from the spec and why.
 - [`DESIGN.md`](DESIGN.md) and [`board.md`](board.md): the look, its tokens and the references behind it.
-- [`CONTRIBUTING.md`](CONTRIBUTING.md): how to change the deck, the machine or the Worker.
+- [`CONTRIBUTING.md`](CONTRIBUTING.md): how to change the deck, the machine or the server code.
 
 
 ## Contributing
 
-Read [`CONTRIBUTING.md`](CONTRIBUTING.md). The short version: `npm run check` must pass, never edit or reuse a card's id or two-letter code, and give the command that shows anything you claim in a pull request.
+Read [`CONTRIBUTING.md`](CONTRIBUTING.md). The short version: `npm run check` must pass. Never edit or reuse a card's id or two-letter code. Give the command that shows anything you claim in a pull request.
 
 ## Credits
 
-The deck, the spec and the idea are by the owner of this repository. The Reality page's figures come from public third-party research, with links in its footer. The sources are the Niche Index and the HTMAG article by Totally Human Media and VaporLens, Steam Page Analyzer, Chris Zukowski, Simon Carless, Ross Burton and Jiesi Ma. Fonts are Bricolage Grotesque and DM Mono (SIL Open Font License), and the preview picture's 8 x 8 letters come from Press Start 2P (SIL Open Font License). Every icon and picture is drawn for this project. Plates, a small local tool that is not published yet, builds the README's pictures from the files in `readme/`. The built pictures are in `assets/readme/`, so you do not need plates to read or fork this.
+The deck, the spec and the idea are by the owner of this repository. The Reality page's figures come from public third-party research, with links in its footer.
+
+Sources: the Niche Index and the HTMAG article by Totally Human Media and VaporLens, Steam Page Analyzer, Chris Zukowski, Simon Carless, Ross Burton and Jiesi Ma.
+
+Fonts are Bricolage Grotesque and DM Mono (SIL Open Font License). The preview picture's 8 x 8 letters come from Press Start 2P (same license). I drew every icon and picture for this project.
+
+Plates is a small local tool I have not published yet. It builds the README's pictures from the files in `readme/`. The built pictures are in `assets/readme/`, so you do not need plates to read or fork this.
 
 
 ## What has not been verified
 
-Everything above that says "checked" ran against the live site on 2026-12-03. These did not:
+I checked the rest against the live site on 2026-12-03. These parts I could not check, or did not:
 
-- **The Reddit share link.** The Post it button opens Reddit's submit page with the title and link filled in, as Reddit documents it. I built this logged out, so I could not test it. Whether Reddit still honors that URL is unknown.
-- **Shared networks.** Five rolls are counted per IP address (per /64 for IPv6). A school, an office or a phone carrier that puts many people behind one address shares one set of five. Someone with two networks has ten. There is no account to fix either, on purpose.
-- **The preview picture on the free Cloudflare plan.** Fresh pictures took up to 51 ms of CPU, past the free plan's 10 ms. They all succeeded on this account, which probably is not on the free plan, but that is a guess ([docs/cost.md](docs/cost.md)).
-- **The bill.** The cost figures are a model from published prices and guessed habits. No traffic has hit the site yet. There is no rate limit rule and no spending limit set on the account.
-- **Market figures.** Every number on the Reality page and in the pitches is a third-party estimate copied from the spec's sources, not recomputed here. Two source links (SSRN and Game Oracle) refused an automated check, so they were not confirmed to load.
-- **Whether the ideas are good.** Rolls are filtered and scored by hand-tuned rules, and the Daily is picked by a script. Nobody has played a hundred of them. The weekly card-health loop (`scripts/card-health.mjs`) needs real traffic, and v1 records copies but not locks or fast rerolls.
-- **Dropped on purpose:** the Open in ChatGPT and Claude buttons. Their prefill links could not be checked.
-- **Two long verb phrases.** The deck is the owner's, and two verb phrases (`enclose` and `connect`) run one word over the spec's 12-word guideline. They are flagged, not edited.
+- **The Reddit share link.** The Post it button opens Reddit's submit page with the title and link filled in, the way Reddit documents it. I built this logged out, so I could not test it. I do not know if Reddit still accepts that link.
+- **The tool and art lines.** I wrote them by hand and checked that each one reaches the prompt and reads cleanly. I did not build a game with every one of the 14 tools or in every one of the 74 looks, so some lines may need tuning.
+- **Link previews on the free Cloudflare plan.** A fresh preview picture took up to 51 ms of server time, and the free plan allows 10 ms. All of them worked on this account. It is probably not on the free plan, but I cannot see that from here ([docs/cost.md](docs/cost.md)).
+- **The bill.** The cost numbers come from published prices and guessed habits. No real traffic has hit the site yet. I have not set a spending limit or a rate limit on the account.
+- **Market figures.** Every number on the Reality page and in the pitches is a third-party estimate copied from the spec's sources, not recomputed here. Two source links (SSRN and Game Oracle) refused an automated check, so I could not confirm that they load.
+- **Whether the ideas are good.** The machine filters and scores rolls with hand-tuned rules, and a script picks the Daily. Nobody has played a hundred of them. The weekly card-health script (`scripts/card-health.mjs`) needs real traffic, and it records copies but not locks or fast rerolls.
+- **Dropped on purpose:** the Open in ChatGPT and Claude buttons. I could not check their prefill links.
+- **Two long verb phrases.** The deck is the owner's. Two verb phrases (`enclose` and `connect`) run one word over the spec's 12-word guideline. The lint flags them. I did not edit them.
 - **Built by one model.** No second model or person reviewed this code. The judging was the same model checking itself.

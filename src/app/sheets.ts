@@ -5,7 +5,8 @@ import type { Engine } from '../core/engine.ts';
 import type { Settings, SlotName } from '../core/types.ts';
 import type { Store } from '../core/state.ts';
 import { titleFor } from '../core/text.ts';
-import { ROLLS_PER_DAY } from '../core/rolls.ts';
+import { ART_STYLES, VIEWS } from '../core/art.ts';
+import { STACKS } from '../core/stacks.ts';
 import { $, el, icon } from './dom.ts';
 import { SLOT_LABEL } from './reels.ts';
 import { stampEl } from './views.ts';
@@ -35,9 +36,25 @@ export function openSheet(title: string, build: (body: HTMLElement, sheet: Sheet
 function seg<T extends string>(label: string, options: { value: T; label: string }[], current: T, pick: (v: T) => void, help?: string): HTMLElement {
   const row = el('div', { class: 'seg', role: 'group', 'aria-label': label });
   for (const o of options) {
-    row.append(el('button', { type: 'button', 'aria-pressed': String(o.value === current), onclick: () => { pick(o.value); } }, o.label));
+    row.append(el('button', { type: 'button', 'data-focus': `${label}:${o.value}`, 'aria-pressed': String(o.value === current), onclick: () => { pick(o.value); } }, o.label));
   }
   return el('div', { class: 'field' }, el('span', { class: 'field__k' }, label), row, help ? el('span', { class: 'field__help' }, help) : null);
+}
+
+/** A long list as a native select, so it is one tap on a phone and a keyboard works. Items with a group go under its heading. */
+function pick<T extends string>(label: string, items: readonly { id: T; label: string; group: string }[], current: T, choose: (v: T) => void, help?: string): HTMLElement {
+  const id = `pick-${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+  const option = (it: { id: T; label: string }): HTMLOptionElement => {
+    const o = el('option', { value: it.id }, it.label);
+    o.selected = it.id === current;
+    return o;
+  };
+  const select = el('select', { class: 'pick', id, 'data-focus': label, onchange: (e) => { choose((e.target as HTMLSelectElement).value as T); } });
+  const groups: string[] = [];
+  for (const it of items) if (it.group && !groups.includes(it.group)) groups.push(it.group);
+  for (const it of items) if (!it.group) select.append(option(it));
+  for (const g of groups) select.append(el('optgroup', { label: g }, ...items.filter((it) => it.group === g).map(option)));
+  return el('div', { class: 'field' }, el('label', { class: 'field__k', for: id }, label), select, help ? el('span', { class: 'field__help' }, help) : null);
 }
 
 // ---- Tune ------------------------------------------------------------------------------------------
@@ -52,12 +69,15 @@ export function tuneSheet(store: Store, engine: Engine, changed: () => void): Sh
         const c = engine.get(slot, id);
         return { key, slot, name: c?.name ?? id };
       });
+      const focused = (document.activeElement as HTMLElement | null)?.dataset?.focus;
       body.replaceChildren(
         seg('Scope', [{ value: 'hour', label: '1 hour' }, { value: 'weekend', label: 'Weekend' }, { value: 'week', label: 'Week' }], s.scope, set('scope'), 'How much work the idea may ask for.'),
         seg('Weirdness', [{ value: 'grounded', label: 'Grounded' }, { value: 'fresh', label: 'Fresh' }, { value: 'unhinged', label: 'Unhinged' }], s.weirdness, set('weirdness')),
         seg('Goal', [{ value: 'practice', label: 'Practice' }, { value: 'prototype', label: 'Prototype' }, { value: 'ship', label: 'Ship' }], s.goal, set('goal'), 'Practice ignores the market. Prototype adds a playtest step. Ship weighs Steam odds and adds a ship plan.'),
         seg('Input', [{ value: 'any', label: 'Any' }, { value: 'mouse', label: 'Mouse' }, { value: 'keys', label: 'Keyboard' }, { value: 'onebutton', label: 'One button' }, { value: 'touch', label: 'Touch' }], s.input, set('input'), 'The machine deals only verbs that can be played this way.'),
-        seg('Build with', [{ value: 'html', label: 'HTML canvas' }, { value: 'phaser', label: 'Phaser' }, { value: 'three', label: 'Three.js' }, { value: 'godot', label: 'Godot' }, { value: 'pygame', label: 'Pygame' }], s.stack, set('stack')),
+        pick('Build with', STACKS, s.stack, set('stack'), 'The prompt tells your AI how to make the game in this tool.'),
+        pick('Art style', ART_STYLES, s.art, set('art'), 'Adds a line to the prompt that says how to get this look from code. Plain shapes adds nothing.'),
+        pick('View', VIEWS.map((v) => ({ ...v, group: '' })), s.view, set('view'), 'Where the camera is. Any view lets your AI choose what fits the game.'),
         seg('Prompt for', [{ value: 'agent', label: 'An agent' }, { value: 'chat', label: 'A chat AI' }], s.promptType, set('promptType'), 'An agent (Claude Code, Cursor, Codex) works in a folder. A chat AI replies with the code.'),
         seg('Spice', [{ value: 'on', label: 'On' }, { value: 'off', label: 'Off' }], s.spice ? 'on' : 'off', (v) => { store.set('spice', v === 'on'); changed(); draw(); }, 'A jam constraint on top of the four main cards. Applies to the next roll.'),
         el('div', { class: 'field' },
@@ -70,13 +90,14 @@ export function tuneSheet(store: Store, engine: Engine, changed: () => void): Sh
             : el('span', { class: 'empty' }, 'None. Long-press a card to ban it.')),
         el('div', { class: 'field' },
           el('span', { class: 'field__k' }, 'On this device'),
-          el('span', { class: 'field__help' }, `Today's rolls, your picks, bans and settings live in this browser. Our server keeps only the count of today's ${ROLLS_PER_DAY} rolls for your network. That is why forgetting everything here does not give you more.`),
+          el('span', { class: 'field__help' }, 'Your latest rolls, picks, bans and settings live in this browser and nowhere else.'),
           el('div', { class: 'seg' }, el('button', { type: 'button', onclick: () => {
-            if (!confirm('Forget today\'s rolls, your picks, bans and settings on this device? Your roll count stays.')) return;
+            if (!confirm('Forget your latest rolls, picks, bans and settings on this device?')) return;
             try { localStorage.removeItem('dc:v2'); sessionStorage.clear(); } catch { /* ignore */ }
             location.href = '/';
           } }, 'Forget everything'))),
       );
+      if (focused) body.querySelector<HTMLElement>(`[data-focus="${focused}"]`)?.focus({ preventScroll: true });
     };
     draw();
   });
@@ -113,7 +134,7 @@ export function savedSheet(store: Store, engine: Engine, open: { roll: (i: numbe
     };
     const past = store.picks.filter((p) => p.day !== store.day);
     body.append(
-      el('div', { class: 'field' }, el('span', { class: 'field__k' }, `Today, ${store.rolls.length} of ${ROLLS_PER_DAY} rolls`),
+      el('div', { class: 'field' }, el('span', { class: 'field__k' }, 'Your latest rolls today'),
         store.rolls.length
           ? el('div', { class: 'list' }, ...store.rolls.map((c, i) => row(c, i === store.pick ? 'Picked' : `Roll ${i + 1}`, () => open.roll(i))))
           : el('span', { class: 'empty' }, 'Nothing rolled yet today.')),
@@ -145,7 +166,7 @@ export interface FirstRunFacts { median: string; top1: string; shop: string; puz
 
 export function firstRunSheet(facts: FirstRunFacts, done: () => void): Sheet {
   const cards = [
-    { n: '1 of 4', h: `${ROLLS_PER_DAY} rolls a day`, p: `You get ${ROLLS_PER_DAY} rolls a day. Lock the cards you like, roll the rest, then pick the one you will build. The server counts rolls for your network, and ${ROLLS_PER_DAY} new rolls arrive at midnight UTC. Nothing buys more, so choose well.` },
+    { n: '1 of 4', h: 'Roll as much as you like', p: 'Rolling is free and never runs out. Lock the cards you like, roll the rest, then star the idea you want to build.' },
     { n: '2 of 4', h: 'Most games earn little', p: `On Steam, the median paid game has earned about ${facts.median} in its lifetime. The top 1% take ${facts.top1} of all revenue. Making games is worth it. Expecting a hit is the risk.` },
     { n: '3 of 4', h: 'Genre choice matters most', p: `${facts.shop} of Shop Keeper games reach 1,000 reviews. For Puzzle it is ${facts.puzzle}. Every pitch shows its niche's odds. You can ignore them while you practice.` },
     { n: '4 of 4', h: 'Finish small games', p: 'Ten finished small games teach more than one unfinished big one. A one-hour roll is practice, and that is valuable. When an idea survives a playtest, check the odds and plan a launch.' },

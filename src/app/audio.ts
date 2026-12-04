@@ -15,7 +15,7 @@ function context(): AudioContext | null {
   } catch { return null; }
 }
 
-function tone(freq: number, start: number, dur: number, type: OscillatorType, gain: number, c: AudioContext, slideTo?: number): void {
+function tone(freq: number, start: number, dur: number, type: OscillatorType, gain: number, c: AudioContext, slideTo?: number): OscillatorNode {
   const o = c.createOscillator();
   const g = c.createGain();
   o.type = type;
@@ -27,12 +27,21 @@ function tone(freq: number, start: number, dur: number, type: OscillatorType, ga
   o.connect(g).connect(c.destination);
   o.start(c.currentTime + start);
   o.stop(c.currentTime + start + dur + 0.02);
+  return o;
 }
+
+let ticks: OscillatorNode[] = [];
 
 /** A tick as a reel item passes. `delay` is in seconds from now and pitch rises with `step` from 0 to 1. */
 export function tick(delay: number, step: number): void {
   const c = context();
-  if (c) tone(520 + step * 520, delay, 0.035, 'square', 0.025, c);
+  if (c) ticks.push(tone(520 + step * 520, delay, 0.035, 'square', 0.025, c));
+}
+
+/** The reels were stopped or a new roll began: the ticks still waiting for their turn never sound. */
+export function stopTicks(): void {
+  for (const o of ticks) { try { o.stop(); } catch { /* already played */ } }
+  ticks = [];
 }
 
 /** The reel stops. */

@@ -82,12 +82,12 @@ function marketBlock(p: Pitch): HTMLElement {
 }
 
 function remixBlock(store: Store): HTMLElement | Node {
-  const twists = store.left > 0 ? store.remixes() : [];
+  const twists = store.remixes();
   if (!twists.length) return document.createComment('no remixes');
   return el('div', { class: 'remix' },
-    el('span', { class: 'fact__k' }, 'Remix the twist (spends a roll)'),
+    el('span', { class: 'fact__k' }, 'Remix the twist'),
     el('div', { class: 'remix__row' }, ...twists.map((tw) =>
-      el('button', { type: 'button', 'data-remix': tw.id, 'aria-label': `Swap the twist for ${tw.name}. Spends one roll.` }, el('i', { class: 'pip', 'data-slot': 'twist' }), tw.name))),
+      el('button', { type: 'button', 'data-remix': tw.id, 'aria-label': `Swap the twist for ${tw.name}.` }, el('i', { class: 'pip', 'data-slot': 'twist' }), tw.name))),
   );
 }
 

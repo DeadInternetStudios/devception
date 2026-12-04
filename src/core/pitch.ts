@@ -27,7 +27,7 @@ export interface Pitch {
   prompt: string;
 }
 
-export function makePitch(engine: Engine, idea: Idea, settings: Pick<Settings, 'stack' | 'promptType' | 'goal'>): Pitch {
+export function makePitch(engine: Engine, idea: Idea, settings: Pick<Settings, 'stack' | 'promptType' | 'goal'> & Partial<Pick<Settings, 'art' | 'view'>>): Pitch {
   const code = engine.encode(idea);
   const a = engine.analyze(idea);
   const title = titleFor(idea, code);
@@ -50,7 +50,7 @@ export function makePitch(engine: Engine, idea: Idea, settings: Pick<Settings, '
     theme: themeFor(idea.world.palette),
     prompt: buildPrompt(engine.deck, idea, {
       title, logline: lead, tension: tens, clicks,
-      stack: settings.stack, promptType: settings.promptType, goal: settings.goal,
+      stack: settings.stack, art: settings.art, view: settings.view, promptType: settings.promptType, goal: settings.goal,
     }),
   };
 }

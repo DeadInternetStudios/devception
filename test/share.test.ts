@@ -10,6 +10,8 @@ import {
   redditSearchUrl, redditSubmitUrl, redditTitle, shareText, utcDate, weeklySeed, dailySeed,
 } from '../src/core/share.ts';
 import { know } from '../worker/card.ts';
+import { ART_IDS, VIEW_IDS } from '../src/core/art.ts';
+import { STACK_IDS } from '../src/core/stacks.ts';
 
 function ideas(n: number): Idea[] {
   const out: Idea[] = [];
@@ -90,8 +92,19 @@ test('a link holds only the settings that change the idea, and reads back the sa
   assert.equal(parseDare(new URLSearchParams('')), null);
 });
 
+test('a link carries the tool, art style and view only when they are not the default, and reads them back', () => {
+  const code = 'STTI-FLSN-MO';
+  assert.equal(ideaPath(code, { art: 'shapes', view: 'any' }), '/i/STTI-FLSN-MO', 'the defaults are left out');
+  const q = new URLSearchParams(ideaPath(code, { stack: 'unreal', art: 'pixel', view: 'iso' }).split('?')[1]);
+  assert.deepEqual(parseSettings(q), { stack: 'unreal', art: 'pixel', view: 'iso' });
+  for (const stack of STACK_IDS) assert.equal(parseSettings(new URLSearchParams(ideaPath(code, { stack }).split('?')[1])).stack, stack, stack);
+  for (const art of ART_IDS) assert.equal(parseSettings(new URLSearchParams(ideaPath(code, { art }).split('?')[1])).art, art === 'shapes' ? undefined : art, art);
+  for (const view of VIEW_IDS) assert.equal(parseSettings(new URLSearchParams(ideaPath(code, { view }).split('?')[1])).view, view === 'any' ? undefined : view, view);
+  assert.deepEqual(parseSettings(new URLSearchParams('art=')), {});
+});
+
 test('a link with settings the app does not have is read as no setting at all', () => {
-  const q = new URLSearchParams('scope=year&weird=chaos&goal=win&stack=unity&prompt=poem&dare=x');
+  const q = new URLSearchParams('scope=year&weird=chaos&goal=win&stack=cobol&art=mosaic&view=underwater&prompt=poem&dare=x');
   assert.deepEqual(parseSettings(q), {});
   assert.deepEqual(parseSettings(new URLSearchParams('scope=week&goal=ship')), { scope: 'week', goal: 'ship' });
   assert.deepEqual(parseSettings(new URLSearchParams('scope=<script>')), {});

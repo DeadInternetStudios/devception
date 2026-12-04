@@ -3,8 +3,6 @@ import type { Plugin } from 'vite';
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { CODE_RE, ROLLS_PER_DAY, nextResetMs, take, utcDay } from './src/core/rolls.ts';
-import type { RollState } from './src/core/rolls.ts';
 import deck from './data/deck.json' with { type: 'json' };
 import { renderReality } from './src/reality/render.ts';
 import type { Market } from './src/reality/render.ts';
@@ -30,41 +28,6 @@ const realityPage = (): Plugin => ({
   transformIndexHtml: {
     order: 'pre',
     handler: (html, ctx) => (ctx.path.startsWith('/reality') ? html.replace('<!--reality-->', renderReality((deck as unknown as { market: Market }).market)) : html),
-  },
-});
-
-/**
- * Dev only: the roll counter, in memory, with the same contract as the Worker's POST /r (worker/roll.ts).
- * GET /__reset-rolls forgets the day, so a test can roll five times again.
- */
-const devLedger = (): Plugin => ({
-  name: 'devception-dev-ledger',
-  apply: 'serve',
-  configureServer(server) {
-    let state: RollState | null = null;
-    server.middlewares.use('/__reset-rolls', (_req, res) => { state = null; res.end('reset'); });
-    server.middlewares.use('/r', (req, res) => {
-      const send = (status: number, body: unknown): void => {
-        res.statusCode = status;
-        res.setHeader('content-type', 'application/json');
-        res.setHeader('cache-control', 'no-store');
-        res.end(JSON.stringify(body));
-      };
-      if (req.method !== 'POST') return send(405, { error: 'POST only' });
-      let raw = '';
-      req.on('data', (c: Buffer) => { raw += c.toString(); });
-      req.on('end', () => {
-        let code = '';
-        let nonce = '';
-        try { const b = JSON.parse(raw) as { code?: string; nonce?: string }; code = b.code ?? ''; nonce = b.nonce ?? ''; } catch { return send(400, { error: 'bad JSON' }); }
-        if (!CODE_RE.test(code) || !/^[A-Za-z0-9_-]{8,40}$/.test(nonce)) return send(400, { error: 'bad code or id' });
-        const now = Date.now();
-        const r = take(state, utcDay(now), code, nonce);
-        state = r.state;
-        const body = { ok: r.result !== 'limit', day: r.state.d, codes: r.state.c, left: Math.max(0, ROLLS_PER_DAY - r.state.c.length), resetAt: nextResetMs(now) };
-        send(r.result === 'limit' ? 429 : 200, body);
-      });
-    });
   },
 });
 
@@ -94,7 +57,7 @@ const serviceWorker = (): Plugin => ({
 });
 
 export default defineConfig({
-  plugins: [inlineSprite(), marketModule(), realityPage(), devLedger(), serviceWorker()],
+  plugins: [inlineSprite(), marketModule(), realityPage(), serviceWorker()],
   build: {
     target: 'es2022',
     cssCodeSplit: true,

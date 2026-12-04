@@ -7,6 +7,7 @@ import { DEFAULT_SETTINGS, SLOTS, emptyRecent } from '../src/core/types.ts';
 import type { Idea, Locks, Recent, Settings, SlotName } from '../src/core/types.ts';
 import { lintText } from '../src/core/text.ts';
 import { makePitch } from '../src/core/pitch.ts';
+import { STACK_IDS } from '../src/core/stacks.ts';
 
 const SCOPES = ['hour', 'weekend', 'week'] as const;
 const WEIRDS = ['grounded', 'fresh', 'unhinged'] as const;
@@ -204,7 +205,7 @@ test('50 fresh pitches read cleanly in every part', () => {
   const rng = rngFromString('lint');
   const recent = emptyRecent();
   for (let n = 0; n < 50; n++) {
-    const settings = { ...COMBOS[n % COMBOS.length], stack: (['html', 'phaser', 'three', 'godot', 'pygame'] as const)[n % 5], promptType: (n % 2 ? 'chat' : 'agent') as 'chat' | 'agent' };
+    const settings = { ...COMBOS[n % COMBOS.length], stack: STACK_IDS[n % STACK_IDS.length], promptType: (n % 2 ? 'chat' : 'agent') as 'chat' | 'agent' };
     const r = engine.roll(settings, {}, recent, rng);
     assert.ok(r.ok);
     const p = makePitch(engine, r.idea, settings);

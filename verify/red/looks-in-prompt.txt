@@ -1,0 +1,47 @@
+# made by 100x verify mutate
+# command: node --test test/looks.test.ts test/golden.test.ts
+# defect: src/core/art.ts:41 word: 'gradient' becomes 'shapes'
+# exit: 1
+# digest: 61f3edcf15f18f60
+FAIL  looks-in-prompt. a planted defect made the check fail at src/core/art.ts:41: word: 'gradient' becomes 'shapes' (exit 1)
+✔ the Frost Still prompt matches the spec character for character (21.09675ms)
+✔ Frost Still is Legendary in the spec and here (0.166042ms)
+✖ there are plenty of tools, art styles and views, each with an id and a label nobody else has (7.411542ms)
+✔ the engines people ask for are there (0.2375ms)
+✔ the art styles people ask for are there (2.191125ms)
+✔ every tool puts its own line under Tech in the prompt, and no two tools share one (28.14325ms)
+✔ every art style puts its own line in the prompt, and drawing is then said to be in code (197.037708ms)
+✔ every view puts its own line in the prompt (0.431875ms)
+✔ an art style and a view together add two lines, art first, inside Look and feel (0.152875ms)
+✔ the defaults change nothing, and an id this version does not know is the default too (0.125584ms)
+✔ an idea with no spice has no Constraint line, whatever the tool, style and view (0.327792ms)
+✔ a prompt for any tool, style and view reads cleanly (777.992334ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 11
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3827.246833
+
+✖ failing tests:
+
+test at test/looks.test.ts:20:1
+✖ there are plenty of tools, art styles and views, each with an id and a label nobody else has (7.411542ms)
+  AssertionError [ERR_ASSERTION]: art ids are unique
+  
+  74 !== 75
+  
+      at TestContext.<anonymous> (file://<project>/test/looks.test.ts:26:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 74,
+    expected: 75,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

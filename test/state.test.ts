@@ -3,51 +3,31 @@ import assert from 'node:assert/strict';
 import { engine } from './helpers.ts';
 import { STORE_KEY, Store } from '../src/core/state.ts';
 import type { StorageLike } from '../src/core/state.ts';
-import { ROLLS_PER_DAY, take, utcDay } from '../src/core/rolls.ts';
-import type { GateResult, RollGate, RollState } from '../src/core/rolls.ts';
+import { TRAY_SIZE } from '../src/core/rolls.ts';
 import { rngFromString } from '../src/core/rng.ts';
-import { SLOTS } from '../src/core/types.ts';
+import { ART_IDS, VIEW_IDS } from '../src/core/art.ts';
+import { STACK_IDS } from '../src/core/stacks.ts';
+import { DEFAULT_SETTINGS, SLOTS } from '../src/core/types.ts';
 
 const memory = (): StorageLike & { data: Map<string, string> } => {
   const data = new Map<string, string>();
   return { data, getItem: (k) => data.get(k) ?? null, setItem: (k, v) => void data.set(k, v) };
 };
 
-/** The roll counter, in memory: what the Worker's Durable Object does for one network. */
-class FakeServer {
-  state: RollState | null = null;
-  calls = 0;
-  offline = false;
-  private clock: { t: number };
-  constructor(clock: { t: number }) { this.clock = clock; }
-  gate(): RollGate {
-    return {
-      commit: async (code): Promise<GateResult> => {
-        if (this.offline) return { ok: false, reason: 'offline' };
-        this.calls++;
-        const r = take(this.state, utcDay(this.clock.t), code, `req-${this.calls}`);
-        this.state = r.state;
-        return r.result === 'limit' ? { ok: false, reason: 'limit', day: r.state.d, codes: r.state.c } : { ok: true, day: r.state.d, codes: r.state.c };
-      },
-    };
-  }
-}
-
 const DAY = 86_400_000;
 const setup = (seed = 's') => {
   const clock = { t: Date.UTC(2026, 11, 3, 12, 0, 0) };
-  const server = new FakeServer(clock);
   const storage = memory();
-  const make = (s = seed, opts: { storage?: StorageLike | null; server?: FakeServer } = {}) =>
-    new Store(engine, { storage: opts.storage === undefined ? storage : opts.storage, rng: rngFromString(s), gate: (opts.server ?? server).gate(), now: () => clock.t });
-  return { clock, server, storage, make, store: make() };
+  const make = (s = seed, opts: { storage?: StorageLike | null } = {}) =>
+    new Store(engine, { storage: opts.storage === undefined ? storage : opts.storage, rng: rngFromString(s), now: () => clock.t });
+  return { clock, storage, make, store: make() };
 };
 const ids = (s: Store) => SLOTS.map((k) => s.idea?.[k]?.id ?? 'none').join('|');
-const rollN = async (s: Store, n: number) => { for (let i = 0; i < n; i++) assert.equal(await s.rollAll(), true); };
+const rollN = (s: Store, n: number) => { for (let i = 0; i < n; i++) assert.equal(s.rollAll(), true); };
 
-test('a roll fills the screen, the code decodes to the same idea, and it lands in the tray', async () => {
+test('a roll fills the screen, the code decodes to the same idea, and it lands in the tray', () => {
   const { store: s } = setup();
-  assert.ok(await s.rollAll());
+  assert.ok(s.rollAll());
   assert.ok(s.idea && s.code);
   const d = engine.decode(s.code!);
   assert.ok(d.ok);
@@ -55,136 +35,71 @@ test('a roll fills the screen, the code decodes to the same idea, and it lands i
   assert.equal(s.idea!.rarity, engine.analyze(d.idea).rarity);
   assert.deepEqual(s.rolls, [s.code]);
   assert.equal(s.view, 0);
-  assert.equal(s.left, ROLLS_PER_DAY - 1);
   assert.deepEqual(s.origin, { kind: 'roll' });
 });
 
-test('the sixth roll of a day is refused and the idea on screen stays', async () => {
-  const { store: s, server } = setup('six');
-  await rollN(s, ROLLS_PER_DAY);
-  assert.equal(s.left, 0);
-  const shown = s.code;
-  assert.equal(await s.rollAll(), false);
-  assert.equal(s.code, shown);
-  assert.equal(s.rolls.length, ROLLS_PER_DAY);
-  assert.equal(server.calls, ROLLS_PER_DAY, 'the sixth tap never reached the server');
-});
-
-test('a second tap while a roll is in flight does nothing', async () => {
-  const { store: s, server } = setup('double');
-  const a = s.rollAll();
-  const b = s.rollAll();
-  assert.equal(s.pending, true);
-  assert.equal(await b, false);
-  assert.equal(await a, true);
-  assert.equal(server.calls, 1);
-  assert.equal(s.rolls.length, 1);
-});
-
-test('clearing the browser does not help: the server hands the day back', async () => {
-  const { server, make, store: first } = setup('clear');
-  await rollN(first, ROLLS_PER_DAY);
-  const second = make('other', { storage: memory() }); // a fresh browser on the same network
-  assert.equal(second.left, ROLLS_PER_DAY, 'it believes it has five until it asks');
-  assert.equal(await second.rollAll(), false);
-  assert.equal(second.notice?.kind, 'limit');
-  assert.deepEqual(second.rolls, first.rolls, 'the tray comes back in full');
-  assert.equal(second.left, 0);
-  assert.equal(server.calls, ROLLS_PER_DAY + 1);
-});
-
-test('a second device that joins a day in progress gets the earlier rolls and the right count', async () => {
-  const { make, store: first } = setup('join');
-  await rollN(first, 3);
-  const second = make('other', { storage: memory() });
-  assert.equal(await second.rollAll(), true);
-  assert.equal(second.rolls.length, 4);
-  assert.deepEqual(second.rolls.slice(0, 3), first.rolls);
-  assert.equal(second.left, 1);
-  assert.equal(second.view, 3);
-});
-
-test('switching network does not help either: the browser keeps its own count of five', async () => {
-  const { clock, make, store: first } = setup('hop');
-  await rollN(first, ROLLS_PER_DAY);
-  const elsewhere = new FakeServer(clock); // a different network: a counter that has seen nothing
-  const same = make('x', { server: elsewhere }); // same browser storage
-  assert.equal(same.left, 0);
-  assert.equal(await same.rollAll(), false);
-  assert.equal(elsewhere.calls, 0);
-});
-
-test('offline: nothing is rolled, nothing is spent, and the message says so', async () => {
-  const { server, store: s } = setup('offline');
-  await rollN(s, 2);
-  const shown = s.code;
-  server.offline = true;
-  assert.equal(await s.rollAll(), false);
-  assert.equal(s.notice?.kind, 'offline');
-  assert.equal(s.code, shown);
-  assert.equal(s.left, ROLLS_PER_DAY - 2);
-  server.offline = false;
-  assert.equal(await s.rollAll(), true);
+test('rolling has no limit: two hundred rolls in a row all deal, and the tray keeps the newest five', () => {
+  const { store: s } = setup('unlimited');
+  const dealt: string[] = [];
+  for (let i = 0; i < 200; i++) {
+    assert.equal(s.rollAll(), true, `roll ${i + 1}`);
+    dealt.push(s.code!);
+  }
   assert.equal(s.notice, null);
-  assert.equal(s.left, ROLLS_PER_DAY - 3);
+  assert.deepEqual(s.rolls, dealt.slice(-TRAY_SIZE));
+  assert.equal(s.rolls.length, TRAY_SIZE);
+  assert.equal(s.view, TRAY_SIZE - 1);
+  assert.equal(s.code, dealt.at(-1));
 });
 
-test('a retry of the same tap is not counted twice', async () => {
-  const clock = { t: Date.UTC(2026, 11, 3, 12) };
-  let n = 0;
-  let state: RollState | null = null;
-  // A server that answers the same request id twice, as it does after a dropped connection.
-  const gate: RollGate = { commit: async (code) => {
-    const r = take(state, utcDay(clock.t), code, 'same-request-id');
-    state = r.state;
-    n++;
-    return { ok: true, day: r.state.d, codes: r.state.c };
-  } };
-  const s = new Store(engine, { rng: rngFromString('retry'), gate, now: () => clock.t });
-  await s.rollAll();
-  const retry = await gate.commit(s.code!);
-  assert.equal(retry.ok && retry.codes.length, 1, 'the retry added nothing');
-  assert.equal(n, 2);
+test('a roll never touches the network: the store has nothing to call', () => {
+  const real = globalThis.fetch;
+  let calls = 0;
+  globalThis.fetch = (() => { calls++; return Promise.reject(new Error('no network in a roll')); }) as typeof fetch;
+  try {
+    const { store: s } = setup('offline');
+    rollN(s, 30);
+    s.remix(s.remixes()[0]);
+    assert.equal(calls, 0);
+    assert.equal(s.notice, null);
+  } finally { globalThis.fetch = real; }
 });
 
-test('midnight UTC gives five new rolls, keeps the picks and empties the tray', async () => {
+test('midnight UTC empties the tray, keeps the picks, and the next roll starts a new tray', () => {
   const { clock, store: s } = setup('midnight');
-  await rollN(s, ROLLS_PER_DAY);
+  rollN(s, TRAY_SIZE);
   s.viewRoll(2);
   s.togglePick();
   const picked = s.rolls[2];
-  assert.equal(await s.rollAll(), false);
   clock.t = Date.UTC(2026, 11, 4, 0, 0, 1);
   assert.equal(s.refreshDay(), true);
   assert.equal(s.refreshDay(), false);
   assert.deepEqual(s.rolls, []);
   assert.equal(s.pick, null);
-  assert.equal(s.left, ROLLS_PER_DAY);
   assert.equal(s.isRoll, false);
   assert.deepEqual(s.picks, [{ day: '2026-12-03', code: picked }]);
-  assert.equal(await s.rollAll(), true);
+  assert.equal(s.rollAll(), true);
   assert.equal(s.rolls.length, 1);
 });
 
-test('a page left open across midnight starts the new day on the next roll', async () => {
+test('a page left open across midnight starts the new day on the next roll', () => {
   const { clock, store: s } = setup('open-tab');
-  await rollN(s, ROLLS_PER_DAY);
+  rollN(s, TRAY_SIZE);
   clock.t += DAY;
-  assert.equal(await s.rollAll(), true, 'the roll itself refreshes the day');
+  assert.equal(s.rollAll(), true, 'the roll itself refreshes the day');
   assert.equal(s.day, '2026-12-04');
   assert.equal(s.rolls.length, 1);
 });
 
-test('looking at your rolls costs nothing, and the pick is one a day that you can change', async () => {
-  const { server, store: s } = setup('pick');
-  await rollN(s, 3);
-  const calls = server.calls;
+test('looking at your rolls deals nothing, and the pick is one a day that you can change', () => {
+  const { store: s } = setup('pick');
+  rollN(s, 3);
+  const seen = s.recent.codes.length;
   assert.equal(s.togglePick(), true);
   assert.equal(s.pick, 2);
   assert.ok(s.isPicked);
   assert.ok(s.viewRoll(0));
   assert.equal(s.isPicked, false);
-  assert.deepEqual(s.changed.every((k) => SLOTS.includes(k)), true);
   assert.equal(s.togglePick(), true);
   assert.equal(s.pick, 0, 'choosing another roll moves the pick');
   assert.equal(s.picks.length, 1, 'still one pick for the day');
@@ -193,28 +108,42 @@ test('looking at your rolls costs nothing, and the pick is one a day that you ca
   assert.equal(s.pick, null);
   assert.equal(s.picks.length, 0);
   assert.equal(s.viewRoll(7), false);
-  assert.equal(server.calls, calls);
-  assert.equal(s.left, ROLLS_PER_DAY - 3);
+  assert.equal(s.recent.codes.length, seen, 'nothing new was dealt');
 });
 
-test('the Daily, a shared link and the Weekly are not rolls and cannot be picked', async () => {
-  const { server, store: s } = setup('free');
+test('the picked roll stays in the tray and keeps its star while newer rolls come in', () => {
+  const { store: s } = setup('pick-stays');
+  rollN(s, 3);
+  s.viewRoll(0);
+  s.togglePick();
+  const picked = s.rolls[0];
+  rollN(s, 40);
+  assert.equal(s.rolls.length, TRAY_SIZE);
+  assert.ok(s.rolls.includes(picked), 'the oldest roll is the picked one, and it did not drop out');
+  assert.equal(s.pickedCode, picked);
+  assert.equal(s.pick, 0);
+  assert.equal(s.picks.length, 1);
+  assert.equal(s.view, TRAY_SIZE - 1, 'the newest roll is on screen');
+});
+
+test('the Daily, a shared link and the Weekly are not rolls and cannot be picked', () => {
+  const { store: s } = setup('free');
   s.openDaily('2026-12-03');
   assert.deepEqual(s.origin, { kind: 'daily', date: '2026-12-03', n: 1 });
-  assert.equal(s.left, ROLLS_PER_DAY);
   assert.equal(s.isRoll, false);
   assert.equal(s.togglePick(), false);
   s.openWeekly('2026-12-03');
+  assert.deepEqual(s.origin, { kind: 'weekly', week: '2026-W49' });
+  assert.equal(s.isRoll, false);
   assert.equal(s.loadCode('DC-STTI-FLSN-MO'), null);
   assert.equal(s.origin.kind, 'shared');
   assert.equal(s.togglePick(), false);
-  assert.equal(server.calls, 0);
   assert.equal(s.rolls.length, 0);
 });
 
-test('a shared link to one of your own rolls is that roll', async () => {
+test('a shared link to one of your own rolls is that roll', () => {
   const { store: s } = setup('own');
-  await rollN(s, 2);
+  rollN(s, 2);
   const mine = s.rolls[0];
   s.loadCode('DC-STTI-FLSN-MO');
   assert.equal(s.view, -1);
@@ -224,14 +153,14 @@ test('a shared link to one of your own rolls is that roll', async () => {
   assert.equal(s.togglePick(), true);
 });
 
-test('held cards stay through every roll of the day', async () => {
+test('held cards stay through every roll', () => {
   const { store: s } = setup('held');
-  await s.rollAll();
+  s.rollAll();
   const world = s.idea!.world.id;
   const verb = s.idea!.verb.id;
   s.toggleHold('world');
   s.toggleHold('verb');
-  await rollN(s, ROLLS_PER_DAY - 1);
+  rollN(s, 30);
   for (const code of s.rolls) {
     const d = engine.decode(code);
     assert.ok(d.ok);
@@ -243,35 +172,34 @@ test('held cards stay through every roll of the day', async () => {
   assert.equal(s.unlockedCount, 4);
 });
 
-test('a conflict between held cards is named and costs no roll', async () => {
-  const { server, store: s } = setup('conflict');
-  await s.rollAll();
+test('a conflict between held cards is named, and no roll is dealt', () => {
+  const { store: s } = setup('conflict');
+  s.rollAll();
   const trade = engine.get('verb', 'trade')!;
   const bad = engine.active.pressure.find((p) => !engine.fits(p, trade as never, (trade as never as { aff: never[] }).aff))!;
   s.held.verb = true;
   s.held.pressure = true;
   s.idea = { ...s.idea!, verb: trade as never, pressure: bad as never };
-  const calls = server.calls;
-  assert.equal(await s.rollAll(), false);
+  const tray = [...s.rolls];
+  assert.equal(s.rollAll(), false);
   assert.equal(s.notice?.kind, 'conflict');
   assert.deepEqual(s.notice?.unlock, ['verb', 'pressure']);
-  assert.equal(server.calls, calls);
-  assert.equal(s.left, ROLLS_PER_DAY - 1);
+  assert.deepEqual(s.rolls, tray);
 });
 
-test('a remix chip costs a roll, and none is offered when the rolls are gone', async () => {
+test('a remix chip is a new roll, and it is there on every roll', () => {
   const { store: s } = setup('remix');
-  await rollN(s, 2);
+  rollN(s, 2);
   const chips = s.remixes();
   assert.ok(chips.length > 0);
   const before = s.idea!.twist.id;
-  assert.ok(await s.remix(chips[0]));
+  assert.ok(s.remix(chips[0]));
   assert.equal(s.rolls.length, 3);
   assert.equal(s.idea!.twist.id, chips[0].id);
   assert.notEqual(s.idea!.twist.id, before);
-  await rollN(s, 2);
-  assert.equal(await s.remix(s.remixes()[0] ?? chips[0]), false);
-  assert.equal(s.rolls.length, ROLLS_PER_DAY);
+  rollN(s, 20);
+  assert.ok(s.remixes().length > 0, 'still offered after twenty more rolls');
+  assert.ok(s.remix(s.remixes()[0]));
 });
 
 test('a code loads only when every part is a known card', () => {
@@ -295,11 +223,13 @@ test('a hand-written code that breaks a deck rule loads with a notice', () => {
   assert.equal(s.notice?.kind, 'code');
 });
 
-test('storage round trip restores the tray, the view, the pick, settings, bans and mute', async () => {
+test('storage round trip restores the tray, the view, the pick, settings, bans and mute', () => {
   const { make, store: a, storage } = setup('persist');
   a.set('scope', 'week');
   a.set('stack', 'godot');
-  await rollN(a, 4);
+  a.set('art', 'pixel');
+  a.set('view', 'top');
+  rollN(a, 4);
   a.viewRoll(1);
   a.togglePick();
   a.ban('twist');
@@ -307,6 +237,8 @@ test('storage round trip restores the tray, the view, the pick, settings, bans a
   const b = make('other', { storage });
   assert.equal(b.settings.scope, 'week');
   assert.equal(b.settings.stack, 'godot');
+  assert.equal(b.settings.art, 'pixel');
+  assert.equal(b.settings.view, 'top');
   assert.deepEqual(b.rolls, a.rolls);
   assert.equal(b.view, 1);
   assert.equal(b.pick, 1);
@@ -314,44 +246,96 @@ test('storage round trip restores the tray, the view, the pick, settings, bans a
   assert.deepEqual(b.picks, a.picks);
   assert.deepEqual([...b.banned], [...a.banned]);
   assert.equal(b.muted, true);
-  assert.equal(b.left, 1);
 });
 
-test('yesterday\'s tray is gone after a reload, but the pick is kept', async () => {
+test('a tool, a style or a view that this version does not know falls back to the default', () => {
+  const storage = memory();
+  const saved = { v: 2, settings: { stack: 'cobol', art: 'mosaic', view: 'underwater', scope: 'week' }, day: '2026-12-03', rolls: [], view: -1, pick: null, picks: [], banned: [], recent: {}, seen: {}, muted: false };
+  storage.data.set(STORE_KEY, JSON.stringify(saved));
+  const { make } = setup('unknown-settings');
+  const s = make('x', { storage });
+  assert.equal(s.settings.stack, DEFAULT_SETTINGS.stack);
+  assert.equal(s.settings.art, DEFAULT_SETTINGS.art);
+  assert.equal(s.settings.view, DEFAULT_SETTINGS.view);
+  assert.equal(s.settings.scope, 'week', 'what it does know is kept');
+});
+
+test('saved settings of any kind that this version does not know never stop a roll', () => {
+  const junk = { scope: 'forever', weirdness: 'zzz', goal: 7, input: 'telepathy', promptType: null, spice: 'yes', extra: 'kept?' };
+  for (const [key, bad] of Object.entries(junk)) {
+    const storage = memory();
+    storage.data.set(STORE_KEY, JSON.stringify({ v: 2, settings: { [key]: bad } }));
+    const { make } = setup('junk-' + key);
+    const s = make('x', { storage });
+    assert.equal(s.rollAll(), true, `a roll with a saved ${key} of ${JSON.stringify(bad)}`);
+    assert.deepEqual(s.settings, DEFAULT_SETTINGS, `${key} fell back to the default and nothing else changed`);
+  }
+  const storage = memory();
+  storage.data.set(STORE_KEY, JSON.stringify({ v: 2, settings: { scope: 'hour', weirdness: 'unhinged', goal: 'ship', input: 'touch', promptType: 'chat', spice: false } }));
+  const s = setup('known').make('x', { storage });
+  assert.deepEqual(s.settings, { ...DEFAULT_SETTINGS, scope: 'hour', weirdness: 'unhinged', goal: 'ship', input: 'touch', promptType: 'chat', spice: false }, 'what it does know is kept');
+});
+
+test('every value a setting can have is kept when it is saved and loaded again', () => {
+  const all = {
+    scope: ['hour', 'weekend', 'week'],
+    weirdness: ['grounded', 'fresh', 'unhinged'],
+    goal: ['practice', 'prototype', 'ship'],
+    input: ['any', 'mouse', 'keys', 'touch', 'onebutton'],
+    promptType: ['agent', 'chat'],
+    spice: [true, false],
+  };
+  for (const [key, values] of Object.entries(all)) {
+    for (const value of values) {
+      const storage = memory();
+      storage.data.set(STORE_KEY, JSON.stringify({ v: 2, settings: { [key]: value } }));
+      const s = setup('keep-' + key).make('x', { storage });
+      assert.deepEqual(s.settings, { ...DEFAULT_SETTINGS, [key]: value }, `${key} ${String(value)}`);
+    }
+  }
+});
+
+test('every tool, style and view can be chosen, saved and loaded again', () => {
+  const { make, store: a, storage } = setup('all-settings');
+  for (const stack of STACK_IDS) { a.set('stack', stack); assert.equal(make('r', { storage }).settings.stack, stack); }
+  for (const art of ART_IDS) { a.set('art', art); assert.equal(make('r', { storage }).settings.art, art); }
+  for (const view of VIEW_IDS) { a.set('view', view); assert.equal(make('r', { storage }).settings.view, view); }
+});
+
+test("yesterday's tray is gone after a reload, but the pick is kept", () => {
   const { clock, make, store: a, storage } = setup('yesterday');
-  await rollN(a, 3);
+  rollN(a, 3);
   a.togglePick();
   clock.t += DAY;
   const b = make('next', { storage });
   assert.deepEqual(b.rolls, []);
-  assert.equal(b.left, ROLLS_PER_DAY);
   assert.equal(b.idea, null);
   assert.equal(b.picks.length, 1);
   assert.equal(b.picks[0].day, '2026-12-03');
 });
 
-test('broken storage is ignored', async () => {
+test('broken storage is ignored', () => {
   for (const raw of ['{', 'null', '{"v":1}', '{"v":2,"rolls":["ZZZZ-ZZZZ-ZZ"],"day":"2026-12-03","view":9,"pick":7}', '[]']) {
     const storage = memory();
     storage.data.set(STORE_KEY, raw);
     const { make } = setup('broken');
     const s = make('broken', { storage });
-    assert.ok(await s.rollAll());
+    assert.ok(s.rollAll());
     assert.ok(s.idea);
     assert.equal(s.rolls.length, 1);
     assert.equal(s.pick, null);
   }
 });
 
-test('banned cards are never dealt', async () => {
+test('banned cards are never dealt', () => {
   const { clock, store: s } = setup('ban');
-  await s.rollAll();
+  s.rollAll();
   const banned = [`twist:${s.idea!.twist.id}`, `world:${s.idea!.world.id}`, `verb:${s.idea!.verb.id}`];
   s.ban('twist'); s.ban('world'); s.ban('verb');
   for (let day = 0; day < 40; day++) {
     clock.t += DAY;
-    for (let i = 0; i < ROLLS_PER_DAY; i++) {
-      assert.ok(await s.rollAll());
+    for (let i = 0; i < TRAY_SIZE; i++) {
+      assert.ok(s.rollAll());
       assert.ok(![`twist:${s.idea!.twist.id}`, `world:${s.idea!.world.id}`, `verb:${s.idea!.verb.id}`].some((k) => banned.includes(k)));
     }
   }
@@ -359,18 +343,18 @@ test('banned cards are never dealt', async () => {
   assert.equal(s.banned.size, 2);
 });
 
-test('turning spice off or on changes the next roll, not the idea on screen', async () => {
+test('turning spice off or on changes the next roll, not the idea on screen', () => {
   const { store: s } = setup('spice');
-  await s.rollAll();
+  s.rollAll();
   const shown = s.code;
   s.set('spice', false);
   assert.equal(s.code, shown);
-  await s.rollAll();
+  s.rollAll();
   assert.equal(s.idea!.spice, null);
   assert.match(s.code!, /-00$/);
   s.set('spice', true);
   assert.match(s.code!, /-00$/);
-  await s.rollAll();
+  s.rollAll();
   assert.ok(s.idea!.spice, 'a spice comes with the next roll');
 });
 
@@ -387,12 +371,12 @@ test('the Daily is the same for everyone, and the curated pick wins over the rol
   assert.equal(weekly.weeklyCode('2026-12-03'), weekly.weeklyCode('2026-12-01'), 'same ISO week, same idea');
 });
 
-test('every roll is an idea the deck would deal, and the tray never holds more than five', async () => {
+test('every roll is an idea the deck would deal, and the tray never holds more than five', () => {
   const { clock, store: s } = setup('valid');
   for (let day = 0; day < 20; day++) {
     clock.t += DAY;
-    for (let i = 0; i < ROLLS_PER_DAY + 2; i++) await s.rollAll();
-    assert.equal(s.rolls.length, ROLLS_PER_DAY);
+    for (let i = 0; i < TRAY_SIZE + 2; i++) s.rollAll();
+    assert.equal(s.rolls.length, TRAY_SIZE);
     for (const c of s.rolls) {
       const d = engine.decode(c);
       assert.ok(d.ok);
@@ -401,9 +385,9 @@ test('every roll is an idea the deck would deal, and the tray never holds more t
   }
 });
 
-test('a pick on the first roll survives a reload', async () => {
+test('a pick on the first roll survives a reload', () => {
   const { make, store: a, storage } = setup('pick-zero');
-  await rollN(a, 2);
+  rollN(a, 2);
   a.viewRoll(0);
   assert.equal(a.togglePick(), true);
   assert.equal(a.pick, 0);
@@ -412,9 +396,9 @@ test('a pick on the first roll survives a reload', async () => {
   assert.equal(b.pickedCode, a.rolls[0]);
 });
 
-test('after midnight the idea still on screen is called an earlier one, and no roll is selected', async () => {
+test('after midnight the idea still on screen is called an earlier one, and no roll is selected', () => {
   const { clock, store: s } = setup('earlier');
-  await rollN(s, 2);
+  rollN(s, 2);
   assert.deepEqual(s.origin, { kind: 'roll' });
   clock.t += DAY;
   assert.equal(s.refreshDay(), true);
@@ -422,49 +406,42 @@ test('after midnight the idea still on screen is called an earlier one, and no r
   assert.equal(s.view, -1);
 });
 
-const unlimitedStore = (seed = 'god') => {
-  const clock = { t: Date.UTC(2026, 11, 3, 12, 0, 0) };
-  const day = utcDay(clock.t);
-  const gate: RollGate = { commit: async (code) => ({ ok: true, day, codes: [code], god: true }) };
-  const s = new Store(engine, { storage: memory(), rng: rngFromString(seed), gate, now: () => clock.t, unlimited: () => true });
-  return s;
-};
-
-test('the owner\'s unlimited rolls keep the newest five in the tray and never run out', async () => {
-  const s = unlimitedStore();
-  const dealt: string[] = [];
-  for (let i = 0; i < 9; i++) {
-    assert.equal(await s.rollAll(), true, `roll ${i + 1}`);
-    dealt.push(s.code!);
+test('a saved view that points past the tray falls back to the newest roll', () => {
+  const { make, store: a, storage } = setup('view-fallback');
+  rollN(a, 3);
+  const saved = JSON.parse(storage.data.get(STORE_KEY)!);
+  for (const view of [9, -4, 'x', null]) {
+    storage.data.set(STORE_KEY, JSON.stringify({ ...saved, view }));
+    const b = make('again', { storage });
+    assert.equal(b.view, 2, `view ${String(view)}`);
+    assert.equal(b.code, a.rolls[2]);
   }
-  assert.equal(s.god, true);
-  assert.equal(s.left, ROLLS_PER_DAY, 'the Roll key never runs out');
-  assert.deepEqual(s.rolls, dealt.slice(-ROLLS_PER_DAY));
-  assert.equal(s.view, ROLLS_PER_DAY - 1);
-  assert.equal(s.code, dealt.at(-1));
 });
 
-test('an unlimited pick follows its roll up the tray and goes when the roll drops out', async () => {
-  const s = unlimitedStore('god-pick');
-  const dealt: string[] = [];
-  const roll = async () => { assert.equal(await s.rollAll(), true); dealt.push(s.code!); };
-  for (let i = 0; i < 5; i++) await roll();
-  s.viewRoll(3);
-  s.togglePick();
-  assert.equal(s.pickedCode, dealt[3]);
-  await roll();
-  assert.equal(s.pick, 2);
-  assert.equal(s.pickedCode, dealt[3]);
-  for (let i = 0; i < 3; i++) await roll();
-  assert.equal(s.pick, null, 'the picked roll was the oldest and is gone from the tray');
-  assert.equal(s.picks.length, 1, 'the day\'s pick is still remembered in the saved list');
+test('a remix the deck refuses deals nothing, names the problem and leaves the tray alone', () => {
+  const { store: s } = setup('bad-remix');
+  s.set('weirdness', 'grounded');
+  rollN(s, 2);
+  const wild = engine.active.twist.find((t) => (t.weird ?? 0) >= 3)!;
+  assert.ok(wild, 'the deck has a twist that Grounded refuses');
+  const tray = [...s.rolls];
+  const shown = s.code;
+  assert.equal(s.remix(wild as never), false);
+  assert.equal(s.notice?.kind, 'invalid');
+  assert.deepEqual(s.rolls, tray);
+  assert.equal(s.code, shown);
 });
 
-test('a store that is not the owner\'s still stops at five, whatever the gate says', async () => {
-  const day = utcDay(Date.UTC(2026, 11, 3, 12));
-  const gate: RollGate = { commit: async (code) => ({ ok: true, day, codes: [code] }) };
-  const s = new Store(engine, { storage: memory(), rng: rngFromString('plain'), gate, now: () => Date.UTC(2026, 11, 3, 12) });
-  assert.equal(s.god, false);
-  await rollN(s, 3);
-  assert.equal(s.left, 2, 'a plain answer from the server counts three local rolls');
+test('letting go of a held card makes it rollable again, and letting go of a free one does nothing', () => {
+  const { store: s } = setup('release');
+  s.rollAll();
+  s.toggleHold('twist');
+  assert.equal(s.held.twist, true);
+  assert.equal(s.unlockedCount, 4);
+  s.release('twist');
+  assert.equal(s.held.twist, false);
+  assert.equal(s.unlockedCount, 5);
+  const before = JSON.stringify([s.held, s.notice]);
+  s.release('twist');
+  assert.equal(JSON.stringify([s.held, s.notice]), before);
 });

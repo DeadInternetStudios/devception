@@ -1,11 +1,12 @@
 // The five reels. Each reel is a row: a card tile, the slot's label, the card's name, and a hold key.
-// A roll spins only the slots that changed, stops them 120 ms apart with the Twist last, and finishes inside 900 ms.
+// A roll spins only the slots that changed and stops them 400 ms apart with the Twist last. The first reel stops after
+// 1.4 s and a full roll ends after about 3 s. The Roll key turns into a Stop key meanwhile (`stop()` below).
 
 import type { Engine } from '../core/engine.ts';
 import type { AnyCard, Idea, Settings, SlotName } from '../core/types.ts';
 import { SLOTS } from '../core/types.ts';
 import { $, el, icon, reducedMotion, setIcon, sleep } from './dom.ts';
-import { clunk, haptic, tick } from './audio.ts';
+import { clunk, haptic, stopTicks, tick } from './audio.ts';
 import type { Held } from '../core/state.ts';
 
 export const SLOT_LABEL: Record<SlotName, string> = { verb: 'Verb', twist: 'Twist', pressure: 'Pressure', world: 'World', spice: 'Spice' };
@@ -22,9 +23,10 @@ export interface ReelHooks {
   focus(slot: SlotName): void;
 }
 
-export const STOP_BASE_MS = 400;
-export const STOP_GAP_MS = 120;
-export const SOLO_STOP_MS = 520;
+/** When the first reel stops, the gap between stops, and when a lone reel stops. A full roll lasts BASE + 4 x GAP. */
+export const STOP_BASE_MS = 1400;
+export const STOP_GAP_MS = 400;
+export const SOLO_STOP_MS = 1800;
 
 // ---- easing, so ticks can land when a card actually passes the payline ----------------------------
 
@@ -73,6 +75,8 @@ export class Reels {
   private pressTimer = 0;
   private longFired = false;
   private gen = 0;
+  /** True while reels are being finished by hand, so five stops do not make five clunks. */
+  private quiet = false;
 
   constructor(root: HTMLElement, engine: Engine, hooks: ReelHooks) {
     this.root = root;
@@ -146,10 +150,26 @@ export class Reels {
     }
   }
 
-  /** Stop whatever is spinning and show the final cards at once. */
+  /** Stop whatever is spinning and show the final cards at once, without a sound. */
   settle(): void {
-    for (const a of this.running) { try { a.finish(); } catch { /* already done */ } }
+    this.quiet = true;
+    stopTicks();
+    // Only reels still turning are finished. One that already landed was cancelled, and finish() on a cancelled animation
+    // would play it again and leave its strip pushed out of view.
+    for (const a of this.running) {
+      if (a.playState !== 'running' && a.playState !== 'paused') continue;
+      try { a.finish(); } catch { /* already done */ }
+    }
     this.running = [];
+  }
+
+  /** The Stop key: show the result now, with one clunk and not five. Returns false when nothing was spinning. */
+  stop(): boolean {
+    if (!this.running.length) return false;
+    this.settle();
+    clunk();
+    haptic(15);
+    return true;
   }
 
   /**
@@ -158,13 +178,17 @@ export class Reels {
    */
   async show(idea: Idea, settings: Settings, changed: SlotName[], animate: boolean): Promise<void> {
     this.settle();
+    this.quiet = false;
     const gen = ++this.gen; // a handler from an older roll must never touch the cards of this one
     const finals = new Map<SlotName, HTMLElement>();
     for (const slot of SLOTS) finals.set(slot, itemEl(slot, idea[slot]));
     const spinning = animate ? STOP_ORDER.filter((s) => changed.includes(s) && !(s === 'spice' && !settings.spice)) : [];
 
     for (const slot of SLOTS) {
-      if (!spinning.includes(slot)) this.strip(slot).replaceChildren(finals.get(slot)!);
+      if (spinning.includes(slot)) continue;
+      const strip = this.strip(slot);
+      strip.classList.remove('reel--blur');
+      strip.replaceChildren(finals.get(slot)!);
     }
     if (!spinning.length) return;
 
@@ -185,7 +209,7 @@ export class Reels {
       const strip = this.strip(slot);
       const h = $('.reel__body', this.reel(slot)).offsetHeight;
       const stopAt = base + k * STOP_GAP_MS;
-      const count = 8 + Math.floor(Math.random() * 5); // 8 to 12 names pass by
+      const count = 14 + Math.floor(Math.random() * 7) + k * 2; // 14 to 20 names pass by, a few more on the later reels
       const pool = this.engine.active[slot];
       const current = strip.firstElementChild as HTMLElement | null;
       const items: HTMLElement[] = current ? [current] : [];
@@ -203,16 +227,15 @@ export class Reels {
       this.running.push(anim);
       // The ticks of the last reel to stop, rising in pitch, each when a name crosses the payline.
       if (k === spinning.length - 1) {
-        const n = Math.min(items.length - 1, 10);
+        const n = Math.min(items.length - 1, 18);
         for (let i = 1; i <= n; i++) tick((stopAt * timeAtProgress(i / n)) / 1000, i / n);
       }
       done.push(anim.finished.then(() => {
-        if (gen !== this.gen) return;
+        if (gen !== this.gen) { anim.cancel(); return; } // a newer show owns this strip now, but this one must not hold it
         strip.classList.remove('reel--blur');
         strip.replaceChildren(finals.get(slot)!);
         anim.cancel();
-        clunk();
-        haptic(10);
+        if (!this.quiet) { clunk(); haptic(10); }
       }, () => { /* cancelled by a newer roll */ }));
     });
     await Promise.all(done);

@@ -3,6 +3,8 @@
 
 import type { Deck, Goal, Idea, PromptType, StackId } from './types.ts';
 import { cap, fill } from './text.ts';
+import { artOf, lookLines } from './art.ts';
+import { stackNote } from './stacks.ts';
 
 const INTRO: Record<PromptType, string> = {
   agent: "You're building a small, complete, playable game from scratch in this folder. Work in small steps and keep the game runnable after every step.",
@@ -37,6 +39,9 @@ export interface PromptInput {
   /** The first matched synergy's reason, or an empty string. */
   clicks: string;
   stack: StackId;
+  /** Art style and view. Missing or the defaults leave the prompt as the spec shows it. */
+  art?: string;
+  view?: string;
   promptType: PromptType;
   goal: Goal;
 }
@@ -46,6 +51,7 @@ export function buildPrompt(deck: Deck, idea: Idea, p: PromptInput): string {
   const f = (s: string): string => fill(s, verb, world);
   const adapt = spice?.needsInput?.length ? ' (adapt them to the constraint below)' : '';
   const why = [p.tension, p.clicks].filter(Boolean).join(' ');
+  const styled = !!artOf(p.art).how;
 
   const lines: string[] = [
     INTRO[p.promptType],
@@ -66,7 +72,8 @@ export function buildPrompt(deck: Deck, idea: Idea, p: PromptInput): string {
     '',
     '## Look and feel',
     `- Setting: ${world.hero} ${world.place}. Cast: ${world.objects}, ${world.critters}, ${world.foes} (use what fits the verb).`,
-    `- Shapes only, no image files. Palette: ${world.palette.join(', ')}. Mood: ${world.mood}.`,
+    `- ${styled ? 'No image files: draw everything in code.' : 'Shapes only, no image files.'} Palette: ${world.palette.join(', ')}. Mood: ${world.mood}.`,
+    ...lookLines(p.art, p.view),
     `- Juice: ${verb.juice[0]}; ${verb.juice[1]}; ${world.juice}.`,
     '- Sound: synthesize short sound effects in code; no audio files.',
     '',
@@ -77,7 +84,7 @@ export function buildPrompt(deck: Deck, idea: Idea, p: PromptInput): string {
     `4. Feel and flow: ${verb.juice[0]}, ${world.juice}, a title screen, game over with score and best score (saved locally), and instant restart with R or a tap.`,
     '',
     '## Tech',
-    `- ${deck.stacks[p.stack]}`,
+    `- ${stackNote(deck.stacks, p.stack)}`,
     '- Put every tuning number (speeds, timings, sizes, costs) in one CONFIG object at the top.',
     "- Keep the scope this small. Don't add features beyond this brief until all four steps work and the game is fun in its first 10 seconds.",
     '',

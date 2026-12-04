@@ -7,7 +7,7 @@ import { createEngine } from '../core/engine.ts';
 import type { Deck, Settings, SlotName } from '../core/types.ts';
 import { SLOTS } from '../core/types.ts';
 import { Store } from '../core/state.ts';
-import { ROLLS_PER_DAY, untilReset } from '../core/rolls.ts';
+import { TRAY_SIZE } from '../core/rolls.ts';
 import { makePitch } from '../core/pitch.ts';
 import type { Pitch } from '../core/pitch.ts';
 import {
@@ -23,7 +23,6 @@ import { dailyForLink } from '../core/daily.ts';
 import { beacon } from './analytics.ts';
 import { drawShareCard, toBlob } from './sharecard.ts';
 import { cardSheet, firstRunSheet, savedSheet, shareSheet, tuneSheet } from './sheets.ts';
-import { godCode, httpGate, takeGodFromAddress } from './gate.ts';
 import type { ShareItem } from './sheets.ts';
 
 const engine = createEngine(deckJson as unknown as Deck);
@@ -35,7 +34,7 @@ try {
   storage.removeItem('dc:probe');
 } catch { storage = null; }
 
-const store = new Store(engine, { storage, gate: httpGate, unlimited: () => godCode() !== '' });
+const store = new Store(engine, { storage });
 setMuted(store.muted);
 
 const pitchEl = $('#pitch');
@@ -55,6 +54,8 @@ let focusSlot: SlotName = 'verb';
 let current: Pitch | null = null;
 let seq = 0;
 let busy = false;
+/** True while the spin on screen is a roll. The opening spin and a tray ticket's spin are not, and Roll skips them and rolls. */
+let rollSpin = false;
 
 const reels = new Reels($('#reels'), engine, {
   hold: (slot) => { store.toggleHold(slot); blip(); void render({ animate: false }); },
@@ -107,7 +108,7 @@ function leaveSharedUrl(): void {
 
 // ---- rendering --------------------------------------------------------------------------------------------
 
-interface RenderOpts { animate: boolean; celebrate?: boolean }
+interface RenderOpts { animate: boolean; celebrate?: boolean; /** The spin is a roll (Roll or a remix chip). Only a roll's spin turns the Roll key into Stop. */ roll?: boolean }
 
 async function render(opts: RenderOpts): Promise<void> {
   const idea = store.idea;
@@ -128,16 +129,19 @@ async function render(opts: RenderOpts): Promise<void> {
   const token = ++seq;
   const changed = store.changed.length ? store.changed : [...SLOTS];
   busy = !!opts.animate && !!store.changed.length;
+  rollSpin = busy && !!opts.roll;
   copyBtn.disabled = busy;
   shareBtn.disabled = busy;
   pitchEl.style.opacity = busy ? '0.45' : '';
   if (busy) cabinet.classList.remove('is-revealed');
+  renderControls();
   await reels.show(idea, s, changed, !!opts.animate && store.changed.length > 0);
   if (token !== seq) return;
   busy = false;
   copyBtn.disabled = false;
   shareBtn.disabled = false;
   pitchEl.style.opacity = '';
+  renderControls();
 
   cabinet.dataset.rarity = pitch.rarity;
   $('#rarity-line').textContent = `${pitch.rarity} combo`;
@@ -150,13 +154,13 @@ async function render(opts: RenderOpts): Promise<void> {
   }
 }
 
-// The tray: five numbered keys, one per roll of the day. Built once, updated on every render.
+// The tray: five numbered keys for your latest rolls of the day. Built once, updated on every render.
 const tickets: HTMLButtonElement[] = [];
-for (let i = 0; i < ROLLS_PER_DAY; i++) {
+for (let i = 0; i < TRAY_SIZE; i++) {
   const star = icon('star', 14);
   star.classList.add('ticket__star');
   const t = el('button', { class: 'ticket', type: 'button', onclick: () => {
-    if (store.pending || !store.viewRoll(i)) return;
+    if (!store.viewRoll(i)) return;
     blip();
     void render({ animate: !reducedMotion() });
   } }, String(i + 1), star);
@@ -173,24 +177,18 @@ function renderTray(): void {
     t.querySelector<SVGElement>('.ticket__star')!.style.display = picked ? '' : 'none';
     t.setAttribute('aria-label', !filled ? `Roll ${i + 1}, not rolled yet` : `Roll ${i + 1}${i === store.view ? ', on screen' : ''}${picked ? ', your pick' : ''}`);
   });
-  trayEl.setAttribute('aria-label', store.god ? "Today's rolls. Unlimited." : `Today's rolls. ${store.left} of ${ROLLS_PER_DAY} left.`);
+  trayEl.setAttribute('aria-label', `Your latest ${TRAY_SIZE} rolls today.`);
 }
 
-/** The Roll key and the line under it: how many rolls are left, and what to do when none are. */
+/** The Roll key and the line under it. While the reels spin, the key stops them. */
 function renderControls(): void {
-  const left = store.left;
-  const out = left === 0;
   const n = store.unlockedCount;
   const shared = store.origin.kind === 'shared';
-  const wait = untilReset(Date.now());
-  const label = store.pending ? 'Rolling' : out ? 'Out of rolls' : n === 0 ? 'Unlock a card' : shared ? 'Roll your own' : 'Roll';
+  const label = busy ? 'Stop' : n === 0 ? 'Unlock a card' : shared ? 'Roll your own' : 'Roll';
   $('#roll-label').textContent = label;
-  $('#roll-count').textContent = store.pending || n === 0 ? '' : out ? `back in ${wait}` : store.god ? '∞' : `${left} left`;
-  rollBtn.disabled = out || n === 0 || store.pending;
-  rollBtn.setAttribute('aria-label', out ? `Out of rolls. New rolls in ${wait}.` : n === 0 ? 'Every card is locked. Unlock one to roll.' : `Roll ${n} unlocked card${n === 1 ? '' : 's'}. ${store.god ? 'Unlimited rolls.' : `${left} roll${left === 1 ? '' : 's'} left today.`}`);
-  let text = '';
-  if (out) text = store.pick !== null ? `Today's pick is roll ${store.pick + 1}. You can change it until the day ends. New rolls in ${wait}.` : 'That was your last roll. Look through your five, then tap the star on the one you will build.';
-  else if (store.rolls.length === 0) text = `${store.god ? 'Unlimited rolls in this browser.' : `${ROLLS_PER_DAY} rolls a day.`} Tap a card to lock it, then roll the rest.`;
+  rollBtn.disabled = n === 0 && !busy;
+  rollBtn.setAttribute('aria-label', busy ? 'Stop the reels now.' : n === 0 ? 'Every card is locked. Unlock one to roll.' : `Roll ${n} unlocked card${n === 1 ? '' : 's'}.`);
+  const text = store.rolls.length === 0 && !busy ? 'Tap a card to lock it, then roll the rest.' : '';
   statusEl.hidden = !text;
   statusEl.textContent = text;
 }
@@ -231,19 +229,15 @@ function showFirstRun(then: () => void): void {
   }, () => { store.markFirstRunSeen(); then(); });
 }
 
-async function doRoll(): Promise<void> {
-  if (store.pending) return;
-  if (introDue) { introDue = false; showFirstRun(() => void doRoll()); return; }
-  // The Roll key is disabled while the reels run, and a disabled key drops focus to the page. Hand it back so a keyboard
-  // player can press Enter again, or Tab on, from where they were.
-  const hadFocus = document.activeElement === rollBtn;
-  const run = store.rollAll();
-  renderControls();
-  const ok = await run;
-  renderControls();
-  if (hadFocus && !rollBtn.disabled) rollBtn.focus({ preventScroll: true });
+function doRoll(): void {
+  // While a roll spins, the Roll key is a Stop key: it shows the result now and deals nothing new. Any other spin (the
+  // opening one, or a ticket you looked at again) is only finished, and the roll goes ahead.
+  if (busy && rollSpin) { reels.stop(); return; }
+  if (busy) reels.settle();
+  if (introDue) { introDue = false; showFirstRun(doRoll); return; }
+  const ok = store.rollAll();
   if (ok) { leaveSharedUrl(); $('#dare').hidden = true; }
-  void render({ animate: ok, celebrate: ok });
+  void render({ animate: ok, celebrate: ok, roll: true });
 }
 
 function openCardSheet(slot: SlotName): void {
@@ -267,7 +261,7 @@ async function copyPrompt(): Promise<void> {
 
 function linkForIdea(): string {
   if (store.origin.kind === 'daily') return `${ORIGIN}/daily/${store.origin.n}`;
-  return absolute(ideaPath(store.code ?? '', { scope: store.settings.scope, stack: store.settings.stack, goal: store.settings.goal, weirdness: store.settings.weirdness, promptType: store.settings.promptType }));
+  return absolute(ideaPath(store.code ?? '', { scope: store.settings.scope, stack: store.settings.stack, art: store.settings.art, view: store.settings.view, goal: store.settings.goal, weirdness: store.settings.weirdness, promptType: store.settings.promptType }));
 }
 
 function openShare(): void {
@@ -338,7 +332,7 @@ function openDaily(): void {
 
 // ---- wiring --------------------------------------------------------------------------------------------------
 
-rollBtn.addEventListener('click', () => void doRoll());
+rollBtn.addEventListener('click', doRoll);
 copyBtn.addEventListener('click', () => void copyPrompt());
 shareBtn.addEventListener('click', openShare);
 pickBtn.addEventListener('click', () => {
@@ -359,15 +353,12 @@ for (const chip of document.querySelectorAll<HTMLElement>('.chip')) chip.addEven
 
 pitchEl.addEventListener('click', (e) => {
   const b = (e.target as HTMLElement).closest<HTMLElement>('[data-remix]');
-  if (!b || store.pending) return;
+  if (!b || busy) return;
   const tw = engine.get('twist', b.dataset.remix!);
   if (!tw) return;
-  const run = store.remix(tw as never);
-  renderControls();
-  void run.then((ok) => {
-    if (ok) { blip(); leaveSharedUrl(); }
-    void render({ animate: ok, celebrate: false });
-  });
+  const ok = store.remix(tw as never);
+  if (ok) { blip(); leaveSharedUrl(); }
+  void render({ animate: ok, celebrate: false, roll: true });
 });
 
 // Keys: Space or Enter roll, 1-5 lock a card, [ and ] step through today's rolls, P pick, C copy, S share, B ban the card under the pointer.
@@ -384,9 +375,9 @@ document.addEventListener('keydown', (e) => {
     void render({ animate: false });
     return;
   }
-  const step = (d: number): void => { if (store.view >= 0 && !store.pending && store.viewRoll(store.view + d)) void render({ animate: !reducedMotion() }); };
+  const step = (d: number): void => { if (store.view >= 0 && !busy && store.viewRoll(store.view + d)) void render({ animate: !reducedMotion() }); };
   switch (e.key.toLowerCase()) {
-    case ' ': case 'enter': if (onButton) return; e.preventDefault(); void doRoll(); break;
+    case ' ': case 'enter': if (onButton) return; e.preventDefault(); doRoll(); break;
     case '[': case 'arrowleft': step(-1); break;
     case ']': case 'arrowright': step(1); break;
     case 'p': pickBtn.click(); break;
@@ -414,8 +405,6 @@ async function loadDailyTable(): Promise<void> {
 }
 
 async function boot(): Promise<void> {
-  const god = takeGodFromAddress();
-  if (god) toast(god === 'on' ? 'Unlimited rolls are on in this browser.' : 'Unlimited rolls are off.');
   const q = new URLSearchParams(location.search);
   const path = location.pathname.replace(/\/+$/, '') || '/';
   const idMatch = /^\/i\/([A-Za-z0-9-]+)$/.exec(path);
@@ -445,7 +434,7 @@ async function boot(): Promise<void> {
     store.openWeekly(utcDate());
     fromLink = true;
   } else if (!store.idea) {
-    // A first visit today: the machine opens on the Daily, which is free. The five rolls are for the player's own ideas.
+    // A first visit today: the machine opens on the Daily, so there is an idea on the first screen before the first roll.
     await loadDailyTable();
     store.openDaily(utcDate());
   }
@@ -467,7 +456,5 @@ boot().catch((err) => {
   toast('The deck did not load. Reload the page.');
 });
 
-// The count under the Roll key tells the time to the next five, and midnight UTC empties the tray, even in a tab left open.
-const tickClock = (): void => { if (store.refreshDay()) void render({ animate: false }); else renderControls(); };
-window.setInterval(tickClock, 30_000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) tickClock(); });
+// Midnight UTC starts a new tray. A tab left open past midnight notices when it is shown again.
+document.addEventListener('visibilitychange', () => { if (!document.hidden && store.refreshDay()) void render({ animate: false }); });

@@ -1,22 +1,18 @@
 # Where this differs from the spec
 
-The spec is in [`spec.md`](spec.md). Each row is a place the build does something else, and why. The first section came from the owner's second message ("5 rolls a day per IP, no way to get more, in the end you choose out of these 5"). The rest are my calls.
+The spec is in [`spec.md`](spec.md). Each row is a place the build does something else, and why. Rolling is free and has no limit, as the spec says. The rows below came from the owner's early messages ("in the end you choose out of these 5") and my own calls.
 
-## The five-roll rule changed the machine
+## The tray and the pick
 
 | The spec | Here | Why |
 | --- | --- | --- |
-| Roll as often as you like | 5 rolls per network per UTC day. The server counts a roll before the idea shows | The owner's request. A Durable Object per network is the only thing strong enough to make "no way to get more" true. |
-| Undo and redo | None | A mis-tap must not burn one of five rolls, and an undo would be a way around the limit. |
-| Tap a card to reroll one slot | A tap locks the card, and Roll deals the rest | Same reason. |
-| A card picker | None | A picker deals nothing and would be a way to choose, not to roll. The five rolls are the choice. |
-| Favorites | Pick one of today's five, changeable until the day ends | The owner: "in the end you choose out of these 5". |
-| Remix chips are free | A remix of the Twist spends a roll | A remix deals new cards, so it is a roll. |
-| A cleared browser forgets | The server returns the day's five ideas on every call | Otherwise clearing the browser would be a way to get more. |
+| Favorites | You pick one of today's newest five rolls. You can change the pick until the day ends | The owner: "in the end you choose out of these 5". |
+| Undo and redo | None. The tray keeps your newest five rolls and you can go back to any of them | One short list does the job of undo, and it is easier to see. |
+| Tap a card to reroll one slot | A tap locks the card, and Roll deals the rest | Two taps reach the same result, and one rule is easier to learn. Say if you want the spec's way back. |
+| A card picker | None | Nobody asked for it, and the machine is about being surprised. |
+| Rolls are kept | Only the newest five of the day. Older ones are dropped, except the one you picked | A short list is easier to choose from. |
 
-The Daily, `/i/<code>` links and the weekly idea show a fixed idea. They are not rolls and never count.
-
-The one exception is the owner's code, below.
+The Daily, `/i/<code>` links and the weekly idea show a fixed idea. They are not rolls and do not go in the tray.
 
 ## My calls
 
@@ -26,6 +22,5 @@ The one exception is the owner's code, below.
 - **The deck wins over the spec's wording.** The spec calls two verbs Serve and Route. The deck file has them as `cook` and `connect`, and the generator reads the deck as it is. Two verb phrases run one word over the 12-word guideline. The lint flags them and does not edit them.
 - **The preview picture uses a small pixel font.** The Worker draws the 1200 x 630 picture for a shared link in plain JavaScript. It starts from a 600 x 315 canvas of 16 colors, doubles it in both directions, and sets text in an 8 x 8 font made from Press Start 2P. It needs no WebAssembly and no browser, and costs a few milliseconds. The share card you download from the app is different: the browser draws it with the real fonts.
 - **The Reality page is plain HTML first.** The build writes its text and tables as real HTML, so it reads with JavaScript off. A 3 KB script adds the explorer and the calculator.
-- **Offline, rolling stops.** The server counts rolls, so offline the app says so and spends nothing. Everything else works offline after one visit.
-- **The owner has unlimited rolls in their own browser.** The owner asked for this after the five-roll rule. The Worker holds only the SHA-256 of a long random code, as the secret `GOD_HASH`, and the code is in no file of this public repo. Open `/#god=<code>` once to turn it on and `/#god=off` to turn it off. An owner roll skips the counter, so it costs one Worker request and no Durable Object request, and it writes no event. The tray keeps the newest five and the Roll key shows ∞. Without the secret set, no code works. To change the code, run `wrangler secret put GOD_HASH` with the SHA-256 of a new one. If the code leaks, anyone who has it rolls without limit, and each roll costs one Worker request.
+- **Offline, everything works after one visit.** Rolling happens in your browser, and the deck is cached, so you can roll on a plane. Only link previews and the anonymous counters need a connection.
 - **Dropped:** the Open in ChatGPT and Claude buttons (a stretch item). Their prefill links could not be checked, and a button that might not work is worse than none.

@@ -1,26 +1,67 @@
 # made by 100x verify mutate
 # command: node --test test/health.test.ts test/cost.test.ts
-# defect: scripts/card-health.mjs:45 condition: import.meta.url === `file://${process.argv[1]}` becomes true
+# defect: scripts/card-health.mjs:25 number: 0 becomes 1
 # exit: 1
-# digest: d03db7e3e16520ac
-FAIL  scripts-math. a planted defect made the check fail at scripts/card-health.mjs:45: condition: import.meta.url === `file://${process.argv[1]}` becomes true (exit 1)
-✔ the traffic model, worked by hand for 1,000 visitors (2.096167ms)
-✔ reading costs nothing: a visitor who never rolls adds only the beacon and link terms (0.798208ms)
-✔ a hundred thousand visitors a day is inside the paid plan but over the free one, and costs about five dollars sixty (0.781958ms)
-✔ the free plan ceiling is where its tightest limit gives out, and it is a real boundary (0.761875ms)
-usage: node scripts/card-health.mjs counts.json
-✖ test/health.test.ts (825.968958ms)
-ℹ tests 5
+# digest: 9e9226eca7570d93
+FAIL  scripts-math. a planted defect made the check fail at scripts/card-health.mjs:25: number: 0 becomes 1 (exit 1)
+✔ the traffic model, worked by hand for 1,000 visitors (0.744167ms)
+✔ reading and rolling cost nothing: with no links and no beacons the Worker is never asked (0.254166ms)
+✔ a hundred thousand visitors a day is over the free plan and still just the five dollars (0.097167ms)
+✔ a million visitors a day costs $6.05, and ten million costs $44.18 (0.0965ms)
+✔ the free plan ceiling is where its Worker request limit gives out, and it is a real boundary (0.132375ms)
+✔ the free plan holds only while both of its limits hold, and a limit met exactly still holds (0.076917ms)
+✔ a million abusive requests for fresh preview pictures cost under forty cents, and a slower picture costs more (0.096959ms)
+✔ the command line prints the table, and takes one number of visitors (2589.981833ms)
+✖ health is the copy rate per card: copies over impressions, credited to each card of the idea (1.596416ms)
+✔ a card needs 200 impressions to be scored (0.452042ms)
+✖ no rows, no cards, no division by zero (208.731ms)
+ℹ tests 11
 ℹ suites 0
-ℹ pass 4
-ℹ fail 1
+ℹ pass 9
+ℹ fail 2
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 931.963583
+ℹ duration_ms 3690.272667
 
 ✖ failing tests:
 
-test at test/health.test.ts:1:1
-✖ test/health.test.ts (825.968958ms)
-  'test failed'
+test at test/health.test.ts:22:1
+✖ health is the copy rate per card: copies over impressions, credited to each card of the idea (1.596416ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  401 !== 400
+  
+      at TestContext.<anonymous> (file://<project>/test/health.test.ts:25:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 401,
+    expected: 400,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/health.test.ts:42:1
+✖ no rows, no cards, no division by zero (208.731ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(out.every((c) => c.copyRate === 0 && c.health === 0))
+  
+      at TestContext.<anonymous> (file://<project>/test/health.test.ts:45:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

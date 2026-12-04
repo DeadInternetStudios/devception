@@ -1,6 +1,9 @@
 // Types for the deck and the generator. They follow the schema in docs/spec.md ("Data model").
 // Only erasable TypeScript is used so Node can run these files directly in tests.
 
+import type { ArtId, ViewId } from './art.ts';
+import type { DeckStacks, StackId } from './stacks.ts';
+
 export type Aff =
   | 'avatar' | 'moves' | 'topdown' | 'dirs'
   | 'aim' | 'discrete' | 'place' | 'projectile'
@@ -108,7 +111,7 @@ export type Scope = 'hour' | 'weekend' | 'week';
 export type Weirdness = 'grounded' | 'fresh' | 'unhinged';
 export type Goal = 'practice' | 'prototype' | 'ship';
 export type InputPref = 'any' | Input;
-export type StackId = 'html' | 'phaser' | 'three' | 'godot' | 'pygame';
+export type { ArtId, StackId, ViewId };
 export type PromptType = 'agent' | 'chat';
 
 export interface Settings {
@@ -117,6 +120,8 @@ export interface Settings {
   goal: Goal;
   input: InputPref;
   stack: StackId;
+  art: ArtId;
+  view: ViewId;
   promptType: PromptType;
   spice: boolean;
 }
@@ -152,7 +157,7 @@ export interface Deck {
   spices: Spice[];
   synergies: Synergy[];
   clashes: Clash[];
-  stacks: Record<StackId, string>;
+  stacks: DeckStacks;
   market: Market;
 }
 
@@ -217,6 +222,8 @@ export const DEFAULT_SETTINGS: Settings = {
   goal: 'practice',
   input: 'any',
   stack: 'html',
+  art: 'shapes',
+  view: 'any',
   promptType: 'agent',
   spice: true,
 };

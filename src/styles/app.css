@@ -63,8 +63,6 @@ svg { display: block; }
 .key--primary, .key--big { background: var(--key); color: var(--on-key); --edge: var(--key-edge); }
 .key--big { min-height: 56px; font-size: 1.0625rem; font-weight: 800; padding: 0 var(--s5); flex: 1; }
 .key--secondary { padding: 0; }
-.key__count { font: var(--t-code); letter-spacing: 0; padding: 2px 8px; border-radius: var(--r-chip); background: color-mix(in oklab, var(--on-key) 14%, transparent); }
-.key__count:empty { display: none; }
 
 .icon {
   position: relative; display: grid; place-items: center; gap: 0;
@@ -197,7 +195,7 @@ svg { display: block; }
 .status { font: var(--t-note); color: var(--ink-muted); text-align: center; text-wrap: balance; margin-top: calc(-1 * var(--s1)); }
 .status[hidden] { display: none; }
 
-/* The tray: today's five rolls as numbered keys. Raised means rolled, dashed means not yet, sunk with a ring means on screen, a star means picked. */
+/* The tray: your latest five rolls of the day as numbered keys. Raised means rolled, dashed means not yet, sunk with a ring means on screen, a star means picked. */
 .tray { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--s2); position: relative; z-index: 1; padding: var(--s1) 0 var(--s1); }
 .ticket {
   --edge: #000; position: relative; min-height: var(--touch); padding: 0;
@@ -330,6 +328,7 @@ dialog.sheet::backdrop { background: color-mix(in oklab, #000 62%, transparent);
 .seg { display: flex; flex-wrap: wrap; gap: var(--s2); }
 .seg button { min-height: var(--touch); padding: 0 var(--s4); background: var(--panel-up); border: 1px solid var(--line); border-radius: var(--r-key); font: var(--t-label); letter-spacing: var(--track-label); text-transform: uppercase; }
 .seg button[aria-pressed="true"] { background: var(--key); color: var(--on-key); border-color: var(--key); }
+.pick { scroll-margin-top: 4.5rem; width: 100%; min-height: var(--touch); padding: 0 var(--s4); background: var(--panel-up); color: var(--ink); border: 1px solid var(--line); border-radius: var(--r-key); font: var(--t-body); }
 .list { display: grid; gap: var(--s2); }
 .list__item { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--s3); padding: var(--s3); min-height: var(--touch); background: var(--panel-up); border-radius: var(--r-key); text-align: left; border: 0; width: 100%; }
 .list__item[disabled] { opacity: 0.55; }

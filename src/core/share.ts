@@ -1,8 +1,10 @@
 // Codes, links, the Daily and share text. No browser APIs here, so the Worker and the tests use the same file.
 
 import type { Engine } from './engine.ts';
-import type { Goal, Idea, Rarity, Scope, Settings, StackId, Weirdness } from './types.ts';
+import type { Goal, Idea, Rarity, Scope, Settings, Weirdness } from './types.ts';
 import { DEFAULT_SETTINGS } from './types.ts';
+import { ART_IDS, DEFAULT_ART, DEFAULT_VIEW, VIEW_IDS } from './art.ts';
+import { STACK_IDS } from './stacks.ts';
 import { titleFor } from './text.ts';
 
 export const ORIGIN = 'https://devception.com';
@@ -41,10 +43,9 @@ export const WEEKLY_SETTINGS: Settings = { ...DEFAULT_SETTINGS, scope: 'weekend'
 
 // ---- URLs ----------------------------------------------------------------------------------------
 
-const SCOPES: Scope[] = ['hour', 'weekend', 'week'];
-const WEIRDS: Weirdness[] = ['grounded', 'fresh', 'unhinged'];
-const GOALS: Goal[] = ['practice', 'prototype', 'ship'];
-const STACKS: StackId[] = ['html', 'phaser', 'three', 'godot', 'pygame'];
+export const SCOPES: Scope[] = ['hour', 'weekend', 'week'];
+export const WEIRDS: Weirdness[] = ['grounded', 'fresh', 'unhinged'];
+export const GOALS: Goal[] = ['practice', 'prototype', 'ship'];
 
 export interface LinkState { code: string; settings: Partial<Settings>; dare: '1h' | 'weekend' | null }
 
@@ -54,6 +55,8 @@ export function ideaPath(code: string, s?: Partial<Settings>, dare?: LinkState['
   if (s?.scope) q.set('scope', s.scope);
   if (s?.stack) q.set('stack', s.stack);
   if (s?.weirdness && s.weirdness !== 'fresh') q.set('weird', s.weirdness);
+  if (s?.art && s.art !== DEFAULT_ART) q.set('art', s.art);
+  if (s?.view && s.view !== DEFAULT_VIEW) q.set('view', s.view);
   if (s?.goal && s.goal !== 'practice') q.set('goal', s.goal);
   if (s?.promptType && s.promptType !== 'agent') q.set('prompt', s.promptType);
   if (dare) q.set('dare', dare);
@@ -68,12 +71,16 @@ export function parseSettings(q: URLSearchParams): Partial<Settings> {
   const scope = oneOf(SCOPES, q.get('scope'));
   const weirdness = oneOf(WEIRDS, q.get('weird'));
   const goal = oneOf(GOALS, q.get('goal'));
-  const stack = oneOf(STACKS, q.get('stack'));
+  const stack = oneOf(STACK_IDS, q.get('stack'));
+  const art = oneOf(ART_IDS, q.get('art'));
+  const view = oneOf(VIEW_IDS, q.get('view'));
   const prompt = oneOf(['agent', 'chat'] as const, q.get('prompt'));
   if (scope) out.scope = scope;
   if (weirdness) out.weirdness = weirdness;
   if (goal) out.goal = goal;
   if (stack) out.stack = stack;
+  if (art) out.art = art;
+  if (view) out.view = view;
   if (prompt) out.promptType = prompt;
   return out;
 }

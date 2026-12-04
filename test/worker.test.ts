@@ -79,7 +79,7 @@ test('/e writes one data point for a good beacon and nothing for anything else',
   assert.deepEqual(points[0], { indexes: ['copy'], blobs: ['copy', 'STTI-FLSN-MO', 'week', 'fresh', 'ship', 'web'], doubles: [1] });
 
   assert.equal((await handleBeacon(post(good, { origin: 'https://evil.example' }), env)).status, 403);
-  assert.equal((await handleBeacon(post('{"t":"roll"}'), env)).status, 400, 'rolls are counted by the server, not by a beacon');
+  assert.equal((await handleBeacon(post('{"t":"roll"}'), env)).status, 400, 'there is no roll beacon: a roll sends nothing');
   assert.equal((await handleBeacon(post('not json'), env)).status, 400);
   assert.equal((await handleBeacon(post('x'.repeat(600)), env)).status, 413);
   assert.equal((await handleBeacon(new Request('https://devception.com/e'), env)).status, 405);
@@ -93,38 +93,6 @@ test('/e writes one data point for a good beacon and nothing for anything else',
 test('without the Analytics Engine binding the beacon still answers', async () => {
   const res = await handleBeacon(post(JSON.stringify({ t: 'copy', c: 'STTI-FLSN-MO' })), {} as Env);
   assert.equal(res.status, 204);
-});
-
-// ---- POST /r, with a stand-in for the counter so no Durable Object is needed ----
-
-import { handleRoll } from '../worker/roll.ts';
-
-function rollEnv(): { env: Env; touched: string[] } {
-  const touched: string[] = [];
-  const env = {
-    LEDGER: { getByName: () => ({ take: async (code: string) => { touched.push(code); return { ok: true, day: '2026-12-03', codes: [code], resetAt: Date.now() + 1000 }; } }) },
-  } as unknown as Env;
-  return { env, touched };
-}
-const rollReq = (code: string, nonce = 'nonce-12345678'): Request => {
-  const body = JSON.stringify({ code, nonce });
-  return new Request('https://devception.com/r', { method: 'POST', body, headers: { origin: 'https://devception.com', 'content-type': 'application/json', 'content-length': String(body.length), 'cf-connecting-ip': '203.0.113.9' } });
-};
-
-test('a roll of a real idea reaches the counter', async () => {
-  const { env, touched } = rollEnv();
-  const res = await handleRoll(rollReq('STTI-FLSN-MO'), env);
-  assert.equal(res.status, 200);
-  assert.deepEqual(touched, ['STTI-FLSN-MO']);
-});
-
-test('a code that looks like an idea code but is not one is refused before the counter, so the day only ever holds real ideas', async () => {
-  const { env, touched } = rollEnv();
-  for (const code of ['STTI-FLSN-MB', 'ZZZZ-ZZZZ-ZZ', '0000-0000-00', 'STTI-FLSN-M0']) {
-    const res = await handleRoll(rollReq(code), env);
-    assert.equal(res.status, 400, code);
-  }
-  assert.deepEqual(touched, [], 'nothing reached the counter');
 });
 
 test('a preview description keeps exactly 200 characters and cuts 201 at a word', () => {
@@ -146,94 +114,91 @@ test('/e tells a GET what it takes, and its answer is never cached', async () =>
   assert.equal(ok.headers.get('cache-control'), 'no-store');
 });
 
-const rollReqWith = (headers: Record<string, string>, body = JSON.stringify({ code: 'STTI-FLSN-MO', nonce: 'nonce-12345678' }), method = 'POST'): Request =>
-  new Request('https://devception.com/r', { method, body: method === 'GET' ? undefined : body, headers: { origin: 'https://devception.com', 'content-type': 'application/json', 'content-length': String(body.length), ...headers } });
+// ---- Rolling is in the browser: the Worker has no roll route and no counter ----
 
-test('/r turns away a wrong method, origin, type, size or body before the counter is touched', async () => {
-  const { env, touched } = rollEnv();
-  const get = await handleRoll(rollReqWith({}, '', 'GET'), env);
-  assert.equal(get.status, 405);
-  assert.equal(get.headers.get('allow'), 'POST');
-  assert.equal((await handleRoll(rollReqWith({ origin: 'https://evil.example' }), env)).status, 403);
-  assert.equal((await handleRoll(new Request('https://devception.com/r', { method: 'POST', body: '{}', headers: { 'content-type': 'application/json', 'content-length': '2' } }), env)).status, 403, 'no Origin at all');
-  assert.equal((await handleRoll(rollReqWith({ 'content-type': 'text/plain' }), env)).status, 415);
-  assert.equal((await handleRoll(rollReqWith({}, JSON.stringify({ code: 'STTI-FLSN-MO', nonce: 'x'.repeat(300) })), env)).status, 413);
-  assert.equal((await handleRoll(rollReqWith({ 'content-length': '0' }), env)).status, 413);
-  assert.equal((await handleRoll(rollReqWith({}, 'not json at all'), env)).status, 400);
-  assert.equal((await handleRoll(rollReqWith({}, JSON.stringify({ code: 'STTI-FLSN-MO', nonce: 'short' })), env)).status, 400, 'the request id is 8 to 40 characters');
-  assert.deepEqual(touched, []);
+import worker from '../worker/index.ts';
+import { readFileSync } from 'node:fs';
+
+test('the Worker does not answer /r, so a request to it goes to the static files and costs no Worker CPU', async () => {
+  const seen: string[] = [];
+  const env = { ASSETS: { fetch: async (r: Request) => { seen.push(new URL(r.url).pathname); return new Response('static', { status: 404 }); } } } as unknown as Env;
+  const ctx = { waitUntil: () => {}, passThroughOnException: () => {} } as unknown as ExecutionContext;
+  for (const path of ['/r', '/roll', '/api/roll', '/__reset-rolls', '/god']) {
+    const res = await worker.fetch(new Request(`https://devception.com${path}`, { method: 'POST', body: '{}' }), env, ctx);
+    assert.equal(res.status, 404, path);
+  }
+  assert.deepEqual(seen, ['/r', '/roll', '/api/roll', '/__reset-rolls', '/god']);
 });
 
-test('a refused roll answers 429 with the day\'s codes, nothing left and a retry-after in seconds, and is never cached', async () => {
-  const resetAt = Date.now() + 3_600_000;
-  const codes = ['AAAA-BBBB-C1', 'AAAA-BBBB-C2', 'AAAA-BBBB-C3', 'AAAA-BBBB-C4', 'AAAA-BBBB-C5'];
-  const env = { LEDGER: { getByName: () => ({ take: async () => ({ ok: false, day: '2026-12-03', codes, resetAt }) }) } } as unknown as Env;
-  const res = await handleRoll(rollReq('STTI-FLSN-MO'), env);
-  assert.equal(res.status, 429);
-  const wait = Number(res.headers.get('retry-after'));
-  assert.ok(wait >= 3599 && wait <= 3600, `retry-after ${wait}`);
-  assert.equal(res.headers.get('content-type'), 'application/json');
-  assert.equal(res.headers.get('cache-control'), 'no-store');
-  const body = await res.json() as { ok: boolean; codes: string[]; left: number };
-  assert.deepEqual([body.ok, body.codes, body.left], [false, codes, 0]);
+test('the deploy file runs the Worker first on its five routes only, keeps no Durable Object and deletes the old one', () => {
+  const text = readFileSync('wrangler.jsonc', 'utf8');
+  const config = text.replace(/^\s*\/\/.*$/gm, '');
+  const json = JSON.parse(config) as { assets: { run_worker_first: string[] }; migrations: { tag: string; deleted_classes?: string[] }[]; durable_objects?: unknown };
+  assert.deepEqual(json.assets.run_worker_first, ['/e', '/i/*', '/daily', '/daily/*', '/og/*']);
+  assert.equal(json.durable_objects, undefined);
+  assert.deepEqual(json.migrations.at(-1), { tag: 'v2', deleted_classes: ['RollLedger'] });
+  assert.equal(/GOD|LEDGER/.test(text.replace(/RollLedger/g, '')), false, 'no owner code and no counter binding');
 });
 
-test('only a counted roll is written as an event, and its point says which of the five it was', async () => {
-  const points: { indexes: string[]; blobs: string[]; doubles: number[] }[] = [];
-  const envFor = (ok: boolean, codes: string[]): Env => ({
-    LEDGER: { getByName: () => ({ take: async () => ({ ok, day: '2026-12-03', codes, resetAt: Date.now() + 1000 }) }) },
-    EVENTS: { writeDataPoint: (p: { indexes: string[]; blobs: string[]; doubles: number[] }) => { points.push(p); } },
-  } as unknown as Env);
-  await handleRoll(rollReq('STTI-FLSN-MO'), envFor(true, ['AAAA-BBBB-C1', 'STTI-FLSN-MO']));
-  assert.deepEqual(points, [{ indexes: ['roll'], blobs: ['roll', 'STTI-FLSN-MO'], doubles: [2] }]);
-  await handleRoll(rollReq('STTI-FLSN-MO'), envFor(false, ['AAAA-BBBB-C1', 'STTI-FLSN-MO']));
-  await handleRoll(rollReq('STTI-FLSN-MO'), envFor(true, ['STTI-FLSN-MO', 'AAAA-BBBB-C1']));
-  assert.equal(points.length, 1, 'a refusal and a repeat of an earlier tap write nothing');
+// ---- The routes the Worker does answer ----
+
+class FakeRewriter { on(): this { return this; } transform(r: Response): Response { return r; } }
+(globalThis as unknown as { HTMLRewriter: unknown }).HTMLRewriter = FakeRewriter;
+
+function routeEnv(): { env: Env; seen: string[] } {
+  const seen: string[] = [];
+  const env = { ASSETS: { fetch: async (r: Request) => { seen.push(new URL(r.url).pathname); return new Response('<html><title>x</title></html>', { status: 200, headers: { 'content-type': 'text/html' } }); } } } as unknown as Env;
+  return { env, seen };
+}
+const ctx0 = { waitUntil: () => {}, passThroughOnException: () => {} } as unknown as ExecutionContext;
+
+test('an idea link, the Daily and an unknown idea code all get the front page shell, and a path that only looks like them does not', async () => {
+  for (const path of ['/i/STTI-FLSN-MO', '/i/', '/i/ZZZZ-ZZZZ-ZZ', '/daily', '/daily/2']) {
+    const { env, seen } = routeEnv();
+    const res = await worker.fetch(new Request(`https://devception.com${path}`), env, ctx0);
+    assert.equal(res.status, 200, path);
+    assert.deepEqual(seen, ['/'], `${path} is answered with the front page`);
+    assert.match(res.headers.get('content-type') ?? '', /text\/html/);
+    assert.equal(res.headers.get('cache-control'), 'no-cache');
+  }
+  for (const path of ['/dailyx', '/idea/STTI-FLSN-MO', '/inbox', '/', '/reality/', '/assets/app.css']) {
+    const { env, seen } = routeEnv();
+    await worker.fetch(new Request(`https://devception.com${path}`), env, ctx0);
+    assert.deepEqual(seen, [path], `${path} goes straight to the static files`);
+  }
 });
 
-// ---- The owner's unlimited rolls ----
-
-import { isGod } from '../worker/god.ts';
-
-const OWNER = 'owner-code-0123456789abcdef';
-const sha256 = async (s: string): Promise<string> =>
-  [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map((b) => b.toString(16).padStart(2, '0')).join('');
-
-test('the owner code skips the counter and writes no event, and a wrong code, no secret or a bad idea code gets nothing extra', async () => {
-  const hash = await sha256(OWNER);
-  const points: unknown[] = [];
-  const { env, touched } = rollEnv();
-  const withSecret = { ...env, GOD_HASH: hash, EVENTS: { writeDataPoint: (p: unknown) => { points.push(p); } } } as unknown as Env;
-
-  const yes = await handleRoll(rollReqWith({ 'x-god': OWNER }), withSecret);
-  assert.equal(yes.status, 200);
-  const body = await yes.json() as { ok: boolean; god: boolean; codes: string[]; left: number; day: string; resetAt: number };
-  assert.deepEqual([body.ok, body.god, body.codes, body.left], [true, true, ['STTI-FLSN-MO'], 5]);
-  assert.match(body.day, /^\d{4}-\d{2}-\d{2}$/);
-  assert.ok(body.resetAt > Date.now());
-  assert.deepEqual([touched.length, points.length], [0, 0], 'no Durable Object request and no data point');
-
-  await handleRoll(rollReqWith({ 'x-god': `${OWNER}x` }), withSecret);
-  assert.equal(touched.length, 1, 'a wrong code is an ordinary roll');
-  const plain = await handleRoll(rollReqWith({ 'x-god': OWNER }), env);
-  assert.equal(touched.length, 2, 'with no secret set the right code is only a header');
-  assert.equal(((await plain.json()) as { god?: boolean }).god, undefined);
-
-  const bad = rollReqWith({ 'x-god': OWNER }, JSON.stringify({ code: 'STTI-FLSN-MB', nonce: 'nonce-12345678' }));
-  assert.equal((await handleRoll(bad, withSecret)).status, 400, 'the owner still rolls only real ideas');
+test('idea links and the Daily take GET and HEAD, and turn every other method away with the list that works', async () => {
+  for (const path of ['/i/STTI-FLSN-MO', '/daily', '/daily/2']) {
+    for (const method of ['POST', 'PUT', 'DELETE', 'PATCH']) {
+      const { env, seen } = routeEnv();
+      const res = await worker.fetch(new Request(`https://devception.com${path}`, { method, body: method === 'DELETE' ? undefined : '{}' }), env, ctx0);
+      assert.equal(res.status, 405, `${method} ${path}`);
+      assert.equal(res.headers.get('allow'), 'GET, HEAD');
+      assert.deepEqual(seen, [], 'the page was not even fetched');
+    }
+    const { env } = routeEnv();
+    assert.equal((await worker.fetch(new Request(`https://devception.com${path}`, { method: 'HEAD' }), env, ctx0)).status, 200, `HEAD ${path}`);
+  }
 });
 
-test('the owner check says yes to exactly one code, and never when the secret is missing or malformed', async () => {
-  const hash = await sha256(OWNER);
-  assert.equal(await isGod(OWNER, hash), true);
-  assert.equal(await isGod(`${OWNER}x`, hash), false);
-  assert.equal(await isGod(OWNER.slice(1), hash), false);
-  assert.equal(await isGod(null, hash), false);
-  assert.equal(await isGod('', hash), false);
-  assert.equal(await isGod('x'.repeat(65), hash), false);
-  assert.equal(await isGod(OWNER, undefined), false);
-  assert.equal(await isGod(OWNER, ''), false);
-  assert.equal(await isGod(OWNER, hash.toUpperCase()), false, 'the secret is lower-case hex');
-  assert.equal(await isGod(OWNER, hash.slice(0, 63)), false);
-  assert.equal(await isGod(hash, hash), false, 'the hash is not the code');
+test('/e and the preview pictures are answered by the Worker and never reach the static files', async () => {
+  const stash = (globalThis as { caches?: unknown }).caches;
+  const stored: string[] = [];
+  (globalThis as { caches?: unknown }).caches = { default: { match: async () => undefined, put: async (r: Request) => void stored.push(new URL(r.url).pathname) } };
+  try {
+    const { env, points } = beaconEnv();
+    const { env: assets, seen } = routeEnv();
+    const both = { ...env, ASSETS: assets.ASSETS } as Env;
+
+    const beacon = await worker.fetch(post(JSON.stringify({ t: 'copy', c: 'STTI-FLSN-MO' })), both, ctx0);
+    assert.equal(beacon.status, 204);
+    assert.equal(points.length, 1, '/e wrote its one data point');
+
+    const png = await worker.fetch(new Request('https://devception.com/og/STTI-FLSN-MO.png'), both, ctx0);
+    assert.equal(png.status, 200);
+    assert.equal(png.headers.get('content-type'), 'image/png');
+    assert.equal((await worker.fetch(new Request('https://devception.com/og/not-a-code.png'), both, ctx0)).status, 404);
+    assert.deepEqual(seen, [], 'none of the three requests went to the static files');
+  } finally { (globalThis as { caches?: unknown }).caches = stash; }
 });

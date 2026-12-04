@@ -30,15 +30,15 @@ If the roll numbers move (the rarity split, how often a verb appears), say which
 git clone https://github.com/DeadInternetStudios/devception
 cd devception
 npm install
-npm run dev          # the app on :5173, with a simulated roll counter
+npm run dev          # the app on :5173
 npm run check        # typecheck, deck lint, tests
 npm run budget       # size budgets for the first load of each page
 ```
 
 - `src/core` is pure: no DOM, no network, one seeded random generator. The browser, the Worker and the tests all import it, so an idea means the same thing everywhere.
-- `src/core/rolls.ts` is the five-roll rule. The Worker, the browser and `test/rolls.test.ts` share it. Do not add a path that gives more rolls: no reset, no second counter, no way around it from the client.
+- Rolling happens in the browser and sends nothing. Please keep it that way: a roll must never need a request, because that is what keeps the site free to run. `src/core/rolls.ts` only decides which five rolls the tray keeps.
 - `worker/` is the only code that runs on a request. Anything new that runs the Worker costs money per request. Say in the pull request what path it adds and why a static file would not do. `npm run cost` has the arithmetic.
-- To try the real Worker and counter on your machine: `npx wrangler dev --port 8788` in one shell, `npm run check:rolls -- http://127.0.0.1:8788 --spoof` in another.
+- To try the real Worker on your machine: `npm run build`, then `npx wrangler dev --port 8788`. It serves the built site, the link previews and the preview pictures.
 
 ## The README
 
