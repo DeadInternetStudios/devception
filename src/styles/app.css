@@ -132,7 +132,10 @@ svg { display: block; }
 .stamp [data-slot] { color: var(--hue); }
 .rarity-tag { font: var(--t-label); letter-spacing: 0.12em; text-transform: uppercase; display: inline-flex; align-items: center; gap: var(--s2); }
 .rarity-tag::before { content: ""; width: 12px; height: 12px; background: currentColor; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); }
-.pitch__meta { font: var(--t-code); font-size: 0.75rem; letter-spacing: var(--track-code); text-transform: uppercase; opacity: 0.8; margin-bottom: calc(var(--s2) * -1); }
+.pitch__meta { font: var(--t-code); font-size: 0.75rem; letter-spacing: var(--track-code); text-transform: uppercase; opacity: 0.8; }
+.pitch__who { font: var(--t-body); max-width: 60ch; text-wrap: pretty; }
+/* Everything after the hook sits behind this one fold. */
+.more__body { display: grid; gap: var(--s4); }
 .pitch__title { font: var(--t-display); letter-spacing: var(--track-display); text-transform: uppercase; text-wrap: balance; overflow-wrap: anywhere; }
 .pitch__lede { font: 500 1.125rem/1.5 var(--font-ui); max-width: 60ch; text-wrap: pretty; }
 .fact { display: grid; gap: var(--s1); max-width: 60ch; }
@@ -240,22 +243,6 @@ dialog.sheet::backdrop { background: color-mix(in oklab, #000 62%, transparent);
 .menu { display: grid; gap: var(--s2); }
 .menu .key { justify-content: flex-start; width: 100%; padding: 0 var(--s4); min-height: 52px; --edge: #000; }
 .menu .key small { font: var(--t-note); text-transform: none; letter-spacing: 0; color: var(--ink-muted); font-weight: 500; margin-left: auto; }
-
-/* first-run cards */
-.cards { display: flex; gap: var(--s3); overflow-x: auto; scroll-snap-type: x mandatory; padding: 0 var(--s5) var(--s3); scrollbar-width: none; }
-.cards::-webkit-scrollbar { display: none; }
-.card { flex: 0 0 min(86%, 360px); scroll-snap-align: center; background: var(--panel-up); border-radius: var(--r-cabinet); padding: var(--s5); display: grid; gap: var(--s3); align-content: start; min-height: 15rem; }
-.card__n { font: var(--t-code); letter-spacing: var(--track-code); color: var(--ink-muted); }
-.card__h { font: var(--t-display); font-size: clamp(1.75rem, 8vw, 2.25rem); text-transform: uppercase; letter-spacing: var(--track-display); text-wrap: balance; }
-.card__p { font: var(--t-body); color: var(--ink); text-wrap: pretty; }
-.dots { display: flex; gap: var(--s2); justify-content: center; padding: var(--s2) 0; }
-.dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
-.dots i.on { background: var(--ink); }
-/* Sticky, so Skip and Next stay on screen on a short phone while the cards behind them scroll. */
-.sheet__foot { position: sticky; bottom: 0; z-index: 1; display: flex; gap: var(--s3); padding: var(--s3) var(--s5) max(var(--s5), env(safe-area-inset-bottom)); background: var(--panel); }
-/* A phone on its side has no room to spare: there the keys follow the cards, as the close key at the top is always in reach. */
-@media (max-height: 520px) { .sheet__foot { position: static; } }
-.sheet__foot .key { flex: 1; }
 
 .noscript { padding-top: var(--s7); display: grid; gap: var(--s3); }
 .noscript h1 { font: var(--t-display); text-transform: uppercase; }

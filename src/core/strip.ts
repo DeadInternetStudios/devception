@@ -15,11 +15,16 @@ export interface Strip<C> {
 
 export const RESTING = 3;
 
-const pickFrom = <C>(pool: readonly C[], rng: Rng, not: readonly (C | null)[]): C | null => {
-  const open = pool.filter((c) => !not.includes(c));
-  const from = open.length ? open : pool;
+/**
+ * A card from the pool that is none of `never`, and if the pool allows it none of `prefer` either. A pool too small for
+ * that gives the closest it can: the `never` list is only broken when no other card exists at all.
+ */
+function pickFrom<C>(pool: readonly C[], rng: Rng, never: readonly (C | null)[], prefer: readonly (C | null)[]): C | null {
+  const best = pool.filter((c) => !never.includes(c) && !prefer.includes(c));
+  const ok = best.length ? best : pool.filter((c) => !never.includes(c));
+  const from = ok.length ? ok : pool;
   return from.length ? from[Math.floor(rng() * from.length)] : null;
-};
+}
 
 /**
  * Cards for one spin. `passes` cards go by between what was shown and what lands. The card on the payline is `final`,
@@ -28,11 +33,12 @@ const pickFrom = <C>(pool: readonly C[], rng: Rng, not: readonly (C | null)[]): 
  */
 export function buildStrip<C>(pool: readonly C[], start: Triple<C> | null, final: C | null, passes: number, rng: Rng): Strip<C> {
   const cells: (C | null)[] = [];
+  const last = (): C | null => cells.at(-1) ?? null;
   if (start) cells.push(start.prev, start.cur, start.next);
-  else for (let i = 0; i < RESTING; i++) cells.push(pickFrom(pool, rng, [cells.at(-1) ?? null]));
-  for (let i = 0; i < passes; i++) cells.push(pickFrom(pool, rng, [cells.at(-1) ?? null, final]));
-  const above = pickFrom(pool, rng, [final, cells.at(-1) ?? null]);
-  const below = pickFrom(pool, rng, [final, above]);
+  else for (let i = 0; i < RESTING; i++) cells.push(pickFrom(pool, rng, [last()], []));
+  for (let i = 0; i < passes; i++) cells.push(pickFrom(pool, rng, [last()], [final]));
+  const above = pickFrom(pool, rng, [final], [last()]);
+  const below = pickFrom(pool, rng, [final], [above]);
   cells.push(above, final, below);
   return { cells, at: cells.length - 2 };
 }

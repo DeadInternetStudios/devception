@@ -1,4 +1,4 @@
-// Bottom sheets: Tune, a card's own sheet (ban), your picks, share, and the four first-run cards. They are native <dialog>s,
+// Bottom sheets: Tune, a card's own sheet (ban), your picks and share. They are native <dialog>s,
 // so focus is trapped, Escape closes them and the page behind is inert without any script of ours.
 
 import type { Engine } from '../core/engine.ts';
@@ -160,41 +160,4 @@ export function shareSheet(items: ShareItem[], code: string): Sheet {
         icon(it.icon), it.label, it.hint ? el('small', {}, it.hint) : null))),
     );
   });
-}
-
-// ---- First run --------------------------------------------------------------------------------------
-
-export interface FirstRunFacts { median: string; top1: string; shop: string; puzzle: string }
-
-export function firstRunSheet(facts: FirstRunFacts, done: () => void): Sheet {
-  const cards = [
-    { n: '1 of 4', h: 'Roll as much as you like', p: 'Rolling is free and never runs out. Lock the cards you like, roll the rest, then star the idea you want to build.' },
-    { n: '2 of 4', h: 'Most games earn little', p: `On Steam, the median paid game has earned about ${facts.median} in its lifetime. The top 1% take ${facts.top1} of all revenue. Making games is worth it. Expecting a hit is the risk.` },
-    { n: '3 of 4', h: 'Genre choice matters most', p: `${facts.shop} of Shop Keeper games reach 1,000 reviews. For Puzzle it is ${facts.puzzle}. Every pitch shows its niche's odds. You can ignore them while you practice.` },
-    { n: '4 of 4', h: 'Finish small games', p: 'Ten finished small games teach more than one unfinished big one. A one-hour roll is practice, and that is valuable. When an idea survives a playtest, check the odds and plan a launch.' },
-  ];
-  const sheet = openSheet('Before you roll', (body, s) => {
-    body.style.padding = '0';
-    body.style.gap = '0';
-    const track = el('div', { class: 'cards', tabindex: '0', 'aria-label': 'Four short cards' },
-      ...cards.map((c) => el('div', { class: 'card' }, el('span', { class: 'card__n' }, c.n), el('h3', { class: 'card__h' }, c.h), el('p', { class: 'card__p' }, c.p))));
-    const dots = el('div', { class: 'dots', 'aria-hidden': 'true' }, ...cards.map((_, i) => el('i', { class: i === 0 ? 'on' : '' })));
-    const next = el('button', { class: 'key key--primary', type: 'button' }, 'Next');
-    const skip = el('button', { class: 'key', type: 'button', onclick: () => s.close() }, 'Skip');
-    const index = (): number => Math.round(track.scrollLeft / Math.max(1, (track.firstElementChild as HTMLElement).offsetWidth + 12));
-    const sync = (): void => {
-      const i = Math.min(cards.length - 1, index());
-      dots.querySelectorAll('i').forEach((d, k) => d.classList.toggle('on', k === i));
-      next.textContent = i === cards.length - 1 ? 'Start rolling' : 'Next';
-    };
-    track.addEventListener('scroll', sync, { passive: true });
-    next.addEventListener('click', () => {
-      const i = index();
-      if (i >= cards.length - 1) { s.close(); return; }
-      (track.children[i + 1] as HTMLElement).scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-    });
-    body.append(el('div', { style: 'padding-top:var(--s5)' }, track), dots, el('div', { class: 'sheet__foot' }, skip, next));
-  });
-  sheet.dialog.addEventListener('close', done);
-  return sheet;
 }

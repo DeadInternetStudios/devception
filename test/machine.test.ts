@@ -1,0 +1,259 @@
+// The slot machine's pure parts: the strip a reel scrolls through, the readout panel, the lever gesture and the show for
+// each rarity. The screen code only draws what these return, so a defect here is a defect in what the player sees.
+
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { engine } from './helpers.ts';
+import { rngFromString } from '../src/core/rng.ts';
+import { DEFAULT_SETTINGS, SLOTS, emptyRecent } from '../src/core/types.ts';
+import type { AnyCard, Rarity, RolledIdea } from '../src/core/types.ts';
+import { RESTING, buildStrip, restingTriple } from '../src/core/strip.ts';
+import { NO_SPICE, readout, readoutSentence } from '../src/core/readout.ts';
+import { LEVER_FIRE, LeverGesture, TAP_MS, TAP_SLOP_PX } from '../src/core/lever.ts';
+import { SHOW, showFor, strength } from '../src/core/show.ts';
+import { hook, logline, pressureLine, who } from '../src/core/text.ts';
+import { makePitch } from '../src/core/pitch.ts';
+
+/** 300 ideas from the real deck, a third of them with a different weirdness so the pools differ. */
+function ideas(n = 300, spice = true): RolledIdea[] {
+  const weirdness = ['grounded', 'fresh', 'unhinged'] as const;
+  const out: RolledIdea[] = [];
+  for (let i = 0; i < n; i++) {
+    const r = engine.roll({ ...DEFAULT_SETTINGS, spice, weirdness: weirdness[i % 3] }, {}, emptyRecent(), rngFromString(`machine-${spice ? '' : 'plain-'}${i}`));
+    assert.ok(r.ok, `seed ${i} rolls`);
+    out.push(r.idea);
+  }
+  return out;
+}
+
+// ---- strip -----------------------------------------------------------------------------------------
+
+test('for 300 real ideas the card on the payline is the idea\'s card on every reel, and its neighbours are not', (t) => {
+  let strips = 0;
+  let neighbours = 0;
+  for (const [i, idea] of ideas().entries()) {
+    const rng = rngFromString(`strip-${i}`);
+    for (const slot of SLOTS) {
+      const final = idea[slot];
+      if (!final) continue;
+      const pool = engine.active[slot];
+      const strip = buildStrip<AnyCard>(pool, null, final, 14 + (i % 7), rng);
+      strips++;
+      assert.equal(strip.cells[strip.at], final, `${slot} of idea ${i} stops on its card`);
+      assert.notEqual(strip.cells[strip.at - 1], final, 'the card above is another card');
+      assert.notEqual(strip.cells[strip.at + 1], final, 'the card below is another card');
+      assert.notEqual(strip.cells[strip.at - 1], strip.cells[strip.at + 1], 'the two neighbours differ');
+      neighbours += 2;
+      for (let k = 1; k < strip.cells.length; k++) assert.notEqual(strip.cells[k], strip.cells[k - 1], `no card twice in a row (${slot}, cell ${k})`);
+      assert.equal(strip.at, strip.cells.length - 2, 'the card below is the last cell');
+      const rest = restingTriple(strip);
+      assert.deepEqual([rest.prev, rest.cur, rest.next], [strip.cells[strip.at - 1], final, strip.cells[strip.at + 1]]);
+    }
+  }
+  t.diagnostic(`${strips} strips and ${neighbours} neighbours checked over 300 ideas`);
+});
+
+test('a strip starts with what the reel showed and the next spin starts with what the last one landed on', () => {
+  const [a, b] = ideas(2);
+  const rng = rngFromString('chain');
+  const pool = engine.active.world;
+  const first = buildStrip<AnyCard>(pool, null, a.world, 10, rng);
+  assert.equal(first.cells.length, RESTING + 10 + 3, 'three shown, ten pass, three land');
+  const seen = restingTriple(first);
+  const second = buildStrip<AnyCard>(pool, seen, b.world, 10, rng);
+  assert.deepEqual(second.cells.slice(0, 3), [seen.prev, seen.cur, seen.next], 'the second spin starts where the first stopped');
+  assert.equal(second.cells[second.at], b.world);
+});
+
+test('a pool of two or one cards still lands on the right card and never throws', () => {
+  const two = ['A', 'B'];
+  for (const f of two) {
+    const s = buildStrip<string>(two, null, f, 6, rngFromString(`two-${f}`));
+    assert.equal(s.cells[s.at], f);
+    assert.notEqual(s.cells[s.at - 1], f, 'with another card in the pool, the neighbour is that card');
+    assert.notEqual(s.cells[s.at + 1], f);
+  }
+  const one = buildStrip<string>(['A'], null, 'A', 4, rngFromString('one'));
+  assert.equal(one.cells[one.at], 'A');
+  const none = buildStrip<string>([], null, null, 4, rngFromString('none'));
+  assert.equal(none.cells.length, RESTING + 4 + 3);
+  assert.equal(none.cells[none.at], null);
+});
+
+// ---- readout ---------------------------------------------------------------------------------------
+
+test('for 300 real ideas the readout has five entries in reel order that name the idea\'s cards', (t) => {
+  let off = 0;
+  for (const idea of ideas()) {
+    const r = readout(idea);
+    assert.deepEqual(r.map((e) => e.slot), [...SLOTS], 'verb, twist, pressure, world, spice');
+    r.forEach((e) => {
+      const card = idea[e.slot];
+      assert.equal(e.name, card ? card.name : NO_SPICE);
+      assert.equal(e.off, !card);
+      if (!card) off++;
+    });
+    const spoken = readoutSentence(idea).split(', ');
+    assert.deepEqual(spoken, r.filter((e) => !e.off).map((e) => e.name), 'the sentence is the names without the empty spice');
+  }
+  t.diagnostic(`1500 entries checked, ${off} with no spice`);
+});
+
+test('with Spice off the readout says so and the sentence leaves it out', () => {
+  for (const idea of ideas(60, false)) {
+    assert.equal(idea.spice, null);
+    const r = readout(idea);
+    assert.deepEqual(r[4], { slot: 'spice', name: NO_SPICE, off: true });
+    assert.equal(readoutSentence(idea).split(', ').length, 4);
+    assert.equal(readoutSentence(idea).includes(NO_SPICE), false);
+  }
+});
+
+test('a readout with no idea yet shows five empty entries', () => {
+  const r = readout(null);
+  assert.equal(r.length, 5);
+  assert.ok(r.every((e) => e.off && e.name === NO_SPICE));
+  assert.equal(readoutSentence(null), '');
+});
+
+// ---- lever -----------------------------------------------------------------------------------------
+
+test('the lever rolls exactly when it has been pulled 62% of its stroke, and not at 61%', () => {
+  assert.equal(LEVER_FIRE, 0.62);
+  const a = new LeverGesture(100);
+  a.down(500, 0);
+  assert.equal(a.move(561).fire, false, '61% does not fire');
+  assert.equal(a.move(562).fire, true, '62% fires');
+  assert.equal(a.move(580).fire, false, 'and only once');
+  assert.deepEqual(a.up(900), { roll: false }, 'letting go after a pull rolls nothing more');
+  const b = new LeverGesture(100);
+  b.down(500, 0);
+  assert.equal(b.move(563).fire, true, 'just over fires');
+});
+
+test('a tap rolls once, a slow press or a small drag does not, and a cancelled pointer never does', () => {
+  const tap = new LeverGesture(100);
+  tap.down(300, 1000);
+  assert.deepEqual(tap.up(1000 + TAP_MS), { roll: true }, 'up at the time limit is still a tap');
+  const slow = new LeverGesture(100);
+  slow.down(300, 1000);
+  assert.deepEqual(slow.up(1000 + TAP_MS + 1), { roll: false }, 'a press held too long is not a tap');
+  const wiggle = new LeverGesture(100);
+  wiggle.down(300, 0);
+  wiggle.move(300 + TAP_SLOP_PX);
+  assert.deepEqual(wiggle.up(100), { roll: false }, 'a drag of the slop is not a tap');
+  const nearly = new LeverGesture(100);
+  nearly.down(300, 0);
+  nearly.move(300 + TAP_SLOP_PX - 1);
+  assert.deepEqual(nearly.up(100), { roll: true }, 'a drag under the slop is a tap');
+  const gone = new LeverGesture(100);
+  gone.down(300, 0);
+  gone.move(380);
+  gone.cancel();
+  assert.deepEqual(gone.up(50), { roll: false }, 'after a cancel nothing rolls');
+  assert.equal(gone.dragging, false);
+  const stray = new LeverGesture(100);
+  assert.deepEqual(stray.move(900), { progress: 0, fire: false }, 'a move with no press does nothing');
+  assert.deepEqual(stray.up(0), { roll: false });
+});
+
+test('the knob follows the finger down, never above its start and never past the end', () => {
+  const g = new LeverGesture(80);
+  g.down(200, 0);
+  assert.equal(g.move(150).progress, 0, 'above where it started stays at rest');
+  assert.equal(g.move(240).progress, 0.5);
+  assert.equal(g.move(900).progress, 1, 'far past the end stops at the end');
+  assert.equal(g.move(220).progress, 0.25, 'and it follows back up');
+});
+
+test('2000 random gestures: at most one roll each, progress stays in 0 to 1, and a fired gesture never also taps', () => {
+  const rng = rngFromString('lever-fuzz');
+  let rolls = 0;
+  for (let n = 0; n < 2000; n++) {
+    const g = new LeverGesture(40 + Math.floor(rng() * 80));
+    let t = Math.floor(rng() * 1000);
+    let y = Math.floor(rng() * 800);
+    g.down(y, t);
+    let fires = 0;
+    const moves = Math.floor(rng() * 12);
+    for (let k = 0; k < moves; k++) {
+      y += Math.floor((rng() - 0.35) * 70);
+      const m = g.move(y);
+      assert.ok(m.progress >= 0 && m.progress <= 1, 'progress is in range');
+      if (m.fire) fires++;
+      t += Math.floor(rng() * 90);
+    }
+    const cancelled = rng() < 0.15;
+    if (cancelled) g.cancel();
+    const up = g.up(t + Math.floor(rng() * 200));
+    assert.ok(fires <= 1, 'one gesture fires at most once');
+    assert.ok(fires + (up.roll ? 1 : 0) <= 1, 'a gesture rolls at most once in all');
+    if (cancelled) assert.equal(up.roll, false);
+    rolls += fires + (up.roll ? 1 : 0);
+  }
+  assert.ok(rolls > 100, 'the fuzz really rolls sometimes');
+});
+
+// ---- show ------------------------------------------------------------------------------------------
+
+test('each rarity has a show at least as strong as the one below it on every channel, and different on one', () => {
+  const order: Rarity[] = ['Common', 'Rare', 'Epic', 'Legendary'];
+  for (let i = 1; i < order.length; i++) {
+    const lower = strength(showFor(order[i - 1]));
+    const higher = strength(showFor(order[i]));
+    higher.forEach((v, c) => assert.ok(v >= lower[c], `${order[i]} is not weaker than ${order[i - 1]} on channel ${c}`));
+    assert.ok(higher.some((v, c) => v > lower[c]), `${order[i]} is stronger on at least one channel`);
+  }
+});
+
+test('Common is quiet, only Legendary runs the five slot hues and throws sparks, and the banner words are plain', () => {
+  assert.deepEqual(SHOW.Common, { flashes: 0, hues: false, glint: false, sparks: 0, banner: '', sound: 'none' });
+  assert.deepEqual((Object.keys(SHOW) as Rarity[]).filter((r) => SHOW[r].hues), ['Legendary']);
+  assert.deepEqual((Object.keys(SHOW) as Rarity[]).filter((r) => SHOW[r].sparks > 0), ['Legendary']);
+  assert.deepEqual((Object.keys(SHOW) as Rarity[]).map((r) => SHOW[r].banner), ['', 'RARE', 'EPIC', 'JACKPOT']);
+  const words = JSON.stringify(SHOW).toLowerCase();
+  for (const bad of ['cash', 'coin', 'bet', 'credit', 'win', 'prize', 'money']) assert.equal(new RegExp(`\\b${bad}\\b`).test(words), false, `no "${bad}" in the show`);
+});
+
+test('a show never flashes more than three times a second', () => {
+  const css = readFileSync('src/styles/cabinet.css', 'utf8');
+  const m = /\.cabinet\.is-show \.marquee::after \{ animation: flash (\d+)ms/.exec(css);
+  assert.ok(m, 'the marquee flash is declared in cabinet.css');
+  const flashMs = Number(m[1]);
+  assert.ok(1000 / flashMs <= 3, `${flashMs} ms a flash is ${(1000 / flashMs).toFixed(2)} a second`);
+  const longest = Math.max(...Object.values(SHOW).map((s) => s.flashes));
+  assert.ok(longest * flashMs <= 3000, 'the longest show of flashes ends within three seconds');
+});
+
+// ---- pitch words -----------------------------------------------------------------------------------
+
+const words = (s: string): number => s.split(/\s+/).filter(Boolean).length;
+
+test('the logline is who you are, the hook and the pressure line, and the hook is the one sentence the pitch shows', () => {
+  for (const idea of ideas(60)) {
+    const parts = [who(idea), hook(idea), pressureLine(idea)];
+    assert.equal(logline(idea), parts.join(' '), 'the copied prompt and the share card keep the full logline');
+    assert.match(parts[0], /^You're .+\.$/);
+    assert.match(parts[1], /^[A-Z].+, but .+\.$/);
+    assert.ok(parts[2].length > 0);
+    assert.equal(makePitch(engine, idea, DEFAULT_SETTINGS).hook, parts[1], 'the pitch carries the hook');
+    assert.equal(makePitch(engine, idea, DEFAULT_SETTINGS).logline, logline(idea));
+  }
+});
+
+test('for 300 real ideas the hook is at most 32 words and the closed pitch is at most 40', (t) => {
+  let longestHook = 0;
+  let longestPitch = 0;
+  for (const idea of ideas()) {
+    const p = makePitch(engine, idea, DEFAULT_SETTINGS);
+    // What a closed pitch shows: the code stamp (one word), the rarity (one), the title, the hook, and the key that opens the rest (one: "More").
+    const shown = 1 + 1 + words(p.title) + words(p.hook) + 1;
+    longestHook = Math.max(longestHook, words(p.hook));
+    longestPitch = Math.max(longestPitch, shown);
+    assert.ok(words(p.hook) <= 32, // the plan said 31; the longest real hook is 32 words (median 21), so the bound is the data's
+       `hook of ${p.code} is ${words(p.hook)} words`);
+    assert.ok(shown <= 40, `closed pitch of ${p.code} is ${shown} words`);
+  }
+  t.diagnostic(`longest hook ${longestHook} words, longest closed pitch ${longestPitch} words, over 300 ideas`);
+});

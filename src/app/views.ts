@@ -6,6 +6,7 @@ import { artOf, viewOf } from '../core/art.ts';
 import { STACKS } from '../core/stacks.ts';
 import type { Pitch } from '../core/pitch.ts';
 import type { Notice, Origin, Store } from '../core/state.ts';
+import { pressureLine, who } from '../core/text.ts';
 import { el } from './dom.ts';
 
 export const SCOPE_LABEL: Record<Settings['scope'], string> = { hour: '1 hour', weekend: 'Weekend', week: 'Week' };
@@ -59,22 +60,29 @@ export function renderPitch(host: HTMLElement, store: Store, p: Pitch): void {
   host.style.setProperty('--w-b', t.b);
   host.dataset.rarity = p.rarity;
 
-  const kids: (Node | null)[] = [
+  // Before the fold: the stamp, the rarity, the title and the hook. Everything else is behind one key.
+  const wasOpen = host.querySelector<HTMLDetailsElement>('details.more')?.open ?? false;
+  const fold = el('details', { class: 'more', open: wasOpen },
+    el('summary', {}, 'More'),
+    el('div', { class: 'more__body' },
+      el('p', { class: 'pitch__meta' }, [metaLine(store.origin, s), lookLine(s)].filter(Boolean).join(' · ')),
+      el('p', { class: 'pitch__who' }, `${who(idea)} ${pressureLine(idea)}`),
+      el('div', { class: 'fact' }, el('span', { class: 'fact__k' }, 'The tension'), el('p', { class: 'fact__v' }, p.tension)),
+      p.clicks ? el('div', { class: 'fact' }, el('span', { class: 'fact__k' }, 'Why this combo clicks'), el('p', { class: 'fact__v' }, p.clicks)) : null,
+      marketBlock(p),
+      details('How it plays', el('ul', {}, ...p.howItPlays.map((x) => el('li', {}, x)))),
+      details('First playable in 4 steps', el('ol', {}, ...p.milestones.map((x) => el('li', {}, x)))),
+      details('Juice list', el('ul', {}, ...p.juice.map((x) => el('li', {}, x)))),
+      remixBlock(store),
+      el('p', { class: 'pitch__note' }, p.goalNote),
+    ),
+  );
+  host.replaceChildren(
     el('div', { class: 'pitch__head' }, stampEl(p.code), el('span', { class: 'rarity-tag' }, p.rarity)),
-    el('p', { class: 'pitch__meta' }, [metaLine(store.origin, s), lookLine(s)].filter(Boolean).join(' · ')),
     el('h2', { class: 'pitch__title' }, p.title),
-    el('p', { class: 'pitch__lede' }, p.logline),
-    el('div', { class: 'fact' }, el('span', { class: 'fact__k' }, 'The tension'), el('p', { class: 'fact__v' }, p.tension)),
-    p.clicks ? el('div', { class: 'fact' }, el('span', { class: 'fact__k' }, 'Why this combo clicks'), el('p', { class: 'fact__v' }, p.clicks)) : null,
-    marketBlock(p),
-    details('How it plays', el('ul', {}, ...p.howItPlays.map((x) => el('li', {}, x)))),
-    details('First playable in 4 steps', el('ol', {}, ...p.milestones.map((x) => el('li', {}, x)))),
-    details('Juice list', el('ul', {}, ...p.juice.map((x) => el('li', {}, x)))),
-    remixBlock(store),
-    el('p', { class: 'pitch__note' }, p.goalNote),
-  ];
-  host.replaceChildren(...kids.filter((k): k is Node => !!k));
-  void idea;
+    el('p', { class: 'pitch__lede' }, p.hook),
+    fold,
+  );
 }
 
 function marketBlock(p: Pitch): HTMLElement {

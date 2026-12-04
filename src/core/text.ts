@@ -41,10 +41,13 @@ export function titleFor(idea: Idea, code: string): string {
   return pick(unique.length ? unique : options, rng);
 }
 
-export function logline(idea: Idea): string {
-  const { verb, twist, pressure, world } = idea;
-  return `You're ${world.hero} ${world.place}. ${cap(fill(verb.phrase, verb, world))}, but ${fill(twist.clause, verb, world)}. ${fill(pressure.line, verb, world)}`;
-}
+/** The three sentences of the logline: who you are, what you do and the twist, and the pressure. */
+export const who = (idea: Idea): string => `You're ${idea.world.hero} ${idea.world.place}.`;
+/** What you do and the twist. This is the one sentence the pitch shows before the player opens anything. */
+export const hook = (idea: Idea): string => `${cap(fill(idea.verb.phrase, idea.verb, idea.world))}, but ${fill(idea.twist.clause, idea.verb, idea.world)}.`;
+export const pressureLine = (idea: Idea): string => fill(idea.pressure.line, idea.verb, idea.world);
+
+export const logline = (idea: Idea): string => `${who(idea)} ${hook(idea)} ${pressureLine(idea)}`;
 
 export const tension = (idea: Idea): string => fill(idea.twist.why, idea.verb, idea.world);
 

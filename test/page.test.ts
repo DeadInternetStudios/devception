@@ -54,3 +54,20 @@ test('a jam is kept as a clock time, so it is still there after a closed tab, an
   assert.equal(/sessionStorage/.test(jam.replace(/^\/\/.*$/gm, '')), false, 'the jam does not use sessionStorage');
   assert.ok(/localStorage\.setItem\(JAM_KEY/.test(jam));
 });
+
+test('the pitch shows the stamp, the rarity, the title and the hook, and everything else sits in the one closed fold', () => {
+  const views = readFileSync('src/app/views.ts', 'utf8');
+  const body = views.slice(views.indexOf('export function renderPitch'), views.indexOf('function marketBlock'));
+  const shownAt = body.indexOf('host.replaceChildren(');
+  assert.ok(shownAt > 0, 'renderPitch fills the card in one call');
+  const shown = body.slice(shownAt);
+  const fold = body.slice(body.indexOf("el('details', { class: 'more'"), shownAt);
+  assert.ok(/stampEl\(p\.code\)/.test(shown) && /rarity-tag/.test(shown) && /p\.title/.test(shown) && /p\.hook/.test(shown), 'the head, the title and the hook are outside the fold');
+  assert.ok(/^\s*fold,\s*$/m.test(shown), 'the fold is the last child');
+  assert.ok(/\{ class: 'more', open: wasOpen \}/.test(fold), 'the fold starts closed and keeps the visitor\'s choice across rolls');
+  for (const part of ['p.tension', 'p.clicks', 'marketBlock(p)', 'p.howItPlays', 'p.milestones', 'p.juice', 'remixBlock(store)', 'p.goalNote', 'pressureLine(idea)', 'metaLine(']) {
+    assert.ok(fold.includes(part), `${part} is in the fold`);
+    assert.equal(shown.includes(part), false, `${part} is not outside the fold`);
+  }
+  assert.equal(/p\.logline/.test(body), false, 'the page never shows the whole logline before the fold');
+});

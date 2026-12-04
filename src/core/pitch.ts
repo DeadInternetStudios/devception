@@ -4,7 +4,7 @@
 import type { Engine } from './engine.ts';
 import type { Idea, Rarity, Settings } from './types.ts';
 import { buildPrompt } from './prompt.ts';
-import { goalNote, howItPlays, juiceList, logline, marketNote, milestones, tension, titleFor } from './text.ts';
+import { goalNote, hook, howItPlays, juiceList, logline, marketNote, milestones, tension, titleFor } from './text.ts';
 import type { MarketNote } from './text.ts';
 import { themeFor } from './theme.ts';
 import type { Theme } from './theme.ts';
@@ -15,6 +15,8 @@ export interface Pitch {
   rarity: Rarity;
   spark: number;
   logline: string;
+  /** The second sentence of the logline: what you do and the twist. The page shows only this before the fold. */
+  hook: string;
   tension: string;
   /** Why this combo clicks. Empty when no synergy matched. */
   clicks: string;
@@ -40,6 +42,7 @@ export function makePitch(engine: Engine, idea: Idea, settings: Pick<Settings, '
     rarity: a.rarity,
     spark: a.spark,
     logline: lead,
+    hook: hook(idea),
     tension: tens,
     clicks,
     howItPlays: howItPlays(idea),
