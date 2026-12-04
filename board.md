@@ -104,8 +104,8 @@ Pages:
 - facet: palette
 - level: rule
 - took: the site chrome stays white and grey, and the cover art of the content brings all the colour.
-- ours: the cabinet is a warm black with cream ink, and nothing in the header, buttons or settings carries a hue. Colour arrives only as the five slot hues on the cards and as the rolled world's palette on the pitch.
-- changed: a dark plane for a machine that sits on a desk at night, and the content is five slot hues plus a world palette and not cover art.
+- ours: the hall is a warm black with cream ink, and nothing in the header, sheets or settings carries a hue. The machine is a claret cabinet with brass, cream reels, bulbs and one cherry lamp; none of those is a slot hue (25 CIELAB apart, tested). Slot colour arrives only as the five slot hues on their own slot and as the rolled world's palette on the pitch.
+- changed: a dark plane for a machine that sits on a desk at night, and the content is five slot hues plus a world palette and not cover art. The revamp adds the cabinet's own colours, which the first version did not have.
 
 ### T4 Tight uppercase display
 - page: index.html
@@ -161,17 +161,17 @@ Pages:
 
 | line | from |
 |---|---|
-| The chrome is a warm-black cabinet with cream ink, and a button, header or setting carries no hue. | T3 |
+| The hall is warm black with cream ink, and the header, the sheets and the settings carry no hue. The machine is a claret cabinet with brass, cream reels and one cherry lamp, each 25 CIELAB units from every slot hue. | T3, own: the slot machine revamp |
 | Five hues, one for each slot (verb coral, twist violet, pressure amber, world teal, spice lime), and each means that slot on the reels, the code, the prompt headings, the share card, the preview image and the confetti. | own: the deck has five card types, and a hue that always means one thing is the signature |
 | The collector code is the artifact: DM Mono, pairs tinted by slot, the same stamp on the machine, the pitch, the share card, the preview image and the Reddit title. | T2, own: one code is what makes the idea you see the idea you copy |
 | Each slot also has a pip shape (triangle, diamond, square, circle, spark), so no meaning rests on colour alone. | own: contrast and colour-blind use |
-| Rarity is structure around the frame (one rule, two rules, notched corners, one foil sweep), never a hue, and covers under a quarter of the card outline. | own: games.md rarity rule |
-| One primary key: cream, a solid 4 px underside, it sinks 4 px when pressed, uppercase label. | T1 |
+| Rarity is a show, never a new chrome colour: Common idle bulbs and a stop tick, Rare one flash and a chime, Epic two flashes, a glint and a chord, Legendary five flashes in the five slot hues, sparks and a JACKPOT banner. One table, tested so a rarer roll is never weaker. | own: effect tiers |
+| Two primary keys: Roll is the cherry lamp and Copy prompt is cream. Each has a solid underside (6 px and 4 px), sinks by it when pressed and has an uppercase label. | T1 |
 | The pitch card is a flat frame in the world's own palette with the code and meta line above and the title under. | T2, T5 |
 | Display is Bricolage 800 uppercase, leading 0.92, three lines at most, left aligned, for titles only. | T4, T8 |
 | Radii are 20 for the cabinet and cards, 12 for keys and inputs, 6 for chips, and inner radius is outer minus padding. | own: nested corner rule |
 | One icon family, drawn for this page: 24 px box, 2 px stroke, round caps, filled when pressed. | own: one family, one pressed rule |
-| Three motion roles: spin (reels with Twist last), press (a key sinks), reveal (rarity frame once, confetti on Legendary only). Reduced motion becomes a short crossfade. | own: motion roles, effect tiers |
+| Four motion roles: spin (reels stop left to right with Twist last, about 3 s), lever (drag down 62 percent or tap), press (a key sinks) and show (bulbs, flashes and sparks by rarity). Reduced motion becomes a short crossfade. | own: motion roles, effect tiers |
 | The Reality page is a paper ledger: ink on cream, numbers in DM Mono with tabular figures, charts in ink only, no hue except code stamps. | own: surface reading, one hue per meaning |
 | Each Reality block opens with a numbered outlined pill, a mono source line with the sample size, and a heavy sentence that states the finding. | T6, T7 |
 | One display face (one variable file) and one mono weight keep the cold load inside the budget. | brief: keep the Cloudflare bill and load small |
@@ -191,5 +191,7 @@ Measured on the live page (`https://devception.com/`, phone size, against the po
 - Layout, motion, hover and focus states, and sound of every example were not read. Only the first phone screen of the four live products and the first desktop screen of Clips were seen.
 - Both cookie banners hid half of the Duolingo and SXSW first screens, so their imagery and heading placement were not judged.
 - No game tool with reels, holds or rarity frames was found in the galleries, so those parts are own work and are checked only by the audit and by playing it.
+- The cabinet, the lever, the lamps and the three looks were not taken from a reference. They come from the revamp's own visual thesis (a lacquered slot cabinet in a dark hall) and are checked by `100x shots`, the token tests and by looking. The distance check above was made on the first version and was not repeated for the cabinet.
+- The sounds, the haptics and the lever's feel under a thumb were never heard or felt on the machine that built this.
 - The galleries' terms were not read. No picture, logo, icon, font file or word of any example is used.
 - Whether the five hues stay apart for people with colour-blind vision was not tested. The pips and labels are the fallback.

@@ -7,7 +7,7 @@
   <img src="assets/readme/en/hero.sm.svg" alt="DEVCEPTION. Five slots, one idea. Then a prompt your AI agent can build. https://devception.com">
 </picture>
 
-*Tap once. Five reels spin and stop. You get a game idea you could build this weekend, with a prompt for your AI agent. Roll as often as you like.*
+*Pull the lever. Five reels spin and stop. You get a game idea you could build this weekend, with a prompt for your AI agent. Roll as often as you like.*
 
 
 </div>
@@ -19,14 +19,25 @@
   <img src="assets/readme/en/proof.sm.svg" alt="A small deck with a lot of games in it. possible ideas, before the filters take out the ones that cannot work 14,100,480, cards, in five slots 144, tools to build with, from Unity to plain HTML 14, and art styles to ask for, from pixel art to watercolor 74.">
 </picture>
 
-DEVCEPTION is a one-tap slot machine for game ideas. Each roll deals five cards: a Verb, a Twist, a Pressure, a World and a Spice. The machine drops the combinations that cannot work and scores the rest. You get a pitch, a four-step plan and a prompt to paste into Claude Code, Cursor, Codex or a chat window.
+DEVCEPTION is a slot machine for game ideas, and the page is the machine. A lit marquee, five reels, a Hold key under each, a Roll key and a lever. Each roll deals five cards: a Verb, a Twist, a Pressure, a World and a Spice. The machine drops the combinations that cannot work and scores the rest.
 
-It is not a random name generator. Every idea it deals passes the same checks. The code on each idea (`DC-STTI-FLSN-MO`) always means the same five cards, on every page, picture and prompt. If an idea fits a known genre, the machine shows that genre's real Steam odds next to it, with the source.
+You see a title and one sentence. Tap More for the rest of the pitch and the plan. Copy prompt gives you text to paste into Claude Code, Cursor, Codex or a chat window.
+
+It is not a random name generator. Every idea it deals passes the same checks. The code on each idea (`DC-STTI-FLSN-MO`) always means the same five cards, on every page, picture and prompt. If an idea fits a known genre, the pitch shows that genre's real Steam odds, with the source.
+
+A rarer roll gets a bigger show: lights, a banner and a sound. Common stays quiet. Legendary gets the full jackpot.
 
 Roll as often as you like. The five numbered keys under the reels hold your newest five rolls of the day. Star the one you want to build.
 
 
 **Open <https://devception.com>** and tap Roll. Nothing to install, no account, no cookies.
+
+<p align="center">
+  <img src="docs/screenshot-phone.png" alt="The machine on a phone: a lit marquee, five reels, five Hold keys, the readout of five card names, a Roll key with a lever, and five empty tray keys" width="260">
+  <img src="docs/screenshot-desktop.png" alt="The machine on a desktop, with the idea Overdue Secret beside it and the Copy prompt key" width="560">
+</p>
+
+Real screenshots of the page, taken in a headless browser. The symbols on the reels are emoji, so they look different on each device.
 
 
 <picture>
@@ -40,7 +51,7 @@ Roll as often as you like. The five numbered keys under the reels hold your newe
   <source media="(prefers-reduced-motion: reduce) and (min-width: 760px)" srcset="assets/readme/en/voice.lg.still.svg">
   <source media="(prefers-reduced-motion: reduce)" srcset="assets/readme/en/voice.sm.still.svg">
   <source media="(min-width: 760px)" srcset="assets/readme/en/voice.lg.svg">
-  <img src="assets/readme/en/voice.sm.svg" alt="“Making games is worth it. Expecting a hit is the risk.” The first-run card, What the machine says before your first roll">
+  <img src="assets/readme/en/voice.sm.svg" alt="“The fun on the machine is free. This page is for when someone asks to sell.” The Reality page, What it says before the numbers">
 </picture>
 
 <picture>
@@ -54,7 +65,7 @@ Roll as often as you like. The five numbered keys under the reels hold your newe
   <source media="(prefers-reduced-motion: reduce) and (min-width: 760px)" srcset="assets/readme/en/flow.lg.still.svg">
   <source media="(prefers-reduced-motion: reduce)" srcset="assets/readme/en/flow.sm.still.svg">
   <source media="(min-width: 760px)" srcset="assets/readme/en/flow.lg.svg">
-  <img src="assets/readme/en/flow.sm.svg" alt="1. Roll: Five reels stop, the Twist last, 2. Lock: Keep a card, roll the rest, 3. Tune: Pick the tool, art style and view, 4. Pick one: Star the roll you would build, and 5. Copy the prompt: Paste it into your agent.">
+  <img src="assets/readme/en/flow.sm.svg" alt="1. Roll: Five reels stop, the Twist last, 2. Lock: Hold a card, roll the rest, 3. Tune: Pick the tool, art style and view, 4. Pick one: Star the roll you would build, and 5. Copy the prompt: Paste it into your agent.">
 </picture>
 
 ## Build it your way
@@ -76,6 +87,18 @@ Open Tune to choose what the prompt asks your AI for.
 - **View** (9 choices): side view, top down, three-quarter, isometric, first person, third person, front-on and 2.5D.
 
 The prompt tells your AI how to get the look from code, so your game needs no image files. Plain shapes and Any view are the defaults and add nothing. Your choices go into the link when you share an idea.
+
+Tune also holds the **Cabinet** look (Claret, Night or Arcade) and the **Genre check**.
+
+## Genre check
+
+Pick a genre, or two, to see what the sources say about it on Steam. The list also holds ready-made blends, such as Idler + Survival Horror. For one genre you get its band and how many times the Steam rate it reaches. You also get the share of its games that reached 1,000 reviews, a rough copies and revenue figure, and the source. For a blend, no source counts it, so you get both halves side by side.
+
+No source counts sales by genre. These figures count games that reached 1,000 reviews, and the dollar figures are estimates from reviews. The Genre check does not change what the machine rolls.
+
+## Keys
+
+Space or Enter rolls. 1 to 5 hold a card. [ and ] step through today's rolls. P picks, C copies the prompt, S opens share and B bans the card under the pointer.
 
 
 ## Real rolls
@@ -138,7 +161,7 @@ A script picked these first Dailies. Each day it makes 60 seeded rolls and keeps
 ```sh
 npm install
 npm run dev        # the app
-npm test           # about 120 tests
+npm test           # the tests
 npm run check      # typecheck, deck lint, tests
 npm run budget     # size limits for the first load of each page (after a build)
 ```
@@ -164,6 +187,10 @@ npm run deploy     # npm run build && wrangler deploy
 
 **Can I stop the reels early?** Yes. While they spin, the Roll key says Stop. Tap it and the result shows at once.
 
+**Does it make sound?** Yes, after your first tap. The speaker key in the corner turns it off, and the machine remembers. A rarer roll has a bigger sound. Nothing plays before you tap.
+
+**Is this gambling?** No. There is no money, no bet and no loss. The lights and the JACKPOT banner are only a show for a rare idea.
+
 **Does it work offline?** Yes, after one visit. Rolling, the deck, your picks and the Reality page all work offline. Link previews and the anonymous counters need a connection.
 
 **Is the idea mine?** Yes. The cards are short descriptions of game mechanics, the deck is in `data/deck.json`, and the code is MIT.
@@ -178,6 +205,7 @@ npm run deploy     # npm run build && wrangler deploy
 - [`docs/deviations.md`](docs/deviations.md): where the build differs from the spec and why.
 - [`DESIGN.md`](DESIGN.md) and [`board.md`](board.md): the look, its tokens and the references behind it.
 - [`CONTRIBUTING.md`](CONTRIBUTING.md): how to change the deck, the machine or the server code.
+- [`verify/`](verify/): the proof the `100x verify` checks leave behind: the rows, a red run for each and the mutation reports. Some name routes that no longer exist, such as the old roll limit.
 
 
 ## Contributing
@@ -190,14 +218,19 @@ The deck, the spec and the idea are by the owner of this repository. The Reality
 
 Sources: the Niche Index and the HTMAG article by Totally Human Media and VaporLens, Steam Page Analyzer, Chris Zukowski, Simon Carless, Ross Burton and Jiesi Ma.
 
-Fonts are Bricolage Grotesque and DM Mono (SIL Open Font License). The preview picture's 8 x 8 letters come from Press Start 2P (same license). I drew every icon and picture for this project.
+Fonts are Bricolage Grotesque and DM Mono (SIL Open Font License). The preview picture's 8 x 8 letters come from Press Start 2P (same license). I drew every icon for this project. The symbols on the reels are emoji, drawn by your device's own emoji font.
 
 Plates is a small local tool I have not published yet. It builds the README's pictures from the files in `readme/`. The built pictures are in `assets/readme/`, so you do not need plates to read or fork this.
 
 
 ## What has not been verified
 
-I checked the rest against the live site on 2026-12-03. These parts I could not check, or did not:
+I checked the rest against the live site on 2026-12-04. These parts I could not check, or did not:
+
+- **Sounds, haptics and the lever's feel.** I never heard the sounds or felt the lever under a thumb. I never played them on the machine that built this. Tests only check which sound each rarity asks for. Tune them on your own phone.
+- **The preview picture and the share card.** Code draws them. I looked at the pictures in a browser, and I have not seen them in a chat app or on a phone.
+- **The emoji on the reels.** I saw them in one browser's emoji font only.
+- **The Genre check.** No source counts sales by genre, so it shows review-based figures. Blends are two halves, because no source counts a blend. It does not steer the roll, since 16 of the 27 genres have no verb card.
 
 - **The Reddit share link.** The Post it button opens Reddit's submit page with the title and link filled in, the way Reddit documents it. I built this logged out, so I could not test it. I do not know if Reddit still accepts that link.
 - **The tool and art lines.** I wrote them by hand and checked that each one reaches the prompt and reads cleanly. I did not build a game with every one of the 14 tools or in every one of the 74 looks, so some lines may need tuning.

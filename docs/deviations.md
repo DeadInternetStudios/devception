@@ -20,6 +20,38 @@ A link with settings in it (`?stack=unity&art=pixel`) shapes that visit only. It
 
 The app saves a jam timer on the device as a clock time, so a weekend jam survives a closed tab. Forget everything in Tune clears it.
 
+## The cabinet (the slot machine revamp)
+
+The owner asked for "a big slot machine", fewer words and more fun. The first version was five rows of cards. These rows are where the revamp breaks the rules of the first version or the spec.
+
+| The first version or the spec | Here | Why |
+| --- | --- | --- |
+| Five rows of cards with a hold key on the right | One lit cabinet: a marquee that reads DEVCEPTION, five reels behind glass with a payline, a Hold key under each, a readout of the five names, a Roll key with a lever, and a tray | The owner: "visually a slot machine. big slot machine." |
+| Hard shadows only: a solid underside means pressable, and nothing else has a shadow | The cabinet also has glass over the reels, a soft shadow under it and a glow on lit bulbs and lamps | A slot machine without glass and light does not look like one. |
+| No hue in the chrome | The machine has claret lacquer, brass, cream reels and one cherry lamp. None is a slot hue: each is at least 25 CIELAB units from all five, and `test/tokens.test.ts` checks it for every look | The cabinet needs its own colours, and a slot hue must still mean one slot. |
+| A hue means its slot and nothing else | Only on Legendary, the marquee bulbs run all five slot hues, because the roll is all five reels | The rarest roll should look different from the rest. |
+| Rarity is structure around the pitch card, never a colour | Rarity is a show: bulbs, flashes, a glint, a chime or chord, a banner, and sparks on Legendary. One table in `src/core/show.ts` and a test that a rarer roll is never weaker | "It has to be more fun." |
+| One primary key, cream, 64 px, 12 px radius, 4 px underside | Roll is the cherry lamp, 72 px, 16 px radius, 6 px underside. Copy prompt is the cream key, pinned to the bottom of a tall phone | Roll is the thing to press, and Copy is the thing to take. |
+| The card names sit on the reels | The readout under the reels prints the five names. The reels carry the symbols. Below 480 px a reel label is the pip shape alone | A 66 px reel cannot hold "Everything disappears". |
+| Three symbols fit in the reel window | Under 700 px of height the window shows 1.6 symbols: the stopped card and a peek of its neighbours | Roll must stay on screen on a 360 by 640 phone. |
+| Spin of 880 ms, 120 ms apart | The first reel stops after about 1.4 s and the others 0.4 s apart, so a roll takes about 3 s | The owner: "make the slot rolling animation take more time." |
+| Rolling is a key | The Roll key and a lever both roll. Dragging the lever down 62 percent rolls once, and so does a tap | Two ways to roll is more fun. |
+| A coin tray and a jackpot are the usual slot words | Sparks, not coins. No money, bet, credit or loss wording. JACKPOT is only the word on the Legendary banner | It is a toy, not gambling. |
+| Four first-run cards explain the Steam odds before the first roll | They are gone from the machine. The odds are in the pitch's More fold and on the Reality page. `seen.firstRun` stays in the saved state so old saves load | "Less words explaining the idea." |
+| The pitch shows the whole logline and many notes | Outside the fold: the code stamp, the rarity, the title and the hook (the second sentence of the logline, at most 32 words). The logline, tension, why it clicks, the market note, the goal note, the lists and the remix chips sit in one closed fold. The copied prompt is unchanged | Same. |
+| Scope, Weirdness and Goal chips under the pitch | They sit under the tray. On a phone narrower than 520 px and taller than 700 px they are hidden, because the pinned dock would cover them and Tune holds the same settings | One screen, no overlap. |
+| One look | Three cabinet looks under Tune: Claret (default), Night and Arcade. Saved in its own key `dc:skin`. `public/skin.js`, a tiny script in the head, sets it before the first paint | A taste fork is built behind a switch. |
+| The lever and the reels are quiet until tapped | After 8 seconds of doing nothing on a device that has not seen it, the lever ball nudges once. Never with reduced motion | To say the lever can be pulled. |
+| The jam timer is a pill in the corner | It sits in the header in place of the logo mark while a jam runs, and the header wraps if a long jam does not fit | A pill fixed over the machine hid its face. |
+| The share card and the preview are the old look | Both are redrawn as the machine. The share card wears the saved look and drops the settings line; the preview always wears Claret | The shared picture is what other people see first. |
+| A key held down repeats | Space, Enter and the card keys act once when held. Only the bracket and arrow keys step on repeat | One long press of Space rolled 16 times. |
+| One tab at a time | A tab takes in the bans, picks and settings another tab saved, and never writes them away | Two tabs lost each other's bans. |
+| The service worker serves the network first | It waits 4 seconds for the network, then serves the saved page. It is now registered after the first spin | It never registered before, and a hanging connection held the page. |
+| A refused clipboard gets a toast | It opens a sheet with the whole prompt in a read-only box | The prompt is the product's output. |
+| No sales numbers, no money wording | The Genre check shows review-based figures with an estimate of copies and gross dollars. It does not steer the roll, and a blend is shown as two halves | The owner: "give them data about steam sales". No source counts sales by genre. |
+
+Lint. `100x text lint` with the ui profile passes every new string. It still flags one hook with a semicolon (the deck's own wording), the Reality page's own "Buoy: Stays high-earning; new hits keep arriving." and three long data sentences. These are the owner's deck and third-party facts, so they stay.
+
 ## My calls
 
 - **Rarity belongs to the idea, not to the viewer.** The spec scores an idea at the viewer's weirdness setting, so the same code could be Rare on one phone and Common on another. The machine computes rarity once, at Fresh, so one code has one rarity in the page, the share card and the preview picture. The split is in `npm run audit`.
