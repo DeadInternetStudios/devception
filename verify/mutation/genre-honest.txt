@@ -1,0 +1,82 @@
+$ node --test test/genre.test.ts
+mutate genre-honest
+files src/core/genre.ts
+planted 50 of 310 possible edits (sampled, seed 1, at most 50).
+killed    37. The check failed on a planted defect.
+survived  13. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     37 of 50 caught of the defects that ran, 74%.
+
+survivors. Each is a defect the check did not notice.
+  src/core/genre.ts:30  word: 'none' becomes 'idler'
+  src/core/genre.ts:31  word: 'one' becomes 'psychological_horror'
+  src/core/genre.ts:41  word: 'roguelike_deckbuilder' becomes 'psychological_horror'
+  src/core/genre.ts:41  word: 'tower_defense' becomes 'psychological_horror'
+  src/core/genre.ts:44  word: 'bullet_heaven' becomes 'psychological_horror'
+  src/core/genre.ts:44  word: 'roguelike_deckbuilder' becomes 'survival_horror'
+  src/core/genre.ts:44  word: 'roguelike_deckbuilder' becomes 'psychological_horror'
+  src/core/genre.ts:45  word: 'souls_like' becomes 'survival_horror'
+  src/core/genre.ts:46  word: 'cooking' becomes 'psychological_horror'
+  src/core/genre.ts:47  word: 'creature_collector' becomes 'idler'
+  src/core/genre.ts:47  word: 'cozy' becomes 'psychological_horror'
+  src/core/genre.ts:48  word: 'farming_sim' becomes 'psychological_horror'
+  src/core/genre.ts:48  word: 'roguelike_deckbuilder' becomes 'psychological_horror'
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  survived  src/core/genre.ts:30  word: 'none' becomes 'idler'
+  survived  src/core/genre.ts:31  word: 'one' becomes 'psychological_horror'
+  killed    src/core/genre.ts:38  word: 'idler' becomes 'blend'. exit 1
+  killed    src/core/genre.ts:38  word: 'idler' becomes 'psychological_horror'. exit 1
+  killed    src/core/genre.ts:38  word: 'survival_horror' becomes 'psychological_horror'. exit 1
+  killed    src/core/genre.ts:39  word: 'idler' becomes 'one'. exit 1
+  killed    src/core/genre.ts:40  word: 'cozy' becomes 'idler'. exit 1
+  killed    src/core/genre.ts:41  word: 'roguelike_deckbuilder' becomes 'blend'. exit 1
+  survived  src/core/genre.ts:41  word: 'roguelike_deckbuilder' becomes 'psychological_horror'
+  survived  src/core/genre.ts:41  word: 'tower_defense' becomes 'psychological_horror'
+  killed    src/core/genre.ts:42  word: 'colony_sim' becomes 'survival_horror'. exit 1
+  killed    src/core/genre.ts:43  word: 'shop_keeper' becomes 'none'. exit 1
+  killed    src/core/genre.ts:43  word: 'shop_keeper' becomes 'psychological_horror'. exit 1
+  survived  src/core/genre.ts:44  word: 'bullet_heaven' becomes 'psychological_horror'
+  killed    src/core/genre.ts:44  word: 'roguelike_deckbuilder' becomes 'one'. exit 1
+  survived  src/core/genre.ts:44  word: 'roguelike_deckbuilder' becomes 'survival_horror'
+  survived  src/core/genre.ts:44  word: 'roguelike_deckbuilder' becomes 'psychological_horror'
+  killed    src/core/genre.ts:45  word: 'metroidvania' becomes 'one'. exit 1
+  survived  src/core/genre.ts:45  word: 'souls_like' becomes 'survival_horror'
+  survived  src/core/genre.ts:46  word: 'cooking' becomes 'psychological_horror'
+  survived  src/core/genre.ts:47  word: 'creature_collector' becomes 'idler'
+  killed    src/core/genre.ts:47  word: 'cozy' becomes 'none'. exit 1
+  killed    src/core/genre.ts:47  word: 'cozy' becomes 'one'. exit 1
+  killed    src/core/genre.ts:47  word: 'cozy' becomes 'blend'. exit 1
+  survived  src/core/genre.ts:47  word: 'cozy' becomes 'psychological_horror'
+  killed    src/core/genre.ts:48  word: 'farming_sim' becomes 'none'. exit 1
+  survived  src/core/genre.ts:48  word: 'farming_sim' becomes 'psychological_horror'
+  killed    src/core/genre.ts:48  word: 'roguelike_deckbuilder' becomes 'blend'. exit 1
+  survived  src/core/genre.ts:48  word: 'roguelike_deckbuilder' becomes 'psychological_horror'
+  killed    src/core/genre.ts:61  word: 'htmag24' becomes 'survival_horror'. exit 1
+  killed    src/core/genre.ts:62  word: 'htmag24' becomes 'none'. exit 1
+  killed    src/core/genre.ts:64  word: 'htmag24' becomes 'survival_horror'. exit 1
+  killed    src/core/genre.ts:65  word: 'htmag25' becomes 'blend'. exit 1
+  killed    src/core/genre.ts:65  word: 'htmag25' becomes 'idler'. exit 1
+  killed    src/core/genre.ts:65  word: 'htmag25' becomes 'survival_horror'. exit 1
+  killed    src/core/genre.ts:81  condition: ratio >= b.min becomes true. exit 1
+  killed    src/core/genre.ts:116  logic: && becomes ||. exit 1
+  killed    src/core/genre.ts:124  condition: !value becomes false. exit 1
+  killed    src/core/genre.ts:126  number: 1 becomes 0. exit 1
+  killed    src/core/genre.ts:131  number: 1 becomes 0. exit 1
+  killed    src/core/genre.ts:156  word: 'ssrn' becomes 'one'. exit 1
+  killed    src/core/genre.ts:156  word: 'ssrn' becomes 'idler'. exit 1
+  killed    src/core/genre.ts:158  condition: growth becomes true. exit 1
+  killed    src/core/genre.ts:178  word: 'revenue' becomes 'blend'. exit 1
+  killed    src/core/genre.ts:185  condition: keys.length === 0 becomes false. exit 1
+  killed    src/core/genre.ts:185  compare: === becomes !==. exit 1
+  killed    src/core/genre.ts:185  word: 'none' becomes 'idler'. exit 1
+  killed    src/core/genre.ts:188  word: 'one' becomes 'survival_horror'. exit 1
+  killed    src/core/genre.ts:195  number: 1 becomes 0. exit 1
+  killed    src/core/genre.ts:202  word: 'oracle' becomes 'none'. exit 1

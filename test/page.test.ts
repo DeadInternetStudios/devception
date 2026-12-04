@@ -151,13 +151,15 @@ test('everything else sits in the one closed fold: a rendered pitch shows the st
       assert.deepEqual(body.querySelectorAll('a').map((a) => a.attrs.get('href')), [...(p.market.sourceUrl ? [p.market.sourceUrl] : []), '/reality/'], 'the source link when there is one, then the Reality page');
       assert.deepEqual(body.querySelectorAll('a').filter((a) => a.attrs.has('target')).map((a) => [a.attrs.get('rel'), a.attrs.get('target')]), p.market.sourceUrl ? [['noopener', '_blank']] : [], 'a source opens in a new tab without handing it the page');
       assert.deepEqual(
-        body.querySelectorAll('button').map((b) => [b.attrs.get('type'), b.attrs.get('data-remix'), b.attrs.get('aria-label')]),
+        body.querySelectorAll('button').filter((b) => !b.attrs.has('data-genre')).map((b) => [b.attrs.get('type'), b.attrs.get('data-remix'), b.attrs.get('aria-label')]),
         remixes.map((t) => ['button', t.id, `Swap the twist for ${t.name}.`]),
         'each remix key is a button that names the twist it swaps in',
       );
-      body.querySelectorAll('button').forEach((b) => assert.deepEqual(b.elements.map((n) => [n.tag, n.className, n.attrs.get('data-slot')]), [['i', 'pip', 'twist']], 'each remix key wears the twist pip'));
+      const genre = body.querySelectorAll('button').filter((b) => b.attrs.has('data-genre'));
+      assert.deepEqual(genre.map((b) => [b.attrs.get('type'), b.textContent]), [['button', 'Compare genres']], 'one key opens the genre check, inside the fold');
+      body.querySelectorAll('button').filter((b) => !b.attrs.has('data-genre')).forEach((b) => assert.deepEqual(b.elements.map((n) => [n.tag, n.className, n.attrs.get('data-slot')]), [['i', 'pip', 'twist']], 'each remix key wears the twist pip'));
       assert.equal(body.querySelector('.remix') !== null, remixes.length > 0, 'the remix keys are in the fold when there are twists to swap');
-      assert.equal(host.querySelectorAll('button').length, remixes.length, 'no key outside the fold: the only buttons are the remix keys inside it');
+      assert.equal(host.querySelectorAll('button').length, remixes.length + 1, 'no key outside the fold: the only buttons are the remix keys and the genre key inside it');
       assert.equal(host.querySelectorAll('button').every((b) => body.querySelectorAll('button').includes(b)), true);
 
       // The visitor's choice to open the fold survives the next roll, and a closed fold stays closed.

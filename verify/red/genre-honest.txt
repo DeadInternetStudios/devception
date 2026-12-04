@@ -1,0 +1,99 @@
+# made by 100x verify mutate
+# command: node --test test/genre.test.ts
+# defect: src/core/genre.ts:38 word: 'idler' becomes 'blend'
+# exit: 1
+# digest: 074d25ec4c82f96a
+FAIL  genre-honest. a planted defect made the check fail at src/core/genre.ts:38: word: 'idler' becomes 'blend' (exit 1)
+✔ every genre the deck counts is in the list, once, by name (66.316833ms)
+✖ the ready-made blends are real, different pairs, and Idler + Survival Horror is one of them (48.079958ms)
+✔ a blend is missing from the list when the deck stops counting one half, and nothing breaks (0.7165ms)
+✔ a choice keeps only genres the deck counts, none twice, at most two, in the order given (0.136958ms)
+✖ the lists work as the sheet uses them: a blend sets both halves, a genre keeps the second half unless a blend was showing (0.807625ms)
+✖ a ready-made blend is found in either order and nothing else is (0.254792ms)
+✔ Surprise me deals two different genres the deck counts, and can land on every genre (8.71125ms)
+✔ one genre reads out exactly the deck's numbers, its own source and its own band (0.575708ms)
+✔ growth, kind and extra figures appear only for the genres the Reality page gives them for (0.588ms)
+✔ every extra figure is a piece of the Reality page's own text, from the source it names (0.36275ms)
+✔ what 1,000 reviews means is the Reality page's: the multiplier band, the $150,000 line and the deck's own revenue facts (7.044875ms)
+✔ a blend is two halves with their own figures, never a number of its own (18.861459ms)
+✔ the blend fact is the Reality page's, with its source (0.101542ms)
+✔ nothing chosen reads as nothing, and unknown genres are not read (0.120958ms)
+✔ the standing sentences say what the figures are and are not (0.063ms)
+✔ the sheet draws a reading as plain text and real links, never as markup (172.4195ms)
+✔ a link wears its source's short name, and every source has one that is not empty (0.092875ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 14
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1691.604292
+
+✖ failing tests:
+
+test at test/genre.test.ts:30:1
+✖ the ready-made blends are real, different pairs, and Idler + Survival Horror is one of them (48.079958ms)
+  AssertionError [ERR_ASSERTION]: blend is a genre the deck counts
+      at TestContext.<anonymous> (file://<project>/test/genre.test.ts:34:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/genre.test.ts:64:1
+✖ the lists work as the sheet uses them: a blend sets both halves, a genre keeps the second half unless a blend was showing (0.807625ms)
+  AssertionError [ERR_ASSERTION]: leaving a blend leaves its second half behind
+  + actual - expected
+  
+    [
+      'cooking',
+  +   'survival_horror'
+    ]
+  
+      at TestContext.<anonymous> (file://<project>/test/genre.test.ts:70:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'cooking', 'survival_horror' ],
+    expected: [ 'cooking' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at test/genre.test.ts:81:1
+✖ a ready-made blend is found in either order and nothing else is (0.254792ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined
+  - 'Idler + Survival Horror'
+  
+      at TestContext.<anonymous> (file://<project>/test/genre.test.ts:82:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 'Idler + Survival Horror',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

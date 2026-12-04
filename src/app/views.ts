@@ -108,6 +108,7 @@ function marketBlock(p: Pitch): HTMLElement {
     el('div', { class: 'market__row' }, meter, el('span', { class: 'market__band' }, band), el('span', { class: 'market__text' }, m.text)),
     el('div', { class: 'market__row' },
       m.sourceUrl ? el('a', { href: m.sourceUrl, rel: 'noopener', target: '_blank' }, 'Source') : null,
+      el('button', { type: 'button', 'data-genre': '' }, 'Compare genres'),
       el('a', { href: '/reality/' }, 'The Reality page'),
     ),
   );

@@ -1,4 +1,4 @@
-// Bottom sheets: Tune, a card's own sheet (ban), your picks, share and the prompt to copy by hand. They are native <dialog>s,
+// Bottom sheets: Tune (with the way into the Genre check), a card's own sheet (ban), your picks, share and the prompt to copy by hand. They are native <dialog>s,
 // so focus is trapped, Escape closes them and the page behind is inert without any script of ours.
 
 import type { Engine } from '../core/engine.ts';
@@ -64,7 +64,7 @@ function pick<T extends string>(label: string, items: readonly { id: T; label: s
 
 // ---- Tune ------------------------------------------------------------------------------------------
 
-export function tuneSheet(store: Store, engine: Engine, changed: () => void): Sheet {
+export function tuneSheet(store: Store, engine: Engine, changed: () => void, openGenre: () => void): Sheet {
   return openSheet('Tune', (body) => {
     const draw = (): void => {
       const s = store.settings;
@@ -76,6 +76,10 @@ export function tuneSheet(store: Store, engine: Engine, changed: () => void): Sh
       });
       const focused = (document.activeElement as HTMLElement | null)?.dataset?.focus;
       body.replaceChildren(
+        el('div', { class: 'field' },
+          el('span', { class: 'field__k' }, 'Genre check'),
+          el('span', { class: 'field__help' }, 'What Steam says about a genre, or two mixed.'),
+          el('div', { class: 'seg' }, el('button', { type: 'button', 'data-focus': 'genre', onclick: openGenre }, 'Open genre check'))),
         seg('Scope', [{ value: 'hour', label: '1 hour' }, { value: 'weekend', label: 'Weekend' }, { value: 'week', label: 'Week' }], s.scope, set('scope'), 'How much work the idea may ask for.'),
         seg('Weirdness', [{ value: 'grounded', label: 'Grounded' }, { value: 'fresh', label: 'Fresh' }, { value: 'unhinged', label: 'Unhinged' }], s.weirdness, set('weirdness')),
         seg('Goal', [{ value: 'practice', label: 'Practice' }, { value: 'prototype', label: 'Prototype' }, { value: 'ship', label: 'Ship' }], s.goal, set('goal'), 'Practice ignores the market. Prototype adds a playtest step. Ship weighs Steam odds and adds a ship plan.'),

@@ -376,6 +376,14 @@ function openDaily(): void {
   });
 }
 
+/** The Genre check opens on the genre of the idea on screen, and loads only now, so the first page does not pay for it. */
+function openGenre(): void {
+  const key = current?.market.nicheKey;
+  void import('./genresheet.ts').then((m) => { m.genreSheet(engine.deck.market, key ? [key] : []); }).catch(() => {
+    toast('Could not load the genre check. Reload the page.');
+  });
+}
+
 // ---- wiring --------------------------------------------------------------------------------------------------
 
 // A key held down repeats. On a focused Roll key or lever, Enter repeats the click too, and each repeat would stop the reels or deal again.
@@ -444,7 +452,7 @@ pickBtn.addEventListener('click', () => {
   void render({ animate: false });
 });
 $('#btn-daily').addEventListener('click', openDaily);
-$('#btn-tune').addEventListener('click', () => tuneSheet(store, engine, () => void render({ animate: store.changed.length > 0 && store.changed.length < 5 })));
+$('#btn-tune').addEventListener('click', () => tuneSheet(store, engine, () => void render({ animate: store.changed.length > 0 && store.changed.length < 5 }), openGenre));
 $('#btn-saved').addEventListener('click', () => savedSheet(store, engine, {
   roll: (i) => { if (store.viewRoll(i)) void render({ animate: true }); },
   pick: (code) => { store.loadCode(code, { kind: 'earlier' }); void render({ animate: true }); },
@@ -457,6 +465,7 @@ for (const chip of document.querySelectorAll<HTMLElement>('.chip[data-setting]')
 }
 
 pitchEl.addEventListener('click', (e) => {
+  if ((e.target as HTMLElement).closest('[data-genre]')) { openGenre(); return; }
   const b = (e.target as HTMLElement).closest<HTMLElement>('[data-remix]');
   if (!b || busy) return;
   const tw = engine.get('twist', b.dataset.remix!);
