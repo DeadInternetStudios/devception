@@ -5,6 +5,8 @@ import { handleBeacon } from '../worker/events.ts';
 import { dailyCodeFor, dailyForLink, weeklyCodeFor } from '../src/core/daily.ts';
 import { engine as workerEngine } from '../worker/card.ts';
 import deck from '../data/deck.json' with { type: 'json' };
+import dailyData from '../data/daily.json' with { type: 'json' };
+import { DAILY_SETTINGS } from '../src/core/share.ts';
 import { createEngine } from '../src/core/engine.ts';
 import type { Deck } from '../src/core/types.ts';
 import type { Env } from '../worker/index.ts';
@@ -12,6 +14,7 @@ import type { Env } from '../worker/index.ts';
 // The page builds its engine from the same file, in the browser. A second one here stands in for it.
 const engine = createEngine(deck as unknown as Deck);
 const noon = (date: string): number => Date.parse(`${date}T12:00:00Z`);
+const dailyTable = dailyData as Record<string, string>;
 
 test('a shared idea gets its own title, description and image, and is not indexed', () => {
   const m = metaFor('/i/stti-flsn-mo', noon('2026-12-10'))!;
@@ -53,6 +56,20 @@ test('the page and the Worker pick the same Daily', () => {
   assert.deepEqual(dailyForLink(5, noon('2026-12-03')), { n: 1, date: '2026-12-03' });
   assert.deepEqual(dailyForLink(null, noon('2026-12-04')), { n: 2, date: '2026-12-04' });
   assert.deepEqual(dailyForLink(1.5, noon('2026-12-04')), { n: 2, date: '2026-12-04' });
+});
+
+test('every curated Daily decodes, is valid at the Daily\'s fixed settings, and is Rare or better', () => {
+  const days = Object.entries(dailyTable);
+  assert.ok(days.length >= 400, 'at least the 400 days that were curated');
+  let prev = '';
+  for (const [date, code] of days) {
+    assert.ok(date > prev, `${date} is in order`);
+    prev = date;
+    const d = engine.decode(code);
+    assert.ok(d.ok, `${date} ${code} decodes`);
+    assert.equal(engine.whyInvalid(d.idea, DAILY_SETTINGS), null, `${date} breaks no rule at the Daily's settings`);
+    assert.notEqual(engine.analyze(d.idea).rarity, 'Common', `${date} is Rare or better`);
+  }
 });
 
 test('the Weekly preview names the ISO week and shows the idea the app shows for that week', () => {
