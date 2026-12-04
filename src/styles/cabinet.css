@@ -107,8 +107,11 @@
   letter-spacing: 0.12em;
   text-indent: 0.12em;
   pointer-events: none;
+  z-index: 1; /* above the flash light, which would wash the word out */
 }
-.cabinet.is-show .banner:not(:empty) { display: grid; animation: banner 1.8s ease-out both; }
+/* The plate flashes as well, but only its red: the word keeps its contrast (3.5 to 1 at the brightest). */
+.cabinet.is-show .banner:not(:empty) { display: grid; animation: banner 1.8s ease-out both, plate 440ms ease-out var(--flashes, 1) both; }
+@keyframes plate { 0% { background-color: var(--lamp); } 18% { background-color: color-mix(in oklab, var(--lamp) 74%, var(--bulb)); } 100% { background-color: var(--lamp); } }
 @keyframes banner { 0% { opacity: 0; transform: scale(0.6); } 12% { opacity: 1; transform: scale(1.06); } 20% { transform: scale(1); } 85% { opacity: 1; } 100% { opacity: 0; } }
 
 /* ---- bezel, window and reels --------------------------------------------------------------------- */
@@ -220,6 +223,11 @@
 .lcd__item.is-pending.is-off .lcd__name::after { color: var(--ink-muted); }
 .lcd__item.is-printed .lcd__name { animation: print 200ms ease-out both; }
 @keyframes print { from { opacity: 0; } to { opacity: 1; } }
+.lcd__item.is-printed .pip { animation: pip-pop 300ms ease-out; }
+@keyframes pip-pop { 0% { scale: 0.3; } 55% { scale: 1.8; } 100% { scale: 1; } }
+/* Every roll lands with a light along the payline; a rarer roll adds its own show (the rules above). */
+.cabinet.is-landed .payline { animation: payline-hit 560ms ease-out; }
+@keyframes payline-hit { 0% { filter: brightness(2.2); } 20% { filter: brightness(2.2) drop-shadow(0 0 7px var(--lamp)); } 100% { filter: none; } }
 
 .cabinet .notice { background: var(--glass); border: 1px solid var(--brass-lo); }
 
@@ -326,5 +334,6 @@
   .cabinet.is-show .marquee::after, .cabinet.is-show .glass::after { animation: none; }
   .cabinet.is-show .banner:not(:empty) { animation: none; }
   .lever__ball, .lever__rod { transition: none; }
-  .lcd__item.is-printed .lcd__name { animation: none; }
+  .lcd__item.is-printed .lcd__name, .lcd__item.is-printed .pip { animation: none; }
+  .cabinet.is-landed .payline { animation: none; }
 }

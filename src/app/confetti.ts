@@ -27,16 +27,19 @@ export function confetti(canvas: HTMLCanvasElement, count = 90): void {
   }));
   const start = performance.now();
   const total = 1200;
+  let last = start;
   const frame = (now: number): void => {
     const t = now - start;
+    const dt = Math.min(2.5, Math.max(0.5, (now - last) / (1000 / 60))); // 1 at 60 Hz, so a 120 Hz phone sees the same burst
+    last = now;
     g.clearRect(0, 0, w, h);
     if (t > total) { canvas.hidden = true; return; }
     const fade = t > total - 300 ? (total - t) / 300 : 1;
     g.globalAlpha = fade;
     for (const p of parts) {
-      p.vy += 0.55 * dpr;
-      p.vx *= 0.99;
-      p.x += p.vx; p.y += p.vy; p.r += p.vr;
+      p.vy += 0.55 * dpr * dt;
+      p.vx *= 0.99 ** dt;
+      p.x += p.vx * dt; p.y += p.vy * dt; p.r += p.vr * dt;
       g.save();
       g.translate(p.x, p.y);
       g.rotate(p.r);

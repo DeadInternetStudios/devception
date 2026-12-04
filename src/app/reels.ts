@@ -262,7 +262,11 @@ export class Reels {
         if (gen !== this.gen) { anim.cancel(); return; } // a newer show owns this strip now, but this one must not hold it
         this.park(slot, restingTriple(run), false);
         anim.cancel();
-        if (!this.quiet) { clunk(); haptic(10); }
+        if (!this.quiet) {
+          clunk(); haptic(10);
+          // A mechanical settle: the strip drops a hair past its card and comes back, so each stop is seen as well as heard.
+          strip.animate([{ translate: '0 6px' }, { translate: '0 -2px', offset: 0.55 }, { translate: '0 0' }], { duration: 240, easing: 'ease-out' });
+        }
         this.hooks.stopped(slot);
       }, () => { /* cancelled by a newer roll */ }));
     });

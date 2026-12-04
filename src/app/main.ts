@@ -153,7 +153,7 @@ async function render(opts: RenderOpts): Promise<void> {
   pitchEl.style.opacity = busy ? '0.45' : '';
   const rolled = busy;
   sayTitle(busy ? '' : pitch.title, false);
-  if (busy) endShow();
+  if (busy) { endShow(); cabinet.classList.remove('is-landed'); }
   cabinet.classList.toggle('is-spinning', busy);
   renderControls();
   await reels.show(idea, s, changed, !!opts.animate && store.changed.length > 0);
@@ -167,7 +167,7 @@ async function render(opts: RenderOpts): Promise<void> {
   renderControls();
 
   cabinet.dataset.rarity = pitch.rarity;
-  if (rolled) heardEl.textContent = `${readoutSentence(idea)}. ${pitch.rarity} combo.`;
+  if (rolled) { heardEl.textContent = `${readoutSentence(idea)}. ${pitch.rarity} combo.`; landed(); }
   if (opts.celebrate) playShow(pitch.rarity);
 }
 
@@ -176,6 +176,15 @@ let showTimer = 0;
 function endShow(): void {
   window.clearTimeout(showTimer);
   cabinet.classList.remove('is-show');
+}
+/** Every roll that lands lights the payline for a moment, whatever its rarity. */
+let landTimer = 0;
+function landed(): void {
+  window.clearTimeout(landTimer);
+  cabinet.classList.remove('is-landed');
+  void cabinet.offsetWidth; // let the animation start over
+  cabinet.classList.add('is-landed');
+  landTimer = window.setTimeout(() => cabinet.classList.remove('is-landed'), 600);
 }
 function playShow(rarity: Rarity): void {
   const show = showFor(rarity);
