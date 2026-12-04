@@ -302,7 +302,11 @@
   .bezel { grid-area: bz; }
   .lcd { grid-area: lcd; }
   .panel { grid-area: side; align-content: start; }
-  .marquee__idea { display: none; }
+  /* No room for a second line here: once the reels stop, the idea's name takes the sign and the brand steps aside until the next roll. */
+  .marquee__name, .marquee__idea { grid-area: 1 / 1; }
+  .marquee__idea { margin: 0; font-size: clamp(18px, 2.8vw, 24px); line-height: 1.1; color: var(--bulb); visibility: hidden; }
+  .marquee:has(.marquee__idea:not(:empty)) .marquee__name { visibility: hidden; }
+  .marquee:has(.marquee__idea:not(:empty)) .marquee__idea { visibility: visible; }
   .cabinet .chips { grid-template-columns: minmax(0, 1fr); gap: 4px; }
   .cabinet .chip { grid-auto-flow: column; justify-content: space-between; align-items: center; min-height: var(--touch); padding: 0 var(--s3); }
 }
