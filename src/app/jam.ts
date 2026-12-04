@@ -1,4 +1,4 @@
-// The jam timer: a countdown in the corner. It survives a reload and a closed tab, because the weekend and week jams last longer
+// The jam timer: a countdown in the header. It survives a reload and a closed tab, because the weekend and week jams last longer
 // than a tab does. The end time is saved as a clock time, so the countdown is right after any time away. It offers "Post it" when it ends.
 
 import { el, icon } from './dom.ts';

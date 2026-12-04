@@ -339,7 +339,7 @@ function openShare(): void {
   );
   const jamScope = scopeOfOrigin(store.origin.kind, store.settings.scope);
   const mins = scopeMinutes(jamScope);
-  items.push({ icon: 'timer', label: `Start a ${jamScope === 'hour' ? '1-hour' : jamScope} jam`, hint: mins === 60 ? '1 hour' : mins === 2880 ? '48 hours' : '7 days', run: () => { jam.start(mins, code); toast('Jam started. The timer sits in the corner.'); } });
+  items.push({ icon: 'timer', label: `Start a ${jamScope === 'hour' ? '1-hour' : jamScope} jam`, hint: mins === 60 ? '1 hour' : mins === 2880 ? '48 hours' : '7 days', run: () => { jam.start(mins, code); toast('Jam started. The timer is at the top.'); } });
   shareSheet(items, code);
 }
 

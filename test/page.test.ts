@@ -208,3 +208,27 @@ test('the Roll key and the lever ignore a click that a held key repeats, and a t
   assert.ok(/addEventListener\('storage'/.test(main) && /syncFromStorage\(\)/.test(main), 'the storage event reaches the store');
   assert.ok(/keyAction\(/.test(main) && !/e\.key\.toLowerCase\(\)/.test(main), 'keys go through the pure table');
 });
+
+test('the jam countdown lives in the header, so nothing is fixed over the machine, and the Tune key names the genre check', () => {
+  const css = readFileSync('src/styles/app.css', 'utf8');
+  const header = html.slice(html.indexOf('<header class="bar">'), html.indexOf('</header>'));
+  assert.ok(/<div class="jam" id="jam" hidden><\/div>/.test(header), 'the countdown is inside the header');
+  assert.equal((html.match(/id="jam"/g) ?? []).length, 1, 'and nowhere else');
+  const jamRule = css.match(/^\.jam \{[^}]*\}/m)?.[0] ?? '';
+  assert.ok(jamRule.length > 0, 'the rule is there');
+  assert.equal(/position:\s*fixed/.test(jamRule), false, 'the pill does not float over the cabinet');
+  assert.ok(/\.bar:has\(\.jam:not\(\[hidden\]\)\) \.brand \{ display: none; \}/.test(css), 'the logo mark gives its place to the countdown');
+  assert.ok(/\.bar \{[^}]*flex-wrap: wrap/.test(css), 'a header that is too narrow wraps instead of overflowing');
+  const tune = html.match(/<button[^>]*id="btn-tune"[^>]*>/)?.[0] ?? '';
+  assert.ok(/aria-label="[^"]*genre check/.test(tune), 'a screen reader is told where the genre check is');
+});
+
+test('on a short, wide screen the genre pickers stay beside the answer instead of filling the view', () => {
+  const css = readFileSync('src/styles/app.css', 'utf8');
+  const at = css.indexOf('@media (orientation: landscape) and (max-height: 520px)');
+  assert.ok(at > 0, 'the rule exists');
+  const block = css.slice(at, css.indexOf('\n}\n', at));
+  assert.ok(/\.genre \{[^}]*grid-template-columns: minmax\(10rem, 14rem\) minmax\(0, 1fr\)/.test(block), 'two columns');
+  assert.ok(/\.genre__pickers \{[^}]*position: sticky/.test(block), 'the pickers stay in view while the answer scrolls');
+  assert.ok(/dialog\.sheet--genre \{[^}]*max-width: min\(760px, 100%\)/.test(block), 'the sheet is wide enough for two columns');
+});
