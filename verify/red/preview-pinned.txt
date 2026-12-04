@@ -1,0 +1,48 @@
+# made by 100x verify mutate
+# command: node --test --test-name-pattern="preview pictures are pinned" test/og.test.ts
+# defect: worker/og.ts:30 word: 'pressure' becomes 'twist'
+# exit: 1
+# digest: 4035107f1eb81b8f
+FAIL  preview-pinned. a planted defect made the check fail at worker/og.ts:30: word: 'pressure' becomes 'twist' (exit 1)
+✖ the preview pictures are pinned: one fixed card in each rarity, and one with Spice off, draw to the pixels that were looked at (111.6545ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2661.663334
+
+✖ failing tests:
+
+test at test/og.test.ts:291:1
+✖ the preview pictures are pinned: one fixed card in each rarity, and one with Spice off, draw to the pixels that were looked at (111.6545ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+  +   Common: '488050809da69024',
+  +   Epic: '45eba257cb571c73',
+  +   Legendary: '292c7e4def86787e',
+  +   NoSpice: 'e55f748d9e85d41b',
+  +   Rare: 'fba8ade5420f1f91'
+  -   Common: '42d13be8c9a11209',
+  -   Epic: '20c246b3aea2e47b',
+  -   Legendary: 'e9b0d48c43dacf82',
+  -   NoSpice: '9a0250ab4e846ce9',
+  -   Rare: 'ca4ae955dfbcedf4'
+    }
+  
+      at TestContext.<anonymous> (file://<project>/test/og.test.ts:299:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { Common: '488050809da69024', Rare: 'fba8ade5420f1f91', Epic: '45eba257cb571c73', Legendary: '292c7e4def86787e', NoSpice: 'e55f748d9e85d41b' },
+    expected: { Common: '42d13be8c9a11209', Rare: 'ca4ae955dfbcedf4', Epic: '20c246b3aea2e47b', Legendary: 'e9b0d48c43dacf82', NoSpice: '9a0250ab4e846ce9' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

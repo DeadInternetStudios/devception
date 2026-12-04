@@ -244,3 +244,46 @@ ts	id	event	commit	hash	note	result
 2026-12-04T16:00:46Z	pitch-closed	mutate	9174224	7e76f6123636cae5	killed 12, survived 28, invalid 0. 40 planted of 236 possible, seed 11. Report in verify/mutation/pitch-closed.txt	killed 12 of 40
 2026-12-04T16:03:15Z	preview-machine	mutate	fba4e77	7fb2083d81684021	killed 33, survived 7, invalid 0. 40 planted of 56 possible, seed 12. Report in verify/mutation/preview-machine.txt	killed 33 of 40
 2026-12-04T16:04:58Z	pitch-closed	mutate	fba4e77	7e76f6123636cae5	killed 18, survived 22, invalid 0. 40 planted of 236 possible, seed 12. Report in verify/mutation/pitch-closed.txt	killed 18 of 40
+2026-12-04T16:08:27Z	preview-machine	mutate	aedbb59	7fb2083d81684021	killed 34, survived 6, invalid 0. 40 planted of 56 possible, seed 12. Report in verify/mutation/preview-machine.txt	killed 34 of 40
+2026-12-04T16:08:42Z	store-five	run	aedbb59	b19292620ee50be3	exit 0, 6.2 s	holds
+2026-12-04T16:08:48Z	reality-net	run	aedbb59	6dad94c61f283824	exit 0, 2.1 s	holds
+2026-12-04T16:08:51Z	deck-permanent	run	aedbb59	68496e3bfad37838	exit 0, 32.1 s	holds
+2026-12-04T16:09:23Z	idea-is-code	run	aedbb59	3392ed78fee5c2b6	exit 0, 6.6 s	holds
+2026-12-04T16:09:29Z	roll-valid	run	aedbb59	ece8524c8dbb71a9	exit 0, 344.4 s	holds
+2026-12-04T16:15:14Z	png-valid	run	aedbb59	762bdc4f98ee82e3	exit 0, 10 s	holds
+2026-12-04T16:15:24Z	daily-agrees	run	aedbb59	e9310b8f1ddbfe32	exit 0, 7.8 s	holds
+2026-12-04T16:15:31Z	scripts-math	run	aedbb59	1fb5e9ff8956f64d	exit 0, 14.5 s	holds
+2026-12-04T16:15:46Z	beacon-valid	run	aedbb59	393d978e2af08425	exit 0, 11.5 s	holds
+2026-12-04T16:15:58Z	looks-in-prompt	run	aedbb59	35d58e1ba75e950a	exit 0, 14.1 s	holds
+2026-12-04T16:16:12Z	worker-routes	run	aedbb59	e7d16d38ab055356	exit 0, 12.7 s	holds
+2026-12-04T16:16:24Z	strip-lands	run	aedbb59	2809f7e9323f774c	exit 0, 21.9 s	holds
+2026-12-04T16:16:46Z	readout-names	run	aedbb59	7655619e15cdf3f3	exit 0, 17.5 s	holds
+2026-12-04T16:17:04Z	lever-fires	run	aedbb59	fc6e6734cba2e919	exit 0, 10.1 s	holds
+2026-12-04T16:17:14Z	show-ladder	run	aedbb59	0acf3bd1722ccf47	exit 0, 10 s	holds
+2026-12-04T16:17:24Z	chrome-apart	run	aedbb59	6f78e8ab09efb407	exit 0, 8.6 s	holds
+2026-12-04T16:17:32Z	pitch-closed	run	aedbb59	7e76f6123636cae5	exit 0, 39.7 s	holds
+2026-12-04T16:18:12Z	skin-known	run	aedbb59	9395ae01e58b6ed2	exit 0, 5.4 s	holds
+2026-12-04T16:18:18Z	nudge-quiet	run	aedbb59	7b3685d19d5b3b91	exit 0, 5.6 s	holds
+2026-12-04T16:18:23Z	preview-machine	run	aedbb59	7fb2083d81684021	exit 0, 27.8 s	holds
+2026-12-04T16:20:09Z	store-five	sync	aedbb59	b19292620ee50be3	Read the diff of src/core/state.ts since 74b7007: applyLink keeps the visitor's saved settings in a private copy and save() writes that copy, set() mirrors a choice into it, weeklyCode calls weeklyCodeFor, markFirstRunSeen is gone. None of it touches the five-roll tray, the UTC day rule or the never-refused rule, and the store tests pass.	holds
+2026-12-04T16:20:14Z	png-valid	sync	aedbb59	762bdc4f98ee82e3	Read worker/og.ts since 7cf40ba: it draws the machine now (marquee, five reels, readout, stamp, frames). png.ts and pixelfont.ts are unchanged. The sentence is about the PNG decoding to the doubled pixels and the two encoders writing one stream, which the tests check on every card the deck deals; I also opened the five pictures.	holds
+2026-12-04T16:20:18Z	chrome-apart	sync	aedbb59	6f78e8ab09efb407	Read the cabinet.css diff since c7bf175: the banner plate flash, the idea line on the marquee, the five-row readout, the reel focus ring, the payline hit light and the landscape columns. The only new colour is the plate peak, lamp mixed 30 percent toward lamp-hi, and the test measures it under every skin. The rest is layout and motion.	holds
+2026-12-04T16:20:23Z	lever-fires	sync	aedbb59	fc6e6734cba2e919	The only change since the last sync is the removal of one dead assignment in up(): after up() the gesture is over, so the fired flag it set is never read before down() resets it. The check passes and the mutation run no longer lists it.	holds
+2026-12-04T16:21:29Z	chrome-apart	mutate	aedbb59	6f78e8ab09efb407	killed 7, survived 0, invalid 0. 7 planted. Report in verify/mutation/chrome-apart.txt	killed 7 of 7
+2026-12-04T16:43:32Z	pitch-closed	mutate	aedbb59	7e76f6123636cae5	killed 38, survived 32, invalid 0. 70 planted of 515 possible, seed 12. Report in verify/mutation/pitch-closed.txt	killed 38 of 70
+2026-12-04T16:56:11Z	preview-machine	mutate	aedbb59	7fb2083d81684021	killed 65, survived 15, invalid 0. 80 planted of 752 possible, seed 12. Report in verify/mutation/preview-machine.txt	killed 65 of 80
+2026-12-04T16:56:31Z	lever-once	add	aedbb59	fc6e6734cba2e919	A lever gesture rolls at most once: a pull that fired never also taps, a release after a release rolls nothing, a move after the release does nothing, and a pointer that has not moved never fires, however short the stroke	unchecked
+2026-12-04T16:56:32Z	title-fits	add	aedbb59	7fb2083d81684021	A preview title is set as large as the marquee fits (4, then 3, then 2 pixels per font pixel, then two lines), and no letter of it lands beside, above or below the marquee	unchecked
+2026-12-04T16:56:33Z	preview-pinned	add	aedbb59	0c22f7fd9339da9f	The preview of one fixed card draws to the same pixels in every rarity and with Spice off as the five pictures that were looked at, so no shape, frame colour or word moves unseen	unchecked
+2026-12-04T16:56:34Z	show-spec	add	aedbb59	0acf3bd1722ccf47	Rare is one flash with a chime, Epic two flashes with a glint and a chord, Legendary the five hues, a glint, sparks and the JACKPOT banner with the jackpot sound, and strength counts every channel with the sounds in strict order	unchecked
+2026-12-04T16:56:36Z	readout-deck	add	aedbb59	7655619e15cdf3f3	Every card in the deck, not only the ones a roll happens to pick, reads out whole in its slot with no comma, closing mark or odd character, and the spoken sentence splits back into the names	unchecked
+2026-12-04T16:56:41Z	lever-once	run	aedbb59	fc6e6734cba2e919	exit 0, 1 s	holds
+2026-12-04T16:56:42Z	title-fits	run	aedbb59	7fb2083d81684021	exit 0, 1.4 s	holds
+2026-12-04T16:56:44Z	preview-pinned	run	aedbb59	0c22f7fd9339da9f	exit 0, 1.1 s	holds
+2026-12-04T16:56:46Z	show-spec	run	aedbb59	0acf3bd1722ccf47	exit 0, 0.8 s	holds
+2026-12-04T16:56:47Z	readout-deck	run	aedbb59	7655619e15cdf3f3	exit 0, 1.1 s	holds
+2026-12-04T16:57:48Z	lever-once	mutate	aedbb59	fc6e6734cba2e919	killed 30, survived 10, invalid 0. 40 planted. Report in verify/mutation/lever-once.txt	killed 30 of 40
+2026-12-04T17:00:59Z	show-spec	mutate	aedbb59	0acf3bd1722ccf47	killed 44, survived 16, invalid 0. 60 planted of 94 possible, seed 5. Report in verify/mutation/show-spec.txt	killed 44 of 60
+2026-12-04T17:01:33Z	readout-deck	mutate	aedbb59	7655619e15cdf3f3	killed 4, survived 0, invalid 0. 4 planted. Report in verify/mutation/readout-deck.txt	killed 4 of 4
+2026-12-04T17:03:15Z	title-fits	mutate	aedbb59	7fb2083d81684021	killed 23, survived 17, invalid 0. 40 planted of 56 possible, seed 5. Report in verify/mutation/title-fits.txt	killed 23 of 40
+2026-12-04T17:04:14Z	preview-pinned	mutate	aedbb59	0c22f7fd9339da9f	killed 33, survived 7, invalid 0. 40 planted of 752 possible, seed 5. Report in verify/mutation/preview-pinned.txt	killed 33 of 40

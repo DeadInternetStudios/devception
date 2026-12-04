@@ -1,0 +1,94 @@
+# made by 100x verify mutate
+# command: node --test test/tokens.test.ts
+# defect: src/styles/tokens.css:56 edit: the cherry lamp moved onto the Verb orange
+# exit: 1
+# digest: d8ecf5b29e20eb15
+FAIL  chrome-apart. a planted defect made the check fail at src/styles/tokens.css:56: edit: the cherry lamp moved onto the Verb orange (exit 1)
+✖ every cabinet colour sits at least 25 CIELAB units from each of the five slot hues (92.129542ms)
+✔ the five slot hues are far apart from each other, so a lamp can name its slot (0.276125ms)
+✔ the distance function is right: it is 0 for the same colour and large from black to white (0.101ms)
+✔ the skins file has a block for each skin but the default, and each is a real skin (9.170875ms)
+✖ under every skin, every cabinet colour stays at least 25 CIELAB units from each slot hue (0.542042ms)
+✖ under every skin the Roll label, the marquee name and the reels stay readable (0.211292ms)
+✔ the mixing function is right: all of one colour is that colour, and half way is between (0.215625ms)
+✖ the flash peak of the JACKPOT banner plate stays 25 CIELAB units from the slot hues and keeps its word readable, under every skin (0.530875ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 4
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4145.302167
+
+✖ failing tests:
+
+test at test/tokens.test.ts:44:1
+✖ every cabinet colour sits at least 25 CIELAB units from each of the five slot hues (92.129542ms)
+  AssertionError [ERR_ASSERTION]: --lamp is only 8.5 from --verb
+      at TestContext.<anonymous> (file://<project>/test/tokens.test.ts:50:40)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/tokens.test.ts:83:1
+✖ under every skin, every cabinet colour stays at least 25 CIELAB units from each slot hue (0.542042ms)
+  AssertionError [ERR_ASSERTION]: night: --lamp is only 8.5 from --verb
+      at TestContext.<anonymous> (file://<project>/test/tokens.test.ts:90:42)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/tokens.test.ts:96:1
+✖ under every skin the Roll label, the marquee name and the reels stay readable (0.211292ms)
+  AssertionError [ERR_ASSERTION]: claret: white on the Roll key is 2.83
+      at TestContext.<anonymous> (file://<project>/test/tokens.test.ts:99:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/tokens.test.ts:133:1
+✖ the flash peak of the JACKPOT banner plate stays 25 CIELAB units from the slot hues and keeps its word readable, under every skin (0.530875ms)
+  AssertionError [ERR_ASSERTION]: claret: the plate peak #f8695c is only 9.8 from --verb
+      at TestContext.<anonymous> (file://<project>/test/tokens.test.ts:145:40)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

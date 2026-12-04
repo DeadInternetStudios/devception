@@ -1,0 +1,64 @@
+# made by 100x verify mutate
+# command: node --test --test-name-pattern="title" test/og.test.ts
+# defect: worker/og.ts:178 arithmetic: - becomes +
+# exit: 1
+# digest: c64961dd678b8234
+FAIL  title-fits. a planted defect made the check fail at worker/og.ts:178: arithmetic: - becomes + (exit 1)
+✖ a long title wraps to two lines on the marquee and a huge one is cut, never spilling out of it (8.442875ms)
+✔ a title of 44 letters is set in two lines at the second size, the first as wide as the marquee allows, and never one line shrunk to the smallest size (1.866833ms)
+✖ a title is set as large as the marquee fits: 4, then 3, then 2 pixels per font pixel, then two lines (117.08175ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 1
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5254.000917
+
+✖ failing tests:
+
+test at test/og.test.ts:281:1
+✖ a long title wraps to two lines on the marquee and a huge one is cut, never spilling out of it (8.442875ms)
+  AssertionError [ERR_ASSERTION]: nothing of the title beside it, so it was wrapped and not run off both ends
+  
+  116 !== 0
+  
+      at TestContext.<anonymous> (file://<project>/test/og.test.ts:288:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 116,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/og.test.ts:327:1
+✖ a title is set as large as the marquee fits: 4, then 3, then 2 pixels per font pixel, then two lines (117.08175ms)
+  AssertionError [ERR_ASSERTION]: 17 letters are set at size 3
+  + actual - expected
+  
+    {
+  +   height: 28,
+  -   height: 21,
+      lines: 1
+    }
+  
+      at TestContext.<anonymous> (file://<project>/test/og.test.ts:343:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { height: 28, lines: 1 },
+    expected: { height: 21, lines: 1 },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

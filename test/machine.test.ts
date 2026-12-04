@@ -270,7 +270,8 @@ test('each rarity has a show that strength counts on every channel, with the sou
   sounds.forEach((v, i) => { if (i) assert.ok(v > sounds[i - 1], `sound ${i} is louder than sound ${i - 1}`); });
 });
 
-test('each rarity has a show the spec describes: Rare flashes once with a chime, Epic twice with a glint and a chord, Legendary runs the hues and throws sparks', () => {
+test('each rarity has a show the spec describes: Common is quiet, Rare flashes once with a chime, Epic twice with a glint and a chord, Legendary runs the hues and throws sparks', () => {
+  assert.deepEqual(SHOW.Common, { flashes: 0, hues: false, glint: false, sparks: 0, banner: '', sound: 'none' }, 'Common is quiet');
   assert.deepEqual(SHOW.Rare, { flashes: 1, hues: false, glint: false, sparks: 0, banner: 'RARE', sound: 'chime' });
   assert.deepEqual(SHOW.Epic, { flashes: 2, hues: false, glint: true, sparks: 0, banner: 'EPIC', sound: 'chord' });
   assert.ok(SHOW.Legendary.hues && SHOW.Legendary.glint && SHOW.Legendary.sparks > 0, 'Legendary runs the five hues, glints and throws sparks');
@@ -401,9 +402,9 @@ test('the nudge is small and never pulls the lever: it stays under the firing po
 test('the lever counts a press as a tap only up to 350 ms and under 8 px, and a release or a move with no press rolls nothing', () => {
   const press = (ms: number, px: number): boolean => {
     const g = new LeverGesture(64);
-    g.down(0, 0);
+    g.down(0, 1000);
     if (px) g.move(px);
-    return g.up(ms).roll;
+    return g.up(1000 + ms).roll;
   };
   assert.equal(press(350, 0), true, '350 ms is still a tap');
   assert.equal(press(351, 0), false, '351 ms is a press, not a tap');
@@ -412,14 +413,14 @@ test('the lever counts a press as a tap only up to 350 ms and under 8 px, and a 
   assert.deepEqual(new LeverGesture(64).up(100), { roll: false }, 'a release that never had a press rolls nothing');
   assert.deepEqual(new LeverGesture(64).move(30), { progress: 0, fire: false }, 'a move that never had a press does nothing');
   const g = new LeverGesture(64);
-  g.down(0, 0);
+  g.down(0, 1000);
   assert.equal(g.dragging, true);
-  assert.deepEqual(g.up(100), { roll: true });
+  assert.deepEqual(g.up(1100), { roll: true });
   assert.equal(g.dragging, false, 'a finished gesture is no longer dragging');
   assert.deepEqual(g.move(64), { progress: 0, fire: false }, 'a move after the release does nothing');
-  assert.deepEqual(g.up(110), { roll: false }, 'a second release rolls nothing');
+  assert.deepEqual(g.up(1110), { roll: false }, 'a second release rolls nothing');
   const tiny = new LeverGesture(1);
-  tiny.down(0, 0);
+  tiny.down(0, 1000);
   assert.equal(tiny.move(0).fire, false, 'a pointer that has not moved never fires, however short the stroke');
 });
 

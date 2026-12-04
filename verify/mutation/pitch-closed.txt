@@ -1,35 +1,45 @@
 $ node --test --test-name-pattern="logline is who|hook is at most|everything else sits in the one closed fold" test/machine.test.ts test/page.test.ts
 mutate pitch-closed
-files src/app/views.ts (lines 93 to 116)
-planted 40 of 236 possible edits (sampled, seed 12, at most 40).
-killed    18. The check failed on a planted defect.
-survived  22. The check passed with the defect in place.
+files src/app/views.ts (lines 56 to 116)
+planted 70 of 515 possible edits (sampled, seed 12, at most 70).
+killed    38. The check failed on a planted defect.
+survived  32. The check passed with the defect in place.
 invalid   0. The edit left code that does not parse, so it was not run.
-score     18 of 40 caught of the defects that ran, 45%.
+score     38 of 70 caught of the defects that ran, 54.3%.
 
 survivors. Each is a defect the check did not notice.
-  src/app/views.ts:97  word: 'span' becomes 'meter'
-  src/app/views.ts:97  word: 'i' becomes 'meter'
-  src/app/views.ts:97  word: 'i' becomes 'aria-hidden'
-  src/app/views.ts:98  word: 'div' becomes 'aria-hidden'
-  src/app/views.ts:98  word: 'div' becomes 'i'
-  src/app/views.ts:98  word: 'market' becomes 'span'
-  src/app/views.ts:98  word: 'market' becomes 'aria-hidden'
-  src/app/views.ts:99  word: 'span' becomes 'Practice'
-  src/app/views.ts:100  word: 'span' becomes 'meter'
-  src/app/views.ts:100  word: 'span' becomes 'aria-hidden'
-  src/app/views.ts:100  word: 'span' becomes 'on'
-  src/app/views.ts:100  word: 'span' becomes 'i'
-  src/app/views.ts:100  word: 'span' becomes 'on'
-  src/app/views.ts:101  word: 'market__row' becomes 'span'
-  src/app/views.ts:101  word: 'market__row' becomes 'i'
-  src/app/views.ts:111  word: 'div' becomes 'Practice'
-  src/app/views.ts:111  word: 'div' becomes 'meter'
-  src/app/views.ts:111  word: 'div' becomes 'true'
-  src/app/views.ts:112  word: 'fact__k' becomes 'Practice'
-  src/app/views.ts:112  word: 'fact__k' becomes 'meter'
-  src/app/views.ts:113  word: 'div' becomes 'span'
-  src/app/views.ts:113  word: 'remix__row' becomes 'span'
+  src/app/views.ts:74  word: 'div' becomes '--w-ink'
+  src/app/views.ts:74  word: 'fact' becomes 'details'
+  src/app/views.ts:74  word: 'fact__k' becomes 'details'
+  src/app/views.ts:75  word: 'div' becomes '--w-ink'
+  src/app/views.ts:75  word: 'fact' becomes '--w-a'
+  src/app/views.ts:75  word: 'fact__k' becomes 'more'
+  src/app/views.ts:75  word: 'fact__v' becomes 'more'
+  src/app/views.ts:77  word: 'ul' becomes '--w-bg'
+  src/app/views.ts:77  word: 'li' becomes 'more'
+  src/app/views.ts:79  word: 'ul' becomes '--w-a'
+  src/app/views.ts:79  word: 'ul' becomes '--w-b'
+  src/app/views.ts:81  word: 'p' becomes '--w-ink'
+  src/app/views.ts:81  word: 'p' becomes '--w-b'
+  src/app/views.ts:81  word: 'pitch__note' becomes '--w-ink'
+  src/app/views.ts:81  word: 'pitch__note' becomes 'more'
+  src/app/views.ts:86  word: 'span' becomes '--w-b'
+  src/app/views.ts:86  word: 'span' becomes '--w-a'
+  src/app/views.ts:97  word: 'span' becomes '--w-ink'
+  src/app/views.ts:97  word: 'span' becomes '--w-b'
+  src/app/views.ts:97  word: 'i' becomes '--w-ink'
+  src/app/views.ts:98  word: 'div' becomes '--w-a'
+  src/app/views.ts:99  word: 'span' becomes '--w-ink'
+  src/app/views.ts:99  word: 'fact__k' becomes '--w-ink'
+  src/app/views.ts:99  word: 'fact__k' becomes '--w-a'
+  src/app/views.ts:100  word: 'market__row' becomes 'details'
+  src/app/views.ts:100  word: 'span' becomes '--w-a'
+  src/app/views.ts:100  word: 'span' becomes 'more'
+  src/app/views.ts:101  word: 'div' becomes '--w-ink'
+  src/app/views.ts:111  word: 'div' becomes '--w-b'
+  src/app/views.ts:112  word: 'span' becomes '--w-a'
+  src/app/views.ts:112  word: 'fact__k' becomes '--w-b'
+  src/app/views.ts:113  word: 'remix__row' becomes '--w-a'
 
 next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
 
@@ -39,43 +49,73 @@ Edits are single and come from a fixed list, so a defect that needs two is not m
 The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
 
 every defect
-  killed    src/app/views.ts:95  word: 'Practice' becomes 'meter'. exit 1
-  killed    src/app/views.ts:95  word: 'Practice' becomes 'aria-hidden'. exit 1
-  survived  src/app/views.ts:97  word: 'span' becomes 'meter'
-  killed    src/app/views.ts:97  word: 'meter' becomes 'true'. exit 1
-  killed    src/app/views.ts:97  word: 'true' becomes 'Practice'. exit 1
-  killed    src/app/views.ts:97  word: 'true' becomes 'span'. exit 1
-  survived  src/app/views.ts:97  word: 'i' becomes 'meter'
-  survived  src/app/views.ts:97  word: 'i' becomes 'aria-hidden'
-  survived  src/app/views.ts:98  word: 'div' becomes 'aria-hidden'
-  survived  src/app/views.ts:98  word: 'div' becomes 'i'
-  survived  src/app/views.ts:98  word: 'market' becomes 'span'
-  survived  src/app/views.ts:98  word: 'market' becomes 'aria-hidden'
-  survived  src/app/views.ts:99  word: 'span' becomes 'Practice'
-  survived  src/app/views.ts:100  word: 'span' becomes 'meter'
-  survived  src/app/views.ts:100  word: 'span' becomes 'aria-hidden'
-  survived  src/app/views.ts:100  word: 'span' becomes 'on'
-  killed    src/app/views.ts:100  word: 'market__band' becomes 'meter'. exit 1
-  survived  src/app/views.ts:100  word: 'span' becomes 'i'
-  survived  src/app/views.ts:100  word: 'span' becomes 'on'
-  survived  src/app/views.ts:101  word: 'market__row' becomes 'span'
-  survived  src/app/views.ts:101  word: 'market__row' becomes 'i'
-  killed    src/app/views.ts:102  word: 'a' becomes 'Practice'. exit 1
-  killed    src/app/views.ts:110  condition: !twists.length becomes false. exit 1
-  survived  src/app/views.ts:111  word: 'div' becomes 'Practice'
-  survived  src/app/views.ts:111  word: 'div' becomes 'meter'
-  survived  src/app/views.ts:111  word: 'div' becomes 'true'
-  killed    src/app/views.ts:111  word: 'remix' becomes 'true'. exit 1
-  killed    src/app/views.ts:111  word: 'remix' becomes 'i'. exit 1
-  survived  src/app/views.ts:112  word: 'fact__k' becomes 'Practice'
-  survived  src/app/views.ts:112  word: 'fact__k' becomes 'meter'
-  survived  src/app/views.ts:113  word: 'div' becomes 'span'
-  survived  src/app/views.ts:113  word: 'remix__row' becomes 'span'
-  killed    src/app/views.ts:114  word: 'button' becomes 'meter'. exit 1
-  killed    src/app/views.ts:114  word: 'button' becomes 'i'. exit 1
-  killed    src/app/views.ts:114  word: 'aria-label' becomes 'Practice'. exit 1
-  killed    src/app/views.ts:114  word: 'aria-label' becomes 'aria-hidden'. exit 1
-  killed    src/app/views.ts:114  word: 'i' becomes 'span'. exit 1
-  killed    src/app/views.ts:114  word: 'i' becomes 'true'. exit 1
-  killed    src/app/views.ts:114  word: 'data-slot' becomes 'Practice'. exit 1
-  killed    src/app/views.ts:114  word: 'data-slot' becomes 'true'. exit 1
+  killed    src/app/views.ts:60  word: '--w-bg' becomes '--w-b'. exit 1
+  killed    src/app/views.ts:60  word: '--w-bg' becomes 'summary'. exit 1
+  killed    src/app/views.ts:61  word: '--w-ink' becomes 'details'. exit 1
+  killed    src/app/views.ts:62  word: '--w-a' becomes '--w-b'. exit 1
+  killed    src/app/views.ts:62  word: '--w-a' becomes 'summary'. exit 1
+  killed    src/app/views.ts:63  word: '--w-b' becomes '--w-a'. exit 1
+  killed    src/app/views.ts:70  word: 'summary' becomes '--w-a'. exit 1
+  killed    src/app/views.ts:70  word: 'More' becomes 'more'. exit 1
+  killed    src/app/views.ts:71  word: 'div' becomes 'details'. exit 1
+  survived  src/app/views.ts:74  word: 'div' becomes '--w-ink'
+  killed    src/app/views.ts:74  word: 'div' becomes 'details'. exit 1
+  survived  src/app/views.ts:74  word: 'fact' becomes 'details'
+  survived  src/app/views.ts:74  word: 'fact__k' becomes 'details'
+  survived  src/app/views.ts:75  word: 'div' becomes '--w-ink'
+  survived  src/app/views.ts:75  word: 'fact' becomes '--w-a'
+  survived  src/app/views.ts:75  word: 'fact__k' becomes 'more'
+  killed    src/app/views.ts:75  word: 'p' becomes 'details'. exit 1
+  survived  src/app/views.ts:75  word: 'fact__v' becomes 'more'
+  survived  src/app/views.ts:77  word: 'ul' becomes '--w-bg'
+  killed    src/app/views.ts:77  word: 'li' becomes 'details'. exit 1
+  survived  src/app/views.ts:77  word: 'li' becomes 'more'
+  survived  src/app/views.ts:79  word: 'ul' becomes '--w-a'
+  survived  src/app/views.ts:79  word: 'ul' becomes '--w-b'
+  survived  src/app/views.ts:81  word: 'p' becomes '--w-ink'
+  survived  src/app/views.ts:81  word: 'p' becomes '--w-b'
+  survived  src/app/views.ts:81  word: 'pitch__note' becomes '--w-ink'
+  survived  src/app/views.ts:81  word: 'pitch__note' becomes 'more'
+  killed    src/app/views.ts:85  word: 'div' becomes '--w-ink'. exit 1
+  killed    src/app/views.ts:85  word: 'div' becomes 'details'. exit 1
+  survived  src/app/views.ts:86  word: 'span' becomes '--w-b'
+  survived  src/app/views.ts:86  word: 'span' becomes '--w-a'
+  killed    src/app/views.ts:87  word: 'h2' becomes '--w-ink'. exit 1
+  survived  src/app/views.ts:97  word: 'span' becomes '--w-ink'
+  survived  src/app/views.ts:97  word: 'span' becomes '--w-b'
+  killed    src/app/views.ts:97  word: 'meter' becomes '--w-bg'. exit 1
+  killed    src/app/views.ts:97  word: 'meter' becomes '--w-a'. exit 1
+  killed    src/app/views.ts:97  word: 'meter' becomes '--w-b'. exit 1
+  killed    src/app/views.ts:97  word: 'meter' becomes 'details'. exit 1
+  killed    src/app/views.ts:97  word: 'aria-hidden' becomes '--w-b'. exit 1
+  killed    src/app/views.ts:97  number: 3 becomes 4. exit 1
+  survived  src/app/views.ts:97  word: 'i' becomes '--w-ink'
+  killed    src/app/views.ts:97  compare: <= becomes <. exit 1
+  killed    src/app/views.ts:97  word: 'on' becomes '--w-b'. exit 1
+  survived  src/app/views.ts:98  word: 'div' becomes '--w-a'
+  survived  src/app/views.ts:99  word: 'span' becomes '--w-ink'
+  survived  src/app/views.ts:99  word: 'fact__k' becomes '--w-ink'
+  survived  src/app/views.ts:99  word: 'fact__k' becomes '--w-a'
+  survived  src/app/views.ts:100  word: 'market__row' becomes 'details'
+  survived  src/app/views.ts:100  word: 'span' becomes '--w-a'
+  killed    src/app/views.ts:100  word: 'market__band' becomes '--w-ink'. exit 1
+  survived  src/app/views.ts:100  word: 'span' becomes 'more'
+  survived  src/app/views.ts:101  word: 'div' becomes '--w-ink'
+  killed    src/app/views.ts:102  word: 'a' becomes '--w-bg'. exit 1
+  killed    src/app/views.ts:102  word: 'noopener' becomes '--w-ink'. exit 1
+  killed    src/app/views.ts:102  word: '_blank' becomes '--w-bg'. exit 1
+  killed    src/app/views.ts:103  word: 'a' becomes '--w-bg'. exit 1
+  killed    src/app/views.ts:103  word: 'a' becomes '--w-a'. exit 1
+  killed    src/app/views.ts:103  word: 'a' becomes 'more'. exit 1
+  survived  src/app/views.ts:111  word: 'div' becomes '--w-b'
+  killed    src/app/views.ts:111  word: 'remix' becomes '--w-a'. exit 1
+  killed    src/app/views.ts:111  word: 'remix' becomes 'details'. exit 1
+  survived  src/app/views.ts:112  word: 'span' becomes '--w-a'
+  survived  src/app/views.ts:112  word: 'fact__k' becomes '--w-b'
+  survived  src/app/views.ts:113  word: 'remix__row' becomes '--w-a'
+  killed    src/app/views.ts:114  word: 'aria-label' becomes '--w-b'. exit 1
+  killed    src/app/views.ts:114  word: 'i' becomes '--w-a'. exit 1
+  killed    src/app/views.ts:114  word: 'pip' becomes '--w-a'. exit 1
+  killed    src/app/views.ts:114  word: 'pip' becomes '--w-b'. exit 1
+  killed    src/app/views.ts:114  word: 'pip' becomes 'more'. exit 1
+  killed    src/app/views.ts:114  word: 'twist' becomes 'more'. exit 1
