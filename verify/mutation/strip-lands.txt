@@ -1,0 +1,55 @@
+$ node --test --test-name-pattern="payline|strip starts|pool of two" test/machine.test.ts
+mutate strip-lands
+files src/core/strip.ts
+planted 34 edits, every one this command can make here.
+killed    32. The check failed on a planted defect.
+survived  2. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     32 of 34 caught of the defects that ran, 94.1%.
+
+survivors. Each is a defect the check did not notice.
+  src/core/strip.ts:16  number: 3 becomes 4
+  src/core/strip.ts:26  arithmetic: * becomes /
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  killed    src/core/strip.ts:7  compare: < becomes <=. exit 1
+  killed    src/core/strip.ts:7  compare: > becomes >=. exit 1
+  killed    src/core/strip.ts:9  compare: < becomes <=. exit 1
+  killed    src/core/strip.ts:9  compare: > becomes >=. exit 1
+  survived  src/core/strip.ts:16  number: 3 becomes 4
+  killed    src/core/strip.ts:22  compare: < becomes <=. exit 1
+  killed    src/core/strip.ts:22  compare: > becomes >=. exit 1
+  killed    src/core/strip.ts:23  logic: && becomes ||. exit 1
+  survived  src/core/strip.ts:26  arithmetic: * becomes /
+  killed    src/core/strip.ts:34  compare: < becomes <=. exit 1
+  killed    src/core/strip.ts:34  compare: > becomes >=. exit 1
+  killed    src/core/strip.ts:34  compare: < becomes <=. exit 1
+  killed    src/core/strip.ts:34  compare: > becomes >=. exit 1
+  killed    src/core/strip.ts:34  compare: < becomes <=. exit 1
+  killed    src/core/strip.ts:34  compare: > becomes >=. exit 1
+  killed    src/core/strip.ts:36  number: 1 becomes 0. exit 1
+  killed    src/core/strip.ts:37  condition: start becomes true. exit 1
+  killed    src/core/strip.ts:37  condition: start becomes false. exit 1
+  killed    src/core/strip.ts:38  number: 0 becomes 1. exit 1
+  killed    src/core/strip.ts:38  compare: < becomes <=. exit 1
+  killed    src/core/strip.ts:39  number: 0 becomes 1. exit 1
+  killed    src/core/strip.ts:39  compare: < becomes <=. exit 1
+  killed    src/core/strip.ts:43  arithmetic: - becomes +. exit 1
+  killed    src/core/strip.ts:43  number: 2 becomes 3. exit 1
+  killed    src/core/strip.ts:47  compare: < becomes <=. exit 1
+  killed    src/core/strip.ts:47  compare: > becomes >=. exit 1
+  killed    src/core/strip.ts:47  compare: < becomes <=. exit 1
+  killed    src/core/strip.ts:47  compare: > becomes >=. exit 1
+  killed    src/core/strip.ts:47  compare: < becomes <=. exit 1
+  killed    src/core/strip.ts:47  compare: > becomes >=. exit 1
+  killed    src/core/strip.ts:48  arithmetic: - becomes +. exit 1
+  killed    src/core/strip.ts:48  number: 1 becomes 0. exit 1
+  killed    src/core/strip.ts:48  arithmetic: + becomes -. exit 1
+  killed    src/core/strip.ts:48  number: 1 becomes 0. exit 1

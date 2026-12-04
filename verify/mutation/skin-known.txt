@@ -1,0 +1,101 @@
+$ node --test --test-name-pattern="skin" test/machine.test.ts
+mutate skin-known
+files public/skin.js, src/core/skins.ts
+planted 58 edits, every one this command can make here.
+killed    34. The check failed on a planted defect.
+survived  24. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     34 of 58 caught of the defects that ran, 58.6%.
+
+survivors. Each is a defect the check did not notice.
+  src/core/skins.ts:5  word: 'Claret' becomes 'claret'
+  src/core/skins.ts:5  word: 'Claret' becomes 'night'
+  src/core/skins.ts:5  word: 'Claret' becomes 'Night'
+  src/core/skins.ts:5  word: 'Claret' becomes 'arcade'
+  src/core/skins.ts:5  word: 'Claret' becomes 'Arcade'
+  src/core/skins.ts:5  word: 'Claret' becomes 'id'
+  src/core/skins.ts:6  word: 'Night' becomes 'claret'
+  src/core/skins.ts:6  word: 'Night' becomes 'Claret'
+  src/core/skins.ts:6  word: 'Night' becomes 'night'
+  src/core/skins.ts:6  word: 'Night' becomes 'arcade'
+  src/core/skins.ts:6  word: 'Night' becomes 'Arcade'
+  src/core/skins.ts:6  word: 'Night' becomes 'id'
+  src/core/skins.ts:7  word: 'Arcade' becomes 'claret'
+  src/core/skins.ts:7  word: 'Arcade' becomes 'Claret'
+  src/core/skins.ts:7  word: 'Arcade' becomes 'night'
+  src/core/skins.ts:7  word: 'Arcade' becomes 'Night'
+  src/core/skins.ts:7  word: 'Arcade' becomes 'arcade'
+  src/core/skins.ts:7  word: 'Arcade' becomes 'id'
+  src/core/skins.ts:10  word: 'id' becomes 'claret'
+  src/core/skins.ts:10  word: 'id' becomes 'Claret'
+  src/core/skins.ts:10  word: 'id' becomes 'night'
+  src/core/skins.ts:10  word: 'id' becomes 'Night'
+  src/core/skins.ts:10  word: 'id' becomes 'arcade'
+  src/core/skins.ts:10  word: 'id' becomes 'Arcade'
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  killed    public/skin.js:1  condition: s==='night'||s==='arcade' becomes true. exit 1
+  killed    public/skin.js:1  condition: s==='night'||s==='arcade' becomes false. exit 1
+  killed    public/skin.js:1  operand: delete s==='night'||. exit 1
+  killed    public/skin.js:1  operand: delete ||s==='arcade'. exit 1
+  killed    public/skin.js:1  compare: === becomes !==. exit 1
+  killed    public/skin.js:1  word: 'night' becomes 'arcade'. exit 1
+  killed    public/skin.js:1  logic: || becomes &&. exit 1
+  killed    public/skin.js:1  compare: === becomes !==. exit 1
+  killed    public/skin.js:1  word: 'arcade' becomes 'night'. exit 1
+  killed    src/core/skins.ts:5  word: 'claret' becomes 'Claret'. exit 1
+  killed    src/core/skins.ts:5  word: 'claret' becomes 'night'. exit 1
+  killed    src/core/skins.ts:5  word: 'claret' becomes 'Night'. exit 1
+  killed    src/core/skins.ts:5  word: 'claret' becomes 'arcade'. exit 1
+  killed    src/core/skins.ts:5  word: 'claret' becomes 'Arcade'. exit 1
+  killed    src/core/skins.ts:5  word: 'claret' becomes 'id'. exit 1
+  survived  src/core/skins.ts:5  word: 'Claret' becomes 'claret'
+  survived  src/core/skins.ts:5  word: 'Claret' becomes 'night'
+  survived  src/core/skins.ts:5  word: 'Claret' becomes 'Night'
+  survived  src/core/skins.ts:5  word: 'Claret' becomes 'arcade'
+  survived  src/core/skins.ts:5  word: 'Claret' becomes 'Arcade'
+  survived  src/core/skins.ts:5  word: 'Claret' becomes 'id'
+  killed    src/core/skins.ts:6  word: 'night' becomes 'claret'. exit 1
+  killed    src/core/skins.ts:6  word: 'night' becomes 'Claret'. exit 1
+  killed    src/core/skins.ts:6  word: 'night' becomes 'Night'. exit 1
+  killed    src/core/skins.ts:6  word: 'night' becomes 'arcade'. exit 1
+  killed    src/core/skins.ts:6  word: 'night' becomes 'Arcade'. exit 1
+  killed    src/core/skins.ts:6  word: 'night' becomes 'id'. exit 1
+  survived  src/core/skins.ts:6  word: 'Night' becomes 'claret'
+  survived  src/core/skins.ts:6  word: 'Night' becomes 'Claret'
+  survived  src/core/skins.ts:6  word: 'Night' becomes 'night'
+  survived  src/core/skins.ts:6  word: 'Night' becomes 'arcade'
+  survived  src/core/skins.ts:6  word: 'Night' becomes 'Arcade'
+  survived  src/core/skins.ts:6  word: 'Night' becomes 'id'
+  killed    src/core/skins.ts:7  word: 'arcade' becomes 'claret'. exit 1
+  killed    src/core/skins.ts:7  word: 'arcade' becomes 'Claret'. exit 1
+  killed    src/core/skins.ts:7  word: 'arcade' becomes 'night'. exit 1
+  killed    src/core/skins.ts:7  word: 'arcade' becomes 'Night'. exit 1
+  killed    src/core/skins.ts:7  word: 'arcade' becomes 'Arcade'. exit 1
+  killed    src/core/skins.ts:7  word: 'arcade' becomes 'id'. exit 1
+  survived  src/core/skins.ts:7  word: 'Arcade' becomes 'claret'
+  survived  src/core/skins.ts:7  word: 'Arcade' becomes 'Claret'
+  survived  src/core/skins.ts:7  word: 'Arcade' becomes 'night'
+  survived  src/core/skins.ts:7  word: 'Arcade' becomes 'Night'
+  survived  src/core/skins.ts:7  word: 'Arcade' becomes 'arcade'
+  survived  src/core/skins.ts:7  word: 'Arcade' becomes 'id'
+  survived  src/core/skins.ts:10  word: 'id' becomes 'claret'
+  survived  src/core/skins.ts:10  word: 'id' becomes 'Claret'
+  survived  src/core/skins.ts:10  word: 'id' becomes 'night'
+  survived  src/core/skins.ts:10  word: 'id' becomes 'Night'
+  survived  src/core/skins.ts:10  word: 'id' becomes 'arcade'
+  survived  src/core/skins.ts:10  word: 'id' becomes 'Arcade'
+  killed    src/core/skins.ts:11  word: 'claret' becomes 'Claret'. exit 1
+  killed    src/core/skins.ts:11  word: 'claret' becomes 'night'. exit 1
+  killed    src/core/skins.ts:11  word: 'claret' becomes 'Night'. exit 1
+  killed    src/core/skins.ts:11  word: 'claret' becomes 'arcade'. exit 1
+  killed    src/core/skins.ts:11  word: 'claret' becomes 'Arcade'. exit 1
+  killed    src/core/skins.ts:11  word: 'claret' becomes 'id'. exit 1
+  killed    src/core/skins.ts:16  compare: === becomes !==. exit 1

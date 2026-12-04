@@ -1,0 +1,45 @@
+# made by 100x verify mutate
+# command: node --test --test-name-pattern="rarity has a show|Common is quiet|never flashes" test/machine.test.ts
+# defect: src/core/show.ts:22 compare: < becomes <=
+# exit: 1
+# digest: aaeb58a12f11cbc9
+FAIL  show-ladder. a planted defect made the check fail at src/core/show.ts:22: compare: < becomes <= (exit 1)
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+file://<project>/src/core/show.ts:22
+
+const FANFARE_RANK: Record<=Fanfare, number> = { none: 0, chime: 1, chord: 2, jackpot: 3 };
+                           ^
+
+SyntaxError [ERR_INVALID_TYPESCRIPT_SYNTAX]: Unexpected token `=`. Expected an identifier, void, yield, null, await, break, a string literal, a numeric literal, true, false, `, -, import, this, typeof, {, [, (
+    at parseTypeScript (node:internal/modules/typescript:61:36)
+    at processTypeScriptCode (node:internal/modules/typescript:129:37)
+    at Object.stripTypeScriptModuleTypes (node:internal/modules/typescript:172:22)
+    at stripTypeScriptModuleTypes (node:internal/modules/esm/translators:35:49)
+    at ModuleLoader.<anonymous> (node:internal/modules/esm/translators:688:29)
+    at #translate (node:internal/modules/esm/loader:441:20)
+    at afterLoad (node:internal/modules/esm/loader:509:29)
+    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:514:12)
+    at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:567:36)
+    at afterResolve (node:internal/modules/esm/loader:614:52) {
+  code: 'ERR_INVALID_TYPESCRIPT_SYNTAX'
+}
+
+Node.js v26.13.1
+✖ test/machine.test.ts (874.34325ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 880.062
+
+✖ failing tests:
+
+test at test/machine.test.ts:1:1
+✖ test/machine.test.ts (874.34325ms)
+  'test failed'

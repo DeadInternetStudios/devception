@@ -1,0 +1,63 @@
+# made by 100x verify mutate
+# command: node --test --test-name-pattern="lever|tap rolls|knob follows|random gestures" test/machine.test.ts
+# defect: src/core/lever.ts:5 number: 0.62 becomes 1.62
+# exit: 1
+# digest: 01c741e14973ebc3
+FAIL  lever-fires. a planted defect made the check fail at src/core/lever.ts:5: number: 0.62 becomes 1.62 (exit 1)
+✖ the lever rolls exactly when it has been pulled 62% of its stroke, and not at 61% (1.193667ms)
+✔ a tap rolls once, a slow press or a small drag does not, and a cancelled pointer never does (0.474375ms)
+✔ the knob follows the finger down, never above its start and never past the end (0.088916ms)
+✔ 2000 random gestures: at most one roll each, progress stays in 0 to 1, and a fired gesture never also taps (11.180625ms)
+✔ the lever nudges only on a device that has not seen it, after a quiet moment, and never with reduced motion (0.219708ms)
+✔ the nudge is small and never pulls the lever: it stays under the firing point, ends at home and takes about a second (0.099958ms)
+✖ the lever fires at 62% of any stroke length and never a quarter pixel before, and fires once (0.213833ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 5
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 285.410333
+
+✖ failing tests:
+
+test at test/machine.test.ts:163:1
+✖ the lever rolls exactly when it has been pulled 62% of its stroke, and not at 61% (1.193667ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1.62 !== 0.62
+  
+      at TestContext.<anonymous> (file://<project>/test/machine.test.ts:164:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1.62,
+    expected: 0.62,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/machine.test.ts:370:1
+✖ the lever fires at 62% of any stroke length and never a quarter pixel before, and fires once (0.213833ms)
+  AssertionError [ERR_ASSERTION]: stroke 20 px, drag 12.5 px
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file://<project>/test/machine.test.ts:380:14)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

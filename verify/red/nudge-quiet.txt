@@ -1,0 +1,36 @@
+# made by 100x verify mutate
+# command: node --test --test-name-pattern="nudge" test/machine.test.ts
+# defect: src/core/nudge.ts:8 number: 0.42 becomes 1.42
+# exit: 1
+# digest: 1cef465693b51ab5
+FAIL  nudge-quiet. a planted defect made the check fail at src/core/nudge.ts:8: number: 0.42 becomes 1.42 (exit 1)
+✔ the lever nudges only on a device that has not seen it, after a quiet moment, and never with reduced motion (0.754667ms)
+✖ the nudge is small and never pulls the lever: it stays under the firing point, ends at home and takes about a second (151.575792ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 965.274334
+
+✖ failing tests:
+
+test at test/machine.test.ts:360:1
+✖ the nudge is small and never pulls the lever: it stays under the firing point, ends at home and takes about a second (151.575792ms)
+  AssertionError [ERR_ASSERTION]: pull 1.42
+      at TestContext.<anonymous> (file://<project>/test/machine.test.ts:362:44)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

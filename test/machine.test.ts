@@ -85,6 +85,15 @@ test('a pool of two or one cards still lands on the right card and never throws'
   assert.equal(none.cells[none.at], null);
 });
 
+test('the cards pass the payline in a shuffled order: a strip is not the same two cards over and over', () => {
+  const pool = Array.from({ length: 12 }, (_, i) => `c${i}`);
+  for (let seed = 0; seed < 20; seed++) {
+    const strip = buildStrip<string>(pool, null, 'c0', 16, rngFromString(`variety-${seed}`));
+    const passing = new Set(strip.cells.slice(RESTING, strip.cells.length - 3));
+    assert.ok(passing.size >= 6, `seed ${seed}: only ${passing.size} different cards pass`);
+  }
+});
+
 test('with a pool of three or more, no card sits next to itself in a strip, from any start, for any card landing, and the card lands on the payline', () => {
   let strips = 0;
   for (const size of [3, 4, 5]) {
@@ -248,6 +257,27 @@ test('each rarity has a show at least as strong as the one below it on every cha
   }
 });
 
+test('each rarity has a show that strength counts on every channel, with the sounds in strict order', () => {
+  const base = { flashes: 0, hues: false, glint: false, sparks: 0, banner: '', sound: 'none' } as const;
+  const zero = strength(base);
+  assert.deepEqual(zero, [0, 0, 0, 0, 0, 0], 'a quiet show is zero on every channel');
+  const one: Partial<typeof SHOW.Common>[] = [{ flashes: 2 }, { hues: true }, { glint: true }, { sparks: 5 }, { banner: 'AB' }, { sound: 'chime' }];
+  one.forEach((more, channel) => {
+    strength({ ...base, ...more }).forEach((v, i) => assert.ok(i === channel ? v > zero[i] : v === zero[i], `${JSON.stringify(more)} raises channel ${channel} and no other`));
+  });
+  const sounds = (['none', 'chime', 'chord', 'jackpot'] as const).map((sound) => strength({ ...base, sound })[5]);
+  sounds.forEach((v, i) => { if (i) assert.ok(v > sounds[i - 1], `sound ${i} is louder than sound ${i - 1}`); });
+});
+
+test('each rarity has a show the spec describes: Rare flashes once with a chime, Epic twice with a glint and a chord, Legendary runs the hues and throws sparks', () => {
+  assert.deepEqual(SHOW.Rare, { flashes: 1, hues: false, glint: false, sparks: 0, banner: 'RARE', sound: 'chime' });
+  assert.deepEqual(SHOW.Epic, { flashes: 2, hues: false, glint: true, sparks: 0, banner: 'EPIC', sound: 'chord' });
+  assert.ok(SHOW.Legendary.hues && SHOW.Legendary.glint && SHOW.Legendary.sparks > 0, 'Legendary runs the five hues, glints and throws sparks');
+  assert.ok(SHOW.Legendary.flashes > SHOW.Epic.flashes);
+  assert.equal(SHOW.Legendary.banner, 'JACKPOT');
+  assert.equal(SHOW.Legendary.sound, 'jackpot');
+});
+
 test('Common is quiet, only Legendary runs the five slot hues and throws sparks, and the banner words are plain', () => {
   assert.deepEqual(SHOW.Common, { flashes: 0, hues: false, glint: false, sparks: 0, banner: '', sound: 'none' });
   assert.deepEqual((Object.keys(SHOW) as Rarity[]).filter((r) => SHOW[r].hues), ['Legendary']);
@@ -367,6 +397,21 @@ test('the nudge is small and never pulls the lever: it stays under the firing po
 });
 
 
+test('the lever counts a press as a tap only up to 350 ms and under 8 px, and a release or a move with no press rolls nothing', () => {
+  const press = (ms: number, px: number): boolean => {
+    const g = new LeverGesture(64);
+    g.down(0, 0);
+    if (px) g.move(px);
+    return g.up(ms).roll;
+  };
+  assert.equal(press(350, 0), true, '350 ms is still a tap');
+  assert.equal(press(351, 0), false, '351 ms is a press, not a tap');
+  assert.equal(press(100, 7.99), true, 'under 8 px is still a tap');
+  assert.equal(press(100, 8), false, '8 px is a drag, not a tap');
+  assert.deepEqual(new LeverGesture(64).up(100), { roll: false }, 'a release that never had a press rolls nothing');
+  assert.deepEqual(new LeverGesture(64).move(30), { progress: 0, fire: false }, 'a move that never had a press does nothing');
+});
+
 test('the lever fires at 62% of any stroke length and never a quarter pixel before, and fires once', () => {
   let cases = 0;
   for (let stroke4 = 4 * 20; stroke4 <= 4 * 400; stroke4++) { // strokes from 20 to 400 px in quarter pixels
@@ -394,6 +439,11 @@ test('whatever the device saved, the skin is a known one or the default', () => 
   assert.equal(new Set(SKINS.map((s) => s.id)).size, SKINS.length, 'ids are unique');
   assert.equal(SKINS[0].id, DEFAULT_SKIN, 'the default is listed first');
   assert.equal(SKIN_KEY, 'dc:skin');
+});
+
+test('each skin is labelled with its own name, so the Tune key says what the cabinet will wear', () => {
+  assert.deepEqual(SKINS.map((k) => k.label), ['Claret', 'Night', 'Arcade']);
+  for (const k of SKINS) assert.equal(k.label.toLowerCase(), k.id);
 });
 
 test('the early script and skinFrom agree on every saved value, hostile ones too, and the script survives a denied storage', () => {
