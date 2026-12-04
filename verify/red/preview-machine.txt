@@ -1,89 +1,47 @@
 # made by 100x verify mutate
 # command: node --test test/og.test.ts
-# defect: worker/og.ts:54 arithmetic: + becomes -
+# defect: worker/og.ts:176 arithmetic: + becomes -
 # exit: 1
-# digest: dfdaa5df8b700cb7
-FAIL  preview-machine. a planted defect made the check fail at worker/og.ts:54: arithmetic: + becomes - (exit 1)
-120 cards, largest 4975 bytes, rarities Common, Rare, Epic, Legendary
-  200 renders, Node CPU time: p50 0.73 ms, p95 1.24 ms, max 8.36 ms
-✔ crc32 matches Node (5.71625ms)
-✔ the deflate writer round-trips through zlib for runs of every awkward length (7.56975ms)
-✔ the doubled-rows encoder writes the same stream as the general one over the explicit picture (39.407292ms)
-✔ a picture round-trips: the PNG decodes to the logical pixels, doubled in both directions (2.621958ms)
-✔ every card the deck deals draws to a valid 1200 x 630 PNG under 40 KB, and decodes to what was drawn (2901.415542ms)
-✖ each rarity has its own frame, so one idea has one look in the preview (14.078291ms)
-✔ the pixel font draws, and text outside ASCII is folded and never throws (4.389583ms)
-✔ every card text the deck can put on a preview survives folding without losing a letter (3414.504125ms)
-✔ wrapping keeps words whole, respects the line count and marks a cut (0.206917ms)
-✔ rendering is fast enough for a free-plan Worker (CPU time, not wall time) (2784.4975ms)
-✖ the preview is the machine: five cream reels, each with its slot tile, a payline, the names and the stamp (0.885916ms)
-✔ with Spice off its reel is an empty dashed tile and the readout says so (5.488875ms)
-✔ a long title wraps to two lines on the marquee and a huge one is cut, never spilling out of it (6.73425ms)
-✖ the preview pictures are pinned: one fixed card in each rarity, and one with Spice off, draw to the pixels that were looked at (52.819375ms)
+# digest: 9204c322408e702e
+FAIL  preview-machine. a planted defect made the check fail at worker/og.ts:176: arithmetic: + becomes - (exit 1)
+120 cards, largest 12258 bytes, rarities Common, Rare, Epic, Legendary
+  200 renders, Node CPU time: p50 0.82 ms, p95 2.19 ms, max 4.75 ms
+✔ crc32 matches Node (17.686042ms)
+✔ the deflate writer round-trips through zlib for runs of every awkward length (3.754083ms)
+✔ the doubled-rows encoder writes the same stream as the general one over the explicit picture (15.819375ms)
+✔ a picture round-trips: the PNG decodes to the logical pixels, doubled in both directions (0.907ms)
+✔ every card the deck deals draws to a valid 1200 x 630 PNG under 40 KB, and decodes to what was drawn (2464.566917ms)
+✔ each rarity has its own frame, so one idea has one look in the preview (156.701ms)
+✔ the pixel font draws, and text outside ASCII is folded and never throws (3.883541ms)
+✔ every card text the deck can put on a preview survives folding without losing a letter (1628.723625ms)
+✔ wrapping keeps words whole, respects the line count and marks a cut (0.68125ms)
+✔ rendering is fast enough for a free-plan Worker (CPU time, not wall time) (1661.182042ms)
+✔ the preview is the machine: five cream reels, each with its slot tile, a payline, the names and the stamp (4.891042ms)
+✔ with Spice off its reel is an empty dashed tile and the readout says so (0.863084ms)
+✔ a long title wraps to two lines on the marquee and a huge one is cut, never spilling out of it (0.694208ms)
+✖ the preview pictures are pinned: one fixed card in each rarity, and one with Spice off, draw to the pixels that were looked at (3.835167ms)
 ℹ tests 14
 ℹ suites 0
-ℹ pass 11
-ℹ fail 3
+ℹ pass 13
+ℹ fail 1
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 10952.119417
+ℹ duration_ms 7534.461708
 
 ✖ failing tests:
 
-test at test/og.test.ts:171:1
-✖ each rarity has its own frame, so one idea has one look in the preview (14.078291ms)
-  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
-  
-  3 !== 4
-  
-      at TestContext.<anonymous> (file://<project>/test/og.test.ts:179:10)
-      at Test.runInAsyncScope (node:async_hooks:226:14)
-      at Test.run (node:internal/test_runner/test:1402:25)
-      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
-      at Test.postRun (node:internal/test_runner/test:1542:19)
-      at Test.run (node:internal/test_runner/test:1467:12)
-      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
-    generatedMessage: true,
-    code: 'ERR_ASSERTION',
-    actual: 3,
-    expected: 4,
-    operator: 'strictEqual',
-    diff: 'simple'
-  }
-
-test at test/og.test.ts:250:1
-✖ the preview is the machine: five cream reels, each with its slot tile, a payline, the names and the stamp (0.885916ms)
-  AssertionError [ERR_ASSERTION]: reel 0 is cream
-  
-  6 !== 5
-  
-      at TestContext.<anonymous> (file://<project>/test/og.test.ts:258:12)
-      at Test.runInAsyncScope (node:async_hooks:226:14)
-      at Test.run (node:internal/test_runner/test:1402:25)
-      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
-      at Test.postRun (node:internal/test_runner/test:1542:19)
-      at Test.run (node:internal/test_runner/test:1467:12)
-      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
-    generatedMessage: false,
-    code: 'ERR_ASSERTION',
-    actual: 6,
-    expected: 5,
-    operator: 'strictEqual',
-    diff: 'simple'
-  }
-
-test at test/og.test.ts:290:1
-✖ the preview pictures are pinned: one fixed card in each rarity, and one with Spice off, draw to the pixels that were looked at (52.819375ms)
+test at test/og.test.ts:291:1
+✖ the preview pictures are pinned: one fixed card in each rarity, and one with Spice off, draw to the pixels that were looked at (3.835167ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
   + actual - expected
   
     {
-  +   Common: '775abbd967e840bf',
-  +   Epic: '139f3a3f061106fd',
-  +   Legendary: '94125485be64ae5d',
-  +   NoSpice: '860c6d623fb35621',
-  +   Rare: '11fcf1dc881baa3c'
+  +   Common: 'e11ffc796f3b7920',
+  +   Epic: 'eabd83f0bb100489',
+  +   Legendary: '3e3c3b47664e003e',
+  +   NoSpice: 'dd9160f719f58b5a',
+  +   Rare: '4c8dfc830daf2a45'
   -   Common: '42d13be8c9a11209',
   -   Epic: '20c246b3aea2e47b',
   -   Legendary: 'e9b0d48c43dacf82',
@@ -91,7 +49,7 @@ test at test/og.test.ts:290:1
   -   Rare: 'ca4ae955dfbcedf4'
     }
   
-      at TestContext.<anonymous> (file://<project>/test/og.test.ts:298:10)
+      at TestContext.<anonymous> (file://<project>/test/og.test.ts:299:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -100,7 +58,7 @@ test at test/og.test.ts:290:1
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: true,
     code: 'ERR_ASSERTION',
-    actual: { Common: '775abbd967e840bf', Rare: '11fcf1dc881baa3c', Epic: '139f3a3f061106fd', Legendary: '94125485be64ae5d', NoSpice: '860c6d623fb35621' },
+    actual: { Common: 'e11ffc796f3b7920', Rare: '4c8dfc830daf2a45', Epic: 'eabd83f0bb100489', Legendary: '3e3c3b47664e003e', NoSpice: 'dd9160f719f58b5a' },
     expected: { Common: '42d13be8c9a11209', Rare: 'ca4ae955dfbcedf4', Epic: '20c246b3aea2e47b', Legendary: 'e9b0d48c43dacf82', NoSpice: '9a0250ab4e846ce9' },
     operator: 'deepStrictEqual',
     diff: 'simple'

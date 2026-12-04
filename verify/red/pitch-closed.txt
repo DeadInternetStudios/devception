@@ -1,16 +1,16 @@
 # made by 100x verify mutate
 # command: node --test --test-name-pattern="logline is who|hook is at most|everything else sits in the one closed fold" test/machine.test.ts test/page.test.ts
-# defect: src/app/views.ts:62 word: '--w-a' becomes '--w-bg'
+# defect: src/app/views.ts:95 word: 'Practice' becomes 'aria-hidden'
 # exit: 1
-# digest: 6a6be7b037877153
-FAIL  pitch-closed. a planted defect made the check fail at src/app/views.ts:62: word: '--w-a' becomes '--w-bg' (exit 1)
-✔ the logline is who you are, the hook and the pressure line, and the hook is the one sentence the pitch shows (1607.462125ms)
-✔ for 300 real ideas the hook is at most 32 words and the closed pitch is at most 40 (4669.449083ms)
+# digest: 8555cd2e86770999
+FAIL  pitch-closed. a planted defect made the check fail at src/app/views.ts:95: word: 'Practice' becomes 'aria-hidden' (exit 1)
+✔ the logline is who you are, the hook and the pressure line, and the hook is the one sentence the pitch shows (1014.285917ms)
+✔ for 300 real ideas the hook is at most 32 words and the closed pitch is at most 40 (1630.710958ms)
 ℹ longest hook 32 words, longest closed pitch 38 words, over 300 ideas
-✔ for every verb, twist and world in the deck the hook is at most 36 words and the closed pitch is at most 42 (21962.320459ms)
+✔ for every verb, twist and world in the deck the hook is at most 36 words and the closed pitch is at most 42 (7179.823917ms)
 ℹ longest hook 36 words, longest closed pitch 42 words, over 46080 combinations
-✔ the pitch shows the stamp, the rarity, the title and the hook, and everything else sits in the one closed fold (1.057166ms)
-✖ everything else sits in the one closed fold: a rendered pitch shows the stamp, rarity, title, hook and More, and the fold holds the rest (189.256ms)
+✔ the pitch shows the stamp, the rarity, the title and the hook, and everything else sits in the one closed fold (13.101708ms)
+✖ everything else sits in the one closed fold: a rendered pitch shows the stamp, rarity, title, hook and More, and the fold holds the rest (287.7235ms)
 ℹ tests 5
 ℹ suites 0
 ℹ pass 4
@@ -18,36 +18,19 @@ FAIL  pitch-closed. a planted defect made the check fail at src/app/views.ts:62:
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 32062.083417
+ℹ duration_ms 11644.8275
 
 ✖ failing tests:
 
 test at test/page.test.ts:98:1
-✖ everything else sits in the one closed fold: a rendered pitch shows the stamp, rarity, title, hook and More, and the fold holds the rest (189.256ms)
-  AssertionError [ERR_ASSERTION]: the card wears its world's four colors
+✖ everything else sits in the one closed fold: a rendered pitch shows the stamp, rarity, title, hook and More, and the fold holds the rest (287.7235ms)
+  AssertionError [ERR_ASSERTION]: the market signal names its band
   + actual - expected
   
-    [
-      [
-        '--w-bg',
-  +     '#B6809F'
-  -     '#FFF8F0'
-      ],
-      [
-        '--w-ink',
-        '#6C4F70'
-      ],
-      [
-  -     '--w-a',
-  -     '#B6809F'
-  -   ],
-  -   [
-        '--w-b',
-        '#8F8581'
-      ]
-    ]
+  + 'aria-hidden'
+  - 'Practice'
   
-      at TestContext.<anonymous> (file://<project>/test/page.test.ts:121:14)
+      at TestContext.<anonymous> (file://<project>/test/page.test.ts:145:14)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -56,8 +39,8 @@ test at test/page.test.ts:98:1
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
     generatedMessage: false,
     code: 'ERR_ASSERTION',
-    actual: [ [ '--w-bg', '#B6809F' ], [ '--w-ink', '#6C4F70' ], [ '--w-b', '#8F8581' ] ],
-    expected: [ [ '--w-bg', '#FFF8F0' ], [ '--w-ink', '#6C4F70' ], [ '--w-a', '#B6809F' ], [ '--w-b', '#8F8581' ] ],
-    operator: 'deepStrictEqual',
+    actual: 'aria-hidden',
+    expected: 'Practice',
+    operator: 'strictEqual',
     diff: 'simple'
   }

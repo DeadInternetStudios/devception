@@ -307,3 +307,19 @@ test('the preview pictures are pinned: one fixed card in each rarity, and one wi
     { Common: '42d13be8c9a11209', Rare: 'ca4ae955dfbcedf4', Epic: '20c246b3aea2e47b', Legendary: 'e9b0d48c43dacf82', NoSpice: '9a0250ab4e846ce9' },
   );
 });
+
+test('a title of 44 letters is set in two lines at the second size, the first as wide as the marquee allows, and never one line shrunk to the smallest size', () => {
+  const spec = { ...know('STTI-FLSN-MO')!.spec, title: 'Everything Disappears Underwater At Midnight' };
+  assert.equal(spec.title.length, 44);
+  const { pixels, palette } = drawCard(spec);
+  const BULB = palette.indexOf(0xffe9b8);
+  const rows = (y0: number, y1: number): { n: number; min: number; max: number } => {
+    let n = 0, min = W, max = -1;
+    for (let y = y0; y < y1; y++) for (let x = 24; x < W - 24; x++) if (px(pixels, x, y) === BULB) { n++; min = Math.min(min, x); max = Math.max(max, x); }
+    return { n, min, max };
+  };
+  const first = rows(30, 46), second = rows(48, 64);
+  assert.ok(first.n > 100 && second.n > 100, 'two lines of letters, one above the other');
+  assert.ok(first.min < 60 && first.max > 540, `the first line runs nearly the width of the marquee (${first.min} to ${first.max})`);
+  assert.equal(rows(22, 30).n + rows(64, 72).n, 0, 'nothing above or below the two lines');
+});

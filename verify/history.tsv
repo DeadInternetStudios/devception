@@ -240,3 +240,5 @@ ts	id	event	commit	hash	note	result
 2026-12-04T15:41:28Z	preview-machine	mutate	d762a51	7fb2083d81684021	killed 103 (68 by a timeout), survived 17, invalid 0. 120 planted of 752 possible, seed 7. Report in verify/mutation/preview-machine.txt	killed 103 of 120
 2026-12-04T15:48:35Z	pitch-closed	mutate	fd1d7d6	7e76f6123636cae5	killed 23, survived 37, invalid 0. 60 planted of 515 possible, seed 11. Report in verify/mutation/pitch-closed.txt	killed 23 of 60
 2026-12-04T15:52:17Z	preview-machine	mutate	fd1d7d6	7fb2083d81684021	killed 52, survived 8, invalid 0. 60 planted of 752 possible, seed 11. Report in verify/mutation/preview-machine.txt	killed 52 of 60
+2026-12-04T15:55:31Z	preview-machine	mutate	9174224	7fb2083d81684021	killed 33, survived 7, invalid 0. 40 planted of 56 possible, seed 11. Report in verify/mutation/preview-machine.txt	killed 33 of 40
+2026-12-04T16:00:46Z	pitch-closed	mutate	9174224	7e76f6123636cae5	killed 12, survived 28, invalid 0. 40 planted of 236 possible, seed 11. Report in verify/mutation/pitch-closed.txt	killed 12 of 40

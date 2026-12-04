@@ -1,21 +1,20 @@
 $ node --test test/og.test.ts
 mutate preview-machine
-files worker/og.ts
-planted 60 of 752 possible edits (sampled, seed 11, at most 60).
-killed    52. The check failed on a planted defect.
-survived  8. The check passed with the defect in place.
+files worker/og.ts (lines 176 to 186)
+planted 40 of 56 possible edits (sampled, seed 11, at most 40).
+killed    33. The check failed on a planted defect.
+survived  7. The check passed with the defect in place.
 invalid   0. The edit left code that does not parse, so it was not run.
-score     52 of 60 caught of the defects that ran, 86.7%.
+score     33 of 40 caught of the defects that ran, 82.5%.
 
 survivors. Each is a defect the check did not notice.
-  worker/og.ts:17  word: 'verb' becomes 'Legendary'
-  worker/og.ts:79  arithmetic: + becomes -
-  worker/og.ts:91  compare: < becomes <=
-  worker/og.ts:158  number: 0 becomes 1
+  worker/og.ts:176  compare: < becomes <=
   worker/og.ts:178  number: 16 becomes 17
-  worker/og.ts:181  arithmetic: / becomes *
-  worker/og.ts:189  number: 4 becomes 5
-  worker/og.ts:204  number: 60 becomes 61
+  worker/og.ts:180  compare: > becomes >=
+  worker/og.ts:180  compare: > becomes >=
+  worker/og.ts:181  compare: <= becomes <
+  worker/og.ts:181  number: 16 becomes 17
+  worker/og.ts:183  number: 2 becomes 3
 
 next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
 
@@ -25,63 +24,43 @@ Edits are single and come from a fixed list, so a defect that needs two is not m
 The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
 
 every defect
-  survived  worker/og.ts:17  word: 'verb' becomes 'Legendary'
-  killed    worker/og.ts:54  arithmetic: + becomes -. exit 1
-  killed    worker/og.ts:59  arithmetic: - becomes +. exit 1
-  killed    worker/og.ts:59  number: 2 becomes 3. exit 1
-  killed    worker/og.ts:60  arithmetic: - becomes +. exit 1
-  killed    worker/og.ts:64  number: 0.5 becomes 1.5. exit 1
-  killed    worker/og.ts:65  number: 1 becomes 0. exit 1
-  killed    worker/og.ts:76  arithmetic: + becomes -. exit 1
-  killed    worker/og.ts:76  arithmetic: + becomes -. exit 1
-  survived  worker/og.ts:79  arithmetic: + becomes -
-  killed    worker/og.ts:87  number: 32 becomes 33. exit 1
-  killed    worker/og.ts:88  compare: < becomes <=. exit 1
-  survived  worker/og.ts:91  compare: < becomes <=
-  killed    worker/og.ts:102  arithmetic: + becomes -. exit 1
-  killed    worker/og.ts:102  arithmetic: - becomes +. exit 1
-  killed    worker/og.ts:108  arithmetic: - becomes +. exit 1
-  killed    worker/og.ts:108  arithmetic: * becomes /. exit 1
-  killed    worker/og.ts:118  compare: < becomes <=. exit 1
-  killed    worker/og.ts:145  number: 1 becomes 0. exit 1
-  killed    worker/og.ts:154  arithmetic: / becomes *. exit 1
-  killed    worker/og.ts:155  number: 5 becomes 6. exit 1
-  killed    worker/og.ts:156  number: 1 becomes 0. exit 1
-  killed    worker/og.ts:158  number: 2 becomes 3. exit 1
-  survived  worker/og.ts:158  number: 0 becomes 1
-  killed    worker/og.ts:159  word: 'Common' becomes 'pressure'. exit 1
-  killed    worker/og.ts:159  number: 7 becomes 8. exit 1
-  killed    worker/og.ts:159  arithmetic: - becomes +. exit 1
-  killed    worker/og.ts:161  number: 1 becomes 0. exit 1
-  killed    worker/og.ts:161  number: 1 becomes 0. exit 1
-  killed    worker/og.ts:170  arithmetic: - becomes +. exit 1
-  killed    worker/og.ts:171  arithmetic: - becomes +. exit 1
+  killed    worker/og.ts:176  arithmetic: + becomes -. exit 1
+  killed    worker/og.ts:176  number: 8 becomes 9. exit 1
+  killed    worker/og.ts:176  number: 0 becomes 1. exit 1
+  survived  worker/og.ts:176  compare: < becomes <=
+  killed    worker/og.ts:176  arithmetic: - becomes +. exit 1
+  killed    worker/og.ts:176  number: 12 becomes 13. exit 1
+  killed    worker/og.ts:176  number: 25 becomes 26. exit 1
   killed    worker/og.ts:176  number: 3 becomes 4. exit 1
+  killed    worker/og.ts:176  number: 3 becomes 4. exit 1
+  killed    worker/og.ts:176  arithmetic: % becomes *. exit 1
+  killed    worker/og.ts:176  number: 2 becomes 3. exit 1
+  killed    worker/og.ts:176  number: 66 becomes 67. exit 1
+  killed    worker/og.ts:176  number: 3 becomes 4. exit 1
+  killed    worker/og.ts:176  number: 3 becomes 4. exit 1
+  killed    worker/og.ts:176  arithmetic: % becomes *. exit 1
+  killed    worker/og.ts:176  number: 2 becomes 3. exit 1
   survived  worker/og.ts:178  number: 16 becomes 17
-  killed    worker/og.ts:180  condition: scale > 2 && title.length * 8 * scale > room becomes false. exit 1
-  survived  worker/og.ts:181  arithmetic: / becomes *
-  killed    worker/og.ts:183  arithmetic: * becomes /. exit 1
+  killed    worker/og.ts:179  number: 4 becomes 5. exit 1
+  killed    worker/og.ts:180  operand: delete && title.length * 8 * scale > room. exit 1
+  survived  worker/og.ts:180  compare: > becomes >=
+  killed    worker/og.ts:180  logic: && becomes ||. exit 1
+  survived  worker/og.ts:180  compare: > becomes >=
+  killed    worker/og.ts:181  arithmetic: * becomes /. exit 1
+  survived  worker/og.ts:181  compare: <= becomes <
+  killed    worker/og.ts:181  arithmetic: / becomes *. exit 1
+  survived  worker/og.ts:181  number: 16 becomes 17
+  killed    worker/og.ts:182  number: 8 becomes 9. exit 1
+  killed    worker/og.ts:182  arithmetic: * becomes /. exit 1
+  killed    worker/og.ts:182  arithmetic: + becomes -. exit 1
+  killed    worker/og.ts:182  number: 2 becomes 3. exit 1
+  killed    worker/og.ts:183  arithmetic: - becomes +. exit 1
+  killed    worker/og.ts:183  arithmetic: - becomes +. exit 1
+  survived  worker/og.ts:183  number: 2 becomes 3
   killed    worker/og.ts:183  arithmetic: / becomes *. exit 1
-  killed    worker/og.ts:187  number: 80 becomes 81. exit 1
-  killed    worker/og.ts:188  number: 106 becomes 107. exit 1
-  survived  worker/og.ts:189  number: 4 becomes 5
-  killed    worker/og.ts:189  arithmetic: - becomes +. exit 1
-  killed    worker/og.ts:190  arithmetic: + becomes -. exit 1
-  killed    worker/og.ts:194  number: 2 becomes 3. exit 1
-  killed    worker/og.ts:197  arithmetic: - becomes +. exit 1
-  killed    worker/og.ts:197  number: 1 becomes 0. exit 1
-  killed    worker/og.ts:199  condition: has becomes true. exit 1
-  killed    worker/og.ts:200  number: 20 becomes 21. exit 1
-  survived  worker/og.ts:204  number: 60 becomes 61
-  killed    worker/og.ts:204  arithmetic: + becomes -. exit 1
-  killed    worker/og.ts:204  arithmetic: + becomes -. exit 1
-  killed    worker/og.ts:212  arithmetic: + becomes -. exit 1
-  killed    worker/og.ts:213  compare: === becomes !==. exit 1
-  killed    worker/og.ts:215  number: 204 becomes 205. exit 1
-  killed    worker/og.ts:215  arithmetic: - becomes +. exit 1
-  killed    worker/og.ts:215  arithmetic: + becomes -. exit 1
-  killed    worker/og.ts:226  number: 24 becomes 25. exit 1
-  killed    worker/og.ts:230  compare: === becomes !==. exit 1
-  killed    worker/og.ts:231  arithmetic: - becomes +. exit 1
-  killed    worker/og.ts:231  number: 14 becomes 15. exit 1
-  killed    worker/og.ts:231  word: 'Common' becomes 'verb'. exit 1
+  killed    worker/og.ts:183  number: 2 becomes 3. exit 1
+  killed    worker/og.ts:184  arithmetic: + becomes -. exit 1
+  killed    worker/og.ts:184  arithmetic: - becomes +. exit 1
+  killed    worker/og.ts:184  arithmetic: * becomes /. exit 1
+  killed    worker/og.ts:184  number: 8 becomes 9. exit 1
+  killed    worker/og.ts:184  arithmetic: * becomes /. exit 1

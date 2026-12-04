@@ -144,6 +144,10 @@ test('everything else sits in the one closed fold: a rendered pitch shows the st
       assert.deepEqual(body.querySelectorAll('details').map((d) => [d.elements[0].textContent, d.open]), [['How it plays', false], ['First playable in 4 steps', false], ['Juice list', false]], 'three closed folds inside the fold');
       assert.equal(body.querySelector('.market__band')?.textContent, p.market.band ?? 'Practice', 'the market signal names its band');
       assert.equal(body.querySelector('.market__text')?.textContent, p.market.text);
+      const meter = body.querySelector('.meter')!;
+      const lit = p.market.band ? ({ Strong: 4, Fair: 3, Tough: 2, 'Very tough': 1 } as Record<string, number>)[p.market.band] : 0;
+      assert.deepEqual(meter.elements.map((n) => n.className), [0, 1, 2, 3].map((n) => (n < lit ? 'on' : '')), 'the meter lights as many pips as the band is strong, and none when there is no band');
+      assert.equal(meter.attrs.get('aria-hidden'), 'true', 'the meter is for the eye, the band word says it');
       assert.deepEqual(body.querySelectorAll('a').map((a) => a.attrs.get('href')), [...(p.market.sourceUrl ? [p.market.sourceUrl] : []), '/reality/'], 'the source link when there is one, then the Reality page');
       assert.deepEqual(body.querySelectorAll('a').filter((a) => a.attrs.has('target')).map((a) => [a.attrs.get('rel'), a.attrs.get('target')]), p.market.sourceUrl ? [['noopener', '_blank']] : [], 'a source opens in a new tab without handing it the page');
       assert.deepEqual(
@@ -151,6 +155,7 @@ test('everything else sits in the one closed fold: a rendered pitch shows the st
         remixes.map((t) => ['button', t.id, `Swap the twist for ${t.name}.`]),
         'each remix key is a button that names the twist it swaps in',
       );
+      body.querySelectorAll('button').forEach((b) => assert.deepEqual(b.elements.map((n) => [n.tag, n.className, n.attrs.get('data-slot')]), [['i', 'pip', 'twist']], 'each remix key wears the twist pip'));
       assert.equal(body.querySelector('.remix') !== null, remixes.length > 0, 'the remix keys are in the fold when there are twists to swap');
       assert.equal(host.querySelectorAll('button').length, remixes.length, 'no key outside the fold: the only buttons are the remix keys inside it');
       assert.equal(host.querySelectorAll('button').every((b) => body.querySelectorAll('button').includes(b)), true);
