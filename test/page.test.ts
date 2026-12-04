@@ -173,3 +173,13 @@ test('everything else sits in the one closed fold: a rendered pitch shows the st
     restore();
   }
 });
+
+test('the offline copy is asked for outside boot, which ends after the opening spin, and at once when the page has already loaded', () => {
+  const start = main.indexOf('async function boot()');
+  const bootBody = main.slice(start, main.indexOf('\n}\n', start));
+  assert.equal(/serviceWorker/.test(bootBody), false, 'a load listener added after the opening spin never runs, because load fired long before');
+  const after = main.slice(main.indexOf("'serviceWorker' in navigator"));
+  assert.ok(/document\.readyState === 'complete'\) register\(\)/.test(after), 'a page that has loaded registers at once');
+  assert.ok(/addEventListener\('load', register/.test(after), 'a page that is still loading registers when it has');
+  assert.ok(/register\('\/sw\.js'\)/.test(after) && /import\.meta\.env\.PROD/.test(after), 'the worker file is /sw.js and only a build registers it');
+});

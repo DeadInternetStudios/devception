@@ -538,10 +538,13 @@ async function boot(): Promise<void> {
 
   if (!fromLink && store.idea) store.changed = [...SLOTS];
   await render({ animate: !fromLink && !reducedMotion(), celebrate: false });
+}
 
-  if ('serviceWorker' in navigator && import.meta.env.PROD) {
-    window.addEventListener('load', () => { navigator.serviceWorker.register('/sw.js').catch(() => undefined); });
-  }
+// The offline copy. It is asked for once the page has loaded and never waits for the opening spin: the spin ends long after
+// the load event, so a listener added after it would never run and the machine would not work offline.
+if ('serviceWorker' in navigator && import.meta.env.PROD) {
+  const register = (): void => { navigator.serviceWorker.register('/sw.js').catch(() => undefined); };
+  if (document.readyState === 'complete') register(); else window.addEventListener('load', register, { once: true });
 }
 
 boot().catch((err) => {
