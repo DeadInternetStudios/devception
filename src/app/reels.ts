@@ -1,39 +1,54 @@
-// The five reels. Each reel is a cream strip with big symbols behind glass and a Hold key under it. The names are not on
-// the reels: they are printed in the readout panel (lcd.ts) as each reel stops, because a reel is too narrow for them.
-// A roll spins only the slots that changed and stops them 400 ms apart with the Twist last. The first reel stops after
-// 1.4 s and a full roll ends after about 3 s. The Roll key turns into a Stop key meanwhile (`stop()` below).
+// The six reels. Each is a module: a Hold key that carries its name, and under it a window with a strip of cards behind glass.
+// A card is a big symbol on the slot's hue and its name printed under it, so the reels carry all the words the machine
+// needs. Five reels deal the idea (Verb, Twist, Pressure, World, Spice) and the sixth deals the Art style.
+// A roll spins only the reels that changed and stops them 350 ms apart in reading order, the Twist last. The first stops
+// after 1.4 s and a full roll ends after about 3.2 s. The Roll key turns into a Stop key meanwhile (`stop()` below).
 
 import type { Engine } from '../core/engine.ts';
-import type { Held } from '../core/state.ts';
-import type { AnyCard, Idea, Settings, SlotName } from '../core/types.ts';
+import type { AnyCard, SlotName } from '../core/types.ts';
 import { SLOTS } from '../core/types.ts';
+import { LOOK_LABEL, LOOK_SLOTS, lookPool } from '../core/looks.ts';
+import type { LookCard, LookSlot } from '../core/looks.ts';
+import { NO_SPICE } from '../core/readout.ts';
 import { buildStrip, restingTriple } from '../core/strip.ts';
 import type { Triple } from '../core/strip.ts';
-import { $, el, reducedMotion, sleep } from './dom.ts';
+import { $, el, icon, reducedMotion, setIcon, sleep } from './dom.ts';
 import { clunk, haptic, stopTicks, tick } from './audio.ts';
 
 export const SLOT_LABEL: Record<SlotName, string> = { verb: 'Verb', twist: 'Twist', pressure: 'Pressure', world: 'World', spice: 'Spice' };
 
-/** Stop order: the Twist is last, it is the reveal. */
-const STOP_ORDER: SlotName[] = ['verb', 'pressure', 'world', 'spice', 'twist'];
+/** A reel is one of the five idea slots or the Art reel. */
+export type ReelSlot = SlotName | LookSlot;
+export type ReelCard = AnyCard | LookCard;
+
+/** The reels as they sit on the page, left to right and top to bottom. */
+export const REEL_SLOTS: readonly ReelSlot[] = [...SLOTS, ...LOOK_SLOTS];
+export const isIdeaSlot = (slot: ReelSlot): slot is SlotName => (SLOTS as readonly string[]).includes(slot);
+export const REEL_LABEL: Record<ReelSlot, string> = { ...SLOT_LABEL, ...LOOK_LABEL };
+
+/** The order the reels stop in: the page's reading order, with the Twist last because it is the reveal. */
+export const STOP_ORDER: readonly ReelSlot[] = ['verb', 'pressure', 'world', 'spice', 'art', 'twist'];
+
 const BEZIER: [number, number, number, number] = [0.12, 0.7, 0.18, 1];
+const BASE_MS = 1400;
+const GAP_MS = 350;
+const SOLO_MS = 1800;
+const PASSES = 14;
 
 export interface ReelHooks {
   /** Tap a reel or its Hold key: keep the card, or let it go. Never spends a roll. */
-  hold(slot: SlotName): void;
-  /** Long press or right click: the card's own sheet, where it can be banned. */
-  more(slot: SlotName): void;
-  focus(slot: SlotName): void;
+  hold(slot: ReelSlot): void;
+  /** Long press or right click: the card's own sheet, where it can be banned (idea reels), or Tune (the Art reel). */
+  more(slot: ReelSlot): void;
+  focus(slot: ReelSlot): void;
   /** A roll begins, and these reels will spin. */
-  started(spinning: SlotName[]): void;
+  started(spinning: ReelSlot[]): void;
   /** A reel has come to rest on its card. */
-  stopped(slot: SlotName): void;
+  stopped(slot: ReelSlot): void;
 }
 
-/** When the first reel stops, the gap between stops, and when a lone reel stops. A full roll lasts BASE + 4 x GAP. */
-export const STOP_BASE_MS = 1400;
-export const STOP_GAP_MS = 400;
-export const SOLO_STOP_MS = 1800;
+/** True when a reel is switched off (the Spice reel with Spice off), given the card it would show. */
+export type OffFn = (slot: ReelSlot, card: ReelCard | null) => boolean;
 
 // ---- easing, so ticks can land when a card actually passes the payline ----------------------------
 
@@ -63,62 +78,66 @@ function timeAtProgress(p: number): number {
 
 // ---- what a reel shows ---------------------------------------------------------------------------
 
-/** One cell of a strip: a big symbol on the slot's hue. No card means a blank cell, and Spice with no card is a dashed outline. */
-export function cellEl(slot: SlotName, card: AnyCard | null, off = false): HTMLElement {
+/**
+ * One cell of a strip: the card's symbol on a tile in the slot's hue, and its name under it. No card means a blank cell,
+ * and Spice with no card is a dashed outline that says so.
+ */
+export function cellEl(card: ReelCard | null, off = false): HTMLElement {
   if (!card && !off) return el('div', { class: 'cell' });
   return el('div', { class: `cell${off ? ' cell--off' : ''}` },
-    el('span', { class: 'tile', 'aria-hidden': 'true' }, card ? card.emoji : '–'));
+    el('span', { class: 'tile', 'aria-hidden': 'true' }, card ? card.emoji : '–'),
+    el('span', { class: 'cell__name' }, card ? card.name : NO_SPICE));
 }
 
 export class Reels {
   private root: HTMLElement;
-  private holds: HTMLElement;
   private engine: Engine;
   private hooks: ReelHooks;
   private running: Animation[] = [];
-  private triples: Partial<Record<SlotName, Triple<AnyCard>>> = {};
+  private triples: Partial<Record<ReelSlot, Triple<ReelCard>>> = {};
   private pressTimer = 0;
   private longFired = false;
   private gen = 0;
-  /** True while reels are being finished by hand, so five stops do not make five clunks. */
+  /** True while reels are being finished by hand, so six stops do not make six clunks. */
   private quiet = false;
 
-  constructor(root: HTMLElement, holds: HTMLElement, engine: Engine, hooks: ReelHooks) {
+  constructor(root: HTMLElement, engine: Engine, hooks: ReelHooks) {
     this.root = root;
-    this.holds = holds;
     this.engine = engine;
     this.hooks = hooks;
-    for (const slot of SLOTS) {
+    for (const slot of REEL_SLOTS) {
+      const lock = icon('unlock', 18);
+      lock.classList.add('hold__lock');
       this.reel(slot).replaceChildren(
-        el('button', { class: 'reel__body', type: 'button', 'data-act': 'tap', 'aria-label': SLOT_LABEL[slot] }, el('div', { class: 'reel__strip' })),
-      );
-      this.holdLi(slot).replaceChildren(
-        el('button', { class: 'hold', type: 'button', 'aria-pressed': 'false', 'aria-label': `Hold ${SLOT_LABEL[slot]}` }, el('span', { class: 'hold__t', 'aria-hidden': 'true' }, 'Hold')),
+        el('button', { class: 'hold', type: 'button', 'aria-pressed': 'false', 'aria-label': `Hold ${REEL_LABEL[slot]}` },
+          el('i', { class: 'pip', 'aria-hidden': 'true' }), el('span', { class: 'hold__t', 'aria-hidden': 'true' }, REEL_LABEL[slot]), lock),
+        el('div', { class: 'reel__window' },
+          el('button', { class: 'reel__body', type: 'button', 'aria-label': REEL_LABEL[slot] }, el('div', { class: 'reel__strip' }))),
       );
     }
     this.wire();
   }
 
-  private reel(slot: SlotName): HTMLElement { return $(`.reel[data-slot="${slot}"]`, this.root); }
-  private holdLi(slot: SlotName): HTMLElement { return $(`li[data-slot="${slot}"]`, this.holds); }
-  private strip(slot: SlotName): HTMLElement { return $('.reel__strip', this.reel(slot)); }
+  /** True while any reel is turning. */
+  get spinning(): boolean { return this.running.length > 0; }
+
+  private reel(slot: ReelSlot): HTMLElement { return $(`.reel[data-slot="${slot}"]`, this.root); }
+  private body(slot: ReelSlot): HTMLElement { return $('.reel__body', this.reel(slot)); }
+  private strip(slot: ReelSlot): HTMLElement { return $('.reel__strip', this.reel(slot)); }
+  private pool(slot: ReelSlot): readonly ReelCard[] { return isIdeaSlot(slot) ? this.engine.active[slot] : lookPool(slot); }
 
   private wire(): void {
     this.root.addEventListener('click', (e) => {
       const li = (e.target as HTMLElement).closest<HTMLElement>('.reel');
       if (!li) return;
       if (this.longFired) { this.longFired = false; return; }
-      this.hooks.hold(li.dataset.slot as SlotName);
-    });
-    this.holds.addEventListener('click', (e) => {
-      const li = (e.target as HTMLElement).closest<HTMLElement>('li[data-slot]');
-      if (li && (e.target as HTMLElement).closest('.hold')) this.hooks.hold(li.dataset.slot as SlotName);
+      this.hooks.hold(li.dataset.slot as ReelSlot);
     });
     // Long press opens the card's sheet. A right click does the same on desktop.
     this.root.addEventListener('pointerdown', (e) => {
       const body = (e.target as HTMLElement).closest<HTMLElement>('.reel__body');
       if (!body) return;
-      const slot = body.closest<HTMLElement>('.reel')!.dataset.slot as SlotName;
+      const slot = body.closest<HTMLElement>('.reel')!.dataset.slot as ReelSlot;
       this.longFired = false;
       window.clearTimeout(this.pressTimer);
       this.pressTimer = window.setTimeout(() => { this.longFired = true; haptic(15); this.hooks.more(slot); }, 480);
@@ -127,39 +146,40 @@ export class Reels {
       this.root.addEventListener(ev, () => window.clearTimeout(this.pressTimer), { passive: true });
     }
     this.root.addEventListener('contextmenu', (e) => {
-      const li = (e.target as HTMLElement).closest<HTMLElement>('.reel');
+      const li = (e.target as HTMLElement).closest<HTMLElement>('.reel__body');
       if (!li) return;
       e.preventDefault();
-      this.hooks.more(li.dataset.slot as SlotName);
+      this.hooks.more(li.closest<HTMLElement>('.reel')!.dataset.slot as ReelSlot);
     });
-    for (const area of [this.root, this.holds]) {
-      area.addEventListener('focusin', (e) => {
-        const li = (e.target as HTMLElement).closest<HTMLElement>('[data-slot]');
-        if (li) this.hooks.focus(li.dataset.slot as SlotName);
-      });
-      area.addEventListener('pointerover', (e) => {
-        const li = (e.target as HTMLElement).closest<HTMLElement>('[data-slot]');
-        if (li) this.hooks.focus(li.dataset.slot as SlotName);
-      });
-    }
+    this.root.addEventListener('focusin', (e) => {
+      const li = (e.target as HTMLElement).closest<HTMLElement>('[data-slot]');
+      if (li) this.hooks.focus(li.dataset.slot as ReelSlot);
+    });
+    this.root.addEventListener('pointerover', (e) => {
+      const li = (e.target as HTMLElement).closest<HTMLElement>('[data-slot]');
+      if (li) this.hooks.focus(li.dataset.slot as ReelSlot);
+    });
   }
 
-  /** Light the hold lamps, frame the held reels, and dim Spice when it is off. */
-  syncHeld(held: Held, settings: Settings, idea: Idea | null): void {
-    for (const slot of SLOTS) {
+  /** Light the hold lamps, frame the held reels, and dim a reel that is off (Spice, when it is off). */
+  syncHeld(held: Record<ReelSlot, boolean>, cards: Record<ReelSlot, ReelCard | null | undefined>, off: OffFn): void {
+    for (const slot of REEL_SLOTS) {
       const on = !!held[slot];
-      const off = slot === 'spice' && !settings.spice;
-      const name = idea?.[slot] ? `: ${idea[slot]!.name}` : '';
-      const key = $<HTMLButtonElement>('.hold', this.holdLi(slot));
-      key.setAttribute('aria-pressed', String(on));
-      key.setAttribute('aria-label', `${on ? 'Unlock' : 'Lock'} ${SLOT_LABEL[slot]}${name}`);
-      key.disabled = off;
-      $('.hold__t', key).textContent = on ? 'Held' : 'Hold';
+      const card = cards[slot] ?? null;
+      const dim = off(slot, card);
+      const label = REEL_LABEL[slot];
+      const name = card ? `: ${card.name}` : '';
       const li = this.reel(slot);
+      const key = $<HTMLButtonElement>('.hold', li);
+      key.setAttribute('aria-pressed', String(on));
+      key.setAttribute('aria-label', `${on ? 'Unlock' : 'Lock'} ${label}${name}`);
+      key.disabled = dim;
+      setIcon(key, on ? 'lock' : 'unlock');
       li.classList.toggle('is-held', on);
+      li.classList.toggle('is-off', dim);
       const body = $<HTMLButtonElement>('.reel__body', li);
-      body.setAttribute('aria-label', `${SLOT_LABEL[slot]}${name}. ${on ? 'Locked, tap to unlock.' : 'Tap to lock.'}`);
-      body.disabled = off;
+      body.setAttribute('aria-label', `${label}${name}. ${on ? 'Locked, tap to unlock.' : 'Tap to lock.'}`);
+      body.disabled = dim;
     }
   }
 
@@ -176,56 +196,51 @@ export class Reels {
     this.running = [];
   }
 
-  /** The Stop key: show the result now, with one clunk and not five. Returns false when nothing was spinning. */
+  /** The Stop key: show the result now, with one clunk and not six. Returns false when nothing was spinning. */
   stop(): boolean {
     if (!this.running.length) return false;
     this.settle();
-    clunk();
-    haptic(15);
+    clunk(); haptic(15);
     return true;
   }
 
   /** Put three cells in a reel and park it with the middle one on the payline. CSS keeps it there at any size. */
-  private park(slot: SlotName, triple: Triple<AnyCard>, off: boolean): void {
+  private park(slot: ReelSlot, triple: Triple<ReelCard>, off: boolean): void {
     this.triples[slot] = triple;
     const strip = this.strip(slot);
     strip.classList.remove('reel--blur');
     strip.style.removeProperty('transform');
-    strip.replaceChildren(
-      cellEl(slot, triple.prev),
-      cellEl(slot, triple.cur, off),
-      cellEl(slot, triple.next),
-    );
+    strip.replaceChildren(cellEl(triple.prev), cellEl(triple.cur, off), cellEl(triple.next));
   }
 
   /** A reel that does not spin: keep what it shows if the card is the same, and deal it neighbours if not. */
-  private still(slot: SlotName, card: AnyCard | null, settings: Settings): void {
-    const off = slot === 'spice' && (!card || !settings.spice);
+  private still(slot: ReelSlot, card: ReelCard | null, off: boolean): void {
     const had = this.triples[slot];
     if (had && had.cur === card && card) { this.park(slot, had, off); return; }
     if (!card) { this.park(slot, { prev: null, cur: null, next: null }, off); return; }
-    this.park(slot, restingTriple(buildStrip(this.engine.active[slot], null, card, 0, Math.random)), off);
+    this.park(slot, restingTriple(buildStrip(this.pool(slot), null, card, 0, Math.random)), off);
   }
 
   /**
-   * Show an idea. Slots in `changed` spin (or crossfade under reduced motion), the rest are set at once.
+   * Show these cards. Reels in `changed` spin (or crossfade under reduced motion), the rest are set at once.
    * Resolves when the last reel has stopped.
    */
-  async show(idea: Idea, settings: Settings, changed: SlotName[], animate: boolean): Promise<void> {
+  async show(cards: Record<ReelSlot, ReelCard | null | undefined>, changed: readonly ReelSlot[], animate: boolean, off: OffFn): Promise<void> {
     this.settle();
     this.quiet = false;
     const gen = ++this.gen; // a handler from an older roll must never touch the cards of this one
-    const spinning = animate ? STOP_ORDER.filter((s) => changed.includes(s) && !(s === 'spice' && !settings.spice)) : [];
-    this.hooks.started(spinning);
+    const card = (slot: ReelSlot): ReelCard | null => cards[slot] ?? null;
+    const spinning = animate ? STOP_ORDER.filter((s) => changed.includes(s) && !off(s, card(s))) : [];
+    this.hooks.started([...spinning]);
 
-    for (const slot of SLOTS) {
-      if (!spinning.includes(slot)) this.still(slot, idea[slot], settings);
+    for (const slot of REEL_SLOTS) {
+      if (!spinning.includes(slot)) this.still(slot, card(slot), off(slot, card(slot)));
     }
     if (!spinning.length) return;
 
     if (reducedMotion()) {
       for (const slot of spinning) {
-        this.still(slot, idea[slot], settings);
+        this.still(slot, card(slot), false);
         this.strip(slot).animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, easing: 'ease-out' });
         this.hooks.stopped(slot);
       }
@@ -234,15 +249,15 @@ export class Reels {
       return;
     }
 
-    const base = spinning.length === 1 ? SOLO_STOP_MS : STOP_BASE_MS;
+    const base = spinning.length === 1 ? SOLO_MS : BASE_MS;
     const done: Promise<void>[] = [];
     spinning.forEach((slot, k) => {
       const strip = this.strip(slot);
-      const body = this.reel(slot);
-      const stopAt = base + k * STOP_GAP_MS;
-      const passes = 14 + Math.floor(Math.random() * 7) + k * 2; // 14 to 20 symbols pass by, a few more on the later reels
-      const run = buildStrip(this.engine.active[slot], this.triples[slot] ?? null, idea[slot], passes, Math.random);
-      strip.replaceChildren(...run.cells.map((card) => cellEl(slot, card)));
+      const body = this.body(slot);
+      const stopAt = base + k * GAP_MS;
+      const passes = PASSES + Math.floor(Math.random() * 7) + k * 2; // a few more symbols go by on the later reels
+      const run = buildStrip(this.pool(slot), this.triples[slot] ?? null, card(slot), passes, Math.random);
+      strip.replaceChildren(...run.cells.map((c) => cellEl(c)));
       strip.classList.add('reel--blur');
       const cell = (strip.firstElementChild as HTMLElement).offsetHeight;
       const winH = body.offsetHeight;

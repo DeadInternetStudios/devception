@@ -1,0 +1,206 @@
+# made by 100x verify mutate
+# command: node --test test/artreel.test.ts
+# defect: src/core/looks.ts:10 word: 'art' becomes 'Art'
+# exit: 1
+# digest: 78969e530d6df5fe
+FAIL  art-reel. a planted defect made the check fail at src/core/looks.ts:10: word: 'art' becomes 'Art' (exit 1)
+✔ the card size follows the height of the screen, so Roll stays in reach on a phone (0.10825ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 4
+ℹ fail 13
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 982.366833
+
+✖ failing tests:
+
+test at test/artreel.test.ts:25:1
+✖ every art style is a card on the Art reel, with a symbol that no other style has (1.670875ms)
+  AssertionError [ERR_ASSERTION]: the machine has one look reel
+  + actual - expected
+  
+    [
+  +   'Art'
+  -   'art'
+    ]
+  
+      at TestContext.<anonymous> (file://<project>/test/artreel.test.ts:26:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.start (node:internal/test_runner/test:1307:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'Art' ],
+    expected: [ 'art' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at test/artreel.test.ts:40:1
+✖ an id this version does not know shows the reel's first card, and the card follows the settings (0.192459ms)
+  TypeError [Error]: Cannot read properties of undefined (reading 'name')
+      at file://<project>/src/core/looks.ts:83:37
+      at Array.map (<anonymous>)
+      at looksSentence (file://<project>/src/core/looks.ts:83:21)
+      at TestContext.<anonymous> (file://<project>/test/artreel.test.ts:43:16)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3)
+
+test at test/artreel.test.ts:47:1
+✖ an art roll gives a free reel a different card than it shows, leaves a held reel out, and reaches every card in time (0.167458ms)
+  TypeError [Error]: Cannot read properties of undefined (reading 'filter')
+      at rollLooks (file://<project>/src/core/looks.ts:67:34)
+      at TestContext.<anonymous> (file://<project>/test/artreel.test.ts:52:18)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7)
+
+test at test/artreel.test.ts:64:1
+✖ a Roll turns the Art reel when it is not held, and the ideas are dealt the same with or without it (20.21375ms)
+  TypeError [Error]: Cannot read properties of undefined (reading 'filter')
+      at rollLooks (file://<project>/src/core/looks.ts:67:34)
+      at Store.shuffleLooks (file://<project>/src/core/state.ts:357:18)
+      at Store.rollAll (file://<project>/src/core/state.ts:352:35)
+      at TestContext.<anonymous> (file://<project>/test/artreel.test.ts:71:17)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7)
+
+test at test/artreel.test.ts:80:1
+✖ a held Art reel keeps its card through every Roll, and letting it go lets the next Roll move it (44.051167ms)
+  TypeError [Error]: Cannot read properties of undefined (reading 'filter')
+      at rollLooks (file://<project>/src/core/looks.ts:67:34)
+      at Store.shuffleLooks (file://<project>/src/core/state.ts:357:18)
+      at Store.rollAll (file://<project>/src/core/state.ts:352:35)
+      at TestContext.<anonymous> (file://<project>/test/artreel.test.ts:82:15)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7)
+
+test at test/artreel.test.ts:97:1
+✖ a remix, a ticket and a hold change no art style (22.950042ms)
+  TypeError [Error]: Cannot read properties of undefined (reading 'filter')
+      at rollLooks (file://<project>/src/core/looks.ts:67:34)
+      at Store.shuffleLooks (file://<project>/src/core/state.ts:357:18)
+      at Store.rollAll (file://<project>/src/core/state.ts:352:35)
+      at TestContext.<anonymous> (file://<project>/test/artreel.test.ts:99:15)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7)
+
+test at test/artreel.test.ts:111:1
+✖ with every idea reel held, Roll turns only the Art reel: the same idea, no new ticket (23.367459ms)
+  TypeError [Error]: Cannot read properties of undefined (reading 'filter')
+      at rollLooks (file://<project>/src/core/looks.ts:67:34)
+      at Store.shuffleLooks (file://<project>/src/core/state.ts:357:18)
+      at Store.rollAll (file://<project>/src/core/state.ts:352:35)
+      at TestContext.<anonymous> (file://<project>/test/artreel.test.ts:113:15)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7)
+
+test at test/artreel.test.ts:129:1
+✖ a style picked in Tune is held and kept across visits; one that was only rolled is not (13.910583ms)
+  TypeError [Error]: Cannot read properties of undefined (reading 'filter')
+      at rollLooks (file://<project>/src/core/looks.ts:67:34)
+      at Store.shuffleLooks (file://<project>/src/core/state.ts:357:18)
+      at Store.rollAll (file://<project>/src/core/state.ts:352:35)
+      at TestContext.<anonymous> (file://<project>/test/artreel.test.ts:132:15)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7)
+
+test at test/artreel.test.ts:153:1
+✖ a device that chose an art style before it was a reel keeps it: a style that is not the default is held (8.288334ms)
+  TypeError [Error]: Cannot read properties of undefined (reading 'filter')
+      at rollLooks (file://<project>/src/core/looks.ts:67:34)
+      at Store.shuffleLooks (file://<project>/src/core/state.ts:357:18)
+      at Store.rollAll (file://<project>/src/core/state.ts:352:35)
+      at TestContext.<anonymous> (file://<project>/test/artreel.test.ts:158:43)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7)
+
+test at test/artreel.test.ts:164:1
+✖ a Roll never changes the tool or the view (3.151791ms)
+  TypeError [Error]: Cannot read properties of undefined (reading 'filter')
+      at rollLooks (file://<project>/src/core/looks.ts:67:34)
+      at Store.shuffleLooks (file://<project>/src/core/state.ts:357:18)
+      at Store.rollAll (file://<project>/src/core/state.ts:352:35)
+      at TestContext.<anonymous> (file://<project>/test/artreel.test.ts:168:44)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7)
+
+test at test/artreel.test.ts:173:1
+✖ saved holds of the wrong shape never stop the machine (1.165417ms)
+  TypeError [Error]: Cannot read properties of undefined (reading 'filter')
+      at rollLooks (file://<project>/src/core/looks.ts:67:34)
+      at Store.shuffleLooks (file://<project>/src/core/state.ts:357:18)
+      at Store.rollAll (file://<project>/src/core/state.ts:352:35)
+      at TestContext.<anonymous> (file://<project>/test/artreel.test.ts:180:17)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7)
+
+test at test/artreel.test.ts:184:1
+✖ a device with no art style yet opens on a rolled one, and a device with a style opens on it (0.121083ms)
+  TypeError [Error]: Cannot read properties of undefined (reading 'filter')
+      at rollLooks (file://<project>/src/core/looks.ts:67:34)
+      at Store.shuffleLooks (file://<project>/src/core/state.ts:357:18)
+      at Store.openingLooks (file://<project>/src/core/state.ts:373:15)
+      at TestContext.<anonymous> (file://<project>/test/artreel.test.ts:187:9)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7)
+
+test at test/artreel.test.ts:197:1
+✖ a Roll on a link's page deals the visitor's own style: the link's one lasts until then (3.083625ms)
+  TypeError [Error]: Cannot read properties of undefined (reading 'filter')
+      at rollLooks (file://<project>/src/core/looks.ts:67:34)
+      at Store.shuffleLooks (file://<project>/src/core/state.ts:357:18)
+      at Store.rollAll (file://<project>/src/core/state.ts:352:35)
+      at TestContext.<anonymous> (file://<project>/test/artreel.test.ts:202:15)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7)

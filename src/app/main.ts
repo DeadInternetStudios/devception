@@ -14,8 +14,9 @@ import {
   ORIGIN, absolute, ideaPath, parseDare, parseSettings, redditSearchUrl, redditSubmitUrl, scopeMinutes, scopeOfOrigin, shareText, utcDate,
 } from '../core/share.ts';
 import { $, el, icon, reducedMotion, setIcon } from './dom.ts';
-import { Lcd } from './lcd.ts';
-import { Reels } from './reels.ts';
+import { Reels, isIdeaSlot } from './reels.ts';
+import type { OffFn, ReelCard, ReelSlot } from './reels.ts';
+import { LOOK_SLOTS, looksOf, looksSentence } from '../core/looks.ts';
 import { LeverGesture } from '../core/lever.ts';
 import { NUDGE_AFTER_MS, NUDGE_KEY, NUDGE_STEPS, shouldNudge } from '../core/nudge.ts';
 import { readoutSentence } from '../core/readout.ts';
@@ -56,7 +57,6 @@ const bannerEl = $('#banner');
 const heardEl = $('#heard');
 const marqueeIdea = $('#marquee-idea');
 const leverEl = $<HTMLButtonElement>('#lever');
-const lcd = new Lcd($('#lcd'));
 const soundBtn = $<HTMLButtonElement>('#btn-sound');
 const confettiCanvas = $<HTMLCanvasElement>('#confetti');
 
@@ -74,12 +74,22 @@ let busy = false;
 /** True while the spin on screen is a roll. The opening spin and a tray ticket's spin are not, and Roll skips them and rolls. */
 let rollSpin = false;
 
-const reels = new Reels($('#reels'), $('#holds'), engine, {
-  hold: (slot) => { store.toggleHold(slot); holdClick(!!store.held[slot]); haptic(8); void render({ animate: false }); },
-  more: (slot) => openCardSheet(slot),
-  focus: (slot) => { focusSlot = slot; },
-  started: (spinning) => lcd.set(store.idea, spinning),
-  stopped: (slot) => lcd.reveal(slot),
+/** The Spice reel is dim when Spice is off, or when the idea has no spice card. */
+const reelOff: OffFn = (slot, card) => slot === 'spice' && (!card || !store.settings.spice);
+const NO_CARDS: Record<ReelSlot, null> = { verb: null, twist: null, pressure: null, world: null, spice: null, art: null };
+
+// Six reels: the five idea reels and the Art reel. A tap holds one. A long press opens a card's sheet, or Tune for the Art reel,
+// where an art style can be picked by name.
+const reels = new Reels($('#reels'), engine, {
+  hold: (slot) => {
+    if (isIdeaSlot(slot)) { store.toggleHold(slot); holdClick(!!store.held[slot]); } else { store.toggleLookHold(slot); holdClick(store.lookHeld[slot]); }
+    haptic(8);
+    void render({ animate: false });
+  },
+  more: (slot) => { if (isIdeaSlot(slot)) openCardSheet(slot); else openTune(); },
+  focus: (slot) => { if (isIdeaSlot(slot)) focusSlot = slot; },
+  started: () => undefined,
+  stopped: () => undefined,
 });
 
 const jam = new Jam($('#jam'), () => {
@@ -136,7 +146,10 @@ async function render(opts: RenderOpts): Promise<void> {
   renderNotice(noticeEl, store.notice, store, (slot) => { store.release(slot); void render({ animate: false }); }, () => { store.notice = null; void render({ animate: false }); });
   renderTray();
   renderControls();
-  reels.syncHeld(store.held, s, idea);
+  const looks = looksOf(s);
+  const held: Record<ReelSlot, boolean> = { ...store.held, ...store.lookHeld };
+  const cards: Record<ReelSlot, ReelCard | null | undefined> = { ...(idea ?? NO_CARDS), ...looks };
+  reels.syncHeld(held, cards, reelOff);
   if (!idea) return;
 
   const pitch = makePitch(engine, idea, s);
@@ -146,21 +159,23 @@ async function render(opts: RenderOpts): Promise<void> {
   syncPick();
 
   const token = ++seq;
-  const changed = store.changed.length ? store.changed : [...SLOTS];
-  busy = !!opts.animate && !!store.changed.length;
+  const spinIdeas = !!opts.animate && store.changed.length > 0;
+  const spinLooks = !!opts.animate && store.lookChanged.length > 0;
+  const moving: ReelSlot[] = [...(spinIdeas ? store.changed : []), ...(spinLooks ? store.lookChanged : [])];
+  busy = spinIdeas || spinLooks;
   rollSpin = busy && !!opts.roll;
   copyBtn.disabled = busy;
   shareBtn.disabled = busy;
   pitchEl.style.opacity = busy ? '0.45' : '';
   const rolled = busy;
-  sayTitle(busy ? '' : pitch.title, false);
+  sayTitle(spinIdeas ? '' : pitch.title, false);
   if (busy) { endShow(); cabinet.classList.remove('is-landed'); }
   cabinet.classList.toggle('is-spinning', busy);
   renderControls();
-  await reels.show(idea, s, changed, !!opts.animate && store.changed.length > 0);
+  await reels.show(cards, moving, busy, reelOff);
   if (token !== seq) return;
   busy = false;
-  sayTitle(pitch.title, rolled);
+  sayTitle(pitch.title, spinIdeas);
   cabinet.classList.remove('is-spinning');
   copyBtn.disabled = false;
   shareBtn.disabled = false;
@@ -168,8 +183,8 @@ async function render(opts: RenderOpts): Promise<void> {
   renderControls();
 
   cabinet.dataset.rarity = pitch.rarity;
-  if (rolled) { heardEl.textContent = `${readoutSentence(idea)}. ${pitch.rarity} combo.`; landed(); }
-  if (opts.celebrate) playShow(pitch.rarity);
+  if (rolled) { heardEl.textContent = `${readoutSentence(idea)}. Art: ${looksSentence(s)}. ${spinIdeas ? `${pitch.rarity} combo.` : ''}`.trim(); landed(); }
+  if (opts.celebrate && spinIdeas) playShow(pitch.rarity);
 }
 
 // The show for a rarity (src/core/show.ts has the table): marquee flashes, a glint, a banner, a sound and a burst of sparks.
@@ -232,7 +247,7 @@ function renderTray(): void {
 
 /** The Roll key and the lever. While the reels spin, both stop them. */
 function renderControls(): void {
-  const n = store.unlockedCount;
+  const n = store.unlockedCount + store.lookUnlockedCount;
   const shared = store.origin.kind === 'shared';
   const label = busy ? 'Stop' : n === 0 ? 'Unlock a card' : shared ? 'Roll your own' : 'Roll';
   $('#roll-label').textContent = label;
@@ -452,7 +467,10 @@ pickBtn.addEventListener('click', () => {
   void render({ animate: false });
 });
 $('#btn-daily').addEventListener('click', openDaily);
-$('#btn-tune').addEventListener('click', () => tuneSheet(store, engine, () => void render({ animate: store.changed.length > 0 && store.changed.length < 5 }), openGenre));
+function openTune(): void {
+  tuneSheet(store, engine, () => void render({ animate: store.changed.length > 0 && store.changed.length < 5 }), openGenre);
+}
+$('#btn-tune').addEventListener('click', openTune);
 $('#btn-saved').addEventListener('click', () => savedSheet(store, engine, {
   roll: (i) => { if (store.viewRoll(i)) void render({ animate: true }); },
   pick: (code) => { store.loadCode(code, { kind: 'earlier' }); void render({ animate: true }); },
@@ -475,7 +493,7 @@ pitchEl.addEventListener('click', (e) => {
   void render({ animate: ok, celebrate: false, roll: true });
 });
 
-// Keys: Space or Enter roll, 1-5 lock a card, [ and ] step through today's rolls, P pick, C copy, S share, B ban the card under the pointer.
+// Keys: Space or Enter roll, 1-5 lock a card, 6 locks the art style, [ and ] step through today's rolls, P pick, C copy, S share, B ban the card under the pointer.
 // src/core/keys.ts says what each press means, and that a held key is one press.
 document.addEventListener('keydown', (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey || e.defaultPrevented) return;
@@ -489,7 +507,10 @@ document.addEventListener('keydown', (e) => {
   const a = press.action;
   switch (a.kind) {
     case 'roll': doRoll(); break;
-    case 'hold': store.toggleHold(SLOTS[a.slot]); void render({ animate: false }); break;
+    case 'hold':
+      if (a.slot < SLOTS.length) store.toggleHold(SLOTS[a.slot]); else store.toggleLookHold(LOOK_SLOTS[a.slot - SLOTS.length]);
+      void render({ animate: false });
+      break;
     case 'step': if (store.view >= 0 && !busy && store.viewRoll(store.view + a.by)) void render({ animate: !reducedMotion() }); break;
     case 'pick': pickBtn.click(); break;
     case 'copy': void copyPrompt(); break;
@@ -555,9 +576,10 @@ async function boot(): Promise<void> {
     // A first visit today: the machine opens on the Daily, so there is an idea on the first screen before the first roll.
     await loadDailyTable();
     store.openDaily(todayDaily().date);
+    store.openingLooks(); // the looks that nobody holds open with a new card too, so the first screen is not Plain shapes
   }
 
-  if (!fromLink && store.idea) store.changed = [...SLOTS];
+  if (!fromLink && store.idea) { store.changed = [...SLOTS]; store.lookChanged = [...LOOK_SLOTS]; }
   await render({ animate: !fromLink && !reducedMotion(), celebrate: false });
 }
 

@@ -30,7 +30,8 @@ export const distance = (a: string, b: string): number => {
   return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
 };
 
-const SLOT_HUES = ['verb', 'twist', 'pressure', 'world', 'spice'];
+// The five slots and the Art reel's hue: each of them means something on the machine, so none of them may look like chrome or like each other.
+const SLOT_HUES = ['verb', 'twist', 'pressure', 'world', 'spice', 'art'];
 const CHROME = ['cab', 'cab-hi', 'cab-lo', 'brass', 'brass-hi', 'brass-lo', 'reel', 'bulb', 'lamp', 'lamp-hi', 'lamp-lo', 'glass'];
 
 // The cabinet skins: every block in skins.css is the base set with its own colours on top.
@@ -41,7 +42,7 @@ const skinBlocks = [...skinsCss.matchAll(/:root\[data-skin="([a-z]+)"\]\s*\{([^}
 }));
 const wear = (skin: Record<string, string>, name: string): string => skin[name] ?? token(name);
 
-test('every cabinet colour sits at least 25 CIELAB units from each of the five slot hues', (t) => {
+test('every cabinet colour sits at least 25 CIELAB units from each of the five slot hues and the art hue', (t) => {
   const rows: string[] = [];
   for (const c of [...CHROME, 'bulb-off']) {
     const dists = SLOT_HUES.map((h) => [h, distance(token(c), token(h))] as const);
@@ -52,7 +53,7 @@ test('every cabinet colour sits at least 25 CIELAB units from each of the five s
   t.diagnostic(`\n${rows.join('\n')}`);
 });
 
-test('the five slot hues are far apart from each other, so a lamp can name its slot', () => {
+test('the five slot hues and the art hue are far apart from each other, so a lamp can name its slot', () => {
   for (let i = 0; i < SLOT_HUES.length; i++) {
     for (let j = i + 1; j < SLOT_HUES.length; j++) {
       const d = distance(token(SLOT_HUES[i]), token(SLOT_HUES[j]));
@@ -80,7 +81,7 @@ test('the skins file has a block for each skin but the default, and each is a re
   for (const b of skinBlocks) assert.ok(Object.keys(b.tokens).length >= 8, `${b.id} sets its own colours`);
 });
 
-test('under every skin, every cabinet colour stays at least 25 CIELAB units from each slot hue', (t) => {
+test('under every skin, every cabinet colour stays at least 25 CIELAB units from each slot hue and the art hue', (t) => {
   const rows: string[] = [];
   for (const b of skinBlocks) {
     for (const c of [...CHROME, 'bulb-off']) {

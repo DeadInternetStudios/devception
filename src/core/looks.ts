@@ -1,0 +1,84 @@
+// The sixth reel: Art style. It spins with every Roll, so a roll lands a whole brief: what to make and how it looks.
+// It is not part of the idea code. It is the setting that already shapes the prompt and the share link (`settings.art`),
+// turned into a reel. This file is pure: the symbols, the pool and the roll are here, and the page draws them.
+
+import { ART_STYLES } from './art.ts';
+import type { ArtId } from './art.ts';
+import { pick } from './rng.ts';
+import type { Rng, Settings } from './types.ts';
+
+export const LOOK_SLOTS = ['art'] as const;
+export type LookSlot = (typeof LOOK_SLOTS)[number];
+
+/** The word above the reel. Tune calls the same choice "Art style". */
+export const LOOK_LABEL: Record<LookSlot, string> = { art: 'Art' };
+
+/** A card on a look reel: a symbol and the name that goes in the prompt and in Tune. */
+export interface LookCard { slot: LookSlot; id: string; name: string; emoji: string }
+
+/** The ids as `Settings` types them. */
+export interface LookIds { art: ArtId }
+
+export type LookHeld = Record<LookSlot, boolean>;
+export const noLookHeld = (): LookHeld => ({ art: false });
+
+// One symbol for each art style. `Record` over the id type makes the type checker refuse a new art style that has no
+// symbol, and test/lookreels.test.ts checks that no two styles share one.
+const ART_EMOJI: Record<ArtId, string> = {
+  shapes: '🔷', pixel: '👾', pixel1bit: '⬛', gameboy: '🟩', nes: '🎮', snes: '💾', pico: '🔮', chunky: '🔳', dither: '🏁', cga: '💻', hdpixel: '✨',
+  flat: '📐', vexel: '🔺', geometric: '🔵', outline: '⭕', duotone: '🌗', gradient: '🌈', papercut: '📄', memphis: '🎉', bauhaus: '🔶', deco: '💎',
+  silhouette: '👤', stained: '🪟',
+  sketch: '✏️', doodle: '📓', crayon: '🖍️', watercolor: '💧', ink: '🖋️', comic: '💥', manga: '🍥', woodblock: '🌊', riso: '🖨️', newspaper: '📰',
+  blueprint: '📘', chalk: '🏫', poster: '🪧',
+  origami: '🦢', felt: '🧶', crossstitch: '🪡', clay: '🏺', bricks: '🧱', woodtoy: '🪀', sticker: '🔖', cardboard: '📦', puppet: '🎭',
+  crt: '📺', phosphor: '📟', vector: '🛸', wireframe: '🕸️', ascii: '🔡', teletext: '📡', synthwave: '🌆', vaporwave: '🗿', neon: '💡', cyberpunk: '🦾',
+  glitch: '🌀', lcd: '🔋',
+  lowpoly: '🔻', voxel: '🟫', ps1: '🕹️', cel: '🖌️', tiltshift: '🚂', mono3d: '🎱', lowres3d: '🧩', chrome: '🪞',
+  noir: '🎩', pastel: '🍬', cozy: '☕', picturebook: '📖', cute: '🐱', eerie: '👻', darkfairy: '🧚', goldenhour: '🌇', acid: '🍄', cartoon: '🐰',
+};
+
+/** Every card on each look reel, in the order of Tune's list. The objects are made once, so a card is the same object every time. */
+const POOLS: Record<LookSlot, readonly LookCard[]> = {
+  art: ART_STYLES.map((d) => ({ slot: 'art', id: d.id, name: d.label, emoji: ART_EMOJI[d.id] })),
+};
+
+export const lookPool = (slot: LookSlot): readonly LookCard[] => POOLS[slot];
+
+/** The card for an id. An id this version does not know gets the reel's first card, as Tune does. */
+export function lookCard(slot: LookSlot, id: string): LookCard {
+  return POOLS[slot].find((c) => c.id === id) ?? POOLS[slot][0];
+}
+
+export type Looks = Record<LookSlot, LookCard>;
+
+/** The card that goes with these settings. */
+export function looksOf(s: Pick<Settings, LookSlot>): Looks {
+  return { art: lookCard('art', s.art) };
+}
+
+/**
+ * Roll the look reels that are not held. Each lands on a different card than the one it shows now, so a roll always
+ * changes something. Returns the new ids for the reels that moved, and nothing for a held reel.
+ */
+export function rollLooks(current: Pick<Settings, LookSlot>, held: Readonly<LookHeld>, rng: Rng): Partial<LookIds> {
+  const out: Record<string, string> = {};
+  for (const slot of LOOK_SLOTS) {
+    if (held[slot]) continue;
+    out[slot] = pick(POOLS[slot].filter((c) => c.id !== current[slot]), rng).id; // the pool is built from the typed id list
+  }
+  return out as Partial<LookIds>;
+}
+
+/**
+ * Which look reels start the page held. A device that saved an art style in Tune before it was a reel keeps it: a choice
+ * that is not the default is a choice, so the first Roll does not take it away. Anything else rolls.
+ */
+export function pinsFromSettings(s: Pick<Settings, LookSlot>, defaults: Pick<Settings, LookSlot>): LookHeld {
+  return { art: s.art !== defaults.art };
+}
+
+/** What a screen reader hears for the look: "Pixel art". */
+export function looksSentence(s: Pick<Settings, LookSlot>): string {
+  const l = looksOf(s);
+  return LOOK_SLOTS.map((k) => l[k].name).join(', ');
+}

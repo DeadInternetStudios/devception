@@ -13,6 +13,8 @@ import { GOALS, SCOPES, WEIRDS, dailyNumber, weeklySeed } from './share.ts';
 import { TRAY_SIZE, addToTray, utcDay } from './rolls.ts';
 import { ART_IDS, VIEW_IDS } from './art.ts';
 import { STACK_IDS } from './stacks.ts';
+import { LOOK_SLOTS, noLookHeld, pinsFromSettings, rollLooks } from './looks.ts';
+import type { LookHeld, LookSlot } from './looks.ts';
 
 export const STORE_KEY = 'dc:v2';
 const RECENT_MAX = 30;
@@ -46,6 +48,8 @@ export interface Saved {
   recent: Recent;
   seen: { hint: boolean; firstRun: boolean };
   muted: boolean;
+  /** Whether the Art reel is held. Missing in what an older page saved: a style that is not the default counts as held. */
+  pins?: Partial<Record<LookSlot, boolean>>;
 }
 
 export interface Notice { kind: 'conflict' | 'invalid' | 'code'; message: string; unlock: SlotName[] }
@@ -82,6 +86,8 @@ export class Store {
   /** The visitor's own saved settings while a shared link's settings are in use. `null` when `settings` is all their own. */
   private own: Settings | null = null;
   held: Held = noHeld();
+  /** The look reels that keep their card on a Roll. Unlike `held`, this is saved: an art style you chose is a choice you keep. */
+  lookHeld: LookHeld = noLookHeld();
   /** The UTC day the rolls below belong to. */
   day: string;
   /** Today's latest rolls, oldest first, at most five. Codes, not ideas. */
@@ -100,11 +106,15 @@ export class Store {
   notice: Notice | null = null;
   /** The slots that changed in the last action. Used by the reels to know what to spin. */
   changed: SlotName[] = [];
+  /** The look reels (Art) that changed in the last action, for the same reason. */
+  lookChanged: LookSlot[] = [];
   /** The idea on screen. It is always a decoded code. */
   idea: RolledIdea | null = null;
 
   private storage: StorageLike | null;
   private rng: Rng;
+  /** Its own stream, so rolling looks never moves the stream the ideas are dealt from. */
+  private lookRng: Rng;
   private now: () => number;
   private listeners = new Set<Listener>();
   private dailyTable: Record<string, string>;
@@ -112,10 +122,11 @@ export class Store {
   /** The curated Daily file loads on demand, so the first page does not pay for it. */
   setDailyTable(table: Record<string, string>): void { this.dailyTable = table; }
 
-  constructor(engine: Engine, opts: { storage?: StorageLike | null; rng?: Rng; daily?: Record<string, string>; now?: () => number } = {}) {
+  constructor(engine: Engine, opts: { storage?: StorageLike | null; rng?: Rng; lookRng?: Rng; daily?: Record<string, string>; now?: () => number } = {}) {
     this.engine = engine;
     this.storage = opts.storage ?? null;
     this.rng = opts.rng ?? rngFromString(randomSeed());
+    this.lookRng = opts.lookRng ?? rngFromString(randomSeed());
     this.dailyTable = opts.daily ?? {};
     this.now = opts.now ?? Date.now;
     this.day = utcDay(this.now());
@@ -138,6 +149,7 @@ export class Store {
     } catch {
       // Saved data in a shape this version cannot read must never stop the site. Start clean; the next save replaces it.
       this.settings = { ...DEFAULT_SETTINGS };
+      this.lookHeld = noLookHeld();
       this.banned = new Set();
       this.recent = emptyRecent();
       this.seen = { hint: false, firstRun: false };
@@ -167,7 +179,11 @@ export class Store {
     this.picks = list(saved.picks)
       .filter((p): p is PickEntry => !!p && typeof (p as PickEntry).day === 'string' && this.decodable((p as PickEntry).code))
       .slice(0, PICKS_MAX);
-    return sanitize({ ...DEFAULT_SETTINGS, ...(saved.settings && typeof saved.settings === 'object' ? saved.settings : {}) });
+    const settings = sanitize({ ...DEFAULT_SETTINGS, ...(saved.settings && typeof saved.settings === 'object' ? saved.settings : {}) });
+    const pins = saved.pins && typeof saved.pins === 'object' && !Array.isArray(saved.pins) ? saved.pins : null;
+    const legacy = pinsFromSettings(settings, DEFAULT_SETTINGS);
+    this.lookHeld = pins ? { art: pins.art === true } : legacy;
+    return settings;
   }
 
   /** Read every field of a saved state, keeping only what has the right shape. */
@@ -207,6 +223,7 @@ export class Store {
     this.pick = at >= 0 ? at : null;
     this.notice = null;
     this.changed = [];
+    this.lookChanged = [];
     this.notify();
     return true;
   }
@@ -215,7 +232,7 @@ export class Store {
     if (!this.storage) return;
     const s: Saved = {
       v: 2, settings: this.own ?? this.settings, day: this.day, rolls: this.rolls, view: this.view, pick: this.pick, picks: this.picks,
-      banned: [...this.banned], recent: this.recent, seen: this.seen, muted: this.muted,
+      banned: [...this.banned], recent: this.recent, seen: this.seen, muted: this.muted, pins: this.lookHeld,
     };
     try { this.storage.setItem(STORE_KEY, JSON.stringify(s)); } catch { /* storage full or blocked: the app keeps working */ }
   }
@@ -243,6 +260,8 @@ export class Store {
   get unlockedCount(): number {
     return SLOTS.filter((s) => (s !== 'spice' || this.settings.spice) && !this.held[s]).length;
   }
+  /** How many look reels a Roll would spin. */
+  get lookUnlockedCount(): number { return LOOK_SLOTS.filter((s) => !this.lookHeld[s]).length; }
 
   private locks(): Locks {
     const out: Locks = {};
@@ -295,7 +314,7 @@ export class Store {
    * Show `next` as a new roll. It goes last in the tray, the oldest roll drops off when there are more than five, and the
    * picked roll never drops off. Nothing is sent anywhere.
    */
-  private deal(next: Idea): boolean {
+  private deal(next: Idea, lookMoved: LookSlot[] = []): boolean {
     this.refreshDay();
     const code = this.engine.encode(next);
     const picked = this.pick !== null ? (this.rolls[this.pick] ?? null) : null;
@@ -307,18 +326,71 @@ export class Store {
     this.remember(next);
     const moved = SLOTS.filter((s) => !this.held[s] && (!prev || prev[s]?.id !== next[s]?.id));
     this.changed = moved.length ? moved : SLOTS.filter((s) => !this.held[s]);
+    this.lookChanged = lookMoved;
     this.origin = { kind: 'roll' };
     this.notice = null;
     this.emit();
     return true;
   }
 
-  /** Roll every unlocked slot. */
+  /**
+   * Roll every unlocked slot: the five idea reels and the Art reel. With every idea reel held, a Roll turns only the Art
+   * reel, and deals no new ticket: it is the same idea in a new look.
+   */
   rollAll(): boolean {
     this.refreshDay();
+    if (this.unlockedCount === 0) {
+      if (this.lookUnlockedCount === 0) return false;
+      this.shuffleLooks();
+      this.changed = [];
+      this.notice = null;
+      this.emit();
+      return true;
+    }
     const r = this.engine.roll(this.settings, this.locks(), this.recent, this.rng, { banned: this.banned });
     if (!r.ok) return this.conflict(r);
-    return this.deal(r.idea);
+    return this.deal(r.idea, this.shuffleLooks());
+  }
+
+  /** Give every look reel that is not held a new card. It is saved with the settings and sent nowhere. Returns the reels that moved. */
+  private shuffleLooks(): LookSlot[] {
+    const next = rollLooks(this.settings, this.lookHeld, this.lookRng);
+    const moved = LOOK_SLOTS.filter((k) => next[k] !== undefined);
+    if (!moved.length) return [];
+    this.settings = { ...this.settings, ...next };
+    // The visitor's own copy takes the new looks too. The shared link's other settings stay this visit's.
+    if (this.own) this.own = { ...this.own, ...next };
+    this.lookChanged = moved;
+    return moved;
+  }
+
+  /**
+   * A device that has never had an art style opens with a rolled one, so its first screen is not Plain shapes.
+   * Every other visit opens on the looks it had. Not a roll: no ticket, and the idea does not change.
+   */
+  openingLooks(): void {
+    if (LOOK_SLOTS.some((k) => this.settings[k] !== DEFAULT_SETTINGS[k])) return;
+    if (!this.shuffleLooks().length) return;
+    this.save();
+  }
+
+  /** Hold a look reel, or let it go. A held look keeps its card on every Roll and across visits. */
+  toggleLookHold(slot: LookSlot): void {
+    this.lookHeld = { ...this.lookHeld, [slot]: !this.lookHeld[slot] };
+    if (this.lookHeld[slot]) this.seen.hint = true;
+    this.notice = null;
+    this.changed = [];
+    this.lookChanged = [];
+    this.emit();
+  }
+
+  /** Choose an art style by hand, as Tune does: it is held, so Roll keeps it until the reel is let go. */
+  chooseLook<K extends LookSlot>(slot: K, id: Settings[K]): void {
+    this.set(slot, id);
+    if (!this.lookHeld[slot]) {
+      this.lookHeld = { ...this.lookHeld, [slot]: true };
+      this.emit();
+    }
   }
 
   /** Swap the twist for one of the remix chips. It is a new roll. */
@@ -347,6 +419,7 @@ export class Store {
     if (this.held[slot]) this.seen.hint = true;
     this.notice = null;
     this.changed = [];
+    this.lookChanged = [];
     this.emit();
   }
 
@@ -355,6 +428,7 @@ export class Store {
     this.held[slot] = false;
     this.notice = null;
     this.changed = [];
+    this.lookChanged = [];
     this.emit();
   }
 
@@ -366,6 +440,7 @@ export class Store {
     this.view = i;
     this.origin = { kind: 'roll' };
     this.changed = prev ? SLOTS.filter((s) => prev[s]?.id !== this.idea![s]?.id) : [...SLOTS];
+    this.lookChanged = [];
     this.notice = null;
     this.emit();
     return true;
@@ -410,6 +485,7 @@ export class Store {
     this.origin = at >= 0 ? { kind: 'roll' } : origin;
     this.changed = prev ? SLOTS.filter((s) => prev[s]?.id !== this.idea![s]?.id) : [...SLOTS];
     if (!this.changed.length) this.changed = [...SLOTS];
+    this.lookChanged = [];
     this.notice = null;
   }
 
@@ -442,6 +518,7 @@ export class Store {
     if (this.own) this.own = { ...this.own, [key]: value };
     this.notice = null;
     this.changed = [];
+    this.lookChanged = [];
     this.emit();
   }
 
@@ -455,6 +532,7 @@ export class Store {
     this.settings = { ...this.settings, ...patch };
     this.notice = null;
     this.changed = [];
+    this.lookChanged = [];
   }
 
   /** Never deal this card again. The idea on screen stays as it is. */
@@ -475,6 +553,7 @@ export class Store {
   private conflict(c: Conflict): false {
     this.notice = { kind: 'conflict', message: c.message, unlock: c.unlock };
     this.changed = [];
+    this.lookChanged = [];
     this.emit();
     return false;
   }

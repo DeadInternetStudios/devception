@@ -34,6 +34,7 @@ svg { display: block; }
 [data-slot="pressure"] { --hue: var(--pressure); }
 [data-slot="world"] { --hue: var(--world); }
 [data-slot="spice"] { --hue: var(--spice); }
+[data-slot="art"] { --hue: var(--art); }
 
 /* Pips: the second channel for a slot, so no meaning rests on colour alone. */
 .pip { display: inline-block; width: 12px; height: 12px; flex: none; background: var(--hue, currentColor); }
@@ -42,6 +43,7 @@ svg { display: block; }
 [data-slot="pressure"] .pip, .pip[data-slot="pressure"] { clip-path: inset(8%); }
 [data-slot="world"] .pip, .pip[data-slot="world"] { border-radius: 50%; }
 [data-slot="spice"] .pip, .pip[data-slot="spice"] { clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); }
+[data-slot="art"] .pip, .pip[data-slot="art"] { clip-path: polygon(25% 4%, 75% 4%, 100% 50%, 75% 96%, 25% 96%, 0 50%); }
 
 /* ---- keys: a solid underside, pressed means the key sinks ---------------------------------- */
 

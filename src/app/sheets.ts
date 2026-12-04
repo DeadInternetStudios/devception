@@ -8,6 +8,7 @@ import { STORE_KEY } from '../core/state.ts';
 import { titleFor } from '../core/text.ts';
 import { ART_STYLES, VIEWS } from '../core/art.ts';
 import { STACKS } from '../core/stacks.ts';
+import type { LookSlot } from '../core/looks.ts';
 import { SKINS } from '../core/skins.ts';
 import type { SkinId } from '../core/skins.ts';
 import { $, el, icon } from './dom.ts';
@@ -69,6 +70,8 @@ export function tuneSheet(store: Store, engine: Engine, changed: () => void, ope
     const draw = (): void => {
       const s = store.settings;
       const set = <K extends keyof Settings>(k: K) => (v: Settings[K]): void => { store.set(k, v); changed(); draw(); };
+      // An art style picked here is held, so Roll keeps it. Holding the reel again lets Roll pick it.
+      const choose = <K extends LookSlot>(k: K) => (v: Settings[K]): void => { store.chooseLook(k, v); changed(); draw(); };
       const banned = [...store.banned].map((key) => {
         const [slot, id] = key.split(':') as [SlotName, string];
         const c = engine.get(slot, id);
@@ -85,7 +88,7 @@ export function tuneSheet(store: Store, engine: Engine, changed: () => void, ope
         seg('Goal', [{ value: 'practice', label: 'Practice' }, { value: 'prototype', label: 'Prototype' }, { value: 'ship', label: 'Ship' }], s.goal, set('goal'), 'Practice ignores the market. Prototype adds a playtest step. Ship weighs Steam odds and adds a ship plan.'),
         seg('Input', [{ value: 'any', label: 'Any' }, { value: 'mouse', label: 'Mouse' }, { value: 'keys', label: 'Keyboard' }, { value: 'onebutton', label: 'One button' }, { value: 'touch', label: 'Touch' }], s.input, set('input'), 'The machine deals only verbs that can be played this way.'),
         pick('Build with', STACKS, s.stack, set('stack'), 'The prompt tells your AI how to make the game in this tool.'),
-        pick('Art style', ART_STYLES, s.art, set('art'), 'Adds a line to the prompt that says how to get this look from code. Plain shapes adds nothing.'),
+        pick('Art style', ART_STYLES, s.art, choose('art'), 'Adds a line to the prompt that says how to get this look from code. Roll picks one for you until you choose here or hold the Art reel. Plain shapes adds nothing.'),
         pick('View', VIEWS.map((v) => ({ ...v, group: '' })), s.view, set('view'), 'Where the camera is. Any view lets your AI choose what fits the game.'),
         seg<SkinId>('Cabinet', SKINS.map((k) => ({ value: k.id, label: k.label })), currentSkin(), (v) => { wearSkin(v); draw(); }, 'Only changes how the machine looks.'),
         seg('Prompt for', [{ value: 'agent', label: 'An agent' }, { value: 'chat', label: 'A chat AI' }], s.promptType, set('promptType'), 'An agent (Claude Code, Cursor, Codex) works in a folder. A chat AI replies with the code.'),

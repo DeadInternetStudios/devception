@@ -1,16 +1,20 @@
 /*
-  The machine. A lacquered slot cabinet in a dark hall: marquee with bulbs, five reels behind glass, a Hold key under
-  each reel, a readout panel that prints the five names, a chip row, the Roll key and the lever, and a tray.
-  Every colour is a token. Chrome never uses a slot hue; the hold lamps and the readout names do, because they mean a slot.
+  The machine. A lacquered slot cabinet in a dark hall: a marquee with bulbs, six reels behind glass in two rows of three,
+  a Hold key under each reel, one big Roll key with a lever, a tray, and a chip row.
+  Every colour is a token. Chrome never uses a slot hue; the reel tabs, the symbols' tiles and the hold lamps do, because they mean a slot.
   Depth: keys have a solid underside, and the machine has soft shadows and glass. Nothing else does.
 */
 
 .cabinet {
   --gap: 6px;
   --bezel: 10px;
-  --rows: 3;
-  --cell-ratio: 1.14;
-  --cell-cap: 9.4dvh;
+  /* The window shows the card on the payline and a slice of the cards above and below it. */
+  --rows: 1.4;
+  /* The height of one card, from the screen's height: what is left after the header, the marquee and the Roll deck (and the pinned dock, on a phone tall
+     enough to pin it) is shared by two rows of reels, each with a 36 px key and a 6 px frame. A short phone gets the smallest card that holds a symbol and three lines of name. */
+  --reserve: 0px;
+  --chrome: 303px;
+  --cell: clamp(84px, calc(((100dvh - var(--reserve) - var(--chrome)) / 2 - 47px) / var(--rows)), 120px);
   position: relative;
   display: grid;
   gap: var(--s3);
@@ -18,13 +22,15 @@
   border: 2px solid transparent;
   border-radius: var(--r-cabinet);
   background:
+    radial-gradient(120% 60% at 50% 0, color-mix(in oklab, var(--cab-hi) 70%, transparent), transparent 70%) padding-box,
     linear-gradient(180deg, var(--cab-hi), var(--cab) 16%, var(--cab-lo)) padding-box,
     linear-gradient(160deg, var(--brass-hi), var(--brass) 40%, var(--brass-lo)) border-box;
   box-shadow: 0 24px 48px -16px var(--glass), 0 0 0 1px var(--glass);
 }
-/* Two symbols fit where three do not: on a short screen the window shows the stopped card with a peek of its neighbours. */
-@media (max-height: 699px) { .cabinet { --rows: 1.6; --cell-cap: 14dvh; } .marquee { padding: 16px 8px 14px; } }
-@media (min-width: 1000px) and (min-height: 960px) { .cabinet { --cell-cap: calc((100dvh - 650px) / 3); } } /* a big monitor: the reels take the height the rest of the machine leaves over (see app.css for the width) */
+@media (max-width: 519px) { .marquee { padding: 16px 8px 14px; } }
+@media (max-width: 999px) and (min-height: 700px) { .cabinet { --reserve: 80px; } } /* the dock is pinned there (app.css) */
+@media (min-width: 1000px) { .cabinet { --chrome: 378px; --cell: clamp(84px, calc(((100dvh - var(--chrome)) / 2 - 47px) / var(--rows)), 150px); } } /* a monitor: the reels take the height the rest of the machine leaves over, so the whole machine, tray included, fits the first screen down to 800 px tall */
+@media (max-height: 699px) { .marquee__idea { display: none; } .marquee { padding-block: 14px 12px; } .cabinet { --chrome: 274px; } } /* a short screen: the pitch under the machine says the idea's name */
 @media (max-width: 359px) { .cabinet { --gap: 4px; --bezel: 8px; } }
 
 /* ---- marquee and bulbs ------------------------------------------------------------------------ */
@@ -81,7 +87,7 @@
 .cabinet.is-spinning .bulbs::after { animation-delay: -0.18s; }
 .is-hidden .bulbs::before, .is-hidden .bulbs::after { animation-play-state: paused; }
 
-/* The rarest roll: the bulbs run through the five slot hues, one hue for each reel. */
+/* The rarest roll: the bulbs run through the slot hues, one hue for each idea reel. */
 .cabinet[data-rarity="Legendary"] .bulbs::before, .cabinet[data-rarity="Legendary"] .bulbs::after {
   background-image: linear-gradient(90deg, var(--verb), var(--twist), var(--pressure), var(--world), var(--spice));
   background-size: 100% 100%;
@@ -91,7 +97,7 @@
 }
 .cabinet[data-rarity="Legendary"] .bulbs::after { mask-position: 8px 0; }
 .cabinet[data-rarity="Rare"] .marquee, .cabinet[data-rarity="Epic"] .marquee, .cabinet[data-rarity="Legendary"] .marquee { box-shadow: inset 0 0 0 2px var(--brass), inset 0 2px 10px var(--glass); }
-.cabinet[data-rarity="Epic"] .frame, .cabinet[data-rarity="Legendary"] .frame { background: linear-gradient(160deg, var(--bulb), var(--brass-hi) 40%, var(--brass)); }
+.cabinet[data-rarity="Epic"] .reel__window, .cabinet[data-rarity="Legendary"] .reel__window { background: linear-gradient(160deg, var(--bulb), var(--brass-hi) 40%, var(--brass)); }
 
 .cabinet.is-show .marquee::after { animation: flash 440ms ease-out var(--flashes, 1) both; }
 @keyframes flash { 0% { opacity: 0; } 18% { opacity: 0.6; } 100% { opacity: 0; } }
@@ -114,120 +120,123 @@
 @keyframes plate { 0% { background-color: var(--lamp); } 18% { background-color: color-mix(in oklab, var(--lamp) 70%, var(--lamp-hi)); } 100% { background-color: var(--lamp); } }
 @keyframes banner { 0% { opacity: 0; transform: scale(0.6); } 5% { opacity: 1; transform: scale(0.9); } 12% { transform: scale(1.06); } 20% { transform: scale(1); } 85% { opacity: 1; } 100% { opacity: 0; } }
 
-/* ---- bezel, window and reels --------------------------------------------------------------------- */
+/* ---- the six reels: two rows of three ---------------------------------------------------------------- */
 
-.bezel { display: grid; gap: 6px; }
-.labels, .holds { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--gap); padding: 0 3px; }
-.labels li { display: flex; align-items: center; justify-content: center; gap: 5px; min-height: 16px; color: var(--hue); font: 800 0.75rem / 1 var(--font-ui); letter-spacing: 0.04em; text-transform: uppercase; }
-.labels span { display: none; }
-@media (min-width: 480px) { .labels span { display: inline; } .labels .pip { display: none; } }
+/* One panel of black glass holds six bays. Each bay is a module: its name, a window with a brass frame, and its Hold key. */
+.window {
+  position: relative;
+  overflow: hidden;
+  padding: var(--s2) var(--gap) var(--s2);
+  border-radius: 14px;
+  background: var(--glass);
+  box-shadow: inset 0 0 0 2px var(--cab-lo), inset 0 4px 14px color-mix(in oklab, var(--glass) 100%, #000);
+}
+.reels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s3) var(--gap); }
+.reel { container-type: inline-size; display: grid; gap: 5px; align-content: start; min-width: 0; }
 
-.frame {
+/* The brass frame, then the cream paper of the reel. A held reel lights its frame in its own hue. */
+.reel__window {
+  position: relative;
   padding: 3px;
   border-radius: 12px;
   background: linear-gradient(160deg, var(--brass-hi), var(--brass) 40%, var(--brass-lo));
   box-shadow: 0 2px 0 var(--cab-lo);
+  transition: box-shadow 160ms ease-out;
 }
-.window {
-  position: relative;
-  container-type: inline-size;
-  overflow: hidden;
-  border-radius: 9px;
-  background: var(--glass);
+.reel__body {
+  position: relative; display: block; width: 100%; height: calc(var(--cell) * var(--rows)); padding: 0; margin: 0;
+  border: 0; border-radius: 9px; overflow: hidden; color: var(--reel-ink);
+  background: linear-gradient(90deg, color-mix(in oklab, var(--reel) 84%, var(--brass-lo)), var(--reel) 18%, var(--reel) 82%, color-mix(in oklab, var(--reel) 84%, var(--brass-lo)));
+  touch-action: manipulation; user-select: none; -webkit-user-select: none;
 }
-.reels {
-  --col: calc((100cqw - 4 * var(--gap)) / 5);
-  --cell: min(calc(var(--col) * var(--cell-ratio)), var(--cell-cap));
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: var(--gap);
-  height: calc(var(--cell) * var(--rows));
-}
-.reel { position: relative; min-width: 0; overflow: hidden; background: var(--reel); color: var(--reel-ink); border-radius: 4px; }
-.reel__body { display: block; width: 100%; height: 100%; padding: 0; margin: 0; background: none; border: 0; border-radius: 4px; color: inherit; overflow: hidden; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
 .reel__body:focus-visible { outline: 3px solid var(--reel-ink); outline-offset: -5px; } /* the reel is pale: the page's light ring was invisible on it */
-.reel__strip { display: flex; flex-direction: column; will-change: transform; /* the middle cell sits on the payline, at any window height */ transform: translateY(calc(var(--cell) * ((var(--rows) - 1) / 2 - 1))); }
-.cell { flex: none; height: var(--cell); display: grid; place-items: center; }
+
+/* The payline: a band in the slot's hue behind the card on it, with a lamp at each end. */
+.reel__body::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 50%; height: var(--cell); margin-top: calc(var(--cell) / -2); pointer-events: none;
+  background: color-mix(in oklab, var(--hue) 16%, transparent);
+  box-shadow: inset 0 2px 0 color-mix(in oklab, var(--lamp) 70%, transparent), inset 0 -2px 0 color-mix(in oklab, var(--lamp) 70%, transparent);
+}
+.reel__body::after {
+  content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 16px; margin-top: -8px; z-index: 2; pointer-events: none;
+  background: var(--lamp);
+  clip-path: polygon(0 0, 8px 50%, 0 100%, 0 0, 100% 0, calc(100% - 8px) 50%, 100% 100%, 100% 0);
+}
+/* Behind glass: the reel curves away at the top and the bottom, and a little at the sides. */
+.reel__window::after {
+  content: ""; position: absolute; inset: 3px; z-index: 3; pointer-events: none; border-radius: 9px;
+  background:
+    linear-gradient(180deg, color-mix(in oklab, var(--glass) 84%, transparent), transparent 24%, transparent 76%, color-mix(in oklab, var(--glass) 84%, transparent)),
+    linear-gradient(90deg, color-mix(in oklab, var(--glass) 26%, transparent), transparent 12%, transparent 88%, color-mix(in oklab, var(--glass) 26%, transparent));
+}
+
+.reel__strip { position: relative; z-index: 1; display: flex; flex-direction: column; will-change: transform; /* the middle cell sits on the payline, at any window height */ transform: translateY(calc(var(--cell) * ((var(--rows) - 1) / 2 - 1))); }
+.cell { flex: none; height: var(--cell); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 0 9px; text-align: center; }
 .tile {
-  --tile: min(calc(100cqw / 5 - var(--gap) - 6px), calc(var(--cell) - 8px));
-  width: var(--tile); height: var(--tile);
+  --tile: clamp(36px, min(calc(100cqw * 0.5), calc(var(--cell) - 48px)), 76px);
+  flex: none; width: var(--tile); height: var(--tile);
   display: grid; place-items: center;
-  border-radius: 9px;
-  background: var(--hue);
-  box-shadow: inset 0 -3px 0 color-mix(in oklab, var(--glass) 22%, transparent);
-  font-size: calc(var(--tile) * 0.58);
+  border-radius: 28%;
+  background: radial-gradient(130% 100% at 30% 12%, color-mix(in oklab, var(--bulb) 42%, var(--hue)), var(--hue) 60%);
+  box-shadow: inset 0 -3px 0 color-mix(in oklab, var(--glass) 24%, transparent), 0 2px 0 color-mix(in oklab, var(--glass) 16%, transparent);
+  font-size: calc(var(--tile) * 0.62);
   line-height: 1;
   font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
 }
+.cell__name {
+  min-width: 0; max-width: 100%; overflow: hidden; overflow-wrap: break-word; hyphens: auto; text-wrap: balance;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3;
+  font: 800 clamp(0.6875rem, 12.4cqw, 1rem) / 1.1 var(--font-ui); color: var(--reel-ink);
+}
 .cell--off .tile { background: transparent; box-shadow: none; border: 2px dashed var(--hue); color: var(--reel-ink); font: 800 1.25rem / 1 var(--font-ui); }
-.reel--blur .tile { filter: blur(1.4px); }
+.cell--off .cell__name { color: color-mix(in oklab, var(--reel-ink) 62%, var(--reel)); }
+.reel__strip:not(.reel--blur) .cell:not(:nth-child(2)) .cell__name { visibility: hidden; } /* at rest only the card on the payline is read: its neighbours are a glimpse */
+.reel--blur .tile { filter: blur(1.6px); }
+.reel--blur .cell__name { filter: blur(1.4px); }
+.reel.is-off .reel__body { opacity: 0.62; }
+.reel.is-off .reel__body::before, .reel.is-off .reel__body::after { display: none; }
 
-/* A held reel gets a brass frame, and its key says Held. Colour is never the only sign. */
-.reel.is-held::after { content: ""; position: absolute; inset: 0; border: 3px solid var(--brass); border-radius: 4px; box-shadow: inset 0 0 0 1px var(--brass-hi), 0 0 0 1px var(--brass-lo); pointer-events: none; z-index: 1; }
-
-.payline { position: absolute; left: 0; right: 0; top: 50%; height: 0; border-top: 2px solid color-mix(in oklab, var(--lamp) 80%, transparent); pointer-events: none; z-index: 1; }
-.payline::before, .payline::after { content: ""; position: absolute; top: -7px; border: 6px solid transparent; }
-.payline::before { left: 0; border-left-color: var(--lamp); border-right-width: 0; }
-.payline::after { right: 0; border-right-color: var(--lamp); border-left-width: 0; }
+/* A held reel lights its frame in its slot's hue, its tab says so, and its key says Held. Colour is never the only sign. */
+.reel.is-held .reel__window { box-shadow: 0 0 0 2px var(--hue), 0 0 18px -2px var(--hue), 0 2px 0 var(--cab-lo); }
 
 .glass {
   position: absolute; inset: 0; pointer-events: none; z-index: 2; overflow: hidden;
-  background:
-    linear-gradient(180deg, color-mix(in oklab, var(--glass) 55%, transparent), transparent 24%, transparent 76%, color-mix(in oklab, var(--glass) 55%, transparent)),
-    linear-gradient(115deg, transparent 38%, color-mix(in oklab, var(--bulb) 10%, transparent) 44%, transparent 52%);
+  background: linear-gradient(115deg, transparent 38%, color-mix(in oklab, var(--bulb) 9%, transparent) 44%, transparent 52%);
 }
 .glass::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 38%, color-mix(in oklab, var(--bulb) 55%, transparent) 50%, transparent 62%); opacity: 0; transform: translateX(-120%); }
 .cabinet.is-show .glass::after { animation: glint 900ms var(--spin-ease) 1 both; }
 .cabinet:not([data-glint]) .glass::after { display: none; }
 @keyframes glint { 0% { opacity: 1; transform: translateX(-120%); } 100% { opacity: 0; transform: translateX(120%); } }
 
+/* Every roll lands with a light along the payline; a rarer roll adds its own show (the rules above). */
+.cabinet.is-landed .reel__body::before { animation: payline-hit 560ms ease-out; }
+@keyframes payline-hit { 0% { background-color: color-mix(in oklab, var(--hue) 62%, transparent); } 100% { background-color: color-mix(in oklab, var(--hue) 16%, transparent); } }
+
 /* ---- hold keys ----------------------------------------------------------------------------------- */
 
-.holds li { display: grid; }
+/* The key sits on top of its reel and carries the reel's name: its shape and a stripe in the slot's hue, and a lock that closes when it is held. */
 .hold {
   --edge: var(--cab-lo);
-  display: grid; justify-items: center; align-content: center; gap: 4px;
-  min-height: var(--touch); min-width: 0; padding: 0;
-  border: 0; border-radius: 8px;
+  display: flex; align-items: center; gap: 4px;
+  min-height: 36px; min-width: 0; padding: 0 6px 0 8px;
+  border: 0; border-radius: 10px 10px 4px 4px;
   background: linear-gradient(180deg, var(--cab-hi), var(--cab));
   color: var(--ink);
-  font: 800 0.75rem / 1 var(--font-ui); letter-spacing: 0.04em; text-transform: uppercase;
-  box-shadow: 0 var(--key-travel) 0 var(--edge), inset 0 1px 0 color-mix(in oklab, var(--bulb) 28%, transparent);
+  font: 800 clamp(0.625rem, 10.6cqw, 0.6875rem) / 1 var(--font-ui); letter-spacing: 0.04em; text-transform: uppercase;
+  box-shadow: 0 var(--key-travel) 0 var(--edge), inset 0 3px 0 var(--hue), inset 0 4px 0 color-mix(in oklab, var(--glass) 35%, transparent);
   transition: transform var(--press-out) ease-out, box-shadow var(--press-out) ease-out;
   touch-action: manipulation; user-select: none; -webkit-user-select: none;
 }
-.hold::before { content: ""; width: 16px; height: 6px; border-radius: 3px; background: var(--bulb-off); box-shadow: inset 0 1px 2px var(--glass); }
-.hold[aria-pressed="true"] { transform: translateY(var(--key-travel)); box-shadow: 0 0 0 var(--edge), inset 0 2px 4px var(--glass); transition-duration: var(--press-in); }
-.hold[aria-pressed="true"]::before { background: var(--hue); box-shadow: 0 0 9px var(--hue); }
-.hold:active:not(:disabled) { transform: translateY(var(--key-travel)); box-shadow: 0 0 0 var(--edge); transition-duration: var(--press-in); }
+.hold__t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
+.hold__lock { flex: none; width: 17px; height: 17px; color: var(--brass); }
+.hold[aria-pressed="true"] { transform: translateY(var(--key-travel)); box-shadow: 0 0 0 var(--edge), inset 0 3px 0 var(--hue), inset 0 4px 0 color-mix(in oklab, var(--glass) 35%, transparent), inset 0 8px 8px -6px var(--glass); transition-duration: var(--press-in); --icon-fill: currentColor; }
+.hold[aria-pressed="true"] .hold__lock { color: var(--bulb); filter: drop-shadow(0 0 5px var(--hue)); }
+.hold:active:not(:disabled) { transform: translateY(var(--key-travel)); box-shadow: 0 0 0 var(--edge), inset 0 3px 0 var(--hue); transition-duration: var(--press-in); }
 .hold:disabled { opacity: 0.4; cursor: default; }
-
-/* ---- readout ------------------------------------------------------------------------------------- */
-
-.lcd {
-  padding: 8px 12px;
-  border-radius: var(--r-key);
-  background: var(--glass);
-  box-shadow: inset 0 0 0 2px var(--cab-lo), inset 0 3px 10px color-mix(in oklab, var(--glass) 100%, #000);
-}
-/* Five fixed rows (three rows of two on a wide machine): the readout is the same height on every roll, so the keys under it never move. */
-.lcd { container: lcd / inline-size; }
-.lcd__list { display: grid; gap: 2px 14px; align-content: center; margin: 0; padding: 0; list-style: none; }
-@container lcd (min-width: 420px) { .lcd__list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.lcd__item { display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%; color: var(--hue); font: 700 1rem / 1.15 var(--font-ui); }
-.lcd__name { min-width: 0; overflow-wrap: anywhere; }
-.lcd__item.is-off { color: var(--ink-muted); }
-/* A waiting name is invisible but keeps its width and lines (the dots sit on top), so the readout is as tall as it will end up and the Roll key stays where it is. */
-.lcd__item.is-pending .lcd__name { position: relative; color: transparent; }
-.lcd__item.is-pending .lcd__name::after { content: "···"; position: absolute; left: 0; top: 0; color: var(--hue); opacity: 0.35; }
-.lcd__item.is-pending.is-off .lcd__name::after { color: var(--ink-muted); }
-.lcd__item.is-printed .lcd__name { animation: print 200ms ease-out both; }
-@keyframes print { from { opacity: 0; } to { opacity: 1; } }
-.lcd__item.is-printed .pip { animation: pip-pop 300ms ease-out; }
-@keyframes pip-pop { 0% { scale: 0.3; } 55% { scale: 1.8; } 100% { scale: 1; } }
-/* Every roll lands with a light along the payline; a rarer roll adds its own show (the rules above). */
-.cabinet.is-landed .payline { animation: payline-hit 560ms ease-out; }
-@keyframes payline-hit { 0% { filter: brightness(2.2); } 20% { filter: brightness(2.2) drop-shadow(0 0 7px var(--lamp)); } 100% { filter: none; } }
+.hold:focus-visible { outline-offset: 3px; }
+/* The name is the sign of the slot, so the shape beside it only appears when there is room for both it and the lock. */
+@container (max-width: 119px) { .hold .pip { display: none; } }
+@media (max-width: 359px) { .hold { padding: 0 5px 0 7px; gap: 4px; letter-spacing: 0.04em; } .hold__lock { width: 16px; height: 16px; } }
 
 .cabinet .notice { background: var(--glass); border: 1px solid var(--brass-lo); }
 
@@ -248,12 +257,14 @@
   --edge: var(--lamp-lo);
   flex: 1; min-width: 0; min-height: 72px; padding: 0 var(--s3);
   border-radius: 16px;
-  background: var(--lamp); color: #fff;
+  background: linear-gradient(180deg, var(--lamp-hi) -40%, var(--lamp) 38%, color-mix(in oklab, var(--lamp) 86%, var(--lamp-lo)));
+  color: #fff;
   font: 800 clamp(1.5rem, 7.4vw, 2rem) / 1 var(--font-ui); letter-spacing: 0.1em; text-indent: 0.1em; text-align: center; text-wrap: balance;
-  box-shadow: 0 6px 0 var(--edge), inset 0 2px 0 color-mix(in oklab, #fff 30%, transparent);
+  text-shadow: 0 2px 0 color-mix(in oklab, var(--lamp-lo) 70%, transparent);
+  box-shadow: 0 6px 0 var(--edge), inset 0 2px 0 color-mix(in oklab, #fff 34%, transparent), inset 0 0 0 1px color-mix(in oklab, var(--lamp-hi) 50%, transparent);
 }
 .deck .key--roll:active:not(:disabled) { transform: translateY(6px); box-shadow: 0 0 0 var(--edge), inset 0 2px 0 color-mix(in oklab, #fff 30%, transparent); }
-.deck .key--roll:disabled { opacity: 1; background: var(--cab); color: var(--ink-muted); --edge: var(--cab-lo); font-size: 1rem; letter-spacing: 0.04em; }
+.deck .key--roll:disabled { opacity: 1; background: var(--cab); color: var(--ink-muted); --edge: var(--cab-lo); font-size: 1rem; letter-spacing: 0.04em; text-shadow: none; }
 
 .lever {
   --pull: 0;
@@ -307,21 +318,22 @@
   .tray { padding: 6px 4px 8px; }
   .lever { width: 56px; }
   .marquee { padding: 20px 6px 18px; }
+  .cell { padding: 0 6px; }
 }
 
-/* A phone held sideways: the machine takes the left, the keys and the settings take the right. */
-.panel { display: grid; gap: var(--s3); }
+/* A phone held sideways: the machine takes the left, the keys and the settings take the right, and the cards are smaller. */
+.panel { display: contents; } /* its children (the notice, the Roll deck, the tray and the settings) are the cabinet's own */
 @media (orientation: landscape) and (max-height: 520px) and (min-width: 640px) and (max-width: 999px) {
   main.column { --column: 880px; max-width: 880px; } /* main.column outranks the 560 px rule that app.css sets later */
   /* The right column never drops under 256 px: five 44 px picks, their gaps and the tray's padding need that much. */
-  .cabinet { grid-template-columns: minmax(0, 340px) minmax(256px, 1fr); grid-template-areas: "mq side" "bz side" "lcd side"; column-gap: var(--s4); align-items: start; }
+  .cabinet { --rows: 1.4; --cell: 76px; grid-template-columns: minmax(0, 440px) minmax(256px, 1fr); grid-template-areas: "mq side" "win side"; column-gap: var(--s4); align-items: start; }
   .marquee { grid-area: mq; padding: 14px 8px 12px; }
-  .bezel { grid-area: bz; }
-  .lcd { grid-area: lcd; }
-  .panel { grid-area: side; align-content: start; }
+  .window { grid-area: win; }
+  .cell__name { -webkit-line-clamp: 2; line-clamp: 2; }
+  .panel { display: grid; gap: var(--s3); grid-area: side; align-content: start; }
   /* No room for a second line here: once the reels stop, the idea's name takes the sign and the brand steps aside until the next roll. */
   .marquee__name, .marquee__idea { grid-area: 1 / 1; }
-  .marquee__idea { margin: 0; font-size: clamp(18px, 2.8vw, 24px); line-height: 1.1; color: var(--bulb); visibility: hidden; }
+  .marquee__idea { display: block; margin: 0; font-size: clamp(18px, 2.8vw, 24px); line-height: 1.1; color: var(--bulb); visibility: hidden; }
   .marquee:has(.marquee__idea:not(:empty)) .marquee__name { visibility: hidden; }
   .marquee:has(.marquee__idea:not(:empty)) .marquee__idea { visibility: visible; }
   .cabinet .chips { grid-template-columns: minmax(0, 1fr); gap: 4px; }
@@ -337,6 +349,5 @@
   .cabinet.is-show .marquee::after, .cabinet.is-show .glass::after { animation: none; }
   .cabinet.is-show .banner:not(:empty) { animation: none; }
   .lever__ball, .lever__rod { transition: none; }
-  .lcd__item.is-printed .lcd__name, .lcd__item.is-printed .pip { animation: none; }
-  .cabinet.is-landed .payline { animation: none; }
+  .cabinet.is-landed .reel__body::before { animation: none; }
 }

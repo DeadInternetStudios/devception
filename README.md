@@ -7,7 +7,7 @@
   <img src="assets/readme/en/hero.sm.svg" alt="DEVCEPTION. Five slots, one idea. Then a prompt your AI agent can build. https://devception.com">
 </picture>
 
-*Pull the lever. Five reels spin and stop. You get a game idea you could build this weekend, with a prompt for your AI agent. Roll as often as you like.*
+*Pull the lever. Six reels spin and stop. You get a game idea you could build this weekend, with a prompt for your AI agent. Roll as often as you like.*
 
 
 </div>
@@ -19,7 +19,9 @@
   <img src="assets/readme/en/proof.sm.svg" alt="A small deck with a lot of games in it. possible ideas, before the filters take out the ones that cannot work 14,100,480, cards, in five slots 144, tools to build with, from Unity to plain HTML 14, and art styles to ask for, from pixel art to watercolor 74.">
 </picture>
 
-DEVCEPTION is a slot machine for game ideas, and the page is the machine. A lit marquee, five reels, a Hold key under each, a Roll key and a lever. Each roll deals five cards: a Verb, a Twist, a Pressure, a World and a Spice. The machine drops the combinations that cannot work and scores the rest.
+DEVCEPTION is a slot machine for game ideas, and the page is the machine. A lit marquee, six reels in two rows of three, a Hold key on top of each, a Roll key and a lever. Each roll deals five cards: a Verb, a Twist, a Pressure, a World and a Spice. The machine drops the combinations that cannot work and scores the rest.
+
+The sixth reel is the Art style. It spins with every roll, so you get a whole brief: what to make and how it should look. Each reel prints the card's name under its symbol, and the next cards peek in above and below. Made for a phone held upright, the Roll key sits under the reels where your thumb is.
 
 You see a title and one sentence. Tap More for the rest of the pitch and the plan. Copy prompt gives you text to paste into Claude Code, Cursor, Codex or a chat window.
 
@@ -33,7 +35,7 @@ Roll as often as you like. The five numbered keys under the reels hold your newe
 **Open <https://devception.com>** and tap Roll. Nothing to install, no account, no cookies.
 
 <p align="center">
-  <img src="docs/screenshot-phone.png" alt="The machine on a phone: a lit marquee, five reels, five Hold keys, the readout of five card names, a Roll key with a lever, and five empty tray keys" width="260">
+  <img src="docs/screenshot-phone.png" alt="The machine on a phone: a lit marquee, six reels in two rows of three with the card names printed on them, a Hold key on top of each reel, and a Roll key with a lever" width="260">
   <img src="docs/screenshot-desktop.png" alt="The machine on a desktop, with the idea Overdue Secret beside it and the Copy prompt key" width="560">
 </p>
 
@@ -65,7 +67,7 @@ Real screenshots of the page, taken in a headless browser. The symbols on the re
   <source media="(prefers-reduced-motion: reduce) and (min-width: 760px)" srcset="assets/readme/en/flow.lg.still.svg">
   <source media="(prefers-reduced-motion: reduce)" srcset="assets/readme/en/flow.sm.still.svg">
   <source media="(min-width: 760px)" srcset="assets/readme/en/flow.lg.svg">
-  <img src="assets/readme/en/flow.sm.svg" alt="1. Roll: Five reels stop, the Twist last, 2. Lock: Hold a card, roll the rest, 3. Tune: Pick the tool, art style and view, 4. Pick one: Star the roll you would build, and 5. Copy the prompt: Paste it into your agent.">
+  <img src="assets/readme/en/flow.sm.svg" alt="1. Roll: Six reels stop, the Twist last, 2. Lock: Hold a reel, roll the rest, 3. Tune: Pin a tool, art style or view, 4. Pick one: Star the roll you would build, and 5. Copy the prompt: Paste it into your agent.">
 </picture>
 
 ## Build it your way
@@ -86,7 +88,9 @@ Open Tune to choose what the prompt asks your AI for.
   - Mood and mix: Film noir, Cozy storybook and more.
 - **View** (9 choices): side view, top down, three-quarter, isometric, first person, third person, front-on and 2.5D.
 
-The prompt tells your AI how to get the look from code, so your game needs no image files. Plain shapes and Any view are the defaults and add nothing. Your choices go into the link when you share an idea.
+The Art reel rolls the art list for you. Pick a style in Tune, or lock the Art reel, and Roll keeps it, even after you close the page. Unlock the reel and Roll picks for you once more. An art style you chose before the Art reel existed starts out locked. The tool and the view are plain settings: Roll never changes them.
+
+The prompt tells your AI how to get the look from code, so your game needs no image files. Plain shapes and Any view add nothing to the prompt. Your art style goes into the link when you share an idea. A roll in your tray does not remember its art style. A ticket you open again shows its idea with the art style on the machine now.
 
 Tune also holds the **Cabinet** look (Claret, Night or Arcade) and the **Genre check**.
 
@@ -98,7 +102,7 @@ No source counts sales by genre. These figures count games that reached 1,000 re
 
 ## Keys
 
-Space or Enter rolls. 1 to 5 hold a card. [ and ] step through today's rolls. P picks, C copies the prompt, S opens share and B bans the card under the pointer.
+Space or Enter rolls. 1 to 5 hold a card and 6 holds the Art style. [ and ] step through today's rolls. P picks, C copies the prompt, S opens share and B bans the card under the pointer.
 
 
 ## Real rolls
@@ -185,6 +189,8 @@ npm run deploy     # npm run build && wrangler deploy
 
 **What counts as a roll?** Anything that deals cards: the Roll key and a remix of the Twist. Locking a card does not.
 
+**What is the sixth reel?** The Art style, the same choice as in Tune. Roll spins it unless you locked it, and it stops before the Twist does. Lock all five cards and Roll turns only the Art style: the same idea in a new look, with no new ticket.
+
 **Can I stop the reels early?** Yes. While they spin, the Roll key says Stop. Tap it and the result shows at once.
 
 **Does it make sound?** Yes, after your first tap. The speaker key in the corner turns it off, and the machine remembers. A rarer roll has a bigger sound. Nothing plays before you tap.
@@ -230,6 +236,8 @@ I checked the rest against the live site on 2026-12-04. These parts I could not 
 - **Sounds, haptics and the lever's feel.** I never heard the sounds or felt the lever under a thumb. I never played them on the machine that built this. Tests only check which sound each rarity asks for. Tune them on your own phone.
 - **The preview picture and the share card.** Code draws them. I looked at the pictures in a browser, and I have not seen them in a chat app or on a phone.
 - **The emoji on the reels.** I saw them in one browser's emoji font only.
+- **The six reels on a real phone.** I checked them in a browser at phone sizes from 320 to 430 px wide, in a tablet window and in a desktop window, not on a phone. The 75 symbols on the Art reel are emoji I picked by hand, and a few may look odd on your device. On the narrowest screens a long name such as Screen print poster takes three lines. On a phone under about 640 px tall, the Roll key sits partly below the first screen, so scroll a little.
+- **The preview picture and the share card show five reels.** Code draws them, and I did not teach it the sixth. The machine on the page has six.
 - **The Genre check.** No source counts sales by genre, so it shows review-based figures. Blends are two halves, because no source counts a blend. It does not steer the roll, since 16 of the 27 genres have no verb card.
 
 - **The Reddit share link.** The Post it button opens Reddit's submit page with the title and link filled in, the way Reddit documents it. I built this logged out, so I could not test it. I do not know if Reddit still accepts that link.

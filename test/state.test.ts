@@ -10,6 +10,12 @@ import { STACK_IDS } from '../src/core/stacks.ts';
 import { DEFAULT_SETTINGS, SLOTS } from '../src/core/types.ts';
 import type { SlotName } from '../src/core/types.ts';
 
+/** Settings without the Art reel, which a Roll turns. */
+const withoutLooks = (s: Record<string, unknown>): Record<string, unknown> => {
+  const { art: _a, ...rest } = s;
+  return rest;
+};
+
 const memory = (): StorageLike & { data: Map<string, string> } => {
   const data = new Map<string, string>();
   return { data, getItem: (k) => data.get(k) ?? null, setItem: (k, v) => void data.set(k, v) };
@@ -228,7 +234,7 @@ test('storage round trip restores the tray, the view, the pick, settings, bans a
   const { make, store: a, storage } = setup('persist');
   a.set('scope', 'week');
   a.set('stack', 'godot');
-  a.set('art', 'pixel');
+  a.chooseLook('art', 'pixel'); // chosen in Tune: held, so the rolls below keep it
   a.set('view', 'top');
   rollN(a, 4);
   a.viewRoll(1);
@@ -240,6 +246,7 @@ test('storage round trip restores the tray, the view, the pick, settings, bans a
   assert.equal(b.settings.stack, 'godot');
   assert.equal(b.settings.art, 'pixel');
   assert.equal(b.settings.view, 'top');
+  assert.deepEqual(b.lookHeld, { art: true }, 'the held art style is saved too');
   assert.deepEqual(b.rolls, a.rolls);
   assert.equal(b.view, 1);
   assert.equal(b.pick, 1);
@@ -262,13 +269,16 @@ test("a friend's link shapes this visit and leaves the visitor's own saved setti
   assert.equal(visit.settings.stack, 'unity', 'the link is used for this visit');
   assert.equal(visit.settings.art, 'pixel');
   assert.ok(visit.rollAll());
-  assert.equal(visit.settings.stack, 'unity', 'rolling keeps using it');
-  assert.deepEqual(saved().settings, before, 'a roll saved the page, and the settings saved are still the visitor\'s own');
+  assert.equal(visit.settings.stack, 'unity', 'a roll never touches the tool, so the link\'s lasts for this visit');
+  assert.notEqual(visit.settings.art, 'pixel', 'the art style is not held, so a roll deals a new one');
+  assert.equal(visit.settings.goal, 'ship', 'the link\'s other settings are still used for this visit');
+  assert.deepEqual(withoutLooks(saved().settings), withoutLooks(before), 'a roll saved the page, and the settings saved are still the visitor\'s own');
+  assert.equal(saved().settings.stack, 'godot', 'the tool saved is still the visitor\'s own');
+  assert.equal(saved().settings.art, visit.settings.art, 'an art style that was rolled belongs to the visitor, and is saved');
 
   const next = make('next');
   assert.equal(next.settings.stack, 'godot', 'the next plain visit has the visitor\'s tool');
   assert.equal(next.settings.goal, 'prototype');
-  assert.equal(next.settings.art, DEFAULT_SETTINGS.art);
 });
 
 test("a choice the visitor makes on a link's page is saved, and the link's other settings are not", () => {
@@ -307,14 +317,16 @@ test('choosing the setting you already have does nothing, and a link with no set
 test('a link with no settings changes nothing, and a link that repeats the visitor\'s settings changes nothing', () => {
   const { make, storage } = setup('link-nothing');
   const a = make('a');
-  a.set('art', 'pixel');
+  a.chooseLook('art', 'pixel');
   const before = (JSON.parse(storage.data.get(STORE_KEY)!) as { settings: unknown }).settings;
   const b = make('b');
   b.applyLink({});
   assert.equal(b.settings.art, 'pixel');
   b.applyLink({ art: 'pixel' });
   assert.ok(b.rollAll());
-  assert.deepEqual((JSON.parse(storage.data.get(STORE_KEY)!) as { settings: unknown }).settings, before);
+  const after = (JSON.parse(storage.data.get(STORE_KEY)!) as { settings: Record<string, unknown> }).settings;
+  assert.equal(after.art, 'pixel', 'the held art style survived the roll');
+  assert.deepEqual(withoutLooks(after), withoutLooks(before as Record<string, unknown>));
   assert.equal(b.settings.art, 'pixel');
 });
 
@@ -338,7 +350,7 @@ test('saved settings of any kind that this version does not know never stop a ro
     const { make } = setup('junk-' + key);
     const s = make('x', { storage });
     assert.equal(s.rollAll(), true, `a roll with a saved ${key} of ${JSON.stringify(bad)}`);
-    assert.deepEqual(s.settings, DEFAULT_SETTINGS, `${key} fell back to the default and nothing else changed`);
+    assert.deepEqual(withoutLooks({ ...s.settings }), withoutLooks({ ...DEFAULT_SETTINGS }), `${key} fell back to the default and nothing else changed`);
   }
   const storage = memory();
   storage.data.set(STORE_KEY, JSON.stringify({ v: 2, settings: { scope: 'hour', weirdness: 'unhinged', goal: 'ship', input: 'touch', promptType: 'chat', spice: false } }));

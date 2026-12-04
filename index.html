@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>DEVCEPTION: a game idea in one tap</title>
-<meta name="description" content="Tap once. Five reels land a game idea small enough to build this weekend and strange enough to be worth building. Your AI agent gets a prompt to start on.">
+<meta name="description" content="Tap once. Six reels land a game idea small enough to build this weekend and strange enough to be worth building, and the art style to build it in. Your AI agent gets a prompt to start on.">
 <meta name="theme-color" content="#0f0e13">
 <link rel="canonical" href="https://devception.com/">
 <link rel="manifest" href="/manifest.webmanifest">
@@ -13,7 +13,7 @@
 <meta property="og:site_name" content="DEVCEPTION">
 <meta property="og:type" content="website">
 <meta property="og:title" content="DEVCEPTION: a game idea in one tap">
-<meta property="og:description" content="Five reels, one pitch, one prompt for your AI agent. Free, no sign-up.">
+<meta property="og:description" content="Six reels, one pitch, one prompt for your AI agent. Free, no sign-up.">
 <meta property="og:image" content="https://devception.com/og/default.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -51,37 +51,17 @@
         <p class="banner" id="banner" aria-hidden="true"></p>
       </div>
 
-      <div class="bezel">
-        <ol class="labels" aria-hidden="true">
-          <li data-slot="verb"><i class="pip"></i><span>Verb</span></li>
-          <li data-slot="twist"><i class="pip"></i><span>Twist</span></li>
-          <li data-slot="pressure"><i class="pip"></i><span>Pressure</span></li>
-          <li data-slot="world"><i class="pip"></i><span>World</span></li>
-          <li data-slot="spice"><i class="pip"></i><span>Spice</span></li>
+      <div class="window">
+        <ol class="reels" id="reels" aria-label="The six reels">
+          <li class="reel" data-slot="verb"></li>
+          <li class="reel" data-slot="twist"></li>
+          <li class="reel" data-slot="pressure"></li>
+          <li class="reel" data-slot="world"></li>
+          <li class="reel" data-slot="spice"></li>
+          <li class="reel" data-slot="art"></li>
         </ol>
-        <div class="frame">
-          <div class="window">
-            <ol class="reels" id="reels">
-              <li class="reel" data-slot="verb"></li>
-              <li class="reel" data-slot="twist"></li>
-              <li class="reel" data-slot="pressure"></li>
-              <li class="reel" data-slot="world"></li>
-              <li class="reel" data-slot="spice"></li>
-            </ol>
-            <i class="payline" aria-hidden="true"></i>
-            <i class="glass" aria-hidden="true"></i>
-          </div>
-        </div>
-        <ol class="holds" id="holds">
-          <li data-slot="verb"></li>
-          <li data-slot="twist"></li>
-          <li data-slot="pressure"></li>
-          <li data-slot="world"></li>
-          <li data-slot="spice"></li>
-        </ol>
+        <i class="glass" aria-hidden="true"></i>
       </div>
-
-      <div class="lcd" id="lcd" aria-hidden="true"></div>
       <p class="sr-only" id="heard" aria-live="polite"></p>
 
       <div class="panel">

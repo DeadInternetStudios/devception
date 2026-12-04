@@ -39,6 +39,8 @@
   --world: #3ccfc0;
   --spice: #b4e94a;
   --on-hue: #17151c;
+  /* The Art reel has a hue of its own, an electric blue that no idea slot and nothing on the machine uses, under any skin. */
+  --art: #3d5afe;
 
   /* The machine: a lacquered slot cabinet with brass, cream reels, warm bulbs and one cherry lamp. None of these is a slot hue.
      Each sits at least 25 apart (CIELAB) from every slot hue above, and test/tokens.test.ts prints the distances. */

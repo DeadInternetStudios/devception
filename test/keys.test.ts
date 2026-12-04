@@ -22,8 +22,8 @@ test('a key that is held down is one press: 30 repeats after the first press rol
     const total = run(press(key)) + Array.from({ length: 30 }, () => run(press(key, { repeat: true }))).reduce((a, b) => a + b, 0);
     assert.equal(total, 1, `${JSON.stringify(key)} held`);
   }
-  const held = [1, 2, 3, 4, 5].map((n) => run(digit(n)) + run(digit(n, true)) + run(digit(n, true)));
-  assert.deepEqual(held, [1, 1, 1, 1, 1]);
+  const held = [1, 2, 3, 4, 5, 6].map((n) => run(digit(n)) + run(digit(n, true)) + run(digit(n, true)));
+  assert.deepEqual(held, [1, 1, 1, 1, 1, 1]);
 });
 
 test('a held roll key still keeps the page from scrolling', () => {
@@ -44,9 +44,9 @@ test('the stepping keys go on stepping while held, and do not take the key from 
   }
 });
 
-test('1 to 5 hold the five cards in order, and nothing else is a card key', () => {
-  for (let n = 1; n <= 5; n++) assert.deepEqual(keyAction(digit(n))?.action, { kind: 'hold', slot: n - 1 });
-  for (const n of [0, 6, 7, 8, 9]) assert.equal(keyAction(digit(n)), null, `Digit${n}`);
+test('1 to 5 hold the five cards in order, 6 holds the Art reel, and nothing else is a card key', () => {
+  for (let n = 1; n <= 6; n++) assert.deepEqual(keyAction(digit(n))?.action, { kind: 'hold', slot: n - 1 });
+  for (const n of [0, 7, 8, 9]) assert.equal(keyAction(digit(n)), null, `Digit${n}`);
 });
 
 test('P, C, S and B work in either case and nothing else is a command', () => {
