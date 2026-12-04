@@ -202,3 +202,12 @@ test('/e and the preview pictures are answered by the Worker and never reach the
     assert.deepEqual(seen, [], 'none of the three requests went to the static files');
   } finally { (globalThis as { caches?: unknown }).caches = stash; }
 });
+
+test('a Daily link with a number that is too big, too small or not whole opens today and never throws', () => {
+  const now = noon('2026-12-04');
+  const today = { n: 2, date: '2026-12-04' };
+  for (const n of [3, 99_999, 2_900_000, 3_000_000, 99_999_999, 100_000_000, 1e20, Infinity, 0, -1, 1.5, NaN]) assert.deepEqual(dailyForLink(n, now), today, String(n));
+  assert.deepEqual(dailyForLink(1, now), { n: 1, date: '2026-12-03' });
+  // A clock before the launch day is the launch day: there is no Daily #0 and no negative number.
+  for (const when of ['1970-01-01', '2000-01-01', '2026-12-02']) assert.deepEqual(dailyForLink(null, noon(when)), { n: 1, date: '2026-12-03' }, when);
+});

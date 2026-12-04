@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 // @ts-expect-error a plain .mjs script with no types; the function is the point of the test
-import { MIN_IMPRESSIONS, cardHealth } from '../scripts/card-health.mjs';
+import { MIN_IMPRESSIONS, cardHealth, copyRanking } from '../scripts/card-health.mjs';
 
 // A hand-worked table. Two ideas share the verb "stack"; the rest of each idea is distinct.
 const ideas: Record<string, Record<string, { id: string }>> = {
@@ -43,4 +43,18 @@ test('no rows, no cards, no division by zero', () => {
   assert.deepEqual(cardHealth([], decode), []);
   const out = cardHealth([{ kind: 'copy', code: 'A', n: 5 }], decode) as { copyRate: number; health: number }[];
   assert.ok(out.every((c) => c.copyRate === 0 && c.health === 0));
+});
+
+test('with no roll counts, which is what the live site sends, cards are ranked by copies and that is a count, not a rate', () => {
+  const copiesOnly = rows.filter((r) => r.kind === 'copy' || r.kind === 'share');
+  assert.ok((cardHealth(copiesOnly, decode) as { impressions: number }[]).every((c) => c.impressions === 0), 'nothing to divide by');
+  const ranked = copyRanking(copiesOnly, decode) as { card: string; copies: number }[];
+  assert.deepEqual(ranked, [
+    { card: 'verb:sling', copies: 90 },
+    { card: 'verb:stack', copies: 70 },
+    { card: 'twist:mirror', copies: 60 },
+    { card: 'twist:ever_faster', copies: 10 },
+  ]);
+  assert.deepEqual(copyRanking([], decode), []);
+  assert.deepEqual(copyRanking([{ kind: 'copy', code: 'NOPE', n: 5 }], decode), []);
 });

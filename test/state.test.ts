@@ -482,3 +482,75 @@ test('two tabs on one store load each other\'s rolls and both keep rolling', () 
   for (let i = 0; i < 10; i++) { rollN(a, 1); rollN(b, 1); }
   assert.equal(make('third', { storage }).rolls.length, TRAY_SIZE);
 });
+
+test('a saved state of the right version and a wrong shape never stops the store, and the next roll works', () => {
+  const shapes: Record<string, unknown> = {
+    picksString: { v: 2, picks: 'str' }, picksNumber: { v: 2, picks: 5 }, picksObject: { v: 2, picks: { a: 1 } },
+    picksJunk: { v: 2, picks: [null, 1, 'x', {}, { day: 1, code: 2 }] },
+    bannedNumber: { v: 2, banned: 5 }, bannedObject: { v: 2, banned: { a: 1 } }, bannedTrue: { v: 2, banned: true },
+    bannedJunk: { v: 2, banned: [1, null, {}, 'x'] },
+    recentNumber: { v: 2, recent: 5 }, recentString: { v: 2, recent: 'abc' },
+    recentArrays: { v: 2, recent: { verb: 'x', twist: 5, world: [1, {}, 'ok'] } },
+    seenNull: { v: 2, seen: null }, seenString: { v: 2, seen: 'x' },
+    settingsNull: { v: 2, settings: null }, settingsString: { v: 2, settings: 'x' }, settingsNumber: { v: 2, settings: 5 },
+    rollsString: { v: 2, day: '2026-12-03', rolls: 'abc' }, rollsObject: { v: 2, day: '2026-12-03', rolls: { a: 1 } },
+    rollsNumber: { v: 2, day: '2026-12-03', rolls: 5 }, rollsJunk: { v: 2, day: '2026-12-03', rolls: [null, 1, {}, 'x'] },
+    dayNumber: { v: 2, day: 5, rolls: ['x'] },
+    pickAndViewJunk: { v: 2, day: '2026-12-03', rolls: [], pick: 'a', view: {} },
+    topArray: [1, 2], topNumber: 5, topString: 'x', topNull: null,
+  };
+  for (const [name, value] of Object.entries(shapes)) {
+    const { make, storage } = setup(name);
+    storage.data.set(STORE_KEY, JSON.stringify(value));
+    const s = make('s', { storage });
+    assert.equal(s.rollAll(), true, `${name}: a roll works`);
+    assert.equal(s.rolls.length, 1, name);
+    assert.ok(JSON.parse(storage.data.get(STORE_KEY)!).v === 2, `${name}: the next save is a clean state`);
+  }
+});
+
+test('the pick and the view still point at the same roll when a damaged code before them is dropped', () => {
+  const { make, store: a, storage } = setup('drop');
+  rollN(a, 2);
+  const [first, second] = a.rolls;
+  storage.data.set(STORE_KEY, JSON.stringify({ v: 2, day: '2026-12-03', rolls: ['NOPE-NOPE-NO', first, second], view: 2, pick: 2 }));
+  const s = make('x', { storage });
+  assert.deepEqual(s.rolls, [first, second]);
+  assert.equal(s.pick, 1, 'the pick is the second roll, now at index 1');
+  assert.equal(s.view, 1);
+  assert.equal(s.code, second);
+});
+
+test('what the visitor has seen and chosen comes back after a reload: intro, sound, bans and recent cards, minus anything that is not text', () => {
+  const { make, store: a, storage } = setup('keep');
+  rollN(a, 2);
+  a.markFirstRunSeen();
+  a.seen.hint = true;
+  a.setMuted(true);
+  const banned = `verb:${a.idea!.verb.id}`;
+  a.ban('verb');
+  const b = make('again', { storage });
+  assert.deepEqual(b.seen, { hint: true, firstRun: true });
+  assert.equal(b.muted, true);
+  assert.ok(b.banned.has(banned));
+  assert.deepEqual(b.recent.verb, a.recent.verb);
+  assert.ok(b.recent.verb.length > 0);
+  // Junk inside a list is dropped and the text next to it is kept.
+  storage.data.set(STORE_KEY, JSON.stringify({ v: 2, banned: [1, 'keep-me', {}], recent: { world: [7, 'w1', null], codes: 'nope' } }));
+  const c = make('junk', { storage });
+  assert.deepEqual([...c.banned], ['keep-me']);
+  assert.deepEqual(c.recent.world, ['w1']);
+  assert.deepEqual(c.recent.codes, []);
+});
+
+test('if reading a saved state throws for a reason nobody planned, the store starts clean instead of dying', () => {
+  const { storage } = setup('boom');
+  storage.data.set(STORE_KEY, JSON.stringify({ v: 2, seen: { hint: true, firstRun: true }, muted: true, picks: [{ day: '2026-01-01', code: 'x' }] }));
+  const broken = { ...engine, decode: () => { throw new Error('boom'); } } as unknown as typeof engine;
+  const s = new Store(broken, { storage, rng: rngFromString('s'), now: () => Date.UTC(2026, 11, 3, 12) });
+  assert.deepEqual(s.seen, { hint: false, firstRun: false });
+  assert.equal(s.muted, false);
+  assert.deepEqual(s.picks, []);
+  assert.deepEqual(s.rolls, []);
+  assert.equal(s.idea, null);
+});

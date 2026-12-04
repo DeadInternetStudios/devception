@@ -1,54 +1,46 @@
 # made by 100x verify mutate
 # command: node --test test/worker.test.ts
-# defect: src/core/daily.ts:20 compare: !== becomes ===
+# defect: src/core/daily.ts:9 compare: > becomes >=
 # exit: 1
-# digest: d931646087387dbf
-FAIL  daily-agrees. a planted defect made the check fail at src/core/daily.ts:20: compare: !== becomes === (exit 1)
-✔ a shared idea gets its own title, description and image, and is not indexed (2.008209ms)
-✔ a code that is not in the deck gets no tags, so the page falls back to the front page (0.156542ms)
-✖ the Daily preview names the day and shows the curated idea for it (16.246334ms)
-✔ the page and the Worker pick the same Daily (167.8525ms)
-✔ descriptions are cut at a word and never longer than 200 (0.156084ms)
-✔ /e writes one data point for a good beacon and nothing for anything else (28.986541ms)
-✔ without the Analytics Engine binding the beacon still answers (0.195625ms)
-✔ a roll of a real idea reaches the counter (152.903125ms)
-✔ a code that looks like an idea code but is not one is refused before the counter, so the day only ever holds real ideas (4.873708ms)
-✔ a preview description keeps exactly 200 characters and cuts 201 at a word (0.176667ms)
-✔ /e tells a GET what it takes, and its answer is never cached (0.2245ms)
-✔ /r turns away a wrong method, origin, type, size or body before the counter is touched (0.48275ms)
-✔ a refused roll answers 429 with the day's codes, nothing left and a retry-after in seconds, and is never cached (6.151958ms)
-✔ only a counted roll is written as an event, and its point says which of the five it was (1.372375ms)
-ℹ tests 14
+# digest: da923ecde515bec4
+FAIL  daily-agrees. a planted defect made the check fail at src/core/daily.ts:9: compare: > becomes >= (exit 1)
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+file://<project>/src/core/daily.ts:9
+/** The curated pick for the date when the table has one that decodes, otherwise the seeded roll. */
+export function dailyCodeFor(engine: Engine, table: Record<string, string>=, date: string): string {
+                                                                           ^
+  const curated = table[date];
+
+SyntaxError [ERR_INVALID_TYPESCRIPT_SYNTAX]: Expression expected
+    at parseTypeScript (node:internal/modules/typescript:61:36)
+    at processTypeScriptCode (node:internal/modules/typescript:129:37)
+    at Object.stripTypeScriptModuleTypes (node:internal/modules/typescript:172:22)
+    at stripTypeScriptModuleTypes (node:internal/modules/esm/translators:35:49)
+    at ModuleLoader.<anonymous> (node:internal/modules/esm/translators:688:29)
+    at #translate (node:internal/modules/esm/loader:441:20)
+    at afterLoad (node:internal/modules/esm/loader:509:29)
+    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:514:12)
+    at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:567:36)
+    at afterResolve (node:internal/modules/esm/loader:614:52) {
+  code: 'ERR_INVALID_TYPESCRIPT_SYNTAX'
+}
+
+Node.js v26.13.1
+✖ test/worker.test.ts (2697.404541ms)
+ℹ tests 1
 ℹ suites 0
-ℹ pass 13
+ℹ pass 0
 ℹ fail 1
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 2637.361625
+ℹ duration_ms 3002.610417
 
 ✖ failing tests:
 
-test at test/worker.test.ts:34:1
-✖ the Daily preview names the day and shows the curated idea for it (16.246334ms)
-  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
-  + actual - expected
-  
-  + 'https://devception.com/daily/3'
-  - 'https://devception.com/daily/1'
-                                  ^
-  
-      at TestContext.<anonymous> (file://<project>/test/worker.test.ts:36:10)
-      at Test.runInAsyncScope (node:async_hooks:226:14)
-      at Test.run (node:internal/test_runner/test:1402:25)
-      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
-      at Test.postRun (node:internal/test_runner/test:1542:19)
-      at Test.run (node:internal/test_runner/test:1467:12)
-      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
-    generatedMessage: true,
-    code: 'ERR_ASSERTION',
-    actual: 'https://devception.com/daily/3',
-    expected: 'https://devception.com/daily/1',
-    operator: 'strictEqual',
-    diff: 'simple'
-  }
+test at test/worker.test.ts:1:1
+✖ test/worker.test.ts (2697.404541ms)
+  'test failed'

@@ -130,17 +130,48 @@ export class Store {
       const raw = this.storage?.getItem(STORE_KEY);
       if (raw) saved = JSON.parse(raw) as Partial<Saved>;
     } catch { saved = null; }
-    if (!saved || saved.v !== 2) return;
-    this.settings = sanitize({ ...DEFAULT_SETTINGS, ...(saved.settings ?? {}) });
-    this.banned = new Set(saved.banned ?? []);
-    this.recent = { ...emptyRecent(), ...(saved.recent ?? {}) };
-    this.seen = { hint: !!saved.seen?.hint, firstRun: !!saved.seen?.firstRun };
+    if (!saved || typeof saved !== 'object' || saved.v !== 2) return;
+    try {
+      this.restore(saved);
+    } catch {
+      // Saved data in a shape this version cannot read must never stop the site. Start clean; the next save replaces it.
+      this.settings = { ...DEFAULT_SETTINGS };
+      this.banned = new Set();
+      this.recent = emptyRecent();
+      this.seen = { hint: false, firstRun: false };
+      this.muted = false;
+      this.picks = [];
+      this.rolls = [];
+      this.pick = null;
+      this.view = -1;
+      this.idea = null;
+    }
+  }
+
+  /** Read every field of a saved state, keeping only what has the right shape. */
+  private restore(saved: Partial<Saved>): void {
+    const list = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
+    this.settings = sanitize({ ...DEFAULT_SETTINGS, ...(saved.settings && typeof saved.settings === 'object' ? saved.settings : {}) });
+    this.banned = new Set(list(saved.banned).filter((x): x is string => typeof x === 'string'));
+    const recent = emptyRecent();
+    const savedRecent = saved.recent && typeof saved.recent === 'object' ? (saved.recent as unknown as Record<string, unknown>) : {};
+    for (const k of Object.keys(recent) as (keyof Recent)[]) recent[k] = list(savedRecent[k]).filter((x): x is string => typeof x === 'string');
+    this.recent = recent;
+    const seen = saved.seen && typeof saved.seen === 'object' ? saved.seen : { hint: false, firstRun: false };
+    this.seen = { hint: !!seen.hint, firstRun: !!seen.firstRun };
     this.muted = !!saved.muted;
-    this.picks = (saved.picks ?? []).filter((p) => p && typeof p.day === 'string' && this.decodable(p.code)).slice(0, PICKS_MAX);
+    this.picks = list(saved.picks)
+      .filter((p): p is PickEntry => !!p && typeof (p as PickEntry).day === 'string' && this.decodable((p as PickEntry).code))
+      .slice(0, PICKS_MAX);
     if (saved.day !== this.day) return; // a new day: the old rolls are gone, the picks stay
-    this.rolls = (saved.rolls ?? []).filter(this.decodable).slice(0, TRAY_SIZE);
-    this.pick = typeof saved.pick === 'number' && saved.pick >= 0 && saved.pick < this.rolls.length ? saved.pick : null;
-    const v = typeof saved.view === 'number' && saved.view >= 0 && saved.view < this.rolls.length ? saved.view : this.rolls.length - 1;
+    const raw = list(saved.rolls);
+    this.rolls = raw.filter(this.decodable).slice(0, TRAY_SIZE);
+    // `pick` and `view` count into the saved list. Find the same roll again, in case the filter dropped one before it.
+    const indexOf = (i: unknown): number => (typeof i === 'number' && Number.isInteger(i) && i >= 0 ? this.rolls.indexOf(raw[i] as string) : -1);
+    const pick = indexOf(saved.pick);
+    this.pick = pick >= 0 ? pick : null;
+    const view = indexOf(saved.view);
+    const v = view >= 0 ? view : this.rolls.length - 1;
     if (v >= 0 && this.show(this.rolls[v])) this.view = v;
   }
 

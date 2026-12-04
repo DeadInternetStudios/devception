@@ -14,9 +14,12 @@ export function dailyCodeFor(engine: Engine, table: Record<string, string>, date
   return engine.encode(r.idea);
 }
 
-/** The number a `/daily/N` link points at: N when it is a day that has started, otherwise today's. */
+/**
+ * The number a `/daily/N` link points at: N when it is a day that has started, otherwise today's. Numbers are compared as numbers,
+ * so a huge N never builds a date. A clock before the launch day counts as the launch day, because there is no Daily #0.
+ */
 export function dailyForLink(n: number | null, now: number): { n: number; date: string } {
-  const today = utcDate(now);
-  if (n !== null && Number.isInteger(n) && n >= 1 && dateOfDaily(n) <= today) return { n, date: dateOfDaily(n) };
-  return { n: dailyNumber(today), date: today };
+  const today = Math.max(1, dailyNumber(utcDate(now)));
+  const day = n !== null && Number.isInteger(n) && n >= 1 && n <= today ? n : today;
+  return { n: day, date: dateOfDaily(day) };
 }

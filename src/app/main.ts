@@ -11,7 +11,7 @@ import { TRAY_SIZE } from '../core/rolls.ts';
 import { makePitch } from '../core/pitch.ts';
 import type { Pitch } from '../core/pitch.ts';
 import {
-  ORIGIN, absolute, dailyNumber, ideaPath, parseDare, parseSettings, redditSearchUrl, redditSubmitUrl, shareText, utcDate,
+  ORIGIN, absolute, ideaPath, parseDare, parseSettings, redditSearchUrl, redditSubmitUrl, shareText, utcDate,
 } from '../core/share.ts';
 import { $, el, icon, reducedMotion, setIcon } from './dom.ts';
 import { Reels } from './reels.ts';
@@ -321,12 +321,18 @@ function cycle(key: 'scope' | 'weirdness' | 'goal'): void {
   void render({ animate: false });
 }
 
+/** Today's Daily. It follows the clock but never goes below #1, so a device with a wrong date still gets a real Daily. */
+const todayDaily = (): { n: number; date: string } => dailyForLink(null, Date.now());
+
 function openDaily(): void {
   leaveSharedUrl();
   void import('../../data/daily.json').then((m) => {
     store.setDailyTable((m.default ?? m) as Record<string, string>);
-    store.openDaily(utcDate());
+    store.openDaily(todayDaily().date);
     void render({ animate: true, celebrate: true });
+  }).catch(() => {
+    // A tab left open across a new version asks for a file that no longer exists. Say so instead of doing nothing.
+    toast('Could not load the Daily. Reload the page.');
   });
 }
 
@@ -411,7 +417,7 @@ async function boot(): Promise<void> {
   const dailyMatch = /^\/daily(?:\/(\d+))?$/.exec(path);
   let fromLink = false;
 
-  $('#daily-n').textContent = `#${dailyNumber(utcDate())}`;
+  $('#daily-n').textContent = `#${todayDaily().n}`;
   store.refreshDay();
 
   // None of these spends a roll. The Daily, a shared idea and the Weekly are the same for everyone.
@@ -419,7 +425,7 @@ async function boot(): Promise<void> {
     const patch = parseSettings(q);
     for (const [k, v] of Object.entries(patch)) store.set(k as keyof Settings, v as never);
     const err = store.loadCode(idMatch[1]);
-    if (err) { toast(err); await loadDailyTable(); store.openDaily(utcDate()); } else {
+    if (err) { toast(err); await loadDailyTable(); store.openDaily(todayDaily().date); } else {
       fromLink = true;
       const dare = parseDare(q);
       if (dare && store.code) showDare(dare === '1h' ? 60 : 48 * 60, store.code);
@@ -436,7 +442,7 @@ async function boot(): Promise<void> {
   } else if (!store.idea) {
     // A first visit today: the machine opens on the Daily, so there is an idea on the first screen before the first roll.
     await loadDailyTable();
-    store.openDaily(utcDate());
+    store.openDaily(todayDaily().date);
   }
 
   if (!fromLink && store.idea) store.changed = [...SLOTS];

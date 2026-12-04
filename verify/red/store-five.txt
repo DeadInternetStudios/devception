@@ -1,73 +1,76 @@
 # made by 100x verify mutate
 # command: node --test test/state.test.ts test/rolls.test.ts
-# defect: src/core/state.ts:62 word: 'touch' becomes 'weekly'
+# defect: src/core/state.ts:131 condition: raw becomes false
 # exit: 1
-# digest: ec3ca0c5e8371ac3
-FAIL  store-five. a planted defect made the check fail at src/core/state.ts:62: word: 'touch' becomes 'weekly' (exit 1)
-✔ the tray holds the newest five, oldest first, and a new roll goes last (0.831833ms)
-✔ a roll you get twice moves to the end and is not kept twice (0.10025ms)
-✔ the picked roll is never the one that goes (17.772417ms)
-✔ any run of rolls leaves at most five, newest last, with the picked roll still in (231.209042ms)
-✔ the day is the UTC date (20.558458ms)
-✔ every code the deck deals has the shape the beacon route accepts (6203.801125ms)
-✔ a roll fills the screen, the code decodes to the same idea, and it lands in the tray (264.877334ms)
-✔ rolling has no limit: two hundred rolls in a row all deal, and the tray keeps the newest five (5959.639875ms)
-✔ a roll never touches the network: the store has nothing to call (572.487708ms)
-✔ midnight UTC empties the tray, keeps the picks, and the next roll starts a new tray (34.357542ms)
-✔ a page left open across midnight starts the new day on the next roll (4.677458ms)
-✔ looking at your rolls deals nothing, and the pick is one a day that you can change (139.063125ms)
-✔ the picked roll stays in the tray and keeps its star while newer rolls come in (944.87625ms)
-✔ the Daily, a shared link and the Weekly are not rolls and cannot be picked (126.036458ms)
-✔ a shared link to one of your own rolls is that roll (1.840625ms)
-✔ held cards stay through every roll (534.537917ms)
-✔ a conflict between held cards is named, and no roll is dealt (1.218583ms)
-✔ a remix chip is a new roll, and it is there on every roll (374.485125ms)
-✔ a code loads only when every part is a known card (145.056ms)
-✔ a hand-written code that breaks a deck rule loads with a notice (0.215416ms)
-✔ storage round trip restores the tray, the view, the pick, settings, bans and mute (11.909708ms)
-✔ a tool, a style or a view that this version does not know falls back to the default (0.126125ms)
-✖ saved settings of any kind that this version does not know never stop a roll (213.210958ms)
-✖ every value a setting can have is kept when it is saved and loaded again (2.730041ms)
-✔ every tool, style and view can be chosen, saved and loaded again (130.004541ms)
-✔ yesterday's tray is gone after a reload, but the pick is kept (18.092125ms)
-✔ broken storage is ignored (3.257ms)
-✔ banned cards are never dealt (4205.731458ms)
-✔ turning spice off or on changes the next roll, not the idea on screen (118.893959ms)
-✔ the Daily is the same for everyone, and the curated pick wins over the roll (3.837916ms)
-✔ every roll is an idea the deck would deal, and the tray never holds more than five (3016.139709ms)
-✔ a pick on the first roll survives a reload (1.81825ms)
-✔ after midnight the idea still on screen is called an earlier one, and no roll is selected (1.399167ms)
-✔ a saved view that points past the tray falls back to the newest roll (2.488167ms)
-✔ a remix the deck refuses deals nothing, names the problem and leaves the tray alone (1.794792ms)
-✔ letting go of a held card makes it rollable again, and letting go of a free one does nothing (0.813791ms)
-ℹ tests 36
-ℹ suites 0
-ℹ pass 34
-ℹ fail 2
-ℹ cancelled 0
-ℹ skipped 0
-ℹ todo 0
-ℹ duration_ms 21129.291458
-
-✖ failing tests:
-
-test at test/state.test.ts:261:1
-✖ saved settings of any kind that this version does not know never stop a roll (213.210958ms)
-  AssertionError [ERR_ASSERTION]: what it does know is kept
-  + actual - expected
+# digest: 876ff20591afc650
+FAIL  store-five. a planted defect made the check fail at src/core/state.ts:131: condition: raw becomes false (exit 1)
   
-    {
-      art: 'shapes',
-      goal: 'ship',
-  +   input: 'any',
-  -   input: 'touch',
-      promptType: 'chat',
-      scope: 'hour',
-      spice: false,
-      stack: 'html',
-      view: 'any',
+  'html' !== 'phaser'
   
-      at TestContext.<anonymous> (file://<project>/test/state.test.ts:274:10)
+      at TestContext.<anonymous> (file://<project>/test/state.test.ts:300:66)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'html',
+    expected: 'phaser',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/state.test.ts:305:1
+✖ yesterday's tray is gone after a reload, but the pick is kept (37.077959ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file://<project>/test/state.test.ts:313:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/state.test.ts:388:1
+✖ a pick on the first roll survives a reload (1.965542ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  null !== 0
+  
+      at TestContext.<anonymous> (file://<project>/test/state.test.ts:395:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/state.test.ts:409:1
+✖ a saved view that points past the tray falls back to the newest roll (2.654083ms)
+  AssertionError [ERR_ASSERTION]: view 9
+  
+  -1 !== 2
+  
+      at TestContext.<anonymous> (file://<project>/test/state.test.ts:416:12)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -76,39 +79,128 @@ test at test/state.test.ts:261:1
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: false,
     code: 'ERR_ASSERTION',
-    actual: { scope: 'hour', weirdness: 'unhinged', goal: 'ship', input: 'any', stack: 'html', art: 'shapes', view: 'any', promptType: 'chat', spice: false },
-    expected: { scope: 'hour', weirdness: 'unhinged', goal: 'ship', input: 'touch', stack: 'html', art: 'shapes', view: 'any', promptType: 'chat', spice: false },
+    actual: -1,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/state.test.ts:449:1
+✖ a clock that jumps back two days breaks nothing, empties the tray and keeps the pick (2.423834ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file://<project>/test/state.test.ts:456:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/state.test.ts:467:1
+✖ a saved state with ten thousand picks and ten thousand tray codes is cut down to its limits (3.236333ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 5
+  
+      at TestContext.<anonymous> (file://<project>/test/state.test.ts:473:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 5,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/state.test.ts:477:1
+✖ two tabs on one store load each other's rolls and both keep rolling (1.038542ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   'STRU-FLDI-FO'
+  - ]
+  
+      at TestContext.<anonymous> (file://<project>/test/state.test.ts:481:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 'STRU-FLDI-FO' ],
     operator: 'deepStrictEqual',
     diff: 'simple'
   }
 
-test at test/state.test.ts:277:1
-✖ every value a setting can have is kept when it is saved and loaded again (2.730041ms)
-  AssertionError [ERR_ASSERTION]: input touch
+test at test/state.test.ts:512:1
+✖ the pick and the view still point at the same roll when a damaged code before them is dropped (1.947625ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
   + actual - expected
   
-    {
-      art: 'shapes',
-      goal: 'practice',
-  +   input: 'any',
-  -   input: 'touch',
-      promptType: 'agent',
-      scope: 'weekend',
-      spice: true,
-      stack: 'html',
-      view: 'any',
+  + []
+  - [
+  -   'DLTW-STMS-MO',
+  -   'GOLO-SRAR-FO'
+  - ]
   
-      at TestContext.<anonymous> (file://<project>/test/state.test.ts:291:14)
+      at TestContext.<anonymous> (file://<project>/test/state.test.ts:518:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
       at Test.postRun (node:internal/test_runner/test:1542:19)
       at Test.run (node:internal/test_runner/test:1467:12)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
-    generatedMessage: false,
+    generatedMessage: true,
     code: 'ERR_ASSERTION',
-    actual: { scope: 'weekend', weirdness: 'fresh', goal: 'practice', input: 'any', stack: 'html', art: 'shapes', view: 'any', promptType: 'agent', spice: true },
-    expected: { scope: 'weekend', weirdness: 'fresh', goal: 'practice', input: 'touch', stack: 'html', art: 'shapes', view: 'any', promptType: 'agent', spice: true },
+    actual: [],
+    expected: [ 'DLTW-STMS-MO', 'GOLO-SRAR-FO' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at test/state.test.ts:524:1
+✖ what the visitor has seen and chosen comes back after a reload: intro, sound, bans and recent cards, minus anything that is not text (1.78825ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+  +   firstRun: false,
+  +   hint: false
+  -   firstRun: true,
+  -   hint: true
+    }
+  
+      at TestContext.<anonymous> (file://<project>/test/state.test.ts:533:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { hint: false, firstRun: false },
+    expected: { hint: true, firstRun: true },
     operator: 'deepStrictEqual',
     diff: 'simple'
   }
