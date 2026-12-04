@@ -4,6 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { DEFAULT_SKIN, SKINS } from '../src/core/skins.ts';
 
 const css = readFileSync('src/styles/tokens.css', 'utf8');
 const root = css.slice(css.indexOf(':root'), css.indexOf('[data-surface="paper"]'));
@@ -32,6 +33,14 @@ export const distance = (a: string, b: string): number => {
 const SLOT_HUES = ['verb', 'twist', 'pressure', 'world', 'spice'];
 const CHROME = ['cab', 'cab-hi', 'cab-lo', 'brass', 'brass-hi', 'brass-lo', 'reel', 'bulb', 'lamp', 'lamp-hi', 'lamp-lo', 'glass'];
 
+// The cabinet skins: every block in skins.css is the base set with its own colours on top.
+const skinsCss = readFileSync('src/styles/skins.css', 'utf8');
+const skinBlocks = [...skinsCss.matchAll(/:root\[data-skin="([a-z]+)"\]\s*\{([^}]*)\}/g)].map((m) => ({
+  id: m[1],
+  tokens: Object.fromEntries([...m[2].matchAll(/--([a-z-]+):\s*(#[0-9a-fA-F]{6})\b/g)].map((t) => [t[1], t[2]])) as Record<string, string>,
+}));
+const wear = (skin: Record<string, string>, name: string): string => skin[name] ?? token(name);
+
 test('every cabinet colour sits at least 25 CIELAB units from each of the five slot hues', (t) => {
   const rows: string[] = [];
   for (const c of CHROME) {
@@ -55,4 +64,41 @@ test('the five slot hues are far apart from each other, so a lamp can name its s
 test('the distance function is right: it is 0 for the same colour and large from black to white', () => {
   assert.equal(distance('#336699', '#336699'), 0);
   assert.ok(distance('#000000', '#ffffff') > 99);
+});
+
+
+// ---- skins ---------------------------------------------------------------------------------------------
+
+const luminance = (hex: string): number => [1, 3, 5].reduce((sum, i, k) => sum + [0.2126, 0.7152, 0.0722][k] * lin(parseInt(hex.slice(i, i + 2), 16)), 0);
+const contrast = (a: string, b: string): number => {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+};
+
+test('the skins file has a block for each skin but the default, and each is a real skin', () => {
+  assert.deepEqual(skinBlocks.map((b) => b.id).sort(), SKINS.filter((s) => s.id !== DEFAULT_SKIN).map((s) => s.id).sort());
+  for (const b of skinBlocks) assert.ok(Object.keys(b.tokens).length >= 8, `${b.id} sets its own colours`);
+});
+
+test('under every skin, every cabinet colour stays at least 25 CIELAB units from each slot hue', (t) => {
+  const rows: string[] = [];
+  for (const b of skinBlocks) {
+    for (const c of [...CHROME, 'bulb-off']) {
+      const dists = SLOT_HUES.map((h) => [h, distance(wear(b.tokens, c), token(h))] as const);
+      const min = Math.min(...dists.map(([, d]) => d));
+      rows.push(`${b.id.padEnd(7)} ${c.padEnd(9)} ${wear(b.tokens, c)}  nearest ${dists.find(([, d]) => d === min)![0].padEnd(8)} ${min.toFixed(1)}`);
+      for (const [h, d] of dists) assert.ok(d >= 25, `${b.id}: --${c} is only ${d.toFixed(1)} from --${h}`);
+    }
+  }
+  t.diagnostic(`\n${rows.join('\n')}`);
+});
+
+test('under every skin the Roll label, the marquee name and the reels stay readable', () => {
+  for (const b of [{ id: 'claret', tokens: {} as Record<string, string> }, ...skinBlocks]) {
+    const w = (n: string): string => wear(b.tokens, n);
+    assert.ok(contrast('#ffffff', w('lamp')) >= 4.5, `${b.id}: white on the Roll key is ${contrast('#ffffff', w('lamp')).toFixed(2)}`);
+    assert.ok(contrast(w('bulb'), w('cab-lo')) >= 7, `${b.id}: the marquee name on its lacquer is ${contrast(w('bulb'), w('cab-lo')).toFixed(2)}`);
+    assert.ok(contrast(w('reel-ink'), w('reel')) >= 7, `${b.id}: symbol ink on the reel is ${contrast(w('reel-ink'), w('reel')).toFixed(2)}`);
+    assert.ok(contrast(w('brass'), w('glass')) >= 4.5, `${b.id}: the trim on the glass is ${contrast(w('brass'), w('glass')).toFixed(2)}`);
+  }
 });

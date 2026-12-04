@@ -12,6 +12,9 @@ import { RESTING, buildStrip, restingTriple } from '../src/core/strip.ts';
 import { NO_SPICE, readout, readoutSentence } from '../src/core/readout.ts';
 import { LEVER_FIRE, LeverGesture, TAP_MS, TAP_SLOP_PX } from '../src/core/lever.ts';
 import { SHOW, showFor, strength } from '../src/core/show.ts';
+import { DEFAULT_SKIN, SKIN_KEY, SKINS, skinFrom } from '../src/core/skins.ts';
+import { NUDGE_AFTER_MS, NUDGE_STEPS, shouldNudge } from '../src/core/nudge.ts';
+import type { NudgeFacts } from '../src/core/nudge.ts';
 import { hook, logline, pressureLine, who } from '../src/core/text.ts';
 import { makePitch } from '../src/core/pitch.ts';
 
@@ -257,4 +260,55 @@ test('for 300 real ideas the hook is at most 32 words and the closed pitch is at
     assert.ok(shown <= 40, `closed pitch of ${p.code} is ${shown} words`);
   }
   t.diagnostic(`longest hook ${longestHook} words, longest closed pitch ${longestPitch} words, over 300 ideas`);
+});
+
+// ---- the lever nudge -------------------------------------------------------------------------------
+
+const quiet: NudgeFacts = { saved: null, reducedMotion: false, touched: false, spinning: false, hidden: false };
+
+test('the lever nudges only on a device that has not seen it, after a quiet moment, and never with reduced motion', () => {
+  assert.equal(shouldNudge(quiet), true);
+  for (const off of [{ saved: '1' }, { reducedMotion: true }, { touched: true }, { spinning: true }, { hidden: true }] as Partial<NudgeFacts>[]) {
+    assert.equal(shouldNudge({ ...quiet, ...off }), false, JSON.stringify(off));
+  }
+  // Every combination: it nudges in exactly one of the 32.
+  let yes = 0;
+  for (let m = 0; m < 32; m++) {
+    const f: NudgeFacts = { saved: m & 1 ? '1' : null, reducedMotion: !!(m & 2), touched: !!(m & 4), spinning: !!(m & 8), hidden: !!(m & 16) };
+    if (shouldNudge(f)) yes++;
+  }
+  assert.equal(yes, 1);
+});
+
+test('the nudge is small and never pulls the lever: it stays under the firing point, ends at home and takes about a second', () => {
+  assert.ok(NUDGE_STEPS.length >= 2);
+  for (const [pull] of NUDGE_STEPS) assert.ok(pull >= 0 && pull < LEVER_FIRE, `pull ${pull}`);
+  assert.equal(NUDGE_STEPS[NUDGE_STEPS.length - 1][0], 0, 'the ball ends at home');
+  const total = NUDGE_STEPS.reduce((n, [, hold]) => n + hold, 0);
+  assert.ok(total >= 500 && total <= 1200, `${total} ms`);
+  assert.ok(NUDGE_AFTER_MS >= 8000);
+});
+
+
+// ---- cabinet skins ---------------------------------------------------------------------------------
+
+test('whatever the device saved, the skin is a known one or the default', () => {
+  for (const s of SKINS) assert.equal(skinFrom(s.id), s.id);
+  for (const bad of [null, undefined, '', 'NIGHT', 'night ', 'claret2', '__proto__', 'constructor', 'toString', 42, {}, [], ['night'], true]) {
+    assert.equal(skinFrom(bad), DEFAULT_SKIN, String(bad));
+  }
+  assert.equal(new Set(SKINS.map((s) => s.id)).size, SKINS.length, 'ids are unique');
+  assert.equal(SKINS[0].id, DEFAULT_SKIN, 'the default is listed first');
+  assert.equal(SKIN_KEY, 'dc:skin');
+});
+
+test('the early script, the page and the skins file all name the same skins and the same key', () => {
+  const early = readFileSync('public/skin.js', 'utf8');
+  const html = readFileSync('index.html', 'utf8');
+  assert.ok(early.includes(`'${SKIN_KEY}'`), 'the early script reads the skin key');
+  for (const s of SKINS.filter((k) => k.id !== DEFAULT_SKIN)) assert.ok(early.includes(`'${s.id}'`), `${s.id} is in the early script`);
+  assert.equal(SKINS.filter((k) => early.includes(`'${k.id}'`)).length, SKINS.length - 1, 'the early script names no other skin');
+  assert.ok(html.indexOf('<script src="/skin.js"></script>') > 0, 'the page loads the early script');
+  assert.ok(html.indexOf('/skin.js') < html.indexOf('/src/styles/app.css'), 'it runs before the styles, so the first paint is already the saved skin');
+  assert.equal(/\bdefer\b|\basync\b|type="module"/.test(html.match(/<script src="\/skin\.js"[^>]*>/)![0]), false, 'it blocks, on purpose, and it is tiny');
 });

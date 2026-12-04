@@ -17,6 +17,7 @@ import { $, el, icon, reducedMotion, setIcon } from './dom.ts';
 import { Lcd } from './lcd.ts';
 import { Reels } from './reels.ts';
 import { LeverGesture } from '../core/lever.ts';
+import { NUDGE_AFTER_MS, NUDGE_KEY, NUDGE_STEPS, shouldNudge } from '../core/nudge.ts';
 import { readoutSentence } from '../core/readout.ts';
 import { showFor } from '../core/show.ts';
 import { GOAL_LABEL, SCOPE_LABEL, WEIRD_LABEL, renderNotice, renderPitch } from './views.ts';
@@ -381,6 +382,31 @@ leverEl.addEventListener('pointerup', (e) => {
 });
 leverEl.addEventListener('pointercancel', () => { gesture.cancel(); leverHome(); });
 leverEl.addEventListener('click', (e) => { if (e.detail === 0) pullLever(); });
+
+// After a quiet eight seconds on a device that has never seen it, the ball nudges once. A press, a tap or a key cancels it.
+let touched = false;
+let nudgeTimers: number[] = [];
+let nudging = false;
+function stopNudge(): void {
+  nudgeTimers.forEach((t) => window.clearTimeout(t));
+  nudgeTimers = [];
+  if (nudging) { nudging = false; setPull(0); }
+}
+function startNudge(): void {
+  const saved = (() => { try { return localStorage.getItem(NUDGE_KEY); } catch { return '1'; } })();
+  const facts = { saved, reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches, touched, spinning: busy, hidden: document.hidden };
+  if (!shouldNudge(facts)) return;
+  try { localStorage.setItem(NUDGE_KEY, '1'); } catch { /* the nudge may then show again next visit */ }
+  let at = 0;
+  NUDGE_STEPS.forEach(([pull, hold], i) => {
+    nudgeTimers.push(window.setTimeout(() => { nudging = i < NUDGE_STEPS.length - 1; setPull(pull); }, at));
+    at += hold;
+  });
+}
+for (const type of ['pointerdown', 'keydown'] as const) {
+  window.addEventListener(type, () => { touched = true; stopNudge(); }, { capture: true });
+}
+window.setTimeout(startNudge, NUDGE_AFTER_MS);
 copyBtn.addEventListener('click', () => void copyPrompt());
 shareBtn.addEventListener('click', openShare);
 pickBtn.addEventListener('click', () => {

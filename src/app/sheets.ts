@@ -8,9 +8,12 @@ import { STORE_KEY } from '../core/state.ts';
 import { titleFor } from '../core/text.ts';
 import { ART_STYLES, VIEWS } from '../core/art.ts';
 import { STACKS } from '../core/stacks.ts';
+import { SKINS } from '../core/skins.ts';
+import type { SkinId } from '../core/skins.ts';
 import { $, el, icon } from './dom.ts';
 import { JAM_KEY } from './jam.ts';
 import { SLOT_LABEL } from './reels.ts';
+import { currentSkin, wearSkin } from './skin.ts';
 import { stampEl } from './views.ts';
 
 export interface Sheet { dialog: HTMLDialogElement; close(): void; body: HTMLElement }
@@ -80,6 +83,7 @@ export function tuneSheet(store: Store, engine: Engine, changed: () => void): Sh
         pick('Build with', STACKS, s.stack, set('stack'), 'The prompt tells your AI how to make the game in this tool.'),
         pick('Art style', ART_STYLES, s.art, set('art'), 'Adds a line to the prompt that says how to get this look from code. Plain shapes adds nothing.'),
         pick('View', VIEWS.map((v) => ({ ...v, group: '' })), s.view, set('view'), 'Where the camera is. Any view lets your AI choose what fits the game.'),
+        seg<SkinId>('Cabinet', SKINS.map((k) => ({ value: k.id, label: k.label })), currentSkin(), (v) => { wearSkin(v); draw(); }, 'Only changes how the machine looks.'),
         seg('Prompt for', [{ value: 'agent', label: 'An agent' }, { value: 'chat', label: 'A chat AI' }], s.promptType, set('promptType'), 'An agent (Claude Code, Cursor, Codex) works in a folder. A chat AI replies with the code.'),
         seg('Spice', [{ value: 'on', label: 'On' }, { value: 'off', label: 'Off' }], s.spice ? 'on' : 'off', (v) => { store.set('spice', v === 'on'); changed(); draw(); }, 'A jam constraint on top of the four main cards. Applies to the next roll.'),
         el('div', { class: 'field' },
