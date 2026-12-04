@@ -5,7 +5,13 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { JAM_KEY, readJam } from '../src/app/jam.ts';
-import { FROM_TAG } from '../src/app/views.ts';
+import { FROM_TAG, renderPitch } from '../src/app/views.ts';
+import type { Origin, Store } from '../src/core/state.ts';
+import { makePitch } from '../src/core/pitch.ts';
+import { rngFromString } from '../src/core/rng.ts';
+import { DEFAULT_SETTINGS, emptyRecent } from '../src/core/types.ts';
+import { engine } from './helpers.ts';
+import { FakeEl, installFakeDocument } from './fake-dom.ts';
 
 const html = readFileSync('index.html', 'utf8');
 const main = readFileSync('src/app/main.ts', 'utf8');
@@ -73,4 +79,84 @@ test('the pitch shows the stamp, the rarity, the title and the hook, and everyth
     assert.equal(shown.includes(part), false, `${part} is not outside the fold`);
   }
   assert.equal(/p\.logline/.test(body), false, 'the page never shows the whole logline before the fold');
+});
+
+/** The words a visitor reads in a block of the page: each text-bearing element counts on its own, and the code stamp is one word. */
+function readWords(node: FakeEl, skip: (n: FakeEl) => boolean): number {
+  const count = (t: string): number => t.split(/\s+/).filter(Boolean).length;
+  let total = 0;
+  const visit = (n: FakeEl): void => {
+    if (skip(n)) return;
+    if (n.attrs.get('role') === 'text') { total += 1; return; }
+    total += count(n.children.map((k) => (k instanceof FakeEl ? '' : k.textContent)).join(' '));
+    n.elements.forEach(visit);
+  };
+  node.elements.forEach(visit);
+  return total;
+}
+
+test('everything else sits in the one closed fold: a rendered pitch shows the stamp, rarity, title, hook and More, and the fold holds the rest', () => {
+  const restore = installFakeDocument();
+  try {
+    const origins: Origin[] = [{ kind: 'roll' }, { kind: 'daily', date: '2026-12-05', n: 7 }, { kind: 'weekly', week: '2026-W49' }, { kind: 'shared' }, { kind: 'earlier' }];
+    const looks = [DEFAULT_SETTINGS, { ...DEFAULT_SETTINGS, stack: 'unity', art: 'pixel', view: 'iso' }] as const;
+    let longest = 0;
+    for (let i = 0; i < 60; i++) {
+      const rolled = engine.roll(DEFAULT_SETTINGS, {}, emptyRecent(), rngFromString(`view-${i}`));
+      assert.ok(rolled.ok, `seed ${i} rolls`);
+      const settings = looks[i % 2];
+      const p = makePitch(engine, rolled.idea, settings);
+      const origin = origins[i % origins.length];
+      const remixes = i % 3 ? [{ id: 'twist-x', name: 'Mirror' }] : [];
+      const store = { idea: rolled.idea, settings, origin, remixes: () => remixes } as unknown as Store;
+      const host = new FakeEl('div');
+      renderPitch(host as unknown as HTMLElement, store, p);
+
+      assert.deepEqual(host.elements.map((n) => `${n.tag}.${n.className}`), ['div.pitch__head', 'h2.pitch__title', 'p.pitch__lede', 'details.more'], 'the head, the title, the hook, then the one fold');
+      const fold = host.elements[3];
+      assert.equal(fold.open, false, 'the fold starts closed');
+      assert.deepEqual(fold.elements.map((n) => `${n.tag}.${n.className}`), ['summary.', 'div.more__body']);
+      assert.equal(fold.elements[0].textContent, 'More');
+      assert.equal(host.dataset.rarity, p.rarity);
+      assert.equal(host.styleProps.get('--w-bg'), p.theme.bg);
+      assert.equal(host.styleProps.get('--w-b'), p.theme.b);
+
+      const [head, title, lede] = host.elements;
+      assert.equal(title.textContent, p.title);
+      assert.equal(lede.textContent, p.hook);
+      assert.equal(head.querySelector('.stamp')?.attrs.get('aria-label'), `Idea code DC-${p.code}`);
+      assert.equal(head.querySelector('.rarity-tag')?.textContent, p.rarity);
+      assert.equal(head.querySelector('.pitch__from')?.textContent ?? null, FROM_TAG[origin.kind] ?? null, 'a Daily, Weekly or shared idea says so, and a plain roll does not');
+
+      // What a visitor reads with the fold closed: the stamp, the rarity, a source word at most, the title, the hook, More.
+      const shown = readWords(host, (n) => n.has('more__body'));
+      const expected = 1 + 1 + (FROM_TAG[origin.kind] ? 1 : 0) + p.title.split(/\s+/).length + p.hook.split(/\s+/).length + 1;
+      assert.equal(shown, expected, `the closed pitch of ${p.code} shows exactly its stamp, rarity, title, hook and More`);
+      longest = Math.max(longest, shown);
+
+      const closed = [...host.elements.slice(0, 3)].map((n) => n.textContent).join(' ');
+      const body = fold.elements[1];
+      const inFold = [p.tension, p.goalNote, p.market.text, ...p.howItPlays, ...p.milestones, ...p.juice, ...(p.clicks ? [p.clicks] : [])];
+      for (const part of inFold) {
+        assert.ok(body.textContent.includes(part), `"${part.slice(0, 30)}" is in the fold`);
+        assert.equal(closed.includes(part), false, `"${part.slice(0, 30)}" is not shown with the fold closed`);
+      }
+      assert.equal(closed.includes(p.logline), false, 'the page never shows the whole logline before the fold');
+      assert.deepEqual(body.querySelectorAll('details').map((d) => [d.elements[0].textContent, d.open]), [['How it plays', false], ['First playable in 4 steps', false], ['Juice list', false]], 'three closed folds inside the fold');
+      assert.equal(body.querySelector('.remix') !== null, remixes.length > 0, 'the remix keys are in the fold when there are twists to swap');
+      assert.equal(host.querySelectorAll('button').length, remixes.length, 'no key outside the fold: the only buttons are the remix keys inside it');
+      assert.equal(host.querySelectorAll('button').every((b) => body.querySelectorAll('button').includes(b)), true);
+
+      // The visitor's choice to open the fold survives the next roll, and a closed fold stays closed.
+      fold.attrs.set('open', '');
+      renderPitch(host as unknown as HTMLElement, store, p);
+      assert.equal(host.querySelector('details.more')!.open, true, 'an open fold stays open across rolls');
+      host.querySelector('details.more')!.attrs.delete('open');
+      renderPitch(host as unknown as HTMLElement, store, p);
+      assert.equal(host.querySelector('details.more')!.open, false);
+    }
+    assert.ok(longest >= 12 && longest <= 42, `the longest closed pitch is ${longest} words`);
+  } finally {
+    restore();
+  }
 });

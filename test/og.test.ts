@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { crc32 as nodeCrc32, inflateSync } from 'node:zlib';
 import { H, W, asciiFold, drawCard, renderCard, wrap } from '../worker/og.ts';
 import { crc32, encodeDoubled, zlibRuns } from '../worker/png.ts';
@@ -284,4 +285,24 @@ test('a long title wraps to two lines on the marquee and a huge one is cut, neve
   assert.ok(count(pixels, 24, 30, 552, 34, BULB) > 100);
   assert.equal(count(pixels, 24, 72, 552, 8, BULB), 0, 'nothing of the title below the marquee');
   assert.equal(count(pixels, 0, 0, W, 22, BULB), 0, 'nothing above it');
+});
+
+test('the preview pictures are pinned: one fixed card in each rarity, and one with Spice off, draw to the pixels that were looked at', () => {
+  // Every pixel and every palette entry is hashed, so a nudged shape, a wrong frame color or a moved word fails here. When a
+  // change to the picture is meant, render the five cards, look at them, and take the new hashes from this failure.
+  const base = know('STTI-FLSN-MO')!.spec;
+  const hash = (spec: typeof base): string => {
+    const { pixels, palette } = drawCard(spec);
+    return createHash('sha1').update(pixels).update(JSON.stringify(palette)).digest('hex').slice(0, 16);
+  };
+  assert.deepEqual(
+    {
+      Common: hash({ ...base, rarity: 'Common' }),
+      Rare: hash({ ...base, rarity: 'Rare' }),
+      Epic: hash({ ...base, rarity: 'Epic' }),
+      Legendary: hash({ ...base, rarity: 'Legendary' }),
+      NoSpice: hash({ ...base, chips: base.chips.filter((c) => c.slot !== 'spice') }),
+    },
+    { Common: '42d13be8c9a11209', Rare: 'ca4ae955dfbcedf4', Epic: '20c246b3aea2e47b', Legendary: 'e9b0d48c43dacf82', NoSpice: '9a0250ab4e846ce9' },
+  );
 });

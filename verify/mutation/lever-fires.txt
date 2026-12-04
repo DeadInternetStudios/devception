@@ -1,11 +1,11 @@
 $ node --test --test-name-pattern="lever|tap rolls|knob follows|random gestures" test/machine.test.ts
 mutate lever-fires
 files src/core/lever.ts
-planted 43 edits, every one this command can make here.
-killed    31. The check failed on a planted defect.
-survived  12. The check passed with the defect in place.
+planted 40 edits, every one this command can make here.
+killed    33. The check failed on a planted defect.
+survived  7. The check passed with the defect in place.
 invalid   0. The edit left code that does not parse, so it was not run.
-score     31 of 43 caught of the defects that ran, 72.1%.
+score     33 of 40 caught of the defects that ran, 82.5%.
 
 survivors. Each is a defect the check did not notice.
   src/core/lever.ts:12  compare: < becomes <=
@@ -15,11 +15,6 @@ survivors. Each is a defect the check did not notice.
   src/core/lever.ts:17  number: 0 becomes 1
   src/core/lever.ts:18  number: 0 becomes 1
   src/core/lever.ts:19  boolean: false becomes true
-  src/core/lever.ts:31  number: 0 becomes 1
-  src/core/lever.ts:49  boolean: false becomes true
-  src/core/lever.ts:51  condition: tap becomes true
-  src/core/lever.ts:51  condition: tap becomes false
-  src/core/lever.ts:51  boolean: true becomes false
 
 next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
 
@@ -44,7 +39,7 @@ every defect
   survived  src/core/lever.ts:18  number: 0 becomes 1
   survived  src/core/lever.ts:19  boolean: false becomes true
   killed    src/core/lever.ts:28  boolean: true becomes false. exit 1
-  survived  src/core/lever.ts:31  number: 0 becomes 1
+  killed    src/core/lever.ts:31  number: 0 becomes 1. exit 1
   killed    src/core/lever.ts:32  boolean: false becomes true. exit 1
   killed    src/core/lever.ts:37  condition: !this.active becomes true. exit 1
   killed    src/core/lever.ts:37  condition: !this.active becomes false. exit 1
@@ -62,13 +57,10 @@ every defect
   killed    src/core/lever.ts:48  condition: !this.active becomes true. exit 1
   killed    src/core/lever.ts:48  condition: !this.active becomes false. exit 1
   killed    src/core/lever.ts:48  boolean: false becomes true. exit 1
-  survived  src/core/lever.ts:49  boolean: false becomes true
+  killed    src/core/lever.ts:49  boolean: false becomes true. exit 1
   killed    src/core/lever.ts:50  logic: && becomes ||. exit 1
   killed    src/core/lever.ts:50  arithmetic: - becomes +. exit 1
   killed    src/core/lever.ts:50  compare: <= becomes <. exit 1
   killed    src/core/lever.ts:50  logic: && becomes ||. exit 1
   killed    src/core/lever.ts:50  compare: < becomes <=. exit 1
-  survived  src/core/lever.ts:51  condition: tap becomes true
-  survived  src/core/lever.ts:51  condition: tap becomes false
-  survived  src/core/lever.ts:51  boolean: true becomes false
-  killed    src/core/lever.ts:57  boolean: false becomes true. exit 1
+  killed    src/core/lever.ts:55  boolean: false becomes true. exit 1

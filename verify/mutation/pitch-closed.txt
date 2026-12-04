@@ -1,0 +1,176 @@
+$ node --test --test-name-pattern="logline is who|hook is at most|everything else sits in the one closed fold" test/machine.test.ts test/page.test.ts
+mutate pitch-closed
+files src/app/views.ts (lines 56 to 92)
+planted 100 of 279 possible edits (sampled, seed 7, at most 100).
+killed    43 (39 by a timeout). The check failed on a planted defect.
+survived  57. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     43 of 100 caught of the defects that ran, 43%. Without the 39 that only ran out of time: 4 of 100, 4%.
+
+survivors. Each is a defect the check did not notice.
+  src/app/views.ts:60  word: '--w-bg' becomes 'summary'
+  src/app/views.ts:61  word: '--w-ink' becomes '--w-bg'
+  src/app/views.ts:61  word: '--w-ink' becomes '--w-a'
+  src/app/views.ts:61  word: '--w-ink' becomes 'more'
+  src/app/views.ts:61  word: '--w-ink' becomes 'summary'
+  src/app/views.ts:62  word: '--w-a' becomes '--w-bg'
+  src/app/views.ts:62  word: '--w-a' becomes '--w-ink'
+  src/app/views.ts:62  word: '--w-a' becomes 'details'
+  src/app/views.ts:62  word: '--w-a' becomes 'more'
+  src/app/views.ts:63  word: '--w-b' becomes '--w-ink'
+  src/app/views.ts:63  word: '--w-b' becomes 'details'
+  src/app/views.ts:63  word: '--w-b' becomes 'more'
+  src/app/views.ts:68  compare: > becomes >=
+  src/app/views.ts:71  word: 'div' becomes 'details'
+  src/app/views.ts:71  word: 'div' becomes 'more'
+  src/app/views.ts:71  word: 'more__body' becomes '--w-ink'
+  src/app/views.ts:71  word: 'more__body' becomes '--w-b'
+  src/app/views.ts:71  word: 'more__body' becomes 'details'
+  src/app/views.ts:71  word: 'more__body' becomes 'more'
+  src/app/views.ts:72  word: 'p' becomes 'details'
+  src/app/views.ts:72  word: 'pitch__meta' becomes '--w-ink'
+  src/app/views.ts:73  word: 'p' becomes '--w-b'
+  src/app/views.ts:73  word: 'p' becomes 'details'
+  src/app/views.ts:73  word: 'p' becomes 'more'
+  src/app/views.ts:73  word: 'pitch__who' becomes '--w-b'
+  src/app/views.ts:74  word: 'div' becomes '--w-bg'
+  src/app/views.ts:74  word: 'div' becomes '--w-ink'
+  src/app/views.ts:74  word: 'div' becomes 'details'
+  src/app/views.ts:74  word: 'div' becomes 'more'
+  src/app/views.ts:74  word: 'fact' becomes '--w-ink'
+  src/app/views.ts:74  word: 'fact' becomes 'more'
+  src/app/views.ts:74  word: 'span' becomes '--w-ink'
+  src/app/views.ts:74  word: 'fact__k' becomes '--w-bg'
+  src/app/views.ts:74  word: 'fact__k' becomes 'more'
+  src/app/views.ts:74  word: 'fact__v' becomes 'more'
+  src/app/views.ts:75  word: 'div' becomes '--w-ink'
+  src/app/views.ts:75  word: 'div' becomes '--w-a'
+  src/app/views.ts:75  word: 'div' becomes '--w-b'
+  src/app/views.ts:75  word: 'fact' becomes '--w-ink'
+  src/app/views.ts:75  word: 'span' becomes '--w-bg'
+  src/app/views.ts:75  word: 'span' becomes 'details'
+  src/app/views.ts:77  word: 'ul' becomes '--w-ink'
+  src/app/views.ts:77  word: 'ul' becomes '--w-a'
+  src/app/views.ts:77  word: 'li' becomes '--w-bg'
+  src/app/views.ts:77  word: 'li' becomes '--w-b'
+  src/app/views.ts:78  word: 'ol' becomes '--w-ink'
+  src/app/views.ts:78  word: 'li' becomes '--w-a'
+  src/app/views.ts:78  word: 'li' becomes '--w-b'
+  src/app/views.ts:78  word: 'li' becomes 'more'
+  src/app/views.ts:79  word: 'ul' becomes '--w-ink'
+  src/app/views.ts:79  word: 'ul' becomes '--w-a'
+  src/app/views.ts:79  word: 'ul' becomes '--w-b'
+  src/app/views.ts:79  word: 'ul' becomes 'more'
+  src/app/views.ts:88  word: 'p' becomes 'more'
+  src/app/views.ts:88  word: 'pitch__lede' becomes '--w-ink'
+  src/app/views.ts:88  word: 'pitch__lede' becomes '--w-a'
+  src/app/views.ts:88  word: 'pitch__lede' becomes 'details'
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  survived  src/app/views.ts:60  word: '--w-bg' becomes 'summary'
+  survived  src/app/views.ts:61  word: '--w-ink' becomes '--w-bg'
+  survived  src/app/views.ts:61  word: '--w-ink' becomes '--w-a'
+  survived  src/app/views.ts:61  word: '--w-ink' becomes 'more'
+  survived  src/app/views.ts:61  word: '--w-ink' becomes 'summary'
+  survived  src/app/views.ts:62  word: '--w-a' becomes '--w-bg'
+  survived  src/app/views.ts:62  word: '--w-a' becomes '--w-ink'
+  survived  src/app/views.ts:62  word: '--w-a' becomes 'details'
+  survived  src/app/views.ts:62  word: '--w-a' becomes 'more'
+  survived  src/app/views.ts:63  word: '--w-b' becomes '--w-ink'
+  survived  src/app/views.ts:63  word: '--w-b' becomes 'details'
+  survived  src/app/views.ts:63  word: '--w-b' becomes 'more'
+  survived  src/app/views.ts:68  compare: > becomes >=
+  killed    src/app/views.ts:69  word: 'details' becomes 'summary'. exit 1
+  killed    src/app/views.ts:69  word: 'more' becomes '--w-bg'. exit 1
+  killed    src/app/views.ts:69  word: 'more' becomes 'details'. exit 1
+  killed    src/app/views.ts:69  word: 'more' becomes 'summary'. timed out after 11 s
+  killed    src/app/views.ts:70  word: 'More' becomes '--w-a'. timed out after 11 s
+  killed    src/app/views.ts:70  word: 'More' becomes 'more'. timed out after 11 s
+  killed    src/app/views.ts:71  word: 'div' becomes '--w-a'. timed out after 11 s
+  survived  src/app/views.ts:71  word: 'div' becomes 'details'
+  survived  src/app/views.ts:71  word: 'div' becomes 'more'
+  survived  src/app/views.ts:71  word: 'more__body' becomes '--w-ink'
+  survived  src/app/views.ts:71  word: 'more__body' becomes '--w-b'
+  survived  src/app/views.ts:71  word: 'more__body' becomes 'details'
+  survived  src/app/views.ts:71  word: 'more__body' becomes 'more'
+  survived  src/app/views.ts:72  word: 'p' becomes 'details'
+  survived  src/app/views.ts:72  word: 'pitch__meta' becomes '--w-ink'
+  survived  src/app/views.ts:73  word: 'p' becomes '--w-b'
+  survived  src/app/views.ts:73  word: 'p' becomes 'details'
+  survived  src/app/views.ts:73  word: 'p' becomes 'more'
+  survived  src/app/views.ts:73  word: 'pitch__who' becomes '--w-b'
+  survived  src/app/views.ts:74  word: 'div' becomes '--w-bg'
+  survived  src/app/views.ts:74  word: 'div' becomes '--w-ink'
+  survived  src/app/views.ts:74  word: 'div' becomes 'details'
+  survived  src/app/views.ts:74  word: 'div' becomes 'more'
+  survived  src/app/views.ts:74  word: 'fact' becomes '--w-ink'
+  survived  src/app/views.ts:74  word: 'fact' becomes 'more'
+  survived  src/app/views.ts:74  word: 'span' becomes '--w-ink'
+  survived  src/app/views.ts:74  word: 'fact__k' becomes '--w-bg'
+  survived  src/app/views.ts:74  word: 'fact__k' becomes 'more'
+  survived  src/app/views.ts:74  word: 'fact__v' becomes 'more'
+  survived  src/app/views.ts:75  word: 'div' becomes '--w-ink'
+  survived  src/app/views.ts:75  word: 'div' becomes '--w-a'
+  survived  src/app/views.ts:75  word: 'div' becomes '--w-b'
+  survived  src/app/views.ts:75  word: 'fact' becomes '--w-ink'
+  survived  src/app/views.ts:75  word: 'span' becomes '--w-bg'
+  survived  src/app/views.ts:75  word: 'span' becomes 'details'
+  killed    src/app/views.ts:75  word: 'fact__k' becomes 'details'. timed out after 11 s
+  killed    src/app/views.ts:75  word: 'fact__k' becomes 'more'. timed out after 11 s
+  killed    src/app/views.ts:75  word: 'p' becomes '--w-bg'. timed out after 11 s
+  killed    src/app/views.ts:75  word: 'p' becomes '--w-b'. timed out after 11 s
+  killed    src/app/views.ts:75  word: 'p' becomes 'details'. timed out after 11 s
+  killed    src/app/views.ts:75  word: 'fact__v' becomes '--w-a'. timed out after 11 s
+  killed    src/app/views.ts:75  word: 'fact__v' becomes '--w-b'. timed out after 11 s
+  killed    src/app/views.ts:75  word: 'fact__v' becomes 'details'. timed out after 11 s
+  survived  src/app/views.ts:77  word: 'ul' becomes '--w-ink'
+  survived  src/app/views.ts:77  word: 'ul' becomes '--w-a'
+  survived  src/app/views.ts:77  word: 'li' becomes '--w-bg'
+  survived  src/app/views.ts:77  word: 'li' becomes '--w-b'
+  survived  src/app/views.ts:78  word: 'ol' becomes '--w-ink'
+  survived  src/app/views.ts:78  word: 'li' becomes '--w-a'
+  survived  src/app/views.ts:78  word: 'li' becomes '--w-b'
+  survived  src/app/views.ts:78  word: 'li' becomes 'more'
+  survived  src/app/views.ts:79  word: 'ul' becomes '--w-ink'
+  survived  src/app/views.ts:79  word: 'ul' becomes '--w-a'
+  survived  src/app/views.ts:79  word: 'ul' becomes '--w-b'
+  survived  src/app/views.ts:79  word: 'ul' becomes 'more'
+  killed    src/app/views.ts:79  word: 'li' becomes '--w-bg'. timed out after 11 s
+  killed    src/app/views.ts:79  word: 'li' becomes '--w-ink'. timed out after 11 s
+  killed    src/app/views.ts:85  word: 'div' becomes '--w-a'. timed out after 11 s
+  killed    src/app/views.ts:85  word: 'div' becomes '--w-b'. timed out after 11 s
+  killed    src/app/views.ts:85  word: 'pitch__head' becomes '--w-bg'. timed out after 11 s
+  killed    src/app/views.ts:85  word: 'pitch__head' becomes '--w-a'. timed out after 11 s
+  killed    src/app/views.ts:85  word: 'pitch__head' becomes '--w-b'. timed out after 11 s
+  killed    src/app/views.ts:86  word: 'span' becomes '--w-ink'. timed out after 11 s
+  killed    src/app/views.ts:86  word: 'span' becomes '--w-b'. timed out after 11 s
+  killed    src/app/views.ts:86  word: 'span' becomes 'details'. timed out after 11 s
+  killed    src/app/views.ts:86  word: 'pitch__tags' becomes '--w-bg'. timed out after 11 s
+  killed    src/app/views.ts:86  word: 'pitch__tags' becomes '--w-a'. timed out after 11 s
+  killed    src/app/views.ts:86  word: 'pitch__tags' becomes 'more'. timed out after 11 s
+  killed    src/app/views.ts:86  word: 'span' becomes '--w-ink'. timed out after 11 s
+  killed    src/app/views.ts:86  word: 'span' becomes '--w-b'. timed out after 11 s
+  killed    src/app/views.ts:86  word: 'span' becomes 'details'. timed out after 11 s
+  killed    src/app/views.ts:86  word: 'span' becomes 'more'. timed out after 11 s
+  killed    src/app/views.ts:86  word: 'span' becomes '--w-ink'. timed out after 11 s
+  killed    src/app/views.ts:86  word: 'span' becomes 'more'. timed out after 11 s
+  killed    src/app/views.ts:86  word: 'rarity-tag' becomes '--w-bg'. exit 1
+  killed    src/app/views.ts:86  word: 'rarity-tag' becomes '--w-ink'. timed out after 11 s
+  killed    src/app/views.ts:86  word: 'rarity-tag' becomes '--w-b'. timed out after 11 s
+  killed    src/app/views.ts:86  word: 'rarity-tag' becomes 'details'. timed out after 11 s
+  killed    src/app/views.ts:87  word: 'h2' becomes '--w-a'. timed out after 11 s
+  killed    src/app/views.ts:87  word: 'h2' becomes '--w-b'. timed out after 11 s
+  killed    src/app/views.ts:87  word: 'pitch__title' becomes '--w-a'. timed out after 11 s
+  killed    src/app/views.ts:87  word: 'pitch__title' becomes '--w-b'. timed out after 11 s
+  killed    src/app/views.ts:88  word: 'p' becomes '--w-bg'. timed out after 11 s
+  survived  src/app/views.ts:88  word: 'p' becomes 'more'
+  survived  src/app/views.ts:88  word: 'pitch__lede' becomes '--w-ink'
+  survived  src/app/views.ts:88  word: 'pitch__lede' becomes '--w-a'
+  survived  src/app/views.ts:88  word: 'pitch__lede' becomes 'details'

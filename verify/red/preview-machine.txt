@@ -1,0 +1,46 @@
+# made by 100x verify mutate
+# command: node --test test/og.test.ts
+# defect: worker/og.ts:21 compare: > becomes >=
+# exit: 1
+# digest: c90db1074f32a9cf
+FAIL  preview-machine. a planted defect made the check fail at worker/og.ts:21: compare: > becomes >= (exit 1)
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+file://<project>/worker/og.ts:21
+
+const SLOT_HUE: Record<string, number>= = { verb: 0xff7a59, twist: 0xb592ff, pressure: 0xffc53d, world: 0x3ccfc0, spice: 0xb4e94a };
+                                        ^
+// The machine's own colors, the same as the page's cabinet tokens.
+
+SyntaxError [ERR_INVALID_TYPESCRIPT_SYNTAX]: Expression expected
+    at parseTypeScript (node:internal/modules/typescript:61:36)
+    at processTypeScriptCode (node:internal/modules/typescript:129:37)
+    at Object.stripTypeScriptModuleTypes (node:internal/modules/typescript:172:22)
+    at stripTypeScriptModuleTypes (node:internal/modules/esm/translators:35:49)
+    at ModuleLoader.<anonymous> (node:internal/modules/esm/translators:688:29)
+    at #translate (node:internal/modules/esm/loader:441:20)
+    at afterLoad (node:internal/modules/esm/loader:509:29)
+    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:514:12)
+    at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:567:36)
+    at afterResolve (node:internal/modules/esm/loader:614:52) {
+  code: 'ERR_INVALID_TYPESCRIPT_SYNTAX'
+}
+
+Node.js v26.13.1
+✖ test/og.test.ts (754.10625ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 761.777959
+
+✖ failing tests:
+
+test at test/og.test.ts:1:1
+✖ test/og.test.ts (754.10625ms)
+  'test failed'
