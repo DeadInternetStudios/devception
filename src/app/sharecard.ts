@@ -14,9 +14,8 @@ const EMOJI = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-seri
 const DISPLAY = '"Bricolage Grotesque", system-ui, sans-serif';
 const MONO = '"DM Mono", ui-monospace, Menlo, monospace';
 
-function hue(name: SlotName): string {
-  return getComputedStyle(document.documentElement).getPropertyValue(`--${name}`).trim() || '#fff';
-}
+const tok = (name: string): string => getComputedStyle(document.documentElement).getPropertyValue(`--${name}`).trim() || '#fff';
+const hue = (name: SlotName): string => tok(name);
 
 function wrap(g: CanvasRenderingContext2D, text: string, maxW: number): string[] {
   const words = text.split(/\s+/);
@@ -90,7 +89,6 @@ export async function drawShareCard(idea: Idea, pitch: Pitch): Promise<HTMLCanva
   if (pitch.rarity === 'Legendary') { g.strokeStyle = foil(g); g.lineWidth = 12; rr(g, inset - 6, inset - 6, W - (inset - 6) * 2, H - (inset - 6) * 2, 46); g.stroke(); }
 
   // The cabinet, in the colors the page is wearing: lacquer in a brass rim.
-  const tok = (name: string): string => getComputedStyle(document.documentElement).getPropertyValue(`--${name}`).trim() || '#fff';
   const [LACQ, BRASS, GLASS, REEL, RINK, BULB, LAMP] = ['cab', 'brass', 'glass', 'reel', 'reel-ink', 'bulb', 'lamp'].map(tok);
   const cabX = 72, cabY = 72, cabW = W - 144, cabH = H - 144;
   g.fillStyle = BRASS; rr(g, cabX, cabY, cabW, cabH, 48); g.fill();
@@ -128,11 +126,13 @@ export async function drawShareCard(idea: Idea, pitch: Pitch): Promise<HTMLCanva
   let size = 124, lines: string[] = [];
   const title = pitch.title.toUpperCase();
   const room = inner - 60;
-  for (; size >= 52; size -= 4) {
+  for (; size > 52; size -= 4) {
     g.font = `800 ${size}px ${DISPLAY}`;
     lines = wrap(g, title, room);
     if (lines.length <= 2 && lines.every((l) => g.measureText(l).width <= room) && lines.length * size * 0.96 <= mqH - 100) break;
   }
+  g.font = `800 ${size}px ${DISPLAY}`;
+  lines = wrap(g, title, room).slice(0, 2);
   g.fillStyle = BULB;
   g.textBaseline = 'alphabetic';
   g.textAlign = 'center';

@@ -190,3 +190,28 @@ ts	id	event	commit	hash	note	result
 2026-12-04T13:04:59Z	chrome-apart	run	bd0090a	9dfa1500308a9057	exit 0, 0.3 s	holds
 2026-12-04T13:04:59Z	pitch-closed	run	bd0090a	465b432fe3c44fde	exit 0, 0.6 s	holds
 2026-12-04T13:05:14Z	waived-src-app-lcd-ts	waive	bd0090a		Browser UI glue: writes the five names and the pending dots into the readout. Its words come from src/core/readout.ts (readout-names); how it looks is checked by 100x shots and a driven browser.	waived
+2026-12-04T13:32:53Z	skin-known	add	c7bf175	9395ae01e58b6ed2	Whatever a device saved, the cabinet skin is a known one or the default; the early script, the page and the skins file all name the same skins and the same saved key	unchecked
+2026-12-04T13:32:53Z	nudge-quiet	add	c7bf175	7b3685d19d5b3b91	The lever nudges only on a device that has not seen it, after a quiet moment, never with reduced motion, never while the page is hidden or a roll is spinning; the nudge stays under the firing point, ends at home, and takes about a second	unchecked
+2026-12-04T13:32:53Z	waived-src-app-skin-ts	waive	c7bf175		Browser UI glue: sets one data attribute on the page and one saved key. What it accepts is decided by skinFrom in src/core/skins.ts (skin-known); how each skin looks is checked by the token tests and by 100x shots.	waived
+2026-12-04T13:32:54Z	chrome-apart	amend	c7bf175	9cb33c446050a5d3	was {"property":"Every cabinet colour is at least 25 CIELAB away from each of the five slot hues, so a slot hue always means one slot, and the five slot hues are 40 or more apart","covers":"src/styles/tokens.css,src/styles/cabinet.css","command":"node --test test/tokens.test.ts","level":"sampled"} evidence: The cabinet now has two more skins in src/styles/skins.css; the same distance rule and the contrast rules must hold under each of them, and tokens.test.ts now reads every skin block	unchecked
+2026-12-04T13:32:59Z	preview-machine	add	c7bf175	7fb2083d81684021	The link preview is the machine: five cream reels each with its hue band and slot tile (a dashed empty tile when Spice is off), a payline, the five names in their hues, the stamp in pair colors and the title kept inside the marquee, in 16 colors, under 40 KB and 8 ms	unchecked
+2026-12-04T13:32:59Z	store-five	run	c7bf175	b19292620ee50be3	exit 0, 1.4 s	holds
+2026-12-04T13:33:01Z	reality-net	run	c7bf175	6dad94c61f283824	exit 0, 0.3 s	holds
+2026-12-04T13:33:01Z	deck-permanent	run	c7bf175	68496e3bfad37838	exit 0, 2.4 s	holds
+2026-12-04T13:33:03Z	idea-is-code	run	c7bf175	3392ed78fee5c2b6	exit 0, 0.5 s	holds
+2026-12-04T13:33:04Z	roll-valid	run	c7bf175	ece8524c8dbb71a9	exit 0, 11.4 s	holds
+2026-12-04T13:33:15Z	png-valid	run	c7bf175	762bdc4f98ee82e3	exit 0, 0.6 s	holds
+2026-12-04T13:33:16Z	daily-agrees	run	c7bf175	e9310b8f1ddbfe32	exit 0, 0.4 s	holds
+2026-12-04T13:33:16Z	scripts-math	run	c7bf175	1fb5e9ff8956f64d	exit 0, 0.6 s	holds
+2026-12-04T13:33:17Z	beacon-valid	run	c7bf175	393d978e2af08425	exit 0, 0.3 s	holds
+2026-12-04T13:33:17Z	looks-in-prompt	run	c7bf175	35d58e1ba75e950a	exit 0, 0.4 s	holds
+2026-12-04T13:33:18Z	worker-routes	run	c7bf175	e7d16d38ab055356	exit 0, 0.4 s	holds
+2026-12-04T13:33:18Z	strip-lands	run	c7bf175	2809f7e9323f774c	exit 0, 0.6 s	holds
+2026-12-04T13:33:19Z	readout-names	run	c7bf175	7655619e15cdf3f3	exit 0, 0.6 s	holds
+2026-12-04T13:33:19Z	lever-fires	run	c7bf175	093b2d60e0393f21	exit 0, 0.3 s	holds
+2026-12-04T13:33:19Z	show-ladder	run	c7bf175	0acf3bd1722ccf47	exit 0, 0.3 s	holds
+2026-12-04T13:33:20Z	chrome-apart	run	c7bf175	9cb33c446050a5d3	exit 0, 0.3 s	holds
+2026-12-04T13:33:20Z	pitch-closed	run	c7bf175	6ee9018e4e57a60f	exit 0, 0.6 s	holds
+2026-12-04T13:33:21Z	skin-known	run	c7bf175	9395ae01e58b6ed2	exit 0, 0.3 s	holds
+2026-12-04T13:33:21Z	nudge-quiet	run	c7bf175	7b3685d19d5b3b91	exit 0, 0.3 s	holds
+2026-12-04T13:33:21Z	preview-machine	run	c7bf175	7fb2083d81684021	exit 0, 1.2 s	holds
