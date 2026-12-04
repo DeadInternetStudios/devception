@@ -224,3 +224,7 @@ ts	id	event	commit	hash	note	result
 2026-12-04T15:11:12Z	skin-known	mutate	899f457	9395ae01e58b6ed2	killed 34, survived 24, invalid 0. 58 planted. Report in verify/mutation/skin-known.txt	killed 34 of 58
 2026-12-04T15:11:36Z	strip-lands	mutate	899f457	2809f7e9323f774c	killed 32, survived 2, invalid 0. 34 planted. Report in verify/mutation/strip-lands.txt	killed 32 of 34
 2026-12-04T15:11:39Z	readout-names	mutate	899f457	7655619e15cdf3f3	killed 4, survived 0, invalid 0. 4 planted. Report in verify/mutation/readout-names.txt	killed 4 of 4
+2026-12-04T15:14:17Z	lever-fires	mutate	2373292	093b2d60e0393f21	killed 31, survived 12, invalid 0. 43 planted. Report in verify/mutation/lever-fires.txt	killed 31 of 43
+2026-12-04T15:14:45Z	show-ladder	mutate	2373292	0acf3bd1722ccf47	killed 67, survived 27, invalid 0. 94 planted. Report in verify/mutation/show-ladder.txt	killed 67 of 94
+2026-12-04T15:15:20Z	skin-known	mutate	2373292	9395ae01e58b6ed2	killed 52, survived 6, invalid 0. 58 planted. Report in verify/mutation/skin-known.txt	killed 52 of 58
+2026-12-04T15:16:00Z	strip-lands	mutate	2373292	2809f7e9323f774c	killed 33, survived 1, invalid 0. 34 planted. Report in verify/mutation/strip-lands.txt	killed 33 of 34

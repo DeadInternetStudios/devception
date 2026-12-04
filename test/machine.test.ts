@@ -89,6 +89,7 @@ test('the cards pass the payline in a shuffled order: a strip is not the same tw
   const pool = Array.from({ length: 12 }, (_, i) => `c${i}`);
   for (let seed = 0; seed < 20; seed++) {
     const strip = buildStrip<string>(pool, null, 'c0', 16, rngFromString(`variety-${seed}`));
+    assert.equal(strip.cells.length, 3 + 16 + 3, 'three resting cells, the passes, then three around the payline');
     const passing = new Set(strip.cells.slice(RESTING, strip.cells.length - 3));
     assert.ok(passing.size >= 6, `seed ${seed}: only ${passing.size} different cards pass`);
   }
@@ -410,6 +411,16 @@ test('the lever counts a press as a tap only up to 350 ms and under 8 px, and a 
   assert.equal(press(100, 8), false, '8 px is a drag, not a tap');
   assert.deepEqual(new LeverGesture(64).up(100), { roll: false }, 'a release that never had a press rolls nothing');
   assert.deepEqual(new LeverGesture(64).move(30), { progress: 0, fire: false }, 'a move that never had a press does nothing');
+  const g = new LeverGesture(64);
+  g.down(0, 0);
+  assert.equal(g.dragging, true);
+  assert.deepEqual(g.up(100), { roll: true });
+  assert.equal(g.dragging, false, 'a finished gesture is no longer dragging');
+  assert.deepEqual(g.move(64), { progress: 0, fire: false }, 'a move after the release does nothing');
+  assert.deepEqual(g.up(110), { roll: false }, 'a second release rolls nothing');
+  const tiny = new LeverGesture(1);
+  tiny.down(0, 0);
+  assert.equal(tiny.move(0).fire, false, 'a pointer that has not moved never fires, however short the stroke');
 });
 
 test('the lever fires at 62% of any stroke length and never a quarter pixel before, and fires once', () => {

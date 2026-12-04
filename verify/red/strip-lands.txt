@@ -2,7 +2,7 @@
 # command: node --test --test-name-pattern="payline|strip starts|pool of two" test/machine.test.ts
 # defect: src/core/strip.ts:7 compare: < becomes <=
 # exit: 1
-# digest: 8469ff72dea0cc6d
+# digest: d052659887a37f6d
 FAIL  strip-lands. a planted defect made the check fail at src/core/strip.ts:7: compare: < becomes <= (exit 1)
 node:internal/modules/run_main:111
     triggerUncaughtException(
@@ -28,7 +28,7 @@ SyntaxError [ERR_INVALID_TYPESCRIPT_SYNTAX]: Expected '{', got 'interface'
 }
 
 Node.js v26.13.1
-✖ test/machine.test.ts (878.363917ms)
+✖ test/machine.test.ts (1163.582542ms)
 ℹ tests 1
 ℹ suites 0
 ℹ pass 0
@@ -36,10 +36,10 @@ Node.js v26.13.1
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 891.34875
+ℹ duration_ms 1204.885667
 
 ✖ failing tests:
 
 test at test/machine.test.ts:1:1
-✖ test/machine.test.ts (878.363917ms)
+✖ test/machine.test.ts (1163.582542ms)
   'test failed'

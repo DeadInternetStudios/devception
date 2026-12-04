@@ -2,10 +2,10 @@ $ node --test --test-name-pattern="rarity has a show|Common is quiet|never flash
 mutate show-ladder
 files src/core/show.ts
 planted 94 edits, every one this command can make here.
-killed    51. The check failed on a planted defect.
-survived  43. The check passed with the defect in place.
+killed    67. The check failed on a planted defect.
+survived  27. The check passed with the defect in place.
 invalid   0. The edit left code that does not parse, so it was not run.
-score     51 of 94 caught of the defects that ran, 54.3%.
+score     67 of 94 caught of the defects that ran, 71.3%.
 
 survivors. Each is a defect the check did not notice.
   src/core/show.ts:6  word: 'none' becomes 'chime'
@@ -32,25 +32,9 @@ survivors. Each is a defect the check did not notice.
   src/core/show.ts:6  word: 'jackpot' becomes 'RARE'
   src/core/show.ts:6  word: 'jackpot' becomes 'EPIC'
   src/core/show.ts:6  word: 'jackpot' becomes 'JACKPOT'
-  src/core/show.ts:22  number: 0 becomes 1
-  src/core/show.ts:22  number: 1 becomes 0
-  src/core/show.ts:22  number: 2 becomes 3
   src/core/show.ts:22  number: 3 becomes 4
-  src/core/show.ts:26  number: 1 becomes 0
-  src/core/show.ts:26  boolean: false becomes true
-  src/core/show.ts:26  word: 'chime' becomes 'none'
-  src/core/show.ts:26  word: 'chime' becomes 'chord'
-  src/core/show.ts:27  number: 2 becomes 3
-  src/core/show.ts:27  boolean: true becomes false
-  src/core/show.ts:27  word: 'chord' becomes 'chime'
-  src/core/show.ts:27  word: 'chord' becomes 'jackpot'
   src/core/show.ts:28  number: 5 becomes 6
   src/core/show.ts:28  number: 36 becomes 37
-  src/core/show.ts:28  word: 'jackpot' becomes 'chord'
-  src/core/show.ts:35  number: 1 becomes 0
-  src/core/show.ts:35  number: 0 becomes 1
-  src/core/show.ts:35  number: 1 becomes 0
-  src/core/show.ts:35  number: 0 becomes 1
 
 next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
 
@@ -86,9 +70,9 @@ every defect
   survived  src/core/show.ts:6  word: 'jackpot' becomes 'JACKPOT'
   killed    src/core/show.ts:22  compare: < becomes <=. exit 1
   killed    src/core/show.ts:22  compare: > becomes >=. exit 1
-  survived  src/core/show.ts:22  number: 0 becomes 1
-  survived  src/core/show.ts:22  number: 1 becomes 0
-  survived  src/core/show.ts:22  number: 2 becomes 3
+  killed    src/core/show.ts:22  number: 0 becomes 1. exit 1
+  killed    src/core/show.ts:22  number: 1 becomes 0. exit 1
+  killed    src/core/show.ts:22  number: 2 becomes 3. exit 1
   survived  src/core/show.ts:22  number: 3 becomes 4
   killed    src/core/show.ts:24  compare: < becomes <=. exit 1
   killed    src/core/show.ts:24  compare: > becomes >=. exit 1
@@ -102,9 +86,9 @@ every defect
   killed    src/core/show.ts:25  word: 'none' becomes 'RARE'. exit 1
   killed    src/core/show.ts:25  word: 'none' becomes 'EPIC'. exit 1
   killed    src/core/show.ts:25  word: 'none' becomes 'JACKPOT'. exit 1
-  survived  src/core/show.ts:26  number: 1 becomes 0
+  killed    src/core/show.ts:26  number: 1 becomes 0. exit 1
   killed    src/core/show.ts:26  boolean: false becomes true. exit 1
-  survived  src/core/show.ts:26  boolean: false becomes true
+  killed    src/core/show.ts:26  boolean: false becomes true. exit 1
   killed    src/core/show.ts:26  number: 0 becomes 1. exit 1
   killed    src/core/show.ts:26  word: 'RARE' becomes 'none'. exit 1
   killed    src/core/show.ts:26  word: 'RARE' becomes 'chime'. exit 1
@@ -112,15 +96,15 @@ every defect
   killed    src/core/show.ts:26  word: 'RARE' becomes 'jackpot'. exit 1
   killed    src/core/show.ts:26  word: 'RARE' becomes 'EPIC'. exit 1
   killed    src/core/show.ts:26  word: 'RARE' becomes 'JACKPOT'. exit 1
-  survived  src/core/show.ts:26  word: 'chime' becomes 'none'
-  survived  src/core/show.ts:26  word: 'chime' becomes 'chord'
+  killed    src/core/show.ts:26  word: 'chime' becomes 'none'. exit 1
+  killed    src/core/show.ts:26  word: 'chime' becomes 'chord'. exit 1
   killed    src/core/show.ts:26  word: 'chime' becomes 'jackpot'. exit 1
   killed    src/core/show.ts:26  word: 'chime' becomes 'RARE'. exit 1
   killed    src/core/show.ts:26  word: 'chime' becomes 'EPIC'. exit 1
   killed    src/core/show.ts:26  word: 'chime' becomes 'JACKPOT'. exit 1
-  survived  src/core/show.ts:27  number: 2 becomes 3
+  killed    src/core/show.ts:27  number: 2 becomes 3. exit 1
   killed    src/core/show.ts:27  boolean: false becomes true. exit 1
-  survived  src/core/show.ts:27  boolean: true becomes false
+  killed    src/core/show.ts:27  boolean: true becomes false. exit 1
   killed    src/core/show.ts:27  number: 0 becomes 1. exit 1
   killed    src/core/show.ts:27  word: 'EPIC' becomes 'none'. exit 1
   killed    src/core/show.ts:27  word: 'EPIC' becomes 'chime'. exit 1
@@ -129,8 +113,8 @@ every defect
   killed    src/core/show.ts:27  word: 'EPIC' becomes 'RARE'. exit 1
   killed    src/core/show.ts:27  word: 'EPIC' becomes 'JACKPOT'. exit 1
   killed    src/core/show.ts:27  word: 'chord' becomes 'none'. exit 1
-  survived  src/core/show.ts:27  word: 'chord' becomes 'chime'
-  survived  src/core/show.ts:27  word: 'chord' becomes 'jackpot'
+  killed    src/core/show.ts:27  word: 'chord' becomes 'chime'. exit 1
+  killed    src/core/show.ts:27  word: 'chord' becomes 'jackpot'. exit 1
   killed    src/core/show.ts:27  word: 'chord' becomes 'RARE'. exit 1
   killed    src/core/show.ts:27  word: 'chord' becomes 'EPIC'. exit 1
   killed    src/core/show.ts:27  word: 'chord' becomes 'JACKPOT'. exit 1
@@ -146,11 +130,11 @@ every defect
   killed    src/core/show.ts:28  word: 'JACKPOT' becomes 'EPIC'. exit 1
   killed    src/core/show.ts:28  word: 'jackpot' becomes 'none'. exit 1
   killed    src/core/show.ts:28  word: 'jackpot' becomes 'chime'. exit 1
-  survived  src/core/show.ts:28  word: 'jackpot' becomes 'chord'
+  killed    src/core/show.ts:28  word: 'jackpot' becomes 'chord'. exit 1
   killed    src/core/show.ts:28  word: 'jackpot' becomes 'RARE'. exit 1
   killed    src/core/show.ts:28  word: 'jackpot' becomes 'EPIC'. exit 1
   killed    src/core/show.ts:28  word: 'jackpot' becomes 'JACKPOT'. exit 1
-  survived  src/core/show.ts:35  number: 1 becomes 0
-  survived  src/core/show.ts:35  number: 0 becomes 1
-  survived  src/core/show.ts:35  number: 1 becomes 0
-  survived  src/core/show.ts:35  number: 0 becomes 1
+  killed    src/core/show.ts:35  number: 1 becomes 0. exit 1
+  killed    src/core/show.ts:35  number: 0 becomes 1. exit 1
+  killed    src/core/show.ts:35  number: 1 becomes 0. exit 1
+  killed    src/core/show.ts:35  number: 0 becomes 1. exit 1

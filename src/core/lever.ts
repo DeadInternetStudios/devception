@@ -43,13 +43,11 @@ export class LeverGesture {
     return { progress, fire };
   }
 
-  /** The gesture ends. A tap that never pulled rolls, and a gesture that already fired does not roll again. */
+  /** The gesture ends. A tap that never pulled rolls, a gesture that already fired does not, and nothing rolls twice because the gesture is over. */
   up(t: number): { roll: boolean } {
     if (!this.active) return { roll: false };
     this.active = false;
-    const tap = !this.fired && t - this.t0 <= TAP_MS && this.farthest < TAP_SLOP_PX;
-    if (tap) this.fired = true;
-    return { roll: tap };
+    return { roll: !this.fired && t - this.t0 <= TAP_MS && this.farthest < TAP_SLOP_PX };
   }
 
   /** A cancelled pointer (a scroll took it, a call came in) rolls nothing. */

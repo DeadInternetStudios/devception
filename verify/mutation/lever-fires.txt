@@ -2,14 +2,12 @@ $ node --test --test-name-pattern="lever|tap rolls|knob follows|random gestures"
 mutate lever-fires
 files src/core/lever.ts
 planted 43 edits, every one this command can make here.
-killed    29. The check failed on a planted defect.
-survived  14. The check passed with the defect in place.
+killed    31. The check failed on a planted defect.
+survived  12. The check passed with the defect in place.
 invalid   0. The edit left code that does not parse, so it was not run.
-score     29 of 43 caught of the defects that ran, 67.4%.
+score     31 of 43 caught of the defects that ran, 72.1%.
 
 survivors. Each is a defect the check did not notice.
-  src/core/lever.ts:7  number: 350 becomes 351
-  src/core/lever.ts:8  number: 8 becomes 9
   src/core/lever.ts:12  compare: < becomes <=
   src/core/lever.ts:12  number: 0 becomes 1
   src/core/lever.ts:12  compare: > becomes >=
@@ -32,8 +30,8 @@ The automatic edits read JavaScript and TypeScript. --edits takes a list of edit
 
 every defect
   killed    src/core/lever.ts:5  number: 0.62 becomes 1.62. exit 1
-  survived  src/core/lever.ts:7  number: 350 becomes 351
-  survived  src/core/lever.ts:8  number: 8 becomes 9
+  killed    src/core/lever.ts:7  number: 350 becomes 351. exit 1
+  killed    src/core/lever.ts:8  number: 8 becomes 9. exit 1
   survived  src/core/lever.ts:12  compare: < becomes <=
   killed    src/core/lever.ts:12  number: 0 becomes 1. exit 1
   survived  src/core/lever.ts:12  number: 0 becomes 1
