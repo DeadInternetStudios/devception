@@ -150,10 +150,12 @@ export class Store {
     }
   }
 
-  /** Read every field of a saved state, keeping only what has the right shape. */
-  private restore(saved: Partial<Saved>): void {
+  /**
+   * Read what every tab on this device shares: the settings, bans, recent cards, flags, sound and the saved picks. Only what has
+   * the right shape is kept. The settings come back so the caller can tell a shared link's settings from the visitor's own.
+   */
+  private readShared(saved: Partial<Saved>): Settings {
     const list = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
-    this.settings = sanitize({ ...DEFAULT_SETTINGS, ...(saved.settings && typeof saved.settings === 'object' ? saved.settings : {}) });
     this.banned = new Set(list(saved.banned).filter((x): x is string => typeof x === 'string'));
     const recent = emptyRecent();
     const savedRecent = saved.recent && typeof saved.recent === 'object' ? (saved.recent as unknown as Record<string, unknown>) : {};
@@ -165,6 +167,13 @@ export class Store {
     this.picks = list(saved.picks)
       .filter((p): p is PickEntry => !!p && typeof (p as PickEntry).day === 'string' && this.decodable((p as PickEntry).code))
       .slice(0, PICKS_MAX);
+    return sanitize({ ...DEFAULT_SETTINGS, ...(saved.settings && typeof saved.settings === 'object' ? saved.settings : {}) });
+  }
+
+  /** Read every field of a saved state, keeping only what has the right shape. */
+  private restore(saved: Partial<Saved>): void {
+    const list = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
+    this.settings = this.readShared(saved);
     if (saved.day !== this.day) return; // a new day: the old rolls are gone, the picks stay
     const raw = list(saved.rolls);
     this.rolls = raw.filter(this.decodable).slice(0, TRAY_SIZE);
@@ -175,6 +184,31 @@ export class Store {
     const view = indexOf(saved.view);
     const v = view >= 0 ? view : this.rolls.length - 1;
     if (v >= 0 && this.show(this.rolls[v])) this.view = v;
+  }
+
+  /**
+   * Another tab saved. Take in what the tabs share and keep what this tab is showing: its tray, its view and its idea. Every
+   * save writes the whole state, so a tab that never heard about a ban or a pick would write it away on its next save.
+   * Nothing is written here, so two tabs cannot answer each other for ever. Returns false when what is stored is not ours.
+   * When nothing is stored the other tab forgot everything on this device, and the shared things are empty here too.
+   */
+  syncFromStorage(): boolean {
+    let raw: string | null = null;
+    try { raw = this.storage?.getItem(STORE_KEY) ?? null; } catch { return false; }
+    let saved: Partial<Saved> = {};
+    if (raw) {
+      try { saved = JSON.parse(raw) as Partial<Saved>; } catch { return false; }
+      if (!saved || typeof saved !== 'object' || saved.v !== 2) return false;
+    }
+    const settings = this.readShared(saved);
+    if (this.own) this.own = settings; else this.settings = settings;
+    const today = this.picks.find((p) => p.day === this.day);
+    const at = today ? this.rolls.indexOf(today.code) : -1;
+    this.pick = at >= 0 ? at : null;
+    this.notice = null;
+    this.changed = [];
+    this.notify();
+    return true;
   }
 
   save(): void {
@@ -191,9 +225,13 @@ export class Store {
     return () => this.listeners.delete(fn);
   }
 
+  private notify(): void {
+    for (const fn of this.listeners) fn();
+  }
+
   private emit(): void {
     this.save();
-    for (const fn of this.listeners) fn();
+    this.notify();
   }
 
   // ---- reading -------------------------------------------------------------------------------

@@ -258,6 +258,7 @@ dialog.sheet::backdrop { background: color-mix(in oklab, #000 62%, transparent);
 .list__why { font: var(--t-note); color: var(--ink-muted); }
 .list__go { font: var(--t-label); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--ink-muted); }
 .empty { font: var(--t-note); color: var(--ink-muted); }
+.prompt-box { width: 100%; min-height: 12rem; padding: var(--s3); background: var(--panel-up); color: var(--ink); border: 1px solid var(--line); border-radius: var(--r-key); font: var(--t-note); resize: vertical; }
 
 .menu { display: grid; gap: var(--s2); }
 .menu .key { justify-content: flex-start; width: 100%; padding: 0 var(--s4); min-height: 52px; --edge: #000; }

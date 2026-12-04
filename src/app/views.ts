@@ -13,6 +13,14 @@ export const SCOPE_LABEL: Record<Settings['scope'], string> = { hour: '1 hour', 
 export const WEIRD_LABEL: Record<Settings['weirdness'], string> = { grounded: 'Grounded', fresh: 'Fresh', unhinged: 'Unhinged' };
 export const GOAL_LABEL: Record<Settings['goal'], string> = { practice: 'Practice', prototype: 'Prototype', ship: 'Ship' };
 
+/** The prompt in a text box to copy by hand, for a browser that refuses the clipboard: read only, and selected when it takes focus. */
+export function promptBox(text: string): HTMLTextAreaElement {
+  const box = el('textarea', { class: 'prompt-box', readonly: true, rows: 10, 'aria-label': 'The prompt for your AI' });
+  box.value = text;
+  box.addEventListener('focus', () => box.select());
+  return box;
+}
+
 /** `STTI-FLSN-MO` as a stamp: each pair tinted by its slot, `DC-` and the dashes in muted ink. */
 export function stampEl(code: string): HTMLElement {
   const pairs = [code.slice(0, 2), code.slice(2, 4), code.slice(5, 7), code.slice(7, 9), code.slice(10, 12)];

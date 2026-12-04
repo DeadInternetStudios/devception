@@ -1,4 +1,4 @@
-// Bottom sheets: Tune, a card's own sheet (ban), your picks and share. They are native <dialog>s,
+// Bottom sheets: Tune, a card's own sheet (ban), your picks, share and the prompt to copy by hand. They are native <dialog>s,
 // so focus is trapped, Escape closes them and the page behind is inert without any script of ours.
 
 import type { Engine } from '../core/engine.ts';
@@ -14,7 +14,7 @@ import { $, el, icon } from './dom.ts';
 import { JAM_KEY } from './jam.ts';
 import { SLOT_LABEL } from './reels.ts';
 import { currentSkin, wearSkin } from './skin.ts';
-import { stampEl } from './views.ts';
+import { promptBox, stampEl } from './views.ts';
 
 export interface Sheet { dialog: HTMLDialogElement; close(): void; body: HTMLElement }
 
@@ -163,5 +163,16 @@ export function shareSheet(items: ShareItem[], code: string): Sheet {
       el('div', { class: 'menu' }, ...items.map((it) => el('button', { class: 'key', type: 'button', onclick: async () => { sheet.close(); await it.run(); } },
         icon(it.icon), it.label, it.hint ? el('small', {}, it.hint) : null))),
     );
+  });
+}
+
+// ---- The prompt, to copy by hand ----------------------------------------------------------------------
+
+/** Opened when the browser refuses the clipboard: the prompt in a text box, selected, so the player can copy it themselves. */
+export function promptSheet(text: string): Sheet {
+  return openSheet('Copy the prompt', (body) => {
+    const box = promptBox(text);
+    body.append(el('span', { class: 'field__help' }, 'Your browser would not copy it for you. Select all and copy.'), box);
+    window.setTimeout(() => box.focus(), 0); // the sheet is not open until this function returns
   });
 }

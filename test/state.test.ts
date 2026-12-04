@@ -623,3 +623,121 @@ test('if reading a saved state throws for a reason nobody planned, the store sta
   assert.deepEqual(s.rolls, []);
   assert.equal(s.idea, null);
 });
+
+// ---- two tabs on one device --------------------------------------------------------------------------------
+// Every save writes the whole state, so a tab that never heard about another tab's ban or pick would write it away.
+
+const tabs = () => {
+  const { storage, make } = setup('tabs');
+  const a = make('tab-a');
+  a.rollAll();
+  const b = make('tab-b'); // opens after the first roll and shares its tray
+  return { storage, make, a, b };
+};
+
+test('a ban made in one tab is still there after the other tab saves something else', () => {
+  const { make, a, b } = tabs();
+  a.ban('verb');
+  assert.equal(b.banned.size, 0, 'the second tab has not heard yet');
+  assert.equal(b.syncFromStorage(), true);
+  assert.deepEqual([...b.banned], [...a.banned]);
+  b.setMuted(true);
+  assert.deepEqual([...make('third').banned], [...a.banned], 'a third tab still sees the ban');
+});
+
+test('a pick made in one tab survives the other tab rolling', () => {
+  const { make, a, b } = tabs();
+  a.togglePick();
+  b.syncFromStorage();
+  assert.deepEqual(b.picks, a.picks);
+  b.rollAll();
+  assert.deepEqual(make('third').picks, a.picks, 'the pick is still saved after the second tab rolled');
+});
+
+test('taking a ban back in one tab is not undone by the other tab saving', () => {
+  const { make, a, b } = tabs();
+  a.ban('verb');
+  b.syncFromStorage();
+  a.unban([...a.banned][0]);
+  b.syncFromStorage();
+  assert.equal(b.banned.size, 0);
+  b.setMuted(true);
+  assert.equal(make('third').banned.size, 0, 'the ban stays gone');
+});
+
+test('the pick follows today\'s saved pick into this tab\'s tray, and goes when the other tab takes it back', () => {
+  const { a, b } = tabs();
+  assert.equal(b.pick, null);
+  a.togglePick();
+  b.syncFromStorage();
+  assert.equal(b.pick, 0);
+  assert.equal(b.isPicked, true);
+  a.togglePick();
+  b.syncFromStorage();
+  assert.equal(b.pick, null);
+  assert.equal(b.isPicked, false);
+});
+
+test('syncing keeps what this tab is showing: its tray, its view and its idea', () => {
+  const { a, b } = tabs();
+  b.rollAll();
+  const shown = { rolls: [...b.rolls], view: b.view, code: b.code, held: { ...b.held } };
+  a.set('goal', 'ship');
+  a.ban('twist');
+  b.syncFromStorage();
+  assert.deepEqual({ rolls: b.rolls, view: b.view, code: b.code, held: b.held }, shown);
+  assert.equal(b.settings.goal, 'ship', 'the shared settings did arrive');
+});
+
+test('syncing writes nothing, so two tabs cannot answer each other for ever', () => {
+  const sets: string[] = [];
+  const data = new Map<string, string>();
+  const storage = { getItem: (k: string) => data.get(k) ?? null, setItem: (k: string, v: string) => { sets.push(k); data.set(k, v); } };
+  const a = new Store(engine, { storage, rng: rngFromString('x') });
+  a.rollAll();
+  const b = new Store(engine, { storage, rng: rngFromString('y') });
+  const written = sets.length;
+  let told = 0;
+  b.subscribe(() => { told++; });
+  assert.equal(b.syncFromStorage(), true);
+  assert.equal(sets.length, written, 'no write came from a sync');
+  assert.equal(told, 1, 'the page is told once so it can draw');
+});
+
+test('a tab that follows a shared link keeps the link\'s settings and still passes on the other tab\'s', () => {
+  const { make, a, b } = tabs();
+  b.applyLink({ scope: 'hour' });
+  a.set('goal', 'ship');
+  b.syncFromStorage();
+  assert.equal(b.settings.scope, 'hour', 'the link still rules this visit');
+  b.setMuted(true);
+  const third = make('third');
+  assert.equal(third.settings.goal, 'ship', 'the other tab\'s change was not written away');
+  assert.notEqual(third.settings.scope, 'hour', 'and the link\'s setting was not saved');
+});
+
+test('a stored state that is not ours, or damaged, changes nothing', () => {
+  const { storage, b } = tabs();
+  const before = JSON.stringify({ s: b.settings, r: b.rolls, v: b.view, bn: [...b.banned], p: b.picks });
+  for (const junk of ['not json{', 'null', '[]', '{"v":3,"banned":["verb:x"]}', '"str"']) {
+    storage.data.set(STORE_KEY, junk);
+    assert.equal(b.syncFromStorage(), false, junk);
+  }
+  assert.equal(JSON.stringify({ s: b.settings, r: b.rolls, v: b.view, bn: [...b.banned], p: b.picks }), before);
+});
+
+test('when the other tab forgot everything, the shared things are empty here too and the tray stays', () => {
+  const { storage, a, b } = tabs();
+  a.ban('verb');
+  a.togglePick();
+  a.set('goal', 'ship');
+  b.syncFromStorage();
+  assert.ok(b.banned.size && b.picks.length);
+  storage.data.delete(STORE_KEY);
+  assert.equal(b.syncFromStorage(), true);
+  assert.equal(b.banned.size, 0);
+  assert.equal(b.picks.length, 0);
+  assert.equal(b.settings.goal, DEFAULT_SETTINGS.goal);
+  assert.equal(b.rolls.length, 1, 'what this tab shows is its own');
+  assert.equal(b.pick, null);
+});

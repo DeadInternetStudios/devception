@@ -1,10 +1,11 @@
 // DEVCEPTION service worker. Built into dist/sw.js with the file list and a version (see vite.config.ts).
-// Cache first for built files, network first for pages with the cached app shell as the offline fallback,
-// so a shared /i/CODE link still opens an idea after the first visit, with no connection.
+// Cache first for built files, network first for pages. The saved app shell stands in for a page when there is no connection,
+// or when the network has not answered in four seconds, so a shared /i/CODE link still opens an idea after the first visit.
 
 const VERSION = '__VERSION__';
 const CACHE = `dc-${VERSION}`;
 const PRECACHE = __PRECACHE__;
+const NETWORK_WAIT_MS = 4000;
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => c.addAll(PRECACHE)).then(() => self.skipWaiting()));
@@ -27,14 +28,24 @@ self.addEventListener('fetch', (event) => {
   if (url.pathname === '/e' || url.pathname.startsWith('/og/')) return;
 
   if (req.mode === 'navigate') {
-    event.respondWith(
-      fetch(req).catch(async () => {
+    event.respondWith((async () => {
+      const saved = async () => {
         const cache = await caches.open(CACHE);
-        const path = url.pathname;
-        if (path.startsWith('/reality')) return (await cache.match('/reality/')) || (await cache.match('/'));
-        return (await cache.match('/')) || Response.error();
-      }),
-    );
+        if (url.pathname.startsWith('/reality')) return (await cache.match('/reality/')) || (await cache.match('/'));
+        return cache.match('/');
+      };
+      const net = fetch(req);
+      net.catch(() => undefined); // when the saved page was shown first, a late failure is nobody's business
+      // A connection that hangs is as good as none: after a few seconds the saved page is shown. A page that arrives first wins.
+      const timer = new Promise((resolve) => setTimeout(() => resolve(null), NETWORK_WAIT_MS));
+      try {
+        const first = await Promise.race([net, timer]);
+        if (first) return first;
+        return (await saved()) || net; // nothing saved yet (a first visit): keep waiting for the network
+      } catch {
+        return (await saved()) || Response.error();
+      }
+    })());
     return;
   }
 

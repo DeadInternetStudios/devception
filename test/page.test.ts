@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { JAM_KEY, readJam } from '../src/app/jam.ts';
-import { FROM_TAG, renderPitch } from '../src/app/views.ts';
+import { FROM_TAG, promptBox, renderPitch } from '../src/app/views.ts';
 import type { Origin, Store } from '../src/core/state.ts';
 import { makePitch } from '../src/core/pitch.ts';
 import { rngFromString } from '../src/core/rng.ts';
@@ -182,4 +182,27 @@ test('the offline copy is asked for outside boot, which ends after the opening s
   assert.ok(/document\.readyState === 'complete'\) register\(\)/.test(after), 'a page that has loaded registers at once');
   assert.ok(/addEventListener\('load', register/.test(after), 'a page that is still loading registers when it has');
   assert.ok(/register\('\/sw\.js'\)/.test(after) && /import\.meta\.env\.PROD/.test(after), 'the worker file is /sw.js and only a build registers it');
+});
+
+test('when the clipboard is refused, the prompt comes up whole in a read-only box that has a name', () => {
+  const restore = installFakeDocument();
+  try {
+    const text = 'Build this game.\n\nLine two with "quotes" and <angle brackets> and a tab\t.';
+    const box = promptBox(text) as unknown as FakeEl & { value: string };
+    assert.equal(box.tag, 'textarea');
+    assert.equal(box.value, text, 'the prompt is the value, untouched, never markup');
+    assert.equal(box.getAttribute('readonly'), '');
+    assert.equal(box.getAttribute('aria-label'), 'The prompt for your AI');
+    assert.ok(box.has('prompt-box'));
+    assert.equal(box.children.length, 0, 'nothing is put in as child markup');
+  } finally { restore(); }
+});
+
+test('the Roll key and the lever ignore a click that a held key repeats, and a tab hears the other tabs\' saves', () => {
+  const main = readFileSync('src/app/main.ts', 'utf8');
+  assert.ok(/rollBtn\.addEventListener\('click', \(\) => \{ if \(!keyRepeating\) doRoll\(\); \}\)/.test(main), 'Roll');
+  assert.ok(/leverEl\.addEventListener\('click', \(e\) => \{ if \(e\.detail === 0 && !keyRepeating\) pullLever\(\); \}\)/.test(main), 'lever');
+  assert.ok(/'keyup', 'blur', 'pointerdown'/.test(main), 'a lost key release cannot leave Roll dead');
+  assert.ok(/addEventListener\('storage'/.test(main) && /syncFromStorage\(\)/.test(main), 'the storage event reaches the store');
+  assert.ok(/keyAction\(/.test(main) && !/e\.key\.toLowerCase\(\)/.test(main), 'keys go through the pure table');
 });

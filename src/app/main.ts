@@ -6,7 +6,7 @@ import deckJson from '../../data/deck.json';
 import { createEngine } from '../core/engine.ts';
 import type { Deck, Rarity, SlotName } from '../core/types.ts';
 import { SLOTS } from '../core/types.ts';
-import { Store } from '../core/state.ts';
+import { STORE_KEY, Store } from '../core/state.ts';
 import { TRAY_SIZE } from '../core/rolls.ts';
 import { makePitch } from '../core/pitch.ts';
 import type { Pitch } from '../core/pitch.ts';
@@ -19,6 +19,7 @@ import { Reels } from './reels.ts';
 import { LeverGesture } from '../core/lever.ts';
 import { NUDGE_AFTER_MS, NUDGE_KEY, NUDGE_STEPS, shouldNudge } from '../core/nudge.ts';
 import { readoutSentence } from '../core/readout.ts';
+import { keyAction } from '../core/keys.ts';
 import { showFor } from '../core/show.ts';
 import { GOAL_LABEL, SCOPE_LABEL, WEIRD_LABEL, renderNotice, renderPitch } from './views.ts';
 import { blip, chord, chime, fanfare, haptic, holdClick, leverPull, setMuted } from './audio.ts';
@@ -27,7 +28,7 @@ import { Jam } from './jam.ts';
 import { dailyForLink } from '../core/daily.ts';
 import { beacon } from './analytics.ts';
 import { drawShareCard, toBlob } from './sharecard.ts';
-import { cardSheet, savedSheet, shareSheet, tuneSheet } from './sheets.ts';
+import { cardSheet, promptSheet, savedSheet, shareSheet, tuneSheet } from './sheets.ts';
 import type { ShareItem } from './sheets.ts';
 
 const engine = createEngine(deckJson as unknown as Deck);
@@ -273,13 +274,14 @@ function doRoll(): void {
 }
 
 function openCardSheet(slot: SlotName): void {
-  cardSheet(store, slot, () => { toast('Banned. It will not be dealt again.'); void render({ animate: false }); });
+  cardSheet(store, slot, () => { toast('Banned. Allow it again in Tune.'); void render({ animate: false }); });
 }
 
 async function copyPrompt(): Promise<void> {
   if (!current || busy) return;
   const ok = await copyText(current.prompt);
-  toast(ok ? 'Copied. Paste it into Claude Code, Cursor or your chat AI.' : 'Could not copy. Select the prompt from the share menu.');
+  toast(ok ? 'Copied. Paste it into Claude Code, Cursor or your chat AI.' : 'Could not copy. Select the prompt and copy it by hand.');
+  if (!ok) promptSheet(current.prompt);
   if (ok) {
     blip();
     haptic(12);
@@ -359,6 +361,8 @@ function cycle(key: Cycled): void {
 
 /** Today's Daily. It follows the clock but never goes below #1, so a device with a wrong date still gets a real Daily. */
 const todayDaily = (): { n: number; date: string } => dailyForLink(null, Date.now());
+/** The Daily key's number. A tab left open past midnight UTC asks again when it is shown. */
+const syncDailyLabel = (): void => { $('#daily-n').textContent = `#${todayDaily().n}`; };
 
 function openDaily(): void {
   leaveSharedUrl();
@@ -374,7 +378,11 @@ function openDaily(): void {
 
 // ---- wiring --------------------------------------------------------------------------------------------------
 
-rollBtn.addEventListener('click', doRoll);
+// A key held down repeats. On a focused Roll key or lever, Enter repeats the click too, and each repeat would stop the reels or deal again.
+let keyRepeating = false;
+window.addEventListener('keydown', (e) => { keyRepeating = e.repeat; }, { capture: true });
+for (const type of ['keyup', 'blur', 'pointerdown'] as const) window.addEventListener(type, () => { keyRepeating = false; }, { capture: true });
+rollBtn.addEventListener('click', () => { if (!keyRepeating) doRoll(); });
 
 // The lever. Drag it down 62% of its stroke and it rolls once. A tap rolls once. Enter or Space on it (a click with no
 // pointer behind it) rolls once. A pointer that is cancelled rolls nothing and the knob goes home.
@@ -400,7 +408,7 @@ leverEl.addEventListener('pointerup', (e) => {
   if (up.roll) { setPull(0.9); window.setTimeout(leverHome, 120); pullLever(); } else leverHome();
 });
 leverEl.addEventListener('pointercancel', () => { gesture.cancel(); leverHome(); });
-leverEl.addEventListener('click', (e) => { if (e.detail === 0) pullLever(); });
+leverEl.addEventListener('click', (e) => { if (e.detail === 0 && !keyRepeating) pullLever(); });
 
 // After a quiet eight seconds on a device that has never seen it, the ball nudges once. A press, a tap or a key cancels it.
 let touched = false;
@@ -459,30 +467,34 @@ pitchEl.addEventListener('click', (e) => {
 });
 
 // Keys: Space or Enter roll, 1-5 lock a card, [ and ] step through today's rolls, P pick, C copy, S share, B ban the card under the pointer.
+// src/core/keys.ts says what each press means, and that a held key is one press.
 document.addEventListener('keydown', (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey || e.defaultPrevented) return;
   if (document.querySelector('dialog[open]')) return;
   const target = e.target as HTMLElement;
   if (target.closest('input, textarea, select, [contenteditable]')) return;
-  const onButton = !!target.closest('button, a, summary');
-  const digit = /^Digit([1-5])$/.exec(e.code);
-  if (digit) {
-    e.preventDefault();
-    store.toggleHold(SLOTS[Number(digit[1]) - 1]);
-    void render({ animate: false });
-    return;
+  const press = keyAction({ key: e.key, code: e.code, repeat: e.repeat, onButton: !!target.closest('button, a, summary') });
+  if (!press) return;
+  if (press.swallow) e.preventDefault();
+  if (!press.run) return;
+  const a = press.action;
+  switch (a.kind) {
+    case 'roll': doRoll(); break;
+    case 'hold': store.toggleHold(SLOTS[a.slot]); void render({ animate: false }); break;
+    case 'step': if (store.view >= 0 && !busy && store.viewRoll(store.view + a.by)) void render({ animate: !reducedMotion() }); break;
+    case 'pick': pickBtn.click(); break;
+    case 'copy': void copyPrompt(); break;
+    case 'share': openShare(); break;
+    case 'ban': if (store.idea?.[focusSlot]) { toast(`Banned ${store.idea[focusSlot]!.name}. Allow it again in Tune.`); store.ban(focusSlot); } break;
   }
-  const step = (d: number): void => { if (store.view >= 0 && !busy && store.viewRoll(store.view + d)) void render({ animate: !reducedMotion() }); };
-  switch (e.key.toLowerCase()) {
-    case ' ': case 'enter': if (onButton) return; e.preventDefault(); doRoll(); break;
-    case '[': case 'arrowleft': step(-1); break;
-    case ']': case 'arrowright': step(1); break;
-    case 'p': pickBtn.click(); break;
-    case 'c': void copyPrompt(); break;
-    case 's': openShare(); break;
-    case 'b': if (store.idea?.[focusSlot]) { toast(`Banned ${store.idea[focusSlot]!.name}. It will not be dealt again.`); store.ban(focusSlot); } break;
-    default: break;
-  }
+});
+
+// Another tab saved. Take in its bans, picks and settings, so this tab's next save does not write them away.
+window.addEventListener('storage', (e) => {
+  if (e.storageArea !== storage || (e.key !== null && e.key !== STORE_KEY)) return;
+  if (!store.syncFromStorage()) return;
+  setMuted(store.muted);
+  if (busy) syncChips(); else void render({ animate: false });
 });
 
 // ---- boot ----------------------------------------------------------------------------------------------------
@@ -508,7 +520,7 @@ async function boot(): Promise<void> {
   const dailyMatch = /^\/daily(?:\/(\d+))?$/.exec(path);
   let fromLink = false;
 
-  $('#daily-n').textContent = `#${todayDaily().n}`;
+  syncDailyLabel();
   store.refreshDay();
 
   // None of these spends a roll. The Daily, a shared idea and the Weekly are the same for everyone.
@@ -555,5 +567,7 @@ boot().catch((err) => {
 // Midnight UTC starts a new tray. A tab left open past midnight notices when it is shown again.
 document.addEventListener('visibilitychange', () => {
   document.documentElement.classList.toggle('is-hidden', document.hidden); // the bulbs stop while nobody is looking
-  if (!document.hidden && store.refreshDay()) void render({ animate: false });
+  if (document.hidden) return;
+  syncDailyLabel();
+  if (store.refreshDay()) void render({ animate: false });
 });
