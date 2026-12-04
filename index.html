@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>DEVCEPTION: a game idea in one tap</title>
-<meta name="description" content="Tap once. Six reels land a game idea small enough to build this weekend and strange enough to be worth building, and the art style to build it in. Your AI agent gets a prompt to start on.">
+<meta name="description" content="Tap once. Six reels and a genre pair land a game idea small enough to build this weekend and strange enough to be worth building, with how viable, hard and sellable the genre is. Your AI agent gets a prompt to start on.">
 <meta name="theme-color" content="#0f0e13">
 <link rel="canonical" href="https://devception.com/">
 <link rel="manifest" href="/manifest.webmanifest">
@@ -13,7 +13,7 @@
 <meta property="og:site_name" content="DEVCEPTION">
 <meta property="og:type" content="website">
 <meta property="og:title" content="DEVCEPTION: a game idea in one tap">
-<meta property="og:description" content="Six reels, one pitch, one prompt for your AI agent. Free, no sign-up.">
+<meta property="og:description" content="Six reels, a genre pair, one pitch, one prompt for your AI agent. Free, no sign-up.">
 <meta property="og:image" content="https://devception.com/og/default.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -34,7 +34,7 @@
     <button class="chip chip--daily" id="btn-daily" type="button" aria-label="Open today's Daily"><span class="chip__k">Daily</span><span class="chip__v" id="daily-n">#1</span></button>
     <button class="icon" id="btn-sound" type="button" aria-pressed="false" aria-label="Sound on"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-sound"/></svg></button>
     <button class="icon" id="btn-saved" type="button" aria-label="Saved ideas and recent rolls"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-cards"/></svg></button>
-    <button class="icon" id="btn-tune" type="button" aria-label="Tune: genre check, input, build with, art style, view, prompt type"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-tune"/></svg></button>
+    <button class="icon" id="btn-tune" type="button" aria-label="Tune: input, build with, art style, view, prompt type, flavor"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-tune"/></svg></button>
   </nav>
 </header>
 
@@ -44,14 +44,15 @@
 
     <section class="cabinet" id="cabinet" data-rarity="Common" aria-label="Idea machine">
       <div class="marquee">
-        <i class="bulbs bulbs--t" aria-hidden="true"></i>
         <h1 class="marquee__name">DEVCEPTION</h1>
         <p class="marquee__idea" id="marquee-idea" aria-hidden="true"></p>
-        <i class="bulbs bulbs--b" aria-hidden="true"></i>
+        <p class="marquee__pips" id="pips" aria-hidden="true">
+          <i data-slot="verb"></i><i data-slot="twist"></i><i data-slot="pressure"></i><i data-slot="world"></i><i data-slot="spice"></i><i data-slot="art"></i><i data-slot="vibe"></i><i data-slot="mechanic"></i>
+        </p>
         <p class="banner" id="banner" aria-hidden="true"></p>
       </div>
 
-      <div class="window">
+      <div class="window" id="window">
         <ol class="reels" id="reels" aria-label="The six reels">
           <li class="reel" data-slot="verb"></li>
           <li class="reel" data-slot="twist"></li>
@@ -60,7 +61,10 @@
           <li class="reel" data-slot="spice"></li>
           <li class="reel" data-slot="art"></li>
         </ol>
-        <i class="glass" aria-hidden="true"></i>
+        <ol class="genre" id="genre" aria-label="The genre pair: a vibe and a mechanic">
+          <li class="reel reel--genre" data-slot="vibe"></li>
+          <li class="reel reel--genre" data-slot="mechanic"></li>
+        </ol>
       </div>
       <p class="sr-only" id="heard" aria-live="polite"></p>
 
@@ -75,20 +79,13 @@
           <i class="lever__ball" aria-hidden="true"></i>
         </button>
       </div>
-
-      <div class="tray" id="tray" role="group" aria-label="Your latest rolls today"></div>
-
-      <div class="chips" id="chips" role="group" aria-label="Settings">
-        <button class="chip" id="chip-scope" type="button" data-setting="scope"><span class="chip__k">Scope</span><span class="chip__v">Weekend</span></button>
-        <button class="chip" id="chip-weirdness" type="button" data-setting="weirdness"><span class="chip__k">Weird</span><span class="chip__v">Fresh</span></button>
-        <button class="chip" id="chip-goal" type="button" data-setting="goal"><span class="chip__k">Goal</span><span class="chip__v">Practice</span></button>
       </div>
-      </div>
+      <i class="slot" aria-hidden="true"></i>
     </section>
   </div>
 
   <div class="pitch-col">
-    <article class="pitch" id="pitch" aria-live="polite"></article>
+    <article class="pitch" id="pitch" aria-live="polite" aria-busy="false"></article>
 
     <footer class="foot">
       <a href="/reality/">The Reality page</a>

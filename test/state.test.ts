@@ -7,12 +7,13 @@ import { TRAY_SIZE } from '../src/core/rolls.ts';
 import { rngFromString } from '../src/core/rng.ts';
 import { ART_IDS, VIEW_IDS } from '../src/core/art.ts';
 import { STACK_IDS } from '../src/core/stacks.ts';
+import { MECHANICS, VIBES } from '../src/core/genremix.ts';
 import { DEFAULT_SETTINGS, SLOTS } from '../src/core/types.ts';
 import type { SlotName } from '../src/core/types.ts';
 
-/** Settings without the Art reel, which a Roll turns. */
+/** Settings without the three look reels (Art style, Vibe, Mechanic), which a Roll turns unless they are held. */
 const withoutLooks = (s: Record<string, unknown>): Record<string, unknown> => {
-  const { art: _a, ...rest } = s;
+  const { art: _a, vibe: _v, mechanic: _m, ...rest } = s;
   return rest;
 };
 
@@ -232,9 +233,11 @@ test('a hand-written code that breaks a deck rule loads with a notice', () => {
 
 test('storage round trip restores the tray, the view, the pick, settings, bans and mute', () => {
   const { make, store: a, storage } = setup('persist');
-  a.set('scope', 'week');
+  a.set('promptType', 'chat');
   a.set('stack', 'godot');
   a.chooseLook('art', 'pixel'); // chosen in Tune: held, so the rolls below keep it
+  a.chooseLook('vibe', 'horror'); // chosen from the list: held too
+  a.chooseLook('mechanic', 'idler');
   a.set('view', 'top');
   rollN(a, 4);
   a.viewRoll(1);
@@ -242,11 +245,12 @@ test('storage round trip restores the tray, the view, the pick, settings, bans a
   a.ban('twist');
   a.setMuted(true);
   const b = make('other', { storage });
-  assert.equal(b.settings.scope, 'week');
+  assert.equal(b.settings.promptType, 'chat');
   assert.equal(b.settings.stack, 'godot');
   assert.equal(b.settings.art, 'pixel');
   assert.equal(b.settings.view, 'top');
-  assert.deepEqual(b.lookHeld, { art: true }, 'the held art style is saved too');
+  assert.deepEqual(b.lookHeld, { art: true, vibe: true, mechanic: true }, 'the held art style and the held genre pair are saved too');
+  assert.deepEqual([b.settings.vibe, b.settings.mechanic], ['horror', 'idler']);
   assert.deepEqual(b.rolls, a.rolls);
   assert.equal(b.view, 1);
   assert.equal(b.pick, 1);
@@ -260,25 +264,26 @@ test("a friend's link shapes this visit and leaves the visitor's own saved setti
   const { make, storage } = setup('link-settings');
   const mine = make('mine');
   mine.set('stack', 'godot');
-  mine.set('goal', 'prototype');
+  mine.set('input', 'touch');
   const saved = (): { settings: Record<string, unknown> } => JSON.parse(storage.data.get(STORE_KEY)!) as { settings: Record<string, unknown> };
   const before = saved().settings;
 
   const visit = make('visit');
-  visit.applyLink({ goal: 'ship', scope: 'week', stack: 'unity', art: 'pixel', view: 'top' });
+  visit.applyLink({ input: 'keys', promptType: 'chat', stack: 'unity', art: 'pixel', view: 'top', vibe: 'horror', mechanic: 'idler' });
   assert.equal(visit.settings.stack, 'unity', 'the link is used for this visit');
   assert.equal(visit.settings.art, 'pixel');
   assert.ok(visit.rollAll());
   assert.equal(visit.settings.stack, 'unity', 'a roll never touches the tool, so the link\'s lasts for this visit');
   assert.notEqual(visit.settings.art, 'pixel', 'the art style is not held, so a roll deals a new one');
-  assert.equal(visit.settings.goal, 'ship', 'the link\'s other settings are still used for this visit');
+  assert.equal(visit.settings.input, 'keys', 'the link\'s other settings are still used for this visit');
+  assert.equal(visit.settings.promptType, 'chat');
   assert.deepEqual(withoutLooks(saved().settings), withoutLooks(before), 'a roll saved the page, and the settings saved are still the visitor\'s own');
   assert.equal(saved().settings.stack, 'godot', 'the tool saved is still the visitor\'s own');
   assert.equal(saved().settings.art, visit.settings.art, 'an art style that was rolled belongs to the visitor, and is saved');
 
   const next = make('next');
   assert.equal(next.settings.stack, 'godot', 'the next plain visit has the visitor\'s tool');
-  assert.equal(next.settings.goal, 'prototype');
+  assert.equal(next.settings.input, 'touch');
 });
 
 test("a choice the visitor makes on a link's page is saved, and the link's other settings are not", () => {
@@ -287,10 +292,10 @@ test("a choice the visitor makes on a link's page is saved, and the link's other
   first.set('stack', 'godot');
   const visit = make('visit');
   visit.applyLink({ stack: 'unity', art: 'pixel', view: 'top' });
-  visit.set('weirdness', 'unhinged');
-  assert.deepEqual([visit.settings.stack, visit.settings.art, visit.settings.weirdness], ['unity', 'pixel', 'unhinged'], 'the page shows both');
+  visit.set('promptType', 'chat');
+  assert.deepEqual([visit.settings.stack, visit.settings.art, visit.settings.promptType], ['unity', 'pixel', 'chat'], 'the page shows both');
   const saved = JSON.parse(storage.data.get(STORE_KEY)!) as { settings: Record<string, unknown> };
-  assert.deepEqual([saved.settings.stack, saved.settings.art, saved.settings.view, saved.settings.weirdness], ['godot', DEFAULT_SETTINGS.art, DEFAULT_SETTINGS.view, 'unhinged']);
+  assert.deepEqual([saved.settings.stack, saved.settings.art, saved.settings.view, saved.settings.promptType], ['godot', DEFAULT_SETTINGS.art, DEFAULT_SETTINGS.view, 'chat']);
   // Choosing the same tool the link had is a choice too, and a later one wins over the saved copy.
   visit.set('stack', 'unreal');
   assert.equal((JSON.parse(storage.data.get(STORE_KEY)!) as { settings: { stack: string } }).settings.stack, 'unreal');
@@ -303,13 +308,13 @@ test('choosing the setting you already have does nothing, and a link with no set
   assert.ok(changed.length > 0);
   let calls = 0;
   s.subscribe(() => { calls++; });
-  s.set('scope', s.settings.scope);
+  s.set('promptType', s.settings.promptType);
   assert.equal(calls, 0, 'the same value is not a change, so nothing redraws or saves');
   assert.deepEqual(s.changed, changed);
   s.applyLink({});
   assert.equal(calls, 0);
   assert.deepEqual(s.changed, changed, 'a link without settings does not touch what changed on screen');
-  s.set('scope', s.settings.scope === 'week' ? 'hour' : 'week');
+  s.set('promptType', s.settings.promptType === 'chat' ? 'agent' : 'chat');
   assert.equal(calls, 1);
   assert.deepEqual(s.changed, [], 'a real change leaves nothing marked as new');
 });
@@ -330,20 +335,21 @@ test('a link with no settings changes nothing, and a link that repeats the visit
   assert.equal(b.settings.art, 'pixel');
 });
 
-test('a tool, a style or a view that this version does not know falls back to the default', () => {
+test('a tool, a style, a view or a genre that this version does not know falls back to the default', () => {
   const storage = memory();
-  const saved = { v: 2, settings: { stack: 'cobol', art: 'mosaic', view: 'underwater', scope: 'week' }, day: '2026-12-03', rolls: [], view: -1, pick: null, picks: [], banned: [], recent: {}, seen: {}, muted: false };
+  const saved = { v: 2, settings: { stack: 'cobol', art: 'mosaic', view: 'underwater', vibe: 'zzz', mechanic: 'nope', promptType: 'chat' }, day: '2026-12-03', rolls: [], view: -1, pick: null, picks: [], banned: [], recent: {}, seen: {}, muted: false };
   storage.data.set(STORE_KEY, JSON.stringify(saved));
   const { make } = setup('unknown-settings');
   const s = make('x', { storage });
   assert.equal(s.settings.stack, DEFAULT_SETTINGS.stack);
   assert.equal(s.settings.art, DEFAULT_SETTINGS.art);
   assert.equal(s.settings.view, DEFAULT_SETTINGS.view);
-  assert.equal(s.settings.scope, 'week', 'what it does know is kept');
+  assert.deepEqual([s.settings.vibe, s.settings.mechanic], ['any', 'any'], 'a genre this version does not know is Any');
+  assert.equal(s.settings.promptType, 'chat', 'what it does know is kept');
 });
 
 test('saved settings of any kind that this version does not know never stop a roll', () => {
-  const junk = { scope: 'forever', weirdness: 'zzz', goal: 7, input: 'telepathy', promptType: null, spice: 'yes', extra: 'kept?' };
+  const junk = { scope: 'forever', weirdness: 'zzz', goal: 7, input: 'telepathy', promptType: null, spice: 'yes', vibe: 'zzz', mechanic: 7, extra: 'kept?' };
   for (const [key, bad] of Object.entries(junk)) {
     const storage = memory();
     storage.data.set(STORE_KEY, JSON.stringify({ v: 2, settings: { [key]: bad } }));
@@ -353,16 +359,15 @@ test('saved settings of any kind that this version does not know never stop a ro
     assert.deepEqual(withoutLooks({ ...s.settings }), withoutLooks({ ...DEFAULT_SETTINGS }), `${key} fell back to the default and nothing else changed`);
   }
   const storage = memory();
-  storage.data.set(STORE_KEY, JSON.stringify({ v: 2, settings: { scope: 'hour', weirdness: 'unhinged', goal: 'ship', input: 'touch', promptType: 'chat', spice: false } }));
+  storage.data.set(STORE_KEY, JSON.stringify({ v: 2, settings: { scope: 'hour', weirdness: 'unhinged', goal: 'ship', input: 'touch', promptType: 'chat', spice: false, vibe: 'horror', mechanic: 'idler' } }));
   const s = setup('known').make('x', { storage });
-  assert.deepEqual(s.settings, { ...DEFAULT_SETTINGS, scope: 'hour', weirdness: 'unhinged', goal: 'ship', input: 'touch', promptType: 'chat', spice: false }, 'what it does know is kept');
+  assert.deepEqual(s.settings, { ...DEFAULT_SETTINGS, input: 'touch', promptType: 'chat', spice: false, vibe: 'horror', mechanic: 'idler' }, 'what it does know is kept, and Scope, Weirdness and Goal stay fixed');
 });
 
 test('every value a setting can have is kept when it is saved and loaded again', () => {
   const all = {
-    scope: ['hour', 'weekend', 'week'],
-    weirdness: ['grounded', 'fresh', 'unhinged'],
-    goal: ['practice', 'prototype', 'ship'],
+    vibe: ['any', ...VIBES.map((v) => v.id)],
+    mechanic: ['any', ...MECHANICS.map((m) => m.id)],
     input: ['any', 'mouse', 'keys', 'touch', 'onebutton'],
     promptType: ['agent', 'chat'],
     spice: [true, false],
@@ -375,6 +380,20 @@ test('every value a setting can have is kept when it is saved and loaded again',
       assert.deepEqual(s.settings, { ...DEFAULT_SETTINGS, [key]: value }, `${key} ${String(value)}`);
     }
   }
+});
+
+test('Scope, Weirdness and Goal are fixed at Weekend, Fresh and Practice: a saved state, a link or a code for another value never moves them', () => {
+  const fixed = { scope: 'weekend', weirdness: 'fresh', goal: 'practice' };
+  const storage = memory();
+  storage.data.set(STORE_KEY, JSON.stringify({ v: 2, settings: { scope: 'hour', weirdness: 'unhinged', goal: 'ship', stack: 'godot' } }));
+  const s = setup('fixed').make('x', { storage });
+  assert.equal(s.settings.stack, 'godot', 'the rest of a saved state is kept');
+  assert.deepEqual({ scope: s.settings.scope, weirdness: s.settings.weirdness, goal: s.settings.goal }, fixed, 'a saved state cannot move them');
+  s.applyLink({ scope: 'week', weirdness: 'grounded', goal: 'ship', view: 'top' } as never);
+  assert.deepEqual({ scope: s.settings.scope, weirdness: s.settings.weirdness, goal: s.settings.goal }, fixed, 'neither can a link');
+  assert.equal(s.settings.view, 'top', 'but the link\'s other settings still apply');
+  for (let i = 0; i < 20; i++) assert.ok(s.rollAll());
+  assert.deepEqual({ scope: s.settings.scope, weirdness: s.settings.weirdness, goal: s.settings.goal }, fixed, 'and a roll leaves them where they are');
 });
 
 test('every tool, style and view can be chosen, saved and loaded again', () => {
@@ -695,11 +714,11 @@ test('syncing keeps what this tab is showing: its tray, its view and its idea', 
   const { a, b } = tabs();
   b.rollAll();
   const shown = { rolls: [...b.rolls], view: b.view, code: b.code, held: { ...b.held } };
-  a.set('goal', 'ship');
+  a.set('input', 'touch');
   a.ban('twist');
   b.syncFromStorage();
   assert.deepEqual({ rolls: b.rolls, view: b.view, code: b.code, held: b.held }, shown);
-  assert.equal(b.settings.goal, 'ship', 'the shared settings did arrive');
+  assert.equal(b.settings.input, 'touch', 'the shared settings did arrive');
 });
 
 test('syncing writes nothing, so two tabs cannot answer each other for ever', () => {
@@ -719,14 +738,14 @@ test('syncing writes nothing, so two tabs cannot answer each other for ever', ()
 
 test('a tab that follows a shared link keeps the link\'s settings and still passes on the other tab\'s', () => {
   const { make, a, b } = tabs();
-  b.applyLink({ scope: 'hour' });
-  a.set('goal', 'ship');
+  b.applyLink({ view: 'top' });
+  a.set('input', 'touch');
   b.syncFromStorage();
-  assert.equal(b.settings.scope, 'hour', 'the link still rules this visit');
+  assert.equal(b.settings.view, 'top', 'the link still rules this visit');
   b.setMuted(true);
   const third = make('third');
-  assert.equal(third.settings.goal, 'ship', 'the other tab\'s change was not written away');
-  assert.notEqual(third.settings.scope, 'hour', 'and the link\'s setting was not saved');
+  assert.equal(third.settings.input, 'touch', 'the other tab\'s change was not written away');
+  assert.notEqual(third.settings.view, 'top', 'and the link\'s setting was not saved');
 });
 
 test('a stored state that is not ours, or damaged, changes nothing', () => {

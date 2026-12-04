@@ -16,16 +16,12 @@ import { FakeEl, installFakeDocument } from './fake-dom.ts';
 const html = readFileSync('index.html', 'utf8');
 const main = readFileSync('src/app/main.ts', 'utf8');
 
-test('the only keys that cycle a setting are the three setting chips, and the Daily key is not one of them', () => {
+test('the page has one chip, the Daily key, and nothing cycles scope, weirdness or goal: those settings and the numbered tray are gone', () => {
   const chips = [...html.matchAll(/<button\b[^>]*\bclass="chip[ "][^>]*>/g)].map((m) => m[0]);
-  assert.equal(chips.length, 4, 'the Daily key and the three setting chips');
-  const withSetting = chips.filter((c) => /\bdata-setting="(scope|weirdness|goal)"/.test(c));
-  assert.equal(withSetting.length, 3);
-  const daily = chips.find((c) => /id="btn-daily"/.test(c))!;
-  assert.ok(daily && !/data-setting/.test(daily), 'the Daily key has no setting to cycle');
-  // The script wires cycling to chips that name a setting, never to every `.chip`.
-  assert.ok(/querySelectorAll<HTMLElement>\('\.chip\[data-setting\]'\)/.test(main), 'cycling is bound to .chip[data-setting]');
-  assert.equal(/querySelectorAll[^)]*\('\.chip'\)/.test(main), false, 'no loop over every .chip');
+  assert.equal(chips.length, 1, 'the Daily key is the only chip');
+  assert.ok(/id="btn-daily"/.test(chips[0]));
+  assert.equal(/data-setting|id="tray"|class="tray"|class="chips"|class="ticket"/.test(html), false, 'no setting chips, no tray of numbered rolls');
+  assert.equal(/\bcycle\(|CYCLED|TRAY_SIZE|renderTray|syncChips|SCOPE_LABEL|GOAL_LABEL|WEIRD_LABEL/.test(main), false, 'the script has nothing left of them');
   assert.ok(/\$\('#btn-daily'\)\.addEventListener\('click', openDaily\)/.test(main), 'the Daily key opens the Daily');
 });
 
@@ -62,22 +58,23 @@ test('a jam is kept as a clock time, so it is still there after a closed tab, an
   assert.ok(/localStorage\.setItem\(JAM_KEY/.test(jam));
 });
 
-test('the pitch shows the stamp, the rarity, the title and the hook, and everything else sits in the one closed fold', () => {
+test('the ticket shows the stamp, the rarity, the title, the hook and the genre readout, and everything else sits in the one closed fold', () => {
   const views = readFileSync('src/app/views.ts', 'utf8');
-  const body = views.slice(views.indexOf('export function renderPitch'), views.indexOf('function marketBlock'));
+  const body = views.slice(views.indexOf('export function renderPitch'), views.indexOf('const BASIS'));
   const shownAt = body.indexOf('host.replaceChildren(');
-  assert.ok(shownAt > 0, 'renderPitch fills the card in one call');
+  assert.ok(shownAt > 0, 'renderPitch fills the ticket in one call');
   const shown = body.slice(shownAt);
   const fold = body.slice(body.indexOf("el('details', { class: 'more'"), shownAt);
-  assert.ok(/stampEl\(p\.code\)/.test(shown) && /rarity-tag/.test(shown) && /p\.title/.test(shown) && /p\.hook/.test(shown), 'the head, the title and the hook are outside the fold');
+  assert.ok(/stampEl\(p\.code\)/.test(shown) && /rarity-tag/.test(shown) && /p\.title/.test(shown) && /p\.hook/.test(shown) && /readoutEl\(p\.pair\)/.test(shown), 'the head, the title, the hook and the readout are outside the fold');
   assert.ok(/\{ class: 'pitch__from' \}, from/.test(shown), 'a Daily, Weekly or shared idea says so before the fold');
   assert.deepEqual(Object.values(FROM_TAG), ['Daily', 'Weekly', 'Shared'], 'one word each');
-  assert.ok(/^\s*fold,\s*$/m.test(shown), 'the fold is the last child');
+  assert.ok(/^\s*fold\),\s*$/m.test(shown), 'the fold is the last child');
   assert.ok(/\{ class: 'more', open: wasOpen \}/.test(fold), 'the fold starts closed and keeps the visitor\'s choice across rolls');
-  for (const part of ['p.tension', 'p.clicks', 'marketBlock(p)', 'p.howItPlays', 'p.milestones', 'p.juice', 'remixBlock(store)', 'p.goalNote', 'pressureLine(idea)', 'metaLine(']) {
+  for (const part of ['p.tension', 'p.clicks', 'p.howItPlays', 'p.milestones', 'p.juice', 'remixBlock(store)', 'pressureLine(idea)', 'metaLine(']) {
     assert.ok(fold.includes(part), `${part} is in the fold`);
     assert.equal(shown.includes(part), false, `${part} is not outside the fold`);
   }
+  for (const gone of ['marketBlock', 'goalNote', 'p.market', 'data-genre']) assert.equal(body.includes(gone), false, `${gone} is gone from the ticket`);
   assert.equal(/p\.logline/.test(body), false, 'the page never shows the whole logline before the fold');
 });
 
@@ -95,16 +92,16 @@ function readWords(node: FakeEl, skip: (n: FakeEl) => boolean): number {
   return total;
 }
 
-test('everything else sits in the one closed fold: a rendered pitch shows the stamp, rarity, title, hook and More, and the fold holds the rest', () => {
+test('everything else sits in the one closed fold: a rendered ticket shows the stamp, rarity, title, hook, the genre readout and More, and the fold holds the rest', () => {
   const restore = installFakeDocument();
   try {
     const origins: Origin[] = [{ kind: 'roll' }, { kind: 'daily', date: '2026-12-05', n: 7 }, { kind: 'weekly', week: '2026-W49' }, { kind: 'shared' }, { kind: 'earlier' }];
-    const looks = [DEFAULT_SETTINGS, { ...DEFAULT_SETTINGS, stack: 'unity', art: 'pixel', view: 'iso' }] as const;
+    const looks = [DEFAULT_SETTINGS, { ...DEFAULT_SETTINGS, stack: 'unity', art: 'pixel', view: 'iso', vibe: 'horror', mechanic: 'idler' }, { ...DEFAULT_SETTINGS, vibe: 'noir', mechanic: 'any' }] as const;
     let longest = 0;
     for (let i = 0; i < 60; i++) {
       const rolled = engine.roll(DEFAULT_SETTINGS, {}, emptyRecent(), rngFromString(`view-${i}`));
       assert.ok(rolled.ok, `seed ${i} rolls`);
-      const settings = looks[i % 2];
+      const settings = looks[i % 3];
       const p = makePitch(engine, rolled.idea, settings);
       const origin = origins[i % origins.length];
       const remixes = i % 3 ? [{ id: 'twist-x', name: 'Mirror' }] : [];
@@ -112,55 +109,76 @@ test('everything else sits in the one closed fold: a rendered pitch shows the st
       const host = new FakeEl('div');
       renderPitch(host as unknown as HTMLElement, store, p);
 
-      assert.deepEqual(host.elements.map((n) => `${n.tag}.${n.className}`), ['div.pitch__head', 'h2.pitch__title', 'p.pitch__lede', 'details.more'], 'the head, the title, the hook, then the one fold');
-      const fold = host.elements[3];
+      assert.deepEqual(host.elements.map((n) => `${n.tag}.${n.className}`), ['div.ticket__band', 'div.ticket__paper'], 'a band, then the paper');
+      const [band, paper] = host.elements;
+      assert.deepEqual(band.elements.map((n) => `${n.tag}.${n.className}`), ['div.pitch__head', 'h2.pitch__title'], 'the head and the title are in the band');
+      const hasReadout = p.pair !== null;
+      assert.equal(settings.vibe === 'any' && settings.mechanic === 'any', !hasReadout, 'a readout needs at least one half of the pair');
+      assert.deepEqual(paper.elements.map((n) => `${n.tag}.${n.className}`), ['p.pitch__lede', ...(hasReadout ? ['section.gx'] : []), 'details.more'], 'the hook, the readout when there is a pair, then the one fold');
+      const fold = paper.elements[paper.elements.length - 1];
       assert.equal(fold.open, false, 'the fold starts closed');
       assert.deepEqual(fold.elements.map((n) => `${n.tag}.${n.className}`), ['summary.', 'div.more__body']);
       assert.equal(fold.elements[0].textContent, 'More');
       assert.equal(host.dataset.rarity, p.rarity);
-      assert.deepEqual([...host.styleProps], [['--w-bg', p.theme.bg], ['--w-ink', p.theme.ink], ['--w-a', p.theme.a], ['--w-b', p.theme.b]], 'the card wears its world\'s four colors');
+      assert.equal(host.dataset.state, 'ready');
+      assert.equal(host.getAttribute('aria-busy'), 'false');
+      assert.deepEqual([...host.styleProps], [['--w-bg', p.theme.bg], ['--w-ink', p.theme.ink], ['--w-a', p.theme.a], ['--w-b', p.theme.b]], 'the ticket wears its world\'s four colors');
 
-      const [head, title, lede] = host.elements;
+      const [head, title] = band.elements;
       assert.equal(title.textContent, p.title);
-      assert.equal(lede.textContent, p.hook);
+      assert.equal(paper.elements[0].textContent, p.hook);
       assert.equal(head.querySelector('.stamp')?.attrs.get('aria-label'), `Idea code DC-${p.code}`);
       assert.equal(head.querySelector('.rarity-tag')?.textContent, p.rarity);
       assert.equal(head.querySelector('.pitch__from')?.textContent ?? null, FROM_TAG[origin.kind] ?? null, 'a Daily, Weekly or shared idea says so, and a plain roll does not');
 
-      // What a visitor reads with the fold closed: the stamp, the rarity, a source word at most, the title, the hook, More.
-      const shown = readWords(host, (n) => n.has('more__body'));
-      const expected = 1 + 1 + (FROM_TAG[origin.kind] ? 1 : 0) + p.title.split(/\s+/).length + p.hook.split(/\s+/).length + 1;
-      assert.equal(shown, expected, `the closed pitch of ${p.code} shows exactly its stamp, rarity, title, hook and More`);
-      longest = Math.max(longest, shown);
+      // What a visitor reads with the fold closed: the stamp, the rarity, a source word at most, the title, the hook, More, and the readout.
+      const hidden = (n: FakeEl): boolean => n.has('more__body') || n.has('gx__how');
+      const shown = readWords(host, hidden);
+      const base = 1 + 1 + (FROM_TAG[origin.kind] ? 1 : 0) + p.title.split(/\s+/).length + p.hook.split(/\s+/).length + 1;
+      const readout = hasReadout ? readWords(paper.elements[1], hidden) : 0;
+      assert.equal(shown, base + readout, `the closed ticket of ${p.code} shows exactly its stamp, rarity, title, hook, readout and More`);
+      if (hasReadout) assert.ok(readout >= 15 && readout <= 70, `the readout is ${readout} words`);
+      longest = Math.max(longest, shown - readout);
 
-      const closed = [...host.elements.slice(0, 3)].map((n) => n.textContent).join(' ');
-      const body = fold.elements[1];
-      const inFold = [p.tension, p.goalNote, p.market.text, ...p.howItPlays, ...p.milestones, ...p.juice, ...(p.clicks ? [p.clicks] : [])];
+      const closed = [band, paper.elements[0], ...(hasReadout ? [paper.elements[1]] : [])].map((n) => n.textContent).join(' ');
+      const inner = fold.elements[1];
+      const inFold = [p.tension, ...p.howItPlays, ...p.milestones, ...p.juice, ...(p.clicks ? [p.clicks] : [])];
       for (const part of inFold) {
-        assert.ok(body.textContent.includes(part), `"${part.slice(0, 30)}" is in the fold`);
+        assert.ok(inner.textContent.includes(part), `"${part.slice(0, 30)}" is in the fold`);
         assert.equal(closed.includes(part), false, `"${part.slice(0, 30)}" is not shown with the fold closed`);
       }
+      assert.equal(host.textContent.includes(p.goalNote), false, 'the goal note is gone');
+      assert.equal(host.textContent.includes(p.market.text), false, 'so is the old market signal: the readout is the market now');
       assert.equal(closed.includes(p.logline), false, 'the page never shows the whole logline before the fold');
-      assert.deepEqual(body.querySelectorAll('details').map((d) => [d.elements[0].textContent, d.open]), [['How it plays', false], ['First playable in 4 steps', false], ['Juice list', false]], 'three closed folds inside the fold');
-      assert.equal(body.querySelector('.market__band')?.textContent, p.market.band ?? 'Practice', 'the market signal names its band');
-      assert.equal(body.querySelector('.market__text')?.textContent, p.market.text);
-      const meter = body.querySelector('.meter')!;
-      const lit = p.market.band ? ({ Strong: 4, Fair: 3, Tough: 2, 'Very tough': 1 } as Record<string, number>)[p.market.band] : 0;
-      assert.deepEqual(meter.elements.map((n) => n.className), [0, 1, 2, 3].map((n) => (n < lit ? 'on' : '')), 'the meter lights as many pips as the band is strong, and none when there is no band');
-      assert.equal(meter.attrs.get('aria-hidden'), 'true', 'the meter is for the eye, the band word says it');
-      assert.deepEqual(body.querySelectorAll('a').map((a) => a.attrs.get('href')), [...(p.market.sourceUrl ? [p.market.sourceUrl] : []), '/reality/'], 'the source link when there is one, then the Reality page');
-      assert.deepEqual(body.querySelectorAll('a').filter((a) => a.attrs.has('target')).map((a) => [a.attrs.get('rel'), a.attrs.get('target')]), p.market.sourceUrl ? [['noopener', '_blank']] : [], 'a source opens in a new tab without handing it the page');
+      assert.deepEqual(inner.querySelectorAll('details').map((d) => [d.elements[0].textContent, d.open]), [['How it plays', false], ['First playable in 4 steps', false], ['Juice list', false]], 'three closed folds inside the fold');
+
+      if (hasReadout) {
+        const gx = paper.elements[1];
+        assert.equal(gx.attrs.get('aria-label'), `Genre readout: ${[p.pair!.vibe?.label, p.pair!.mechanic?.label].filter(Boolean).join(' + ')}`);
+        assert.equal(gx.querySelector('.gx__big')?.textContent, p.pair!.viable.label, 'Viable is the headline');
+        const meters = gx.querySelectorAll('span.meter');
+        assert.equal(meters.length, 3, 'three gauges: Viable, Hard to build, Sellable');
+        const steps = [p.pair!.viable.step, p.pair!.build.step, p.pair!.sellable.step];
+        meters.forEach((m, k) => {
+          assert.deepEqual(m.elements.map((n) => n.className), [1, 2, 3, 4].map((n) => (steps[k] !== null && n <= steps[k]! ? 'on' : '')), 'a gauge lights as many segments as its step');
+          assert.equal(m.attrs.get('aria-hidden'), 'true', 'the gauge is for the eye, its word says it');
+        });
+        const words = gx.textContent;
+        for (const w of ['Viable', 'Hard to build', 'Sellable', 'Goes in the prompt', 'our rule', 'our rating']) assert.ok(words.includes(w), `the readout says "${w}"`);
+        for (const a of gx.querySelectorAll('a')) {
+          assert.ok(/^https:\/\//.test(a.attrs.get('href') ?? ''), 'every source is a real link');
+          assert.deepEqual([a.attrs.get('rel'), a.attrs.get('target')], ['noopener', '_blank'], 'and opens in a new tab without handing it the page');
+        }
+        assert.ok(gx.querySelector('details')!.elements[0].textContent === 'How this was worked out' && !gx.querySelector('details')!.open, 'how it was worked out is one closed fold');
+      }
       assert.deepEqual(
-        body.querySelectorAll('button').filter((b) => !b.attrs.has('data-genre')).map((b) => [b.attrs.get('type'), b.attrs.get('data-remix'), b.attrs.get('aria-label')]),
+        host.querySelectorAll('button').map((b) => [b.attrs.get('type'), b.attrs.get('data-remix'), b.attrs.get('aria-label')]),
         remixes.map((t) => ['button', t.id, `Swap the twist for ${t.name}.`]),
-        'each remix key is a button that names the twist it swaps in',
+        'the only keys on the ticket are the remix keys, and each names the twist it swaps in',
       );
-      const genre = body.querySelectorAll('button').filter((b) => b.attrs.has('data-genre'));
-      assert.deepEqual(genre.map((b) => [b.attrs.get('type'), b.textContent]), [['button', 'Compare genres']], 'one key opens the genre check, inside the fold');
-      body.querySelectorAll('button').filter((b) => !b.attrs.has('data-genre')).forEach((b) => assert.deepEqual(b.elements.map((n) => [n.tag, n.className, n.attrs.get('data-slot')]), [['i', 'pip', 'twist']], 'each remix key wears the twist pip'));
-      assert.equal(body.querySelector('.remix') !== null, remixes.length > 0, 'the remix keys are in the fold when there are twists to swap');
-      assert.equal(host.querySelectorAll('button').length, remixes.length + 1, 'no key outside the fold: the only buttons are the remix keys and the genre key inside it');
-      assert.equal(host.querySelectorAll('button').every((b) => body.querySelectorAll('button').includes(b)), true);
+      host.querySelectorAll('button').forEach((b) => assert.deepEqual(b.elements.map((n) => [n.tag, n.className, n.attrs.get('data-slot')]), [['i', 'pip', 'twist']], 'each remix key wears the twist pip'));
+      assert.equal(inner.querySelector('.remix') !== null, remixes.length > 0, 'the remix keys are in the fold when there are twists to swap');
+      assert.equal(host.querySelectorAll('button').every((b) => inner.querySelectorAll('button').includes(b)), true, 'and inside the fold');
 
       // The visitor's choice to open the fold survives the next roll, and a closed fold stays closed.
       fold.attrs.set('open', '');
@@ -170,7 +188,7 @@ test('everything else sits in the one closed fold: a rendered pitch shows the st
       renderPitch(host as unknown as HTMLElement, store, p);
       assert.equal(host.querySelector('details.more')!.open, false);
     }
-    assert.ok(longest >= 12 && longest <= 42, `the longest closed pitch is ${longest} words`);
+    assert.ok(longest >= 12 && longest <= 42, `the longest closed ticket, readout aside, is ${longest} words`);
   } finally {
     restore();
   }
@@ -209,7 +227,7 @@ test('the Roll key and the lever ignore a click that a held key repeats, and a t
   assert.ok(/keyAction\(/.test(main) && !/e\.key\.toLowerCase\(\)/.test(main), 'keys go through the pure table');
 });
 
-test('the jam countdown lives in the header, so nothing is fixed over the machine, and the Tune key names the genre check', () => {
+test('the jam countdown lives in the header, so nothing is fixed over the machine, and the Tune key names only what Tune holds', () => {
   const css = readFileSync('src/styles/app.css', 'utf8');
   const header = html.slice(html.indexOf('<header class="bar">'), html.indexOf('</header>'));
   assert.ok(/<div class="jam" id="jam" hidden><\/div>/.test(header), 'the countdown is inside the header');
@@ -220,15 +238,14 @@ test('the jam countdown lives in the header, so nothing is fixed over the machin
   assert.ok(/\.bar:has\(\.jam:not\(\[hidden\]\)\) \.brand \{ display: none; \}/.test(css), 'the logo mark gives its place to the countdown');
   assert.ok(/\.bar \{[^}]*flex-wrap: wrap/.test(css), 'a header that is too narrow wraps instead of overflowing');
   const tune = html.match(/<button[^>]*id="btn-tune"[^>]*>/)?.[0] ?? '';
-  assert.ok(/aria-label="[^"]*genre check/.test(tune), 'a screen reader is told where the genre check is');
+  assert.equal(/genre/i.test(tune), false, 'the genre pair lives on the reels, not in Tune');
+  assert.ok(/aria-label="Tune: input, build with, art style, view, prompt type, flavor"/.test(tune), 'a screen reader is told what Tune holds');
 });
 
-test('on a short, wide screen the genre pickers stay beside the answer instead of filling the view', () => {
-  const css = readFileSync('src/styles/app.css', 'utf8');
-  const at = css.indexOf('@media (orientation: landscape) and (max-height: 520px)');
-  assert.ok(at > 0, 'the rule exists');
-  const block = css.slice(at, css.indexOf('\n}\n', at));
-  assert.ok(/\.genre \{[^}]*grid-template-columns: minmax\(10rem, 14rem\) minmax\(0, 1fr\)/.test(block), 'two columns');
-  assert.ok(/\.genre__pickers \{[^}]*position: sticky/.test(block), 'the pickers stay in view while the answer scrolls');
-  assert.ok(/dialog\.sheet--genre \{[^}]*max-width: min\(760px, 100%\)/.test(block), 'the sheet is wide enough for two columns');
+test('the genre strip is two reels, each with a list key, and a long press on a genre reel opens the same list', () => {
+  const reels = readFileSync('src/app/reels.ts', 'utf8');
+  assert.ok(/<li class="reel reel--genre" data-slot="vibe"><\/li>\s*<li class="reel reel--genre" data-slot="mechanic"><\/li>/.test(html), 'a Vibe reel and a Mechanic reel under the six');
+  assert.ok(/isGenreSlot\(slot\) \? el\('button', \{ class: 'choose'/.test(reels), 'each genre reel carries a list key');
+  assert.ok(/choose: \(slot\) => openGenreList\(slot\)/.test(main) && /isGenreSlot\(slot\)\) openGenreList\(slot\)/.test(main), 'the list key and the long press both open the list');
+  assert.equal(/Compare genres|openGenre\(|genre check/i.test(main + readFileSync('src/app/sheets.ts', 'utf8')), false, 'the old genre check is gone');
 });

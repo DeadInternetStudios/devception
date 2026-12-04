@@ -1,8 +1,9 @@
-// The six reels. Each is a module: a Hold key that carries its name, and under it a window with a strip of cards behind glass.
-// A card is a big symbol on the slot's hue and its name printed under it, so the reels carry all the words the machine
-// needs. Five reels deal the idea (Verb, Twist, Pressure, World, Spice) and the sixth deals the Art style.
-// A roll spins only the reels that changed and stops them 350 ms apart in reading order, the Twist last. The first stops
-// after 1.4 s and a full roll ends after about 3.2 s. The Roll key turns into a Stop key meanwhile (`stop()` below).
+// The reels. Each is a module: a key that carries its name, and under it a window with a strip of cards. A card is a symbol
+// on the slot's hue and its name printed beside or under it, so the reels carry all the words the machine needs. Five reels
+// deal the idea (Action, Twist, Difficulty, World, Flavor), the sixth deals the Art style, and two more deal the genre pair
+// (a Vibe and a Mechanic), which goes into the prompt and not into the description.
+// A roll spins only the reels that changed and stops them 320 ms apart, the Twist last. The first stops after 1.4 s and a
+// full roll of all eight ends after about 3.6 s. The Roll key turns into a Stop key meanwhile (`stop()` below).
 
 import type { Engine } from '../core/engine.ts';
 import type { AnyCard, SlotName } from '../core/types.ts';
@@ -15,9 +16,10 @@ import type { Triple } from '../core/strip.ts';
 import { $, el, icon, reducedMotion, setIcon, sleep } from './dom.ts';
 import { clunk, haptic, stopTicks, tick } from './audio.ts';
 
-export const SLOT_LABEL: Record<SlotName, string> = { verb: 'Verb', twist: 'Twist', pressure: 'Pressure', world: 'World', spice: 'Spice' };
+/** The names on the page. The deck, the code and the prompt keep their own words (verb, pressure, spice); this is the only table that renames them. */
+export const SLOT_LABEL: Record<SlotName, string> = { verb: 'Action', twist: 'Twist', pressure: 'Difficulty', world: 'World', spice: 'Flavor' };
 
-/** A reel is one of the five idea slots or the Art reel. */
+/** A reel is one of the five idea slots, the Art reel, or one of the two genre reels. */
 export type ReelSlot = SlotName | LookSlot;
 export type ReelCard = AnyCard | LookCard;
 
@@ -27,19 +29,23 @@ export const isIdeaSlot = (slot: ReelSlot): slot is SlotName => (SLOTS as readon
 export const REEL_LABEL: Record<ReelSlot, string> = { ...SLOT_LABEL, ...LOOK_LABEL };
 
 /** The order the reels stop in: the page's reading order, with the Twist last because it is the reveal. */
-export const STOP_ORDER: readonly ReelSlot[] = ['verb', 'pressure', 'world', 'spice', 'art', 'twist'];
+export const STOP_ORDER: readonly ReelSlot[] = ['verb', 'pressure', 'world', 'spice', 'art', 'vibe', 'mechanic', 'twist'];
+/** The two genre reels, which have a list to choose from. */
+export const isGenreSlot = (slot: ReelSlot): slot is 'vibe' | 'mechanic' => slot === 'vibe' || slot === 'mechanic';
 
 const BEZIER: [number, number, number, number] = [0.12, 0.7, 0.18, 1];
 const BASE_MS = 1400;
-const GAP_MS = 350;
+const GAP_MS = 320;
 const SOLO_MS = 1800;
 const PASSES = 14;
 
 export interface ReelHooks {
   /** Tap a reel or its Hold key: keep the card, or let it go. Never spends a roll. */
   hold(slot: ReelSlot): void;
-  /** Long press or right click: the card's own sheet, where it can be banned (idea reels), or Tune (the Art reel). */
+  /** Long press or right click: the card's own sheet, where it can be banned (idea reels), Tune (the Art reel), or the list (a genre reel). */
   more(slot: ReelSlot): void;
+  /** The list key on a genre reel: pick the Vibe or the Mechanic by name. */
+  choose(slot: 'vibe' | 'mechanic'): void;
   focus(slot: ReelSlot): void;
   /** A roll begins, and these reels will spin. */
   started(spinning: ReelSlot[]): void;
@@ -109,8 +115,10 @@ export class Reels {
       const lock = icon('unlock', 18);
       lock.classList.add('hold__lock');
       this.reel(slot).replaceChildren(
-        el('button', { class: 'hold', type: 'button', 'aria-pressed': 'false', 'aria-label': `Hold ${REEL_LABEL[slot]}` },
-          el('i', { class: 'pip', 'aria-hidden': 'true' }), el('span', { class: 'hold__t', 'aria-hidden': 'true' }, REEL_LABEL[slot]), lock),
+        el('div', { class: 'reel__head' },
+          el('button', { class: 'hold', type: 'button', 'aria-pressed': 'false', 'aria-label': `Hold ${REEL_LABEL[slot]}` },
+            isGenreSlot(slot) ? null : el('i', { class: 'pip', 'aria-hidden': 'true' }), el('span', { class: 'hold__t', 'aria-hidden': 'true' }, REEL_LABEL[slot]), lock),
+          isGenreSlot(slot) ? el('button', { class: 'choose', type: 'button', 'aria-label': `Choose the ${REEL_LABEL[slot].toLowerCase()} from a list` }, icon('chevron', 20)) : null),
         el('div', { class: 'reel__window' },
           el('button', { class: 'reel__body', type: 'button', 'aria-label': REEL_LABEL[slot] }, el('div', { class: 'reel__strip' }))),
       );
@@ -131,7 +139,9 @@ export class Reels {
       const li = (e.target as HTMLElement).closest<HTMLElement>('.reel');
       if (!li) return;
       if (this.longFired) { this.longFired = false; return; }
-      this.hooks.hold(li.dataset.slot as ReelSlot);
+      const slot = li.dataset.slot as ReelSlot;
+      if (isGenreSlot(slot) && (e.target as HTMLElement).closest('.choose')) { this.hooks.choose(slot); return; }
+      this.hooks.hold(slot);
     });
     // Long press opens the card's sheet. A right click does the same on desktop.
     this.root.addEventListener('pointerdown', (e) => {

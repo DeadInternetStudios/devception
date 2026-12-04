@@ -5,6 +5,7 @@ import type { Goal, Idea, Rarity, Scope, Settings, Weirdness } from './types.ts'
 import { DEFAULT_SETTINGS } from './types.ts';
 import { ART_IDS, DEFAULT_ART, DEFAULT_VIEW, VIEW_IDS } from './art.ts';
 import { STACK_IDS } from './stacks.ts';
+import { ANY, isMechanicId, isVibeId } from './genremix.ts';
 import { titleFor } from './text.ts';
 
 export const ORIGIN = 'https://devception.com';
@@ -63,6 +64,8 @@ export function ideaPath(code: string, s?: Partial<Settings>, dare?: LinkState['
   if (s?.weirdness && s.weirdness !== 'fresh') q.set('weird', s.weirdness);
   if (s?.art && s.art !== DEFAULT_ART) q.set('art', s.art);
   if (s?.view && s.view !== DEFAULT_VIEW) q.set('view', s.view);
+  if (s?.vibe && s.vibe !== ANY && isVibeId(s.vibe)) q.set('vibe', s.vibe);
+  if (s?.mechanic && s.mechanic !== ANY && isMechanicId(s.mechanic)) q.set('mech', s.mechanic);
   if (s?.goal && s.goal !== 'practice') q.set('goal', s.goal);
   if (s?.promptType && s.promptType !== 'agent') q.set('prompt', s.promptType);
   if (dare) q.set('dare', dare);
@@ -81,6 +84,8 @@ export function parseSettings(q: URLSearchParams): Partial<Settings> {
   const art = oneOf(ART_IDS, q.get('art'));
   const view = oneOf(VIEW_IDS, q.get('view'));
   const prompt = oneOf(['agent', 'chat'] as const, q.get('prompt'));
+  const vibe = q.get('vibe');
+  const mech = q.get('mech');
   if (scope) out.scope = scope;
   if (weirdness) out.weirdness = weirdness;
   if (goal) out.goal = goal;
@@ -88,6 +93,8 @@ export function parseSettings(q: URLSearchParams): Partial<Settings> {
   if (art) out.art = art;
   if (view) out.view = view;
   if (prompt) out.promptType = prompt;
+  if (vibe && vibe !== ANY && isVibeId(vibe)) out.vibe = vibe;
+  if (mech && mech !== ANY && isMechanicId(mech)) out.mechanic = mech;
   return out;
 }
 

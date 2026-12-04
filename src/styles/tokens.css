@@ -42,24 +42,28 @@
   /* The Art reel has a hue of its own, an electric blue that no idea slot and nothing on the machine uses, under any skin. */
   --art: #3d5afe;
 
-  /* The machine: a lacquered slot cabinet with brass, cream reels, warm bulbs and one cherry lamp. None of these is a slot hue.
+  /* The machine: bone enamel with an ink line, a dark well behind the reels, and one cherry key. None of these is a slot hue.
      Each sits at least 25 apart (CIELAB) from every slot hue above, and test/tokens.test.ts prints the distances. */
-  --cab: #5a1a2f;
-  --cab-hi: #74243f;
-  --cab-lo: #34101d;
-  --brass: #caa86a;
-  --brass-hi: #efdcaa;
-  --brass-lo: #7b6234;
-  --glass: #14101a;
+  --body: #ece3cf;
+  --body-hi: #f8f3e6;
+  --body-lo: #cdbf9f;
+  --outline: #17151c;
+  --well: #1d1a26;
   --reel: #f3eee4;
   --reel-ink: #17151c;
-  --bulb: #ffe9b8;
-  --bulb-off: #6a4a45;
   --lamp: #cf1f45;
   --lamp-hi: #e8647c;
   --lamp-lo: #7a1229;
+  /* Ink on enamel, for words that sit on the body and the paper. */
+  --body-ink: #17151c;
+  --body-muted: #5c5766;
 
-  /* The rolled world re-themes the pitch card. app code writes these four, with contrast ensured. */
+  /* The printed ticket: cream paper and ink. The rolled world colours only the band at its head. */
+  --ticket: #f6f0e2;
+  --ticket-ink: #17151c;
+  --ticket-muted: #5c5766;
+
+  /* The rolled world re-themes the ticket's band. app code writes these four, with contrast ensured. */
   --w-bg: #2b1d14;
   --w-ink: #fff4e0;
   --w-a: #f2c78a;
@@ -79,10 +83,12 @@
   --track-code: 0.08em;
   --track-display: -0.01em;
 
-  /* Shape. Inner radius is outer radius minus padding (20 - 8 = 12, 12 - 6 = 6). */
-  --r-cabinet: 20px;
-  --r-key: 12px;
-  --r-chip: 6px;
+  /* Shape. One scale: square-cut, with one soft step for the body. The ink line is 3 px on the machine and 2 px on a key. */
+  --r-cabinet: 16px;
+  --r-key: 8px;
+  --r-chip: 4px;
+  --line-w: 3px;
+  --line-k: 2px;
 
   /* Space. One scale on a 4 px base. */
   --s1: 4px;
@@ -97,8 +103,10 @@
   --column-wide: 720px;
   --touch: 44px;
 
-  /* Depth: a key has a solid underside and nothing else has a shadow. Three planes: plane, panel, panel-up. */
+  /* Depth: two kinds. Raised things (the body, a key, the dock) have a solid underside. Printed things (the ticket, a gauge) are flat. */
   --key-travel: 4px;
+  --body-rise: 8px;
+  --print-ms: 420ms;
 
   /* Motion roles: spin (reels), press (keys), reveal (rarity). */
   --spin-ease: cubic-bezier(0.12, 0.7, 0.18, 1);
@@ -109,8 +117,8 @@
   --fade: 150ms;
 }
 
-/* Paper ledger (surface: reading). The Reality page and the README share the same tokens with a cream plane. */
-[data-surface="paper"] {
+/* Paper ledger (surface: reading). The Reality page, the README and the sheets share the same tokens with a cream plane. */
+[data-surface="paper"], dialog.sheet {
   color-scheme: light;
   --plane: #f3eee4;
   --panel: #ebe5d8;

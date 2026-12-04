@@ -1,26 +1,28 @@
-// The sixth reel: Art style. It spins with every Roll, so a roll lands a whole brief: what to make and how it looks.
-// It is not part of the idea code. It is the setting that already shapes the prompt and the share link (`settings.art`),
-// turned into a reel. This file is pure: the symbols, the pool and the roll are here, and the page draws them.
+// The look reels: Art style, and the genre pair (Vibe, Mechanic). They spin with every Roll, so a roll lands a whole brief:
+// what to make, how it looks and what kind of game it is. None of them is part of the idea code. They are settings that
+// already shape the prompt and the share link (`settings.art`, `.vibe`, `.mechanic`), turned into reels. This file is pure:
+// the symbols, the pools and the roll are here, and the page draws them.
 
 import { ART_STYLES } from './art.ts';
 import type { ArtId } from './art.ts';
+import { ANY, MECHANICS, VIBES } from './genremix.ts';
 import { pick } from './rng.ts';
 import type { Rng, Settings } from './types.ts';
 
-export const LOOK_SLOTS = ['art'] as const;
+export const LOOK_SLOTS = ['art', 'vibe', 'mechanic'] as const;
 export type LookSlot = (typeof LOOK_SLOTS)[number];
 
 /** The word above the reel. Tune calls the same choice "Art style". */
-export const LOOK_LABEL: Record<LookSlot, string> = { art: 'Art' };
+export const LOOK_LABEL: Record<LookSlot, string> = { art: 'Art', vibe: 'Vibe', mechanic: 'Mechanic' };
 
 /** A card on a look reel: a symbol and the name that goes in the prompt and in Tune. */
 export interface LookCard { slot: LookSlot; id: string; name: string; emoji: string }
 
 /** The ids as `Settings` types them. */
-export interface LookIds { art: ArtId }
+export interface LookIds { art: ArtId; vibe: string; mechanic: string }
 
 export type LookHeld = Record<LookSlot, boolean>;
-export const noLookHeld = (): LookHeld => ({ art: false });
+export const noLookHeld = (): LookHeld => ({ art: false, vibe: false, mechanic: false });
 
 // One symbol for each art style. `Record` over the id type makes the type checker refuse a new art style that has no
 // symbol, and test/lookreels.test.ts checks that no two styles share one.
@@ -40,20 +42,29 @@ const ART_EMOJI: Record<ArtId, string> = {
 /** Every card on each look reel, in the order of Tune's list. The objects are made once, so a card is the same object every time. */
 const POOLS: Record<LookSlot, readonly LookCard[]> = {
   art: ART_STYLES.map((d) => ({ slot: 'art', id: d.id, name: d.label, emoji: ART_EMOJI[d.id] })),
+  vibe: VIBES.map((v) => ({ slot: 'vibe', id: v.id, name: v.label, emoji: v.emoji })),
+  mechanic: MECHANICS.map((m) => ({ slot: 'mechanic', id: m.id, name: m.label, emoji: m.emoji })),
+};
+
+/** The genre reels can also rest on "Any": no vibe, or no mechanic, and then the prompt leaves it out. A roll never deals it. */
+const ANY_CARDS: Partial<Record<LookSlot, LookCard>> = {
+  vibe: { slot: 'vibe', id: ANY, name: 'Any vibe', emoji: '🔀' },
+  mechanic: { slot: 'mechanic', id: ANY, name: 'Any mechanic', emoji: '🔀' },
 };
 
 export const lookPool = (slot: LookSlot): readonly LookCard[] => POOLS[slot];
 
 /** The card for an id. An id this version does not know gets the reel's first card, as Tune does. */
 export function lookCard(slot: LookSlot, id: string): LookCard {
-  return POOLS[slot].find((c) => c.id === id) ?? POOLS[slot][0];
+  if (id === ANY && ANY_CARDS[slot]) return ANY_CARDS[slot]!;
+  return POOLS[slot].find((c) => c.id === id) ?? ANY_CARDS[slot] ?? POOLS[slot][0];
 }
 
 export type Looks = Record<LookSlot, LookCard>;
 
 /** The card that goes with these settings. */
 export function looksOf(s: Pick<Settings, LookSlot>): Looks {
-  return { art: lookCard('art', s.art) };
+  return { art: lookCard('art', s.art), vibe: lookCard('vibe', s.vibe), mechanic: lookCard('mechanic', s.mechanic) };
 }
 
 /**
@@ -74,7 +85,7 @@ export function rollLooks(current: Pick<Settings, LookSlot>, held: Readonly<Look
  * that is not the default is a choice, so the first Roll does not take it away. Anything else rolls.
  */
 export function pinsFromSettings(s: Pick<Settings, LookSlot>, defaults: Pick<Settings, LookSlot>): LookHeld {
-  return { art: s.art !== defaults.art };
+  return { art: s.art !== defaults.art, vibe: s.vibe !== defaults.vibe, mechanic: s.mechanic !== defaults.mechanic };
 }
 
 /** What a screen reader hears for the look: "Pixel art". */

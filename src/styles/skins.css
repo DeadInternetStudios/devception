@@ -1,33 +1,29 @@
-/* Cabinet skins. Claret and brass is the :root set in tokens.css and has no block here. A skin changes only the machine's
-   own tokens: the plane, the pitch card and the five slot hues stay as they are. Every colour below is at least 25 CIELAB
-   units from each slot hue, which test/tokens.test.ts checks for every block in this file. */
+/* Cabinet skins. Bone is the :root set in tokens.css and has no block here. A skin changes only the machine's own tokens:
+   the plane, the ticket and the six slot hues stay as they are. Every colour below is at least 25 CIELAB units from each slot
+   hue, which test/tokens.test.ts checks for every block in this file. */
 
 :root[data-skin="night"] {
-  --cab: #2b2e38;
-  --cab-hi: #3b3f4d;
-  --cab-lo: #181a21;
-  --brass: #b9c0cd;
-  --brass-hi: #eef1f7;
-  --brass-lo: #6a7183;
-  --glass: #0b0d12;
+  --body: #2b2e38;
+  --body-hi: #3b3f4d;
+  --body-lo: #181a21;
+  --outline: #0b0d12;
+  --well: #0b0d12;
   --reel: #eceff4;
   --reel-ink: #14161c;
-  --bulb: #eaf2ff;
-  --bulb-off: #444b5c;
+  --body-ink: #eef1f7;
+  --body-muted: #b9c0cd;
 }
 
 :root[data-skin="arcade"] {
-  --cab: #2a1766;
-  --cab-hi: #3b2290;
-  --cab-lo: #150b3a;
-  --brass: #18a0cc;
-  --brass-hi: #b4f1ff;
-  --brass-lo: #0b5f78;
-  --glass: #0b0820;
+  --body: #2a1766;
+  --body-hi: #3b2290;
+  --body-lo: #150b3a;
+  --outline: #0b0820;
+  --well: #0b0820;
   --reel: #f1f1fa;
   --reel-ink: #15122b;
-  --bulb: #e6fbff;
-  --bulb-off: #3d3f7a;
+  --body-ink: #f1f1fa;
+  --body-muted: #b4b0e0;
   --lamp: #d6168f;
   --lamp-hi: #f06cc0;
   --lamp-lo: #7d0a54;

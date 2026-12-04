@@ -122,6 +122,9 @@ export interface Settings {
   stack: StackId;
   art: ArtId;
   view: ViewId;
+  /** The genre pair: ids from src/core/genremix.ts, or 'any'. They go in the prompt and never in the description. */
+  vibe: string;
+  mechanic: string;
   promptType: PromptType;
   spice: boolean;
 }
@@ -224,6 +227,8 @@ export const DEFAULT_SETTINGS: Settings = {
   stack: 'html',
   art: 'shapes',
   view: 'any',
+  vibe: 'any',
+  mechanic: 'any',
   promptType: 'agent',
   spice: true,
 };

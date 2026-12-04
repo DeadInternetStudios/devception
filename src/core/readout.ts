@@ -11,7 +11,7 @@ export interface ReadoutEntry {
   off: boolean;
 }
 
-export const NO_SPICE = 'No spice';
+export const NO_SPICE = 'No flavor';
 
 export function readout(idea: Pick<Idea, SlotName> | null): ReadoutEntry[] {
   return SLOTS.map((slot) => {

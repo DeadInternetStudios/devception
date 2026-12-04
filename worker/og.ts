@@ -19,13 +19,13 @@ export interface CardSpec {
 }
 
 const SLOT_HUE: Record<string, number> = { verb: 0xff7a59, twist: 0xb592ff, pressure: 0xffc53d, world: 0x3ccfc0, spice: 0xb4e94a };
-// The machine's own colors, the same as the page's cabinet tokens.
-const LACQUER = 0x5a1a2f;
-const BRASS_C = 0xcaa86a;
-const GLASS_C = 0x14101a;
+// The machine's own colors, the same as the page's bone cabinet tokens (--body, --body-lo, --well, --body-hi).
+const LACQUER = 0xece3cf;
+const BRASS_C = 0xcdbf9f;
+const GLASS_C = 0x1d1a26;
 const REEL_C = 0xf3eee4;
 const REEL_INK_C = 0x17151c;
-const BULB_C = 0xffe9b8;
+const BULB_C = 0xf8f3e6;
 const LAMP_C = 0xcf1f45;
 const SLOT_ORDER = ['verb', 'twist', 'pressure', 'world', 'spice'] as const;
 
@@ -165,7 +165,7 @@ export function drawCard(spec: CardSpec): { pixels: Uint8Array; palette: number[
     }
   }
 
-  // The cabinet: lacquer in a brass rim.
+  // The cabinet: bone enamel in a darker rim.
   const cx0 = 14, cy0 = 14;
   c.plate(cx0, cy0, W - 28, H - 28, BRASS, 5);
   c.plate(cx0 + 3, cy0 + 3, W - 34, H - 34, LACQ, 4);
@@ -211,7 +211,7 @@ export function drawCard(spec: CardSpec): { pixels: Uint8Array; palette: number[
   SLOT_ORDER.forEach((slot, i) => {
     const x = rx0 + i * step;
     const chip = spec.chips.find((k) => k.slot === slot);
-    const lines = chip ? wrap(asciiFold(chip.name), perLine, 2) : ['NO SPICE'];
+    const lines = chip ? wrap(asciiFold(chip.name), perLine, 2) : ['NO FLAVOR'];
     lines.forEach((line, j) => c.text(line, x + Math.round((reelW - line.length * 8) / 2), 204 + j * 14 - (lines.length === 1 ? -7 : 0), 1, chip ? HUE + i : BRASS));
   });
 
@@ -227,9 +227,9 @@ export function drawCard(spec: CardSpec): { pixels: Uint8Array; palette: number[
   }
   const tag = asciiFold(spec.rarity).toUpperCase();
   const tagX = W - 24 - tag.length * 16;
-  c.text(tag, tagX, 257, 2, r === 'Common' ? REEL : r === 'Rare' ? BRASS : BULB);
-  pip(c, 4, tagX - 14, 264, 7, r === 'Common' ? REEL : r === 'Rare' ? BRASS : BULB);
-  c.text('DEVCEPTION.COM', mx + 4, 288, 1, BRASS);
+  c.text(tag, tagX, 257, 2, RINK);
+  pip(c, 4, tagX - 14, 264, 7, RINK);
+  c.text('DEVCEPTION.COM', mx + 4, 288, 1, RINK);
   return { pixels: c.px, palette };
 }
 

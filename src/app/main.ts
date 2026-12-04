@@ -7,22 +7,22 @@ import { createEngine } from '../core/engine.ts';
 import type { Deck, Rarity, SlotName } from '../core/types.ts';
 import { SLOTS } from '../core/types.ts';
 import { STORE_KEY, Store } from '../core/state.ts';
-import { TRAY_SIZE } from '../core/rolls.ts';
 import { makePitch } from '../core/pitch.ts';
 import type { Pitch } from '../core/pitch.ts';
 import {
   ORIGIN, absolute, ideaPath, parseDare, parseSettings, redditSearchUrl, redditSubmitUrl, scopeMinutes, scopeOfOrigin, shareText, utcDate,
 } from '../core/share.ts';
 import { $, el, icon, reducedMotion, setIcon } from './dom.ts';
-import { Reels, isIdeaSlot } from './reels.ts';
+import { Reels, isGenreSlot, isIdeaSlot } from './reels.ts';
 import type { OffFn, ReelCard, ReelSlot } from './reels.ts';
-import { LOOK_SLOTS, looksOf, looksSentence } from '../core/looks.ts';
+import { LOOK_SLOTS, looksOf } from '../core/looks.ts';
+import { pairSentence } from '../core/genremix.ts';
 import { LeverGesture } from '../core/lever.ts';
 import { NUDGE_AFTER_MS, NUDGE_KEY, NUDGE_STEPS, shouldNudge } from '../core/nudge.ts';
 import { readoutSentence } from '../core/readout.ts';
 import { keyAction } from '../core/keys.ts';
 import { showFor } from '../core/show.ts';
-import { GOAL_LABEL, SCOPE_LABEL, WEIRD_LABEL, renderNotice, renderPitch } from './views.ts';
+import { renderNotice, renderPitch, renderWaiting } from './views.ts';
 import { blip, chord, chime, fanfare, haptic, holdClick, leverPull, setMuted } from './audio.ts';
 import { confetti } from './confetti.ts';
 import { Jam } from './jam.ts';
@@ -52,7 +52,7 @@ const rollBtn = $<HTMLButtonElement>('#btn-roll');
 const copyBtn = $<HTMLButtonElement>('#btn-copy');
 const shareBtn = $<HTMLButtonElement>('#btn-share');
 const pickBtn = $<HTMLButtonElement>('#btn-pick');
-const trayEl = $('#tray');
+const pipsEl = $('#pips');
 const bannerEl = $('#banner');
 const heardEl = $('#heard');
 const marqueeIdea = $('#marquee-idea');
@@ -76,21 +76,28 @@ let rollSpin = false;
 
 /** The Spice reel is dim when Spice is off, or when the idea has no spice card. */
 const reelOff: OffFn = (slot, card) => slot === 'spice' && (!card || !store.settings.spice);
-const NO_CARDS: Record<ReelSlot, null> = { verb: null, twist: null, pressure: null, world: null, spice: null, art: null };
+const NO_CARDS: Record<ReelSlot, null> = { verb: null, twist: null, pressure: null, world: null, spice: null, art: null, vibe: null, mechanic: null };
 
-// Six reels: the five idea reels and the Art reel. A tap holds one. A long press opens a card's sheet, or Tune for the Art reel,
-// where an art style can be picked by name.
-const reels = new Reels($('#reels'), engine, {
+// Eight reels: the five idea reels, the Art reel and the genre pair. A tap holds one. A long press opens a card's sheet,
+// Tune for the Art reel, or the list for a genre reel, where a vibe or a mechanic can be picked by name.
+const reels = new Reels($('#window'), engine, {
   hold: (slot) => {
     if (isIdeaSlot(slot)) { store.toggleHold(slot); holdClick(!!store.held[slot]); } else { store.toggleLookHold(slot); holdClick(store.lookHeld[slot]); }
     haptic(8);
     void render({ animate: false });
   },
-  more: (slot) => { if (isIdeaSlot(slot)) openCardSheet(slot); else openTune(); },
+  more: (slot) => { if (isIdeaSlot(slot)) openCardSheet(slot); else if (isGenreSlot(slot)) openGenreList(slot); else openTune(); },
+  choose: (slot) => openGenreList(slot),
   focus: (slot) => { if (isIdeaSlot(slot)) focusSlot = slot; },
   started: () => undefined,
-  stopped: () => undefined,
+  stopped: (slot) => { pips.get(slot)?.classList.add('is-on'); },
 });
+
+/** The marquee's pips, one for each reel: dark while it turns, lit when it has stopped. */
+const pips = new Map<ReelSlot, HTMLElement>([...pipsEl.querySelectorAll<HTMLElement>('i[data-slot]')].map((i) => [i.dataset.slot as ReelSlot, i]));
+function setPips(moving: readonly ReelSlot[]): void {
+  for (const [slot, i] of pips) i.classList.toggle('is-on', !moving.includes(slot));
+}
 
 const jam = new Jam($('#jam'), () => {
   toast("Time's up. Built it? Post it.");
@@ -125,7 +132,6 @@ async function copyText(text: string): Promise<boolean> {
 }
 
 const isDaily = (): boolean => store.origin.kind === 'daily';
-const nextOf = <T extends string>(list: readonly T[], v: T): T => list[(list.indexOf(v) + 1) % list.length];
 const beaconBase = (t: 'copy' | 'share' | 'post') => ({
   t, c: store.code ?? '', s: store.settings.scope, w: store.settings.weirdness, g: store.settings.goal, st: store.settings.stack, d: (isDaily() ? 1 : 0) as 0 | 1,
 });
@@ -139,12 +145,13 @@ function leaveSharedUrl(): void {
 
 interface RenderOpts { animate: boolean; celebrate?: boolean; /** The spin is a roll (Roll or a remix chip). Only a roll's spin turns the Roll key into Stop. */ roll?: boolean }
 
+const WAITING = 'Your idea prints here when the reels stop.';
+
 async function render(opts: RenderOpts): Promise<void> {
   const idea = store.idea;
   const s = store.settings;
-  syncChips();
+  syncSound();
   renderNotice(noticeEl, store.notice, store, (slot) => { store.release(slot); void render({ animate: false }); }, () => { store.notice = null; void render({ animate: false }); });
-  renderTray();
   renderControls();
   const looks = looksOf(s);
   const held: Record<ReelSlot, boolean> = { ...store.held, ...store.lookHeld };
@@ -154,8 +161,6 @@ async function render(opts: RenderOpts): Promise<void> {
 
   const pitch = makePitch(engine, idea, s);
   current = pitch;
-  renderPitch(pitchEl, store, pitch);
-  document.title = `${pitch.title} · DEVCEPTION`;
   syncPick();
 
   const token = ++seq;
@@ -164,26 +169,38 @@ async function render(opts: RenderOpts): Promise<void> {
   const moving: ReelSlot[] = [...(spinIdeas ? store.changed : []), ...(spinLooks ? store.lookChanged : [])];
   busy = spinIdeas || spinLooks;
   rollSpin = busy && !!opts.roll;
-  copyBtn.disabled = busy;
-  shareBtn.disabled = busy;
-  pitchEl.style.opacity = busy ? '0.45' : '';
+  // The idea is explained only once every reel has stopped. While one turns the ticket is a blank, and Copy and Share wait. Under
+  // Reduced motion the reels do not turn, so the ticket is there at once.
+  const gated = busy && !reducedMotion();
+  copyBtn.disabled = gated;
+  shareBtn.disabled = gated;
+  const printing = pitchEl.dataset.state === 'waiting';
+  if (gated) renderWaiting(pitchEl, WAITING);
+  else renderPitch(pitchEl, store, pitch, { print: printing });
+  document.title = gated ? 'Rolling · DEVCEPTION' : `${pitch.title} · DEVCEPTION`;
   const rolled = busy;
-  sayTitle(spinIdeas ? '' : pitch.title, false);
+  sayTitle(spinIdeas ? '' : gated ? '' : pitch.title, false);
+  setPips(gated ? moving : []);
   if (busy) { endShow(); cabinet.classList.remove('is-landed'); }
   cabinet.classList.toggle('is-spinning', busy);
   renderControls();
   await reels.show(cards, moving, busy, reelOff);
   if (token !== seq) return;
   busy = false;
-  sayTitle(pitch.title, spinIdeas);
   cabinet.classList.remove('is-spinning');
+  setPips([]);
+  if (gated) renderPitch(pitchEl, store, pitch, { print: true });
+  document.title = `${pitch.title} · DEVCEPTION`;
+  sayTitle(pitch.title, spinIdeas);
   copyBtn.disabled = false;
   shareBtn.disabled = false;
-  pitchEl.style.opacity = '';
   renderControls();
 
   cabinet.dataset.rarity = pitch.rarity;
-  if (rolled) { heardEl.textContent = `${readoutSentence(idea)}. Art: ${looksSentence(s)}. ${spinIdeas ? `${pitch.rarity} combo.` : ''}`.trim(); landed(); }
+  if (rolled) {
+    heardEl.textContent = `${readoutSentence(idea)}. Art: ${looks.art.name}. Genre: ${pairSentence(s.vibe, s.mechanic)}. ${spinIdeas ? `${pitch.rarity} combo.` : ''}`.trim();
+    landed();
+  }
   if (opts.celebrate && spinIdeas) playShow(pitch.rarity);
 }
 
@@ -207,7 +224,6 @@ function playShow(rarity: Rarity): void {
   endShow();
   if (!show.banner) return;
   cabinet.style.setProperty('--flashes', String(show.flashes));
-  cabinet.toggleAttribute('data-glint', show.glint);
   bannerEl.textContent = show.banner;
   void cabinet.offsetWidth; // let the animations start over
   cabinet.classList.add('is-show');
@@ -217,32 +233,6 @@ function playShow(rarity: Rarity): void {
   else if (show.sound === 'jackpot') { fanfare(); chord(); }
   haptic(show.sound === 'jackpot' ? [20, 40, 30] : show.sound === 'chord' ? 20 : 12);
   if (show.sparks) confetti(confettiCanvas, show.sparks);
-}
-
-// The tray: five numbered keys for your latest rolls of the day. Built once, updated on every render.
-const tickets: HTMLButtonElement[] = [];
-for (let i = 0; i < TRAY_SIZE; i++) {
-  const star = icon('star', 14);
-  star.classList.add('ticket__star');
-  const t = el('button', { class: 'ticket', type: 'button', onclick: () => {
-    if (!store.viewRoll(i)) return;
-    blip();
-    void render({ animate: !reducedMotion() });
-  } }, String(i + 1), star);
-  tickets.push(t);
-  trayEl.append(t);
-}
-
-function renderTray(): void {
-  tickets.forEach((t, i) => {
-    const filled = i < store.rolls.length;
-    const picked = store.pick === i;
-    t.disabled = !filled;
-    t.setAttribute('aria-pressed', String(filled && i === store.view));
-    t.querySelector<SVGElement>('.ticket__star')!.style.display = picked ? '' : 'none';
-    t.setAttribute('aria-label', !filled ? `Roll ${i + 1}, not rolled yet` : `Roll ${i + 1}${i === store.view ? ', on screen' : ''}${picked ? ', your pick' : ''}`);
-  });
-  trayEl.setAttribute('aria-label', `Your latest ${TRAY_SIZE} rolls today.`);
 }
 
 /** The Roll key and the lever. While the reels spin, both stop them. */
@@ -263,14 +253,7 @@ function syncPick(): void {
   pickBtn.setAttribute('aria-label', store.isPicked ? "Picked as today's idea. Tap to take the pick back." : can ? 'Pick this roll as the idea you will build today' : 'Roll first, then pick');
 }
 
-function syncChips(): void {
-  const s = store.settings;
-  $('#chip-scope .chip__v').textContent = SCOPE_LABEL[s.scope];
-  $('#chip-weirdness .chip__v').textContent = WEIRD_LABEL[s.weirdness];
-  $('#chip-goal .chip__v').textContent = GOAL_LABEL[s.goal];
-  $('#chip-scope').setAttribute('aria-label', `Scope: ${SCOPE_LABEL[s.scope]}. Tap to change.`);
-  $('#chip-weirdness').setAttribute('aria-label', `Weirdness: ${WEIRD_LABEL[s.weirdness]}. Tap to change.`);
-  $('#chip-goal').setAttribute('aria-label', `Goal: ${GOAL_LABEL[s.goal]}. Tap to change.`);
+function syncSound(): void {
   soundBtn.setAttribute('aria-pressed', String(!store.muted));
   soundBtn.setAttribute('aria-label', store.muted ? 'Sound is off. Turn on.' : 'Sound is on. Turn off.');
   setIcon(soundBtn, store.muted ? 'mute' : 'sound');
@@ -310,7 +293,8 @@ async function copyPrompt(): Promise<void> {
 
 function linkForIdea(): string {
   if (store.origin.kind === 'daily') return `${ORIGIN}/daily/${store.origin.n}`;
-  return absolute(ideaPath(store.code ?? '', { scope: store.settings.scope, stack: store.settings.stack, art: store.settings.art, view: store.settings.view, goal: store.settings.goal, weirdness: store.settings.weirdness, promptType: store.settings.promptType }));
+  const { stack, art, view, promptType, vibe, mechanic } = store.settings;
+  return absolute(ideaPath(store.code ?? '', { stack, art, view, promptType, vibe, mechanic }));
 }
 
 function openShare(): void {
@@ -358,22 +342,6 @@ function openShare(): void {
   shareSheet(items, code);
 }
 
-const CYCLED = ['scope', 'weirdness', 'goal'] as const;
-type Cycled = (typeof CYCLED)[number];
-
-function cycle(key: Cycled): void {
-  const s = store.settings;
-  if (key === 'scope') store.set('scope', nextOf(['hour', 'weekend', 'week'] as const, s.scope));
-  else if (key === 'weirdness') store.set('weirdness', nextOf(['grounded', 'fresh', 'unhinged'] as const, s.weirdness));
-  else {
-    const g = nextOf(['practice', 'prototype', 'ship'] as const, s.goal);
-    store.set('goal', g);
-    if (g === 'ship' && store.settings.scope !== 'week') store.set('scope', 'week'); // Ship plans a week of work
-  }
-  blip();
-  void render({ animate: false });
-}
-
 /** Today's Daily. It follows the clock but never goes below #1, so a device with a wrong date still gets a real Daily. */
 const todayDaily = (): { n: number; date: string } => dailyForLink(null, Date.now());
 /** The Daily key's number. A tab left open past midnight UTC asks again when it is shown. */
@@ -391,11 +359,17 @@ function openDaily(): void {
   });
 }
 
-/** The Genre check opens on the genre of the idea on screen, and loads only now, so the first page does not pay for it. */
-function openGenre(): void {
-  const key = current?.market.nicheKey;
-  void import('./genresheet.ts').then((m) => { m.genreSheet(engine.deck.market, key ? [key] : []); }).catch(() => {
-    toast('Could not load the genre check. Reload the page.');
+/** The list behind a genre reel. It loads only now, so the first page does not pay for it. A choice is held, so Roll keeps it; Any hands the reel back to the machine. */
+function openGenreList(slot: 'vibe' | 'mechanic'): void {
+  void import('./genresheet.ts').then((m) => {
+    m.genreSheet(slot, engine.deck.market, store.settings[slot], (id) => {
+      if (id === 'any') store.releaseLook(slot); else store.chooseLook(slot, id);
+      blip();
+      haptic(8);
+      void render({ animate: false });
+    });
+  }).catch(() => {
+    toast('Could not load the list. Reload the page.');
   });
 }
 
@@ -468,22 +442,16 @@ pickBtn.addEventListener('click', () => {
 });
 $('#btn-daily').addEventListener('click', openDaily);
 function openTune(): void {
-  tuneSheet(store, engine, () => void render({ animate: store.changed.length > 0 && store.changed.length < 5 }), openGenre);
+  tuneSheet(store, engine, () => void render({ animate: store.changed.length > 0 && store.changed.length < 5 }));
 }
 $('#btn-tune').addEventListener('click', openTune);
 $('#btn-saved').addEventListener('click', () => savedSheet(store, engine, {
   roll: (i) => { if (store.viewRoll(i)) void render({ animate: true }); },
   pick: (code) => { store.loadCode(code, { kind: 'earlier' }); void render({ animate: true }); },
 }));
-soundBtn.addEventListener('click', () => { store.setMuted(!store.muted); setMuted(store.muted); syncChips(); blip(); });
-// Only the three setting chips cycle. The Daily key is a chip in look only, and has its own handler above.
-for (const chip of document.querySelectorAll<HTMLElement>('.chip[data-setting]')) {
-  const key = CYCLED.find((k) => k === chip.dataset.setting);
-  if (key) chip.addEventListener('click', () => cycle(key));
-}
+soundBtn.addEventListener('click', () => { store.setMuted(!store.muted); setMuted(store.muted); syncSound(); blip(); });
 
 pitchEl.addEventListener('click', (e) => {
-  if ((e.target as HTMLElement).closest('[data-genre]')) { openGenre(); return; }
   const b = (e.target as HTMLElement).closest<HTMLElement>('[data-remix]');
   if (!b || busy) return;
   const tw = engine.get('twist', b.dataset.remix!);
@@ -493,7 +461,7 @@ pitchEl.addEventListener('click', (e) => {
   void render({ animate: ok, celebrate: false, roll: true });
 });
 
-// Keys: Space or Enter roll, 1-5 lock a card, 6 locks the art style, [ and ] step through today's rolls, P pick, C copy, S share, B ban the card under the pointer.
+// Keys: Space or Enter roll, 1-5 lock a card, 6 locks the art style, 7 the vibe, 8 the mechanic, [ and ] step through today's rolls, P pick, C copy, S share, B ban the card under the pointer.
 // src/core/keys.ts says what each press means, and that a held key is one press.
 document.addEventListener('keydown', (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey || e.defaultPrevented) return;
@@ -524,7 +492,7 @@ window.addEventListener('storage', (e) => {
   if (e.storageArea !== storage || (e.key !== null && e.key !== STORE_KEY)) return;
   if (!store.syncFromStorage()) return;
   setMuted(store.muted);
-  if (busy) syncChips(); else void render({ animate: false });
+  if (busy) syncSound(); else void render({ animate: false });
 });
 
 // ---- boot ----------------------------------------------------------------------------------------------------

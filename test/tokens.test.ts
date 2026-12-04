@@ -1,5 +1,5 @@
-// One hue, one slot. The cabinet's chrome (lacquer, brass, cream, bulbs, glass and the lamp) must never look like a slot's
-// colour, or a lit bulb would read as a Verb and a held lamp as chrome. The colours are read from the tokens file.
+// One hue, one slot. The cabinet's chrome (enamel, ink, paper, the well and the lamp) must never look like a slot's
+// colour, or a pip would read as a Verb and the enamel as a slot. The colours are read from the tokens file.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -32,7 +32,7 @@ export const distance = (a: string, b: string): number => {
 
 // The five slots and the Art reel's hue: each of them means something on the machine, so none of them may look like chrome or like each other.
 const SLOT_HUES = ['verb', 'twist', 'pressure', 'world', 'spice', 'art'];
-const CHROME = ['cab', 'cab-hi', 'cab-lo', 'brass', 'brass-hi', 'brass-lo', 'reel', 'bulb', 'lamp', 'lamp-hi', 'lamp-lo', 'glass'];
+const CHROME = ['body', 'body-hi', 'body-lo', 'outline', 'well', 'reel', 'ticket', 'lamp', 'lamp-hi', 'lamp-lo'];
 
 // The cabinet skins: every block in skins.css is the base set with its own colours on top.
 const skinsCss = readFileSync('src/styles/skins.css', 'utf8');
@@ -44,7 +44,7 @@ const wear = (skin: Record<string, string>, name: string): string => skin[name] 
 
 test('every cabinet colour sits at least 25 CIELAB units from each of the five slot hues and the art hue', (t) => {
   const rows: string[] = [];
-  for (const c of [...CHROME, 'bulb-off']) {
+  for (const c of CHROME) {
     const dists = SLOT_HUES.map((h) => [h, distance(token(c), token(h))] as const);
     const min = Math.min(...dists.map(([, d]) => d));
     rows.push(`${c.padEnd(9)} ${token(c)}  nearest ${dists.find(([, d]) => d === min)![0].padEnd(8)} ${min.toFixed(1)}   ${dists.map(([h, d]) => `${h} ${d.toFixed(0)}`).join('  ')}`);
@@ -84,7 +84,7 @@ test('the skins file has a block for each skin but the default, and each is a re
 test('under every skin, every cabinet colour stays at least 25 CIELAB units from each slot hue and the art hue', (t) => {
   const rows: string[] = [];
   for (const b of skinBlocks) {
-    for (const c of [...CHROME, 'bulb-off']) {
+    for (const c of CHROME) {
       const dists = SLOT_HUES.map((h) => [h, distance(wear(b.tokens, c), token(h))] as const);
       const min = Math.min(...dists.map(([, d]) => d));
       rows.push(`${b.id.padEnd(7)} ${c.padEnd(9)} ${wear(b.tokens, c)}  nearest ${dists.find(([, d]) => d === min)![0].padEnd(8)} ${min.toFixed(1)}`);
@@ -95,12 +95,14 @@ test('under every skin, every cabinet colour stays at least 25 CIELAB units from
 });
 
 test('under every skin the Roll label, the marquee name and the reels stay readable', () => {
-  for (const b of [{ id: 'claret', tokens: {} as Record<string, string> }, ...skinBlocks]) {
+  for (const b of [{ id: DEFAULT_SKIN, tokens: {} as Record<string, string> }, ...skinBlocks]) {
     const w = (n: string): string => wear(b.tokens, n);
     assert.ok(contrast('#ffffff', w('lamp')) >= 4.5, `${b.id}: white on the Roll key is ${contrast('#ffffff', w('lamp')).toFixed(2)}`);
-    assert.ok(contrast(w('bulb'), w('cab-lo')) >= 7, `${b.id}: the marquee name on its lacquer is ${contrast(w('bulb'), w('cab-lo')).toFixed(2)}`);
+    assert.ok(contrast(w('reel'), w('outline')) >= 7, `${b.id}: the marquee name on its plate is ${contrast(w('reel'), w('outline')).toFixed(2)}`);
+    assert.ok(contrast(w('body-ink'), w('body')) >= 7, `${b.id}: ink on the enamel is ${contrast(w('body-ink'), w('body')).toFixed(2)}`);
+    assert.ok(contrast(w('body-muted'), w('body')) >= 4.5, `${b.id}: the muted ink on the enamel is ${contrast(w('body-muted'), w('body')).toFixed(2)}`);
+    assert.ok(contrast(w('reel'), w('well')) >= 7, `${b.id}: the genre cards on the well are ${contrast(w('reel'), w('well')).toFixed(2)}`);
     assert.ok(contrast(w('reel-ink'), w('reel')) >= 7, `${b.id}: symbol ink on the reel is ${contrast(w('reel-ink'), w('reel')).toFixed(2)}`);
-    assert.ok(contrast(w('brass'), w('glass')) >= 4.5, `${b.id}: the trim on the glass is ${contrast(w('brass'), w('glass')).toFixed(2)}`);
   }
 });
 
@@ -138,10 +140,10 @@ test('the flash peak of the JACKPOT banner plate stays 25 CIELAB units from the 
   assert.ok(peak, 'the plate keyframes mix two tokens at their peak');
   const [, from, pct, to] = peak;
   const rows: string[] = [];
-  for (const b of [{ id: 'claret', tokens: {} as Record<string, string> }, ...skinBlocks]) {
+  for (const b of [{ id: DEFAULT_SKIN, tokens: {} as Record<string, string> }, ...skinBlocks]) {
     const colour = mixOklab(wear(b.tokens, from), Number(pct) / 100, wear(b.tokens, to));
     const dists = SLOT_HUES.map((h) => [h, distance(colour, token(h))] as const);
-    const read = contrast(wear(b.tokens, 'bulb'), colour);
+    const read = contrast(wear(b.tokens, 'reel'), colour);
     rows.push(`${b.id.padEnd(7)} peak ${colour}  nearest ${Math.min(...dists.map(([, d]) => d)).toFixed(1)}  word ${read.toFixed(2)}:1`);
     for (const [h, d] of dists) assert.ok(d >= 25, `${b.id}: the plate peak ${colour} is only ${d.toFixed(1)} from --${h}`);
     assert.ok(read >= 3, `${b.id}: the banner word on the plate peak is ${read.toFixed(2)}:1, large text needs 3:1`);

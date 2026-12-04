@@ -24,6 +24,13 @@ export class FakeEl {
   readonly styleProps = new Map<string, string>();
   readonly style = { setProperty: (k: string, v: string): void => { this.styleProps.set(k, v); } };
 
+  readonly classList = {
+    add: (c: string): void => { if (!this.has(c)) this.className = `${this.className} ${c}`.trim(); },
+    remove: (c: string): void => { this.className = this.className.split(/\s+/).filter((x) => x && x !== c).join(' '); },
+  };
+  /** Layout does not exist here; reading it only has to work. */
+  readonly offsetWidth = 0;
+
   constructor(tag: string) { this.tag = tag; }
 
   setAttribute(k: string, v: string): void { this.attrs.set(k, v); }

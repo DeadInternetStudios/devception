@@ -1,91 +1,90 @@
-// The Genre check sheet: pick a genre, or two, and read what the sources say about it. It loads on demand (main.ts imports it
-// when the sheet is opened), so the first page does not pay for it. Every word and figure comes from src/core/genre.ts.
+// The list behind a genre reel: pick the Vibe or the Mechanic by name, or leave it to the machine. It loads on demand (main.ts imports it
+// when a genre key is tapped), so the first page does not pay for it. Each option carries what the sources and our ratings say about it,
+// so the choice is an informed one. Every word and figure comes from src/core/genremix.ts.
 
 import type { Market } from '../core/types.ts';
-import { BLEND_KEYS, CAVEAT, NO_SALES, shortName, blendChoices, blendOf, genreChoices, normalize, pickFirst, pickSecond, randomPair, read, steamLines } from '../core/genre.ts';
-import type { Detail, Link, Note, Reading } from '../core/genre.ts';
+import { ANY, MECHANICS, VIBES, readPair } from '../core/genremix.ts';
+import type { Mechanic, Reading, Vibe } from '../core/genremix.ts';
 import { el } from './dom.ts';
 import { openSheet } from './sheets.ts';
 import type { Sheet } from './sheets.ts';
+import { meterEl } from './views.ts';
 
-const BAR_SCALE = 7; // the longest bar on the Reality page is 6.74x, so a bar's width is the ratio over 7
+type Kind = 'vibe' | 'mechanic';
+type Sort = 'name' | 'easy' | 'steam';
 
-const anchor = (l: Link, text: string): HTMLElement =>
-  el('a', { href: l.url, rel: 'noopener', target: '_blank', 'aria-label': `${text}: ${l.name}. Opens in a new tab.` }, text);
-
-/** A note names its source when it is not the one the card already names. */
-const noteEl = (n: Note, card: Link | null): HTMLElement =>
-  el('li', {}, n.text, n.source && n.source.url !== card?.url ? ' ' : null, n.source && n.source.url !== card?.url ? anchor(n.source, shortName(n.source)) : null);
-
-/** One genre's card. A card on its own sits under a title that already names it; a half of a blend names itself. */
-function detailEl(d: Detail, named: boolean): HTMLElement {
-  return el('section', { class: 'gd', 'aria-label': d.name },
-    named ? el('h3', { class: 'gd__name' }, d.name) : null,
-    el('p', { class: 'gd__rate' }, el('b', {}, d.band), ` ${d.times} the Steam rate`),
-    el('span', { class: 'gd__bar', 'aria-hidden': 'true', style: `--w:${Math.min(100, (d.ratio / BAR_SCALE) * 100)}%` }, el('i')),
-    el('dl', { class: 'gd__facts' }, ...d.facts.flatMap((f) => [el('dt', {}, f.k), el('dd', {}, f.v)])),
-    d.notes.length ? el('ul', { class: 'gd__notes' }, ...d.notes.map((n) => noteEl(n, d.source))) : null,
-    el('p', { class: 'gd__src' }, 'Source: ', anchor(d.source, shortName(d.source))),
-  );
+interface Row {
+  id: string;
+  name: string;
+  emoji: string;
+  why: string;
+  reading: Reading;
 }
 
-/** What the sheet shows for one reading. Exported so a test can walk it. */
-export function readingNodes(r: Reading, market: Market): HTMLElement[] {
-  if (r.kind === 'none') return [el('p', { class: 'empty' }, 'Pick a genre above, or tap Surprise me.')];
-  const steam = steamLines(market);
-  const tail = [
-    el('section', { class: 'gs', 'aria-label': steam.head },
-      el('h3', { class: 'gs__head' }, steam.head),
-      el('ul', { class: 'gs__lines' }, ...steam.lines.map((l) => el('li', {}, l))),
-      el('p', { class: 'gd__src' }, 'Source: ', anchor(steam.source, shortName(steam.source)))),
-    el('p', { class: 'field__help' }, `${NO_SALES} ${CAVEAT}`),
-  ];
-  if (r.kind === 'one') return [el('h3', { class: 'genre__title' }, r.title), detailEl(r.genre, false), ...tail];
-  return [
-    el('h3', { class: 'genre__title' }, r.title),
-    ...r.lines.map((l) => el('p', { class: 'genre__lead' }, l)),
-    el('div', { class: 'genre__halves' }, detailEl(r.halves[0], true), detailEl(r.halves[1], true)),
-    el('ul', { class: 'gd__notes genre__fact' }, ...r.notes.map((n) => noteEl(n, null))),
-    ...tail,
-  ];
+const TITLE: Record<Kind, string> = { vibe: 'Choose a vibe', mechanic: 'Choose a mechanic' };
+const HELP: Record<Kind, string> = {
+  vibe: 'The mood and the setting. It goes into the prompt, and never changes the idea itself.',
+  mechanic: 'How it plays. It goes into the prompt, and never changes the idea itself.',
+};
+const ANY_ROW: Record<Kind, { name: string; why: string }> = {
+  vibe: { name: 'Any vibe', why: 'Roll picks a new one every time.' },
+  mechanic: { name: 'Any mechanic', why: 'Roll picks a new one every time.' },
+};
+
+const gist = (v: Vibe): string => v.line.split(':')[0]!;
+
+export function rowsFor(kind: Kind, market: Market): Row[] {
+  if (kind === 'vibe') {
+    return VIBES.map((v: Vibe) => ({ id: v.id, name: v.label, emoji: v.emoji, why: gist(v), reading: readPair(market, v.id, ANY)! }));
+  }
+  return MECHANICS.map((m: Mechanic) => ({ id: m.id, name: m.label, emoji: m.emoji, why: `First build: ${m.slice}`, reading: readPair(market, ANY, m.id)! }));
 }
 
-export function genreSheet(market: Market, start: readonly string[], rng: () => number = Math.random): Sheet {
-  return openSheet('Genre check', (body) => {
-    let keys = normalize(market, start);
-    if (!keys.length) keys = normalize(market, BLEND_KEYS[0] ?? []);
-    const genres = genreChoices(market);
-    const blends = blendChoices(market);
-    const out = el('div', { class: 'genre__out', 'aria-live': 'polite' });
+/** The order of a list. Steam odds put the options with no figure last, and the sources' own figure is the tiebreak. */
+export function sortRows(rows: readonly Row[], kind: Kind, sort: Sort): Row[] {
+  const byName = (a: Row, b: Row): number => a.name.localeCompare(b.name);
+  const out = [...rows];
+  if (sort === 'easy' && kind === 'mechanic') {
+    out.sort((a, b) => (a.reading.build.step ?? 9) - (b.reading.build.step ?? 9) || byName(a, b));
+  } else if (sort === 'steam') {
+    out.sort((a, b) => (b.reading.sellable.step ?? 0) - (a.reading.sellable.step ?? 0) || (b.reading.estimate ?? 0) - (a.reading.estimate ?? 0) || byName(a, b));
+  } else out.sort(byName);
+  return out;
+}
 
-    const option = (value: string, label: string): HTMLOptionElement => el('option', { value }, label);
-    const first = el('select', { class: 'pick', id: 'genre-first' },
-      option('', 'Choose a genre'),
-      el('optgroup', { label: 'Blends' }, ...blends.map((b) => option(b.value, b.name))),
-      el('optgroup', { label: 'Genres' }, ...genres.map((g) => option(g.value, g.name))));
-    const second = el('select', { class: 'pick', id: 'genre-second' },
-      option('', 'Nothing, just the one'),
-      ...genres.map((g) => option(g.value, g.name)));
+function tags(kind: Kind, r: Reading): HTMLElement {
+  const out: HTMLElement[] = [];
+  if (kind === 'mechanic') out.push(el('span', { class: 'opt__tag' }, `${r.build.label} to build`));
+  out.push(el('span', { class: 'opt__tag' }, r.sellable.step === null ? 'No Steam figure' : `Steam: ${r.sellable.label}`));
+  if (kind === 'mechanic' && r.crowded) out.push(el('span', { class: 'opt__tag opt__tag--warn' }, 'Crowded'));
+  if (kind === 'vibe' && r.vibe?.extra) out.push(el('span', { class: 'opt__tag' }, 'More art work'));
+  return el('span', { class: 'opt__tags' }, ...out);
+}
+
+export function genreSheet(kind: Kind, market: Market, current: string, onPick: (id: string) => void): Sheet {
+  return openSheet(TITLE[kind], (body, sheet) => {
+    const rows = rowsFor(kind, market);
+    let sort: Sort = 'name';
+    const sorts: { v: Sort; label: string }[] = kind === 'mechanic'
+      ? [{ v: 'name', label: 'A to Z' }, { v: 'easy', label: 'Easiest first' }, { v: 'steam', label: 'Best Steam odds' }]
+      : [{ v: 'name', label: 'A to Z' }, { v: 'steam', label: 'Best Steam odds' }];
+
+    const option = (id: string, emoji: string, name: string, why: string, extra: HTMLElement | null): HTMLElement =>
+      el('button', { class: 'opt', type: 'button', 'aria-pressed': String(id === current), onclick: () => { sheet.close(); onPick(id); } },
+        el('span', { class: 'reel__tile', 'aria-hidden': 'true' }, emoji),
+        el('span', { class: 'opt__main' }, el('span', { class: 'list__name' }, name), el('span', { class: 'list__why' }, why), extra),
+        kind === 'mechanic' && id !== ANY ? el('span', { class: 'opt__meter' }, meterEl(rows.find((r) => r.id === id)?.reading.build.step ?? null)) : null);
 
     const draw = (): void => {
-      const blend = blendOf(market, keys);
-      first.value = blend ? blend.value : (keys[0] ?? '');
-      second.value = keys[1] ?? '';
-      second.disabled = keys.length === 0;
-      out.replaceChildren(...readingNodes(read(market, keys), market));
+      const list = el('div', { class: 'list opts' },
+        option(ANY, '🔀', ANY_ROW[kind].name, ANY_ROW[kind].why, null),
+        ...sortRows(rows, kind, sort).map((r) => option(r.id, r.emoji, r.name, r.why, tags(kind, r.reading))));
+      const head = el('div', { class: 'field' },
+        el('span', { class: 'field__help' }, HELP[kind]),
+        el('div', { class: 'seg', role: 'group', 'aria-label': 'Sort' }, ...sorts.map((s) =>
+          el('button', { type: 'button', 'data-sort': s.v, 'aria-pressed': String(s.v === sort), onclick: () => { sort = s.v; draw(); body.querySelector<HTMLElement>(`[data-sort="${s.v}"]`)?.focus({ preventScroll: true }); } }, s.label))));
+      body.replaceChildren(head, list);
     };
-
-    first.addEventListener('change', () => { keys = pickFirst(market, keys, first.value); draw(); });
-    second.addEventListener('change', () => { keys = pickSecond(market, keys, second.value); draw(); });
-
-    body.append(
-      el('div', { class: 'genre' },
-        el('div', { class: 'genre__pickers' },
-          el('div', { class: 'field' }, el('label', { class: 'field__k', for: 'genre-first' }, 'Genre'), first),
-          el('div', { class: 'field' }, el('label', { class: 'field__k', for: 'genre-second' }, 'Mix with'), second),
-          el('button', { class: 'key', type: 'button', onclick: () => { keys = randomPair(market, rng); draw(); } }, 'Surprise me')),
-        out),
-    );
     draw();
   }, { cls: 'sheet--genre' });
 }

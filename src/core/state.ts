@@ -9,10 +9,11 @@ import type { Conflict, Idea, Locks, Recent, Rng, RolledIdea, Settings, SlotName
 import { DEFAULT_SETTINGS, SLOTS, emptyRecent } from './types.ts';
 import { randomSeed, rngFromString } from './rng.ts';
 import { dailyCodeFor, weeklyCodeFor } from './daily.ts';
-import { GOALS, SCOPES, WEIRDS, dailyNumber, weeklySeed } from './share.ts';
+import { dailyNumber, weeklySeed } from './share.ts';
 import { TRAY_SIZE, addToTray, utcDay } from './rolls.ts';
 import { ART_IDS, VIEW_IDS } from './art.ts';
 import { STACK_IDS } from './stacks.ts';
+import { isMechanicId, isVibeId } from './genremix.ts';
 import { LOOK_SLOTS, noLookHeld, pinsFromSettings, rollLooks } from './looks.ts';
 import type { LookHeld, LookSlot } from './looks.ts';
 
@@ -58,11 +59,11 @@ export type Listener = () => void;
 
 const noHeld = (): Held => ({ verb: false, twist: false, pressure: false, world: false, spice: false });
 
-/** What each setting may be. A value saved by another version of the page may not be on its list. */
+/**
+ * What each setting may be. A value saved by another version of the page may not be on its list. Scope, Weirdness and Goal are
+ * not here on purpose: they are fixed at Weekend, Fresh and Practice, so whatever a saved state or a link carries, they stay.
+ */
 const KNOWN = {
-  scope: SCOPES,
-  weirdness: WEIRDS,
-  goal: GOALS,
   input: ['any', 'mouse', 'keys', 'touch', 'onebutton'],
   stack: STACK_IDS,
   art: ART_IDS,
@@ -76,6 +77,8 @@ function sanitize(s: Settings): Settings {
   for (const k of Object.keys(KNOWN) as (keyof typeof KNOWN)[]) {
     if ((KNOWN[k] as readonly unknown[]).includes(s[k])) (out as unknown as Record<string, unknown>)[k] = s[k];
   }
+  if (isVibeId(s.vibe)) out.vibe = s.vibe;
+  if (isMechanicId(s.mechanic)) out.mechanic = s.mechanic;
   if (typeof s.spice === 'boolean') out.spice = s.spice;
   return out;
 }
@@ -182,7 +185,7 @@ export class Store {
     const settings = sanitize({ ...DEFAULT_SETTINGS, ...(saved.settings && typeof saved.settings === 'object' ? saved.settings : {}) });
     const pins = saved.pins && typeof saved.pins === 'object' && !Array.isArray(saved.pins) ? saved.pins : null;
     const legacy = pinsFromSettings(settings, DEFAULT_SETTINGS);
-    this.lookHeld = pins ? { art: pins.art === true } : legacy;
+    this.lookHeld = pins ? (Object.fromEntries(LOOK_SLOTS.map((k) => [k, pins[k] === true])) as LookHeld) : legacy;
     return settings;
   }
 
@@ -393,6 +396,13 @@ export class Store {
     }
   }
 
+  /** Hand a look reel back to the machine: Any, and not held, so the next Roll deals it. */
+  releaseLook(slot: LookSlot): void {
+    this.set(slot, DEFAULT_SETTINGS[slot]);
+    this.lookHeld = { ...this.lookHeld, [slot]: false };
+    this.emit();
+  }
+
   /** Swap the twist for one of the remix chips. It is a new roll. */
   remix(twist: Twist): boolean {
     if (!this.idea) return false;
@@ -527,9 +537,13 @@ export class Store {
    * visitor's own copy, so following a friend's link does not change the next visit.
    */
   applyLink(patch: Partial<Settings>): void {
-    if (!Object.keys(patch).length) return;
+    const kept: Partial<Settings> = { ...patch };
+    delete kept.scope; delete kept.weirdness; delete kept.goal; // fixed, as in sanitize
+    if (kept.vibe !== undefined && !isVibeId(kept.vibe)) delete kept.vibe;
+    if (kept.mechanic !== undefined && !isMechanicId(kept.mechanic)) delete kept.mechanic;
+    if (!Object.keys(kept).length) return;
     this.own ??= { ...this.settings };
-    this.settings = { ...this.settings, ...patch };
+    this.settings = { ...this.settings, ...kept };
     this.notice = null;
     this.changed = [];
     this.lookChanged = [];

@@ -88,8 +88,8 @@ export async function drawShareCard(idea: Idea, pitch: Pitch): Promise<HTMLCanva
   }
   if (pitch.rarity === 'Legendary') { g.strokeStyle = foil(g); g.lineWidth = 12; rr(g, inset - 6, inset - 6, W - (inset - 6) * 2, H - (inset - 6) * 2, 46); g.stroke(); }
 
-  // The cabinet, in the colors the page is wearing: lacquer in a brass rim.
-  const [LACQ, BRASS, GLASS, REEL, RINK, BULB, LAMP] = ['cab', 'brass', 'glass', 'reel', 'reel-ink', 'bulb', 'lamp'].map(tok);
+  // The cabinet, in the colors the page is wearing: enamel in a darker rim, an ink well behind the reels, a pale lamp for the lit letters.
+  const [LACQ, BRASS, GLASS, REEL, RINK, BULB, LAMP] = ['body', 'body-lo', 'well', 'reel', 'reel-ink', 'body-hi', 'lamp'].map(tok);
   const cabX = 72, cabY = 72, cabW = W - 144, cabH = H - 144;
   g.fillStyle = BRASS; rr(g, cabX, cabY, cabW, cabH, 48); g.fill();
   g.fillStyle = LACQ; rr(g, cabX + 8, cabY + 8, cabW - 16, cabH - 16, 42); g.fill();
@@ -182,7 +182,7 @@ export async function drawShareCard(idea: Idea, pitch: Pitch): Promise<HTMLCanva
   SLOTS.forEach((slot, i) => {
     const card = idea[slot];
     const cx = rx0 + i * (reelW + gap) + reelW / 2;
-    let rows = wrap(g, card?.name ?? 'No spice', reelW + gap - 4).slice(0, 3);
+    let rows = wrap(g, card?.name ?? 'No flavor', reelW + gap - 4).slice(0, 3);
     if (rows.length === 3 && wrap(g, card?.name ?? '', reelW + gap - 4).length > 3) rows[2] = `${rows[2].slice(0, -1)}…`;
     g.fillStyle = card ? hue(slot) : BRASS;
     const top = roY + roH / 2 - (rows.length * 32) / 2 + 24;

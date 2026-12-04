@@ -2,7 +2,7 @@
 
 export type KeyAction =
   | { kind: 'roll' }
-  /** 0 to 4 are the five idea reels, 5 is the Art reel. */
+  /** 0 to 4 are the five idea reels, 5 is the Art reel, 6 and 7 are the Vibe and the Mechanic. */
   | { kind: 'hold'; slot: number }
   | { kind: 'step'; by: -1 | 1 }
   | { kind: 'pick' }
@@ -28,7 +28,7 @@ export interface KeyResult {
 }
 
 export function keyAction(k: KeyPress): KeyResult | null {
-  const digit = /^Digit([1-6])$/.exec(k.code);
+  const digit = /^Digit([1-8])$/.exec(k.code);
   if (digit) return { action: { kind: 'hold', slot: Number(digit[1]) - 1 }, run: !k.repeat, swallow: true };
   switch (k.key.toLowerCase()) {
     case ' ': case 'enter': return k.onButton ? null : { action: { kind: 'roll' }, run: !k.repeat, swallow: true };

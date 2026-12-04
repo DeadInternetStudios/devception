@@ -44,9 +44,9 @@ test('the stepping keys go on stepping while held, and do not take the key from 
   }
 });
 
-test('1 to 5 hold the five cards in order, 6 holds the Art reel, and nothing else is a card key', () => {
-  for (let n = 1; n <= 6; n++) assert.deepEqual(keyAction(digit(n))?.action, { kind: 'hold', slot: n - 1 });
-  for (const n of [0, 7, 8, 9]) assert.equal(keyAction(digit(n)), null, `Digit${n}`);
+test('1 to 5 hold the five cards in order, 6 the Art reel, 7 the Vibe, 8 the Mechanic, and nothing else is a card key', () => {
+  for (let n = 1; n <= 8; n++) assert.deepEqual(keyAction(digit(n))?.action, { kind: 'hold', slot: n - 1 });
+  for (const n of [0, 9]) assert.equal(keyAction(digit(n)), null, `Digit${n}`);
 });
 
 test('P, C, S and B work in either case and nothing else is a command', () => {

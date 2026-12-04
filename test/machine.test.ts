@@ -314,7 +314,7 @@ test('a show never flashes more than three times a second, and no repeating anim
       }
     }
   }
-  assert.ok(periods.length >= 4, `found the repeating animations: ${periods.join(' | ')}`);
+  assert.ok(periods.length >= 3, `found the repeating animations: ${periods.join(' | ')}`);
   for (const p of periods) {
     const ms = Number(p.split(' ')[0]);
     assert.ok(ms > 0 && 1000 / ms <= 3, `${p} is ${(1000 / ms).toFixed(2)} cycles a second, over three`);
@@ -454,7 +454,7 @@ test('whatever the device saved, the skin is a known one or the default', () => 
 });
 
 test('each skin is labelled with its own name, so the Tune key says what the cabinet will wear', () => {
-  assert.deepEqual(SKINS.map((k) => k.label), ['Claret', 'Night', 'Arcade']);
+  assert.deepEqual(SKINS.map((k) => k.label), ['Bone', 'Night', 'Arcade']);
   for (const k of SKINS) assert.equal(k.label.toLowerCase(), k.id);
 });
 

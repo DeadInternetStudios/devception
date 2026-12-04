@@ -4,6 +4,8 @@
 import type { Engine } from './engine.ts';
 import type { Idea, Rarity, Settings } from './types.ts';
 import { buildPrompt } from './prompt.ts';
+import { genreLines, readPair } from './genremix.ts';
+import type { Reading } from './genremix.ts';
 import { goalNote, hook, howItPlays, juiceList, logline, marketNote, milestones, tension, titleFor } from './text.ts';
 import type { MarketNote } from './text.ts';
 import { themeFor } from './theme.ts';
@@ -25,11 +27,13 @@ export interface Pitch {
   juice: string[];
   goalNote: string;
   market: MarketNote;
+  /** The genre pair's readout. It is not part of the description: it is read from the pair alone and sits beside it. */
+  pair: Reading | null;
   theme: Theme;
   prompt: string;
 }
 
-export function makePitch(engine: Engine, idea: Idea, settings: Pick<Settings, 'stack' | 'promptType' | 'goal'> & Partial<Pick<Settings, 'art' | 'view'>>): Pitch {
+export function makePitch(engine: Engine, idea: Idea, settings: Pick<Settings, 'stack' | 'promptType' | 'goal'> & Partial<Pick<Settings, 'art' | 'view' | 'vibe' | 'mechanic'>>): Pitch {
   const code = engine.encode(idea);
   const a = engine.analyze(idea);
   const title = titleFor(idea, code);
@@ -50,10 +54,11 @@ export function makePitch(engine: Engine, idea: Idea, settings: Pick<Settings, '
     juice: juiceList(idea),
     goalNote: goalNote(settings.goal),
     market: marketNote(engine.deck, idea.verb),
+    pair: readPair(engine.deck.market, settings.vibe ?? 'any', settings.mechanic ?? 'any'),
     theme: themeFor(idea.world.palette),
     prompt: buildPrompt(engine.deck, idea, {
       title, logline: lead, tension: tens, clicks,
-      stack: settings.stack, art: settings.art, view: settings.view, promptType: settings.promptType, goal: settings.goal,
+      stack: settings.stack, art: settings.art, view: settings.view, genre: genreLines(settings.vibe ?? 'any', settings.mechanic ?? 'any'), promptType: settings.promptType, goal: settings.goal,
     }),
   };
 }

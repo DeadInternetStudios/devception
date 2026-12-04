@@ -251,7 +251,7 @@ test('the preview is the machine: five cream reels, each with its slot tile, a p
   const spec = know('STTI-FLSN-MO')!.spec;
   const { pixels, palette } = drawCard(spec);
   assert.equal(palette.length, 16, 'a 4-bit PNG holds sixteen colors');
-  const REEL = palette.indexOf(0xf3eee4), LAMP = palette.indexOf(0xcf1f45), BULB = palette.indexOf(0xffe9b8), GLASS = palette.indexOf(0x14101a);
+  const REEL = palette.indexOf(0xf3eee4), LAMP = palette.indexOf(0xcf1f45), BULB = palette.indexOf(0xf8f3e6), GLASS = palette.indexOf(0x1d1a26);
   const HUE = palette.indexOf(0xff7a59);
   for (let i = 0; i < 5; i++) {
     const x = REEL_X0 + i * REEL_STEP;
@@ -274,14 +274,14 @@ test('with Spice off its reel is an empty dashed tile and the readout says so', 
   const x = REEL_X0 + 4 * REEL_STEP;
   assert.notEqual(px(pixels, x + 24, 112), SPICE, 'no filled tile');
   assert.equal(px(pixels, x + 20, 108), SPICE, 'a dashed outline starts at the corner');
-  const BRASS = palette.indexOf(0xcaa86a);
-  assert.ok(count(pixels, x, 202, 100, 30, BRASS) > 20, 'the readout says NO SPICE');
+  const BRASS = palette.indexOf(0xcdbf9f);
+  assert.ok(count(pixels, x, 202, 100, 30, BRASS) > 20, 'the readout says NO FLAVOR');
 });
 
 test('a long title wraps to two lines on the marquee and a huge one is cut, never spilling out of it', () => {
   const spec = { ...know('STTI-FLSN-MO')!.spec, title: 'Everything Disappears Underwater At Midnight Today Again And Again And Again' };
   const { pixels, palette } = drawCard(spec);
-  const BULB = palette.indexOf(0xffe9b8);
+  const BULB = palette.indexOf(0xf8f3e6);
   assert.ok(count(pixels, 24, 30, 552, 34, BULB) > 100);
   assert.equal(count(pixels, 24, 72, 552, 8, BULB), 0, 'nothing of the title below the marquee');
   assert.equal(count(pixels, 0, 0, W, 22, BULB), 0, 'nothing above it');
@@ -304,7 +304,7 @@ test('the preview pictures are pinned: one fixed card in each rarity, and one wi
       Legendary: hash({ ...base, rarity: 'Legendary' }),
       NoSpice: hash({ ...base, chips: base.chips.filter((c) => c.slot !== 'spice') }),
     },
-    { Common: '42d13be8c9a11209', Rare: 'ca4ae955dfbcedf4', Epic: '20c246b3aea2e47b', Legendary: 'e9b0d48c43dacf82', NoSpice: '9a0250ab4e846ce9' },
+    { Common: '727fec7084cd669d', Rare: 'f1fc9c3f3138d86a', Epic: '7fe4bf0bc1a747c4', Legendary: 'cbed2c891b5d8d5c', NoSpice: '22455d02135bfcfe' },
   );
 });
 
@@ -312,7 +312,7 @@ test('a title of 44 letters is set in two lines at the second size, the first as
   const spec = { ...know('STTI-FLSN-MO')!.spec, title: 'Everything Disappears Underwater At Midnight' };
   assert.equal(spec.title.length, 44);
   const { pixels, palette } = drawCard(spec);
-  const BULB = palette.indexOf(0xffe9b8);
+  const BULB = palette.indexOf(0xf8f3e6);
   const rows = (y0: number, y1: number): { n: number; min: number; max: number } => {
     let n = 0, min = W, max = -1;
     for (let y = y0; y < y1; y++) for (let x = 24; x < W - 24; x++) if (px(pixels, x, y) === BULB) { n++; min = Math.min(min, x); max = Math.max(max, x); }
@@ -328,7 +328,7 @@ test('a title is set as large as the marquee fits: 4, then 3, then 2 pixels per 
   const base = know('STTI-FLSN-MO')!.spec;
   const BULB_AT = (title: string): { height: number; lines: number; mid: number } => {
     const { pixels, palette } = drawCard({ ...base, title });
-    const bulb = palette.indexOf(0xffe9b8);
+    const bulb = palette.indexOf(0xf8f3e6);
     const hasRow: boolean[] = [];
     let min = W, max = -1;
     for (let y = 30; y < 66; y++) {

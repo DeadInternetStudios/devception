@@ -1,4 +1,4 @@
-// The sixth reel: Art style. It turns with every Roll, and a style you pick or hold stays. The pure part is src/core/looks.ts;
+// The look reels: Art style, Vibe and Mechanic. They turn with every Roll, and a card you pick or hold stays. The pure part is src/core/looks.ts;
 // the part that remembers is the Store. Neither touches the page, so these run without a browser.
 
 import { test } from 'node:test';
@@ -23,7 +23,7 @@ const store = (seed = 'looks', opts: { storage?: StorageLike; lookSeed?: string 
 const ideaIds = (s: Store): string => SLOTS.map((k) => s.idea?.[k]?.id ?? 'none').join('|');
 
 test('every art style is a card on the Art reel, with a symbol that no other style has', () => {
-  assert.deepEqual(LOOK_SLOTS, ['art'], 'the machine has one look reel');
+  assert.deepEqual(LOOK_SLOTS, ['art', 'vibe', 'mechanic'], 'the machine has three look reels');
   const pool = lookPool('art');
   assert.equal(pool.length, ART_STYLES.length, 'one card for each choice in Tune');
   assert.deepEqual(pool.map((c) => c.id), ART_STYLES.map((x) => x.id), "the order of Tune's list");
@@ -39,9 +39,14 @@ test('every art style is a card on the Art reel, with a symbol that no other sty
 
 test("an id this version does not know shows the reel's first card, and the card follows the settings", () => {
   assert.equal(lookCard('art', 'mosaic').id, 'shapes');
-  assert.equal(looksOf({ art: 'pixel' }).art.id, 'pixel');
-  assert.equal(looksSentence({ art: 'pixel' }), 'Pixel art');
-  assert.deepEqual(LOOK_LABEL, { art: 'Art' });
+  const any = { vibe: 'any', mechanic: 'any' };
+  assert.equal(looksOf({ art: 'pixel', ...any }).art.id, 'pixel');
+  assert.equal(looksSentence({ art: 'pixel', ...any }), 'Pixel art, Any vibe, Any mechanic');
+  assert.equal(looksSentence({ art: 'pixel', vibe: 'horror', mechanic: 'idler' }), 'Pixel art, Horror, Idler');
+  assert.deepEqual(LOOK_LABEL, { art: 'Art', vibe: 'Vibe', mechanic: 'Mechanic' });
+  assert.equal(lookCard('vibe', 'any').id, 'any', 'the genre reels can rest on Any');
+  assert.equal(lookCard('vibe', 'nope').id, 'any', 'an unknown genre id is Any, so the prompt leaves it out');
+  assert.ok(!lookPool('vibe').some((c) => c.id === 'any') && !lookPool('mechanic').some((c) => c.id === 'any'), 'a roll never deals Any');
 });
 
 test('an art roll gives a free reel a different card than it shows, leaves a held reel out, and reaches every card in time', () => {
@@ -55,7 +60,8 @@ test('an art roll gives a free reel a different card than it shows, leaves a hel
     cur = { ...cur, ...next };
   }
   assert.equal(seen.size, lookPool('art').length, 'every card comes up');
-  assert.deepEqual(rollLooks(cur, { art: true }, rng), {}, 'held: nothing moves');
+  assert.deepEqual(rollLooks(cur, { art: true, vibe: true, mechanic: true }, rng), {}, 'held: nothing moves');
+  assert.deepEqual(Object.keys(rollLooks(cur, { art: true, vibe: false, mechanic: true }, rng)), ['vibe'], 'only the free reel moves');
   const a = rollLooks(DEFAULT_SETTINGS, noLookHeld(), rngFromString('same'));
   const b = rollLooks(DEFAULT_SETTINGS, noLookHeld(), rngFromString('same'));
   assert.deepEqual(a, b, 'the same seed rolls the same style');
@@ -70,7 +76,7 @@ test('a Roll turns the Art reel when it is not held, and the ideas are dealt the
     const before = a.settings.art;
     assert.ok(a.rollAll() && b.rollAll());
     assert.notEqual(a.settings.art, before, 'a roll changes the style');
-    assert.deepEqual(a.lookChanged, ['art'], 'and says which reel moved');
+    assert.deepEqual(a.lookChanged, ['art', 'vibe', 'mechanic'], 'and says which reels moved');
     seenA.push(ideaIds(a));
     seenB.push(ideaIds(b));
   }
@@ -86,12 +92,12 @@ test('a held Art reel keeps its card through every Roll, and letting it go lets 
   for (let i = 0; i < 20; i++) {
     assert.ok(s.rollAll());
     assert.equal(s.settings.art, art);
-    assert.deepEqual(s.lookChanged, []);
+    assert.deepEqual(s.lookChanged, ['vibe', 'mechanic'], 'the genre reels still turn');
   }
   s.toggleLookHold('art');
   assert.ok(s.rollAll());
   assert.notEqual(s.settings.art, art);
-  assert.equal(s.lookUnlockedCount, 1);
+  assert.equal(s.lookUnlockedCount, 3);
 });
 
 test('a remix, a ticket and a hold change no art style', () => {
@@ -108,7 +114,7 @@ test('a remix, a ticket and a hold change no art style', () => {
   assert.equal(s.settings.art, art);
 });
 
-test('with every idea reel held, Roll turns only the Art reel: the same idea, no new ticket', () => {
+test('with every idea reel held, Roll turns only the look reels: the same idea, no new ticket', () => {
   const s = store('looks-only');
   assert.ok(s.rollAll());
   for (const k of SLOTS) if (k !== 'spice' || s.settings.spice) s.toggleHold(k);
@@ -121,8 +127,8 @@ test('with every idea reel held, Roll turns only the Art reel: the same idea, no
   assert.equal(ideaIds(s), idea, 'the idea did not change');
   assert.notEqual(s.settings.art, art, 'the style did');
   assert.deepEqual(s.changed, []);
-  assert.deepEqual(s.lookChanged, ['art']);
-  s.toggleLookHold('art');
+  assert.deepEqual(s.lookChanged, ['art', 'vibe', 'mechanic']);
+  for (const k of LOOK_SLOTS) s.toggleLookHold(k);
   assert.equal(s.rollAll(), false, 'every reel held: there is nothing to roll');
 });
 
@@ -135,10 +141,10 @@ test('a style picked in Tune is held and kept across visits; one that was only r
   assert.equal(a.settings.art, 'gameboy');
   assert.ok(a.rollAll());
   const saved = JSON.parse(storage.data.get(STORE_KEY)!) as { settings: Record<string, string>; pins: Record<string, boolean> };
-  assert.deepEqual(saved.pins, { art: true });
+  assert.deepEqual(saved.pins, { art: true, vibe: false, mechanic: false });
   assert.equal(saved.settings.art, 'gameboy');
   const b = store('keep-2', { storage });
-  assert.deepEqual(b.lookHeld, { art: true });
+  assert.deepEqual(b.lookHeld, { art: true, vibe: false, mechanic: false });
   assert.equal(b.settings.art, 'gameboy');
   assert.ok(b.rollAll());
   assert.equal(b.settings.art, 'gameboy', 'still held after a reload');
@@ -146,7 +152,7 @@ test('a style picked in Tune is held and kept across visits; one that was only r
   b.toggleLookHold('art');
   assert.ok(b.rollAll());
   const c = store('keep-3', { storage });
-  assert.deepEqual(c.lookHeld, { art: false });
+  assert.deepEqual(c.lookHeld, { art: false, vibe: false, mechanic: false });
   assert.equal(c.settings.art, b.settings.art, 'the rolled style is the one on screen when the page closed');
 });
 
@@ -154,7 +160,7 @@ test('a device that chose an art style before it was a reel keeps it: a style th
   const storage = memory();
   storage.data.set(STORE_KEY, JSON.stringify({ v: 2, settings: { ...DEFAULT_SETTINGS, stack: 'unity', art: 'pixel' }, day: '2026-12-03', rolls: [], view: -1, pick: null, picks: [], banned: [], recent: {}, seen: {}, muted: false }));
   const s = store('legacy', { storage });
-  assert.deepEqual(s.lookHeld, { art: true });
+  assert.deepEqual(s.lookHeld, { art: true, vibe: false, mechanic: false });
   for (let i = 0; i < 5; i++) assert.ok(s.rollAll());
   assert.equal(s.settings.art, 'pixel');
   assert.equal(s.settings.stack, 'unity', 'the tool and the view are plain settings: a roll never touches them');
@@ -176,7 +182,7 @@ test('saved holds of the wrong shape never stop the machine', () => {
     storage.data.set(STORE_KEY, JSON.stringify({ v: 2, settings: DEFAULT_SETTINGS, pins }));
     const s = store('pins-junk', { storage });
     assert.equal(typeof s.lookHeld.art, 'boolean', JSON.stringify(pins));
-    assert.deepEqual(Object.keys(s.lookHeld), ['art'], 'only the Art reel can be held');
+    assert.deepEqual(Object.keys(s.lookHeld), ['art', 'vibe', 'mechanic'], 'only the look reels can be held');
     assert.ok(s.rollAll(), `a roll with saved holds of ${JSON.stringify(pins)}`);
   }
 });
@@ -245,6 +251,10 @@ test('the reels are two rows of three, and every window shows the card on the pa
 });
 
 test('the card size follows the height of the screen, so Roll stays in reach on a phone', () => {
-  assert.match(css, /--cell: clamp\(\d+px, calc\(\(\(100dvh - var\(--reserve\) - var\(--chrome\)\) \/ 2 - \d+px\) \/ var\(--rows\)\), \d+px\)/);
-  assert.match(css, /--reserve: 80px/, 'a phone that pins the dock leaves room for it');
+  assert.match(css, /--cell: clamp\(var\(--cell-min\), calc\(\(\(100dvh - var\(--reserve\) - var\(--chrome\)\) \/ 2 - \d+px\) \/ var\(--rows\)\), \d+px\)/);
+  assert.match(css, /--cell-min: 84px;/, 'a card is never smaller than a symbol and three lines of name');
+  assert.match(css, /@media \(max-height: 839px\) \{ \.cabinet \{ --cell-min: 68px; \} \}/, 'a phone with its browser bars up gets the smallest card that still reads');
+  assert.match(css, /@media \(max-width: 999px\) and \(min-height: 840px\) \{ \.cabinet \{ --reserve: 84px; \} \}/, 'a phone that pins the dock leaves room for it');
+  const app = readFileSync('src/styles/app.css', 'utf8');
+  assert.match(app, /@media \(max-width: 999px\) and \(min-height: 840px\) \{\s*\.pitch-col \{ display: contents; \}/, 'and the dock is pinned at the same height, not lower: below it a pinned dock would hide the Roll key');
 });

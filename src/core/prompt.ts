@@ -42,6 +42,8 @@ export interface PromptInput {
   /** Art style and view. Missing or the defaults leave the prompt as the spec shows it. */
   art?: string;
   view?: string;
+  /** The lines of the Genre section (src/core/genremix.ts). Missing or empty leaves the prompt as the spec shows it. */
+  genre?: readonly string[];
   promptType: PromptType;
   goal: Goal;
 }
@@ -68,6 +70,7 @@ export function buildPrompt(deck: Deck, idea: Idea, p: PromptInput): string {
     `- Why it's fun: ${why}`,
   ];
   if (spice) lines.push(`- Constraint: ${f(spice.rule)}`);
+  if (p.genre?.length) lines.push('', '## Genre', ...p.genre);
   lines.push(
     '',
     '## Look and feel',
