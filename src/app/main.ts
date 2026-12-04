@@ -188,7 +188,7 @@ function renderControls(): void {
   $('#roll-label').textContent = label;
   rollBtn.disabled = n === 0 && !busy;
   rollBtn.setAttribute('aria-label', busy ? 'Stop the reels now.' : n === 0 ? 'Every card is locked. Unlock one to roll.' : `Roll ${n} unlocked card${n === 1 ? '' : 's'}.`);
-  const text = store.rolls.length === 0 && !busy ? 'Tap a card to lock it, then roll the rest.' : '';
+  const text = busy ? '' : store.rolls.length === 0 ? 'Tap a card to lock it, then roll the rest.' : store.rolls.length >= TRAY_SIZE ? `Keep rolling. The boxes keep your latest ${TRAY_SIZE} rolls.` : '';
   statusEl.hidden = !text;
   statusEl.textContent = text;
 }
