@@ -44,6 +44,9 @@ export function lookLine(s: Settings): string {
   return parts.join(' · ');
 }
 
+/** One word on the pitch for an idea that came from somewhere: today's Daily, the Weekly, or a link. A plain roll and an earlier roll have none. */
+export const FROM_TAG: Partial<Record<Origin['kind'], string>> = { daily: 'Daily', weekly: 'Weekly', shared: 'Shared' };
+
 const METER: Record<string, number> = { Strong: 4, Fair: 3, Tough: 2, 'Very tough': 1 };
 
 function details(title: string, body: HTMLElement, open = false): HTMLElement {
@@ -60,6 +63,7 @@ export function renderPitch(host: HTMLElement, store: Store, p: Pitch): void {
   host.style.setProperty('--w-b', t.b);
   host.dataset.rarity = p.rarity;
 
+  const from = FROM_TAG[store.origin.kind];
   // Before the fold: the stamp, the rarity, the title and the hook. Everything else is behind one key.
   const wasOpen = host.querySelector<HTMLDetailsElement>('details.more')?.open ?? false;
   const fold = el('details', { class: 'more', open: wasOpen },
@@ -78,7 +82,8 @@ export function renderPitch(host: HTMLElement, store: Store, p: Pitch): void {
     ),
   );
   host.replaceChildren(
-    el('div', { class: 'pitch__head' }, stampEl(p.code), el('span', { class: 'rarity-tag' }, p.rarity)),
+    el('div', { class: 'pitch__head' }, stampEl(p.code),
+      el('span', { class: 'pitch__tags' }, from ? el('span', { class: 'pitch__from' }, from) : null, el('span', { class: 'rarity-tag' }, p.rarity))),
     el('h2', { class: 'pitch__title' }, p.title),
     el('p', { class: 'pitch__lede' }, p.hook),
     fold,

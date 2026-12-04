@@ -69,7 +69,7 @@ svg { display: block; }
   background: none; border: 0; border-radius: var(--r-key); color: var(--ink);
 }
 .icon svg { width: 24px; height: 24px; }
-.icon[aria-pressed="true"], .icon.is-on { --icon-fill: currentColor; }
+.icon[aria-pressed="true"] { --icon-fill: currentColor; }
 .icon:active { background: var(--panel-up); }
 
 /* ---- header ---------------------------------------------------------------------------------- */
@@ -125,11 +125,14 @@ svg { display: block; }
   padding: 3px 8px; border-radius: var(--r-chip);
   background: var(--plane); color: var(--ink);
   font: var(--t-code); letter-spacing: var(--track-code); font-variant-numeric: tabular-nums;
+  font-size: min(0.875rem, 4.4vw); /* the code never wraps, so it must not outgrow a narrow screen at large text sizes */
   white-space: nowrap; border: 1px solid color-mix(in oklab, var(--w-ink) 30%, transparent);
 }
 .stamp__dc { color: var(--ink-muted); }
 .stamp__sep { color: var(--ink-muted); padding: 0 1px; }
 .stamp [data-slot] { color: var(--hue); }
+.pitch__tags { display: inline-flex; align-items: center; gap: var(--s3); flex-wrap: wrap; justify-content: flex-end; }
+.pitch__from { font: var(--t-label); letter-spacing: 0.12em; text-transform: uppercase; padding: 2px 8px; border: 1px solid currentColor; border-radius: var(--r-chip); }
 .rarity-tag { font: var(--t-label); letter-spacing: 0.12em; text-transform: uppercase; display: inline-flex; align-items: center; gap: var(--s2); }
 .rarity-tag::before { content: ""; width: 12px; height: 12px; background: currentColor; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); }
 .pitch__meta { font: var(--t-code); font-size: 0.75rem; letter-spacing: var(--track-code); text-transform: uppercase; opacity: 0.8; }
@@ -189,6 +192,12 @@ svg { display: block; }
 .dock .key--primary { flex: 1; min-height: 56px; font-size: 0.875rem; font-weight: 800; }
 .dock .key--secondary { min-height: 56px; min-width: 56px; }
 .pick__label { display: none; }
+/* On the narrowest phones the dock keys use pixels, so large text cannot make the three of them wider than the screen. */
+@media (max-width: 359px) {
+  .dock { gap: 8px; }
+  .dock .key--primary { font-size: 12px; letter-spacing: 0.04em; padding: 0 10px; gap: 6px; }
+  .dock .key--secondary { min-width: 48px; padding: 0 8px; }
+}
 @media (min-width: 420px) { .key--pick { padding: 0 var(--s4); } .pick__label { display: inline; } }
 
 /* ---- toast, jam, confetti ------------------------------------------------------------------------ */

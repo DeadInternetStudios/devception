@@ -432,7 +432,6 @@ export class Store {
     this.emit();
   }
 
-  markFirstRunSeen(): void { this.seen.firstRun = true; this.emit(); }
   setMuted(m: boolean): void { this.muted = m; this.emit(); }
 
   private conflict(c: Conflict): false {

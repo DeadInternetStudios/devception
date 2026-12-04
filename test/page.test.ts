@@ -5,6 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { JAM_KEY, readJam } from '../src/app/jam.ts';
+import { FROM_TAG } from '../src/app/views.ts';
 
 const html = readFileSync('index.html', 'utf8');
 const main = readFileSync('src/app/main.ts', 'utf8');
@@ -63,6 +64,8 @@ test('the pitch shows the stamp, the rarity, the title and the hook, and everyth
   const shown = body.slice(shownAt);
   const fold = body.slice(body.indexOf("el('details', { class: 'more'"), shownAt);
   assert.ok(/stampEl\(p\.code\)/.test(shown) && /rarity-tag/.test(shown) && /p\.title/.test(shown) && /p\.hook/.test(shown), 'the head, the title and the hook are outside the fold');
+  assert.ok(/\{ class: 'pitch__from' \}, from/.test(shown), 'a Daily, Weekly or shared idea says so before the fold');
+  assert.deepEqual(Object.values(FROM_TAG), ['Daily', 'Weekly', 'Shared'], 'one word each');
   assert.ok(/^\s*fold,\s*$/m.test(shown), 'the fold is the last child');
   assert.ok(/\{ class: 'more', open: wasOpen \}/.test(fold), 'the fold starts closed and keeps the visitor\'s choice across rolls');
   for (const part of ['p.tension', 'p.clicks', 'marketBlock(p)', 'p.howItPlays', 'p.milestones', 'p.juice', 'remixBlock(store)', 'p.goalNote', 'pressureLine(idea)', 'metaLine(']) {

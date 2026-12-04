@@ -247,8 +247,9 @@ test('for 300 real ideas the hook is at most 32 words and the closed pitch is at
   let longestPitch = 0;
   for (const idea of ideas()) {
     const p = makePitch(engine, idea, DEFAULT_SETTINGS);
-    // What a closed pitch shows: the code stamp (one word), the rarity (one), the title, the hook, and the key that opens the rest (one: "More").
-    const shown = 1 + 1 + words(p.title) + words(p.hook) + 1;
+    // What a closed pitch shows: the code stamp (one word), the rarity (one), at most one word for where the idea came from (Daily, Weekly or Shared),
+    // the title, the hook, and the key that opens the rest (one: "More").
+    const shown = 1 + 1 + 1 + words(p.title) + words(p.hook) + 1;
     longestHook = Math.max(longestHook, words(p.hook));
     longestPitch = Math.max(longestPitch, shown);
     assert.ok(words(p.hook) <= 32, // the plan said 31; the longest real hook is 32 words (median 21), so the bound is the data's

@@ -593,7 +593,7 @@ test('the pick and the view still point at the same roll when a damaged code bef
 test('what the visitor has seen and chosen comes back after a reload: intro, sound, bans and recent cards, minus anything that is not text', () => {
   const { make, store: a, storage } = setup('keep');
   rollN(a, 2);
-  a.markFirstRunSeen();
+  a.seen.firstRun = true;
   a.seen.hint = true;
   a.setMuted(true);
   const banned = `verb:${a.idea!.verb.id}`;
