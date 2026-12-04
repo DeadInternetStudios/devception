@@ -2,7 +2,7 @@
 # command: node --test test/og.test.ts
 # defect: worker/og.ts:21 compare: > becomes >=
 # exit: 1
-# digest: c90db1074f32a9cf
+# digest: 04d81f86660671e6
 FAIL  preview-machine. a planted defect made the check fail at worker/og.ts:21: compare: > becomes >= (exit 1)
 node:internal/modules/run_main:111
     triggerUncaughtException(
@@ -29,7 +29,7 @@ SyntaxError [ERR_INVALID_TYPESCRIPT_SYNTAX]: Expression expected
 }
 
 Node.js v26.13.1
-✖ test/og.test.ts (754.10625ms)
+✖ test/og.test.ts (527.079209ms)
 ℹ tests 1
 ℹ suites 0
 ℹ pass 0
@@ -37,10 +37,10 @@ Node.js v26.13.1
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 761.777959
+ℹ duration_ms 551.700417
 
 ✖ failing tests:
 
 test at test/og.test.ts:1:1
-✖ test/og.test.ts (754.10625ms)
+✖ test/og.test.ts (527.079209ms)
   'test failed'

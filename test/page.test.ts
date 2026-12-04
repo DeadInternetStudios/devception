@@ -118,8 +118,7 @@ test('everything else sits in the one closed fold: a rendered pitch shows the st
       assert.deepEqual(fold.elements.map((n) => `${n.tag}.${n.className}`), ['summary.', 'div.more__body']);
       assert.equal(fold.elements[0].textContent, 'More');
       assert.equal(host.dataset.rarity, p.rarity);
-      assert.equal(host.styleProps.get('--w-bg'), p.theme.bg);
-      assert.equal(host.styleProps.get('--w-b'), p.theme.b);
+      assert.deepEqual([...host.styleProps], [['--w-bg', p.theme.bg], ['--w-ink', p.theme.ink], ['--w-a', p.theme.a], ['--w-b', p.theme.b]], 'the card wears its world\'s four colors');
 
       const [head, title, lede] = host.elements;
       assert.equal(title.textContent, p.title);
@@ -143,6 +142,9 @@ test('everything else sits in the one closed fold: a rendered pitch shows the st
       }
       assert.equal(closed.includes(p.logline), false, 'the page never shows the whole logline before the fold');
       assert.deepEqual(body.querySelectorAll('details').map((d) => [d.elements[0].textContent, d.open]), [['How it plays', false], ['First playable in 4 steps', false], ['Juice list', false]], 'three closed folds inside the fold');
+      assert.equal(body.querySelector('.market__band')?.textContent, p.market.band ?? 'Practice', 'the market signal names its band');
+      assert.equal(body.querySelector('.market__text')?.textContent, p.market.text);
+      assert.deepEqual(body.querySelectorAll('a').map((a) => a.attrs.get('href')), [...(p.market.sourceUrl ? [p.market.sourceUrl] : []), '/reality/'], 'the source link when there is one, then the Reality page');
       assert.equal(body.querySelector('.remix') !== null, remixes.length > 0, 'the remix keys are in the fold when there are twists to swap');
       assert.equal(host.querySelectorAll('button').length, remixes.length, 'no key outside the fold: the only buttons are the remix keys inside it');
       assert.equal(host.querySelectorAll('button').every((b) => body.querySelectorAll('button').includes(b)), true);

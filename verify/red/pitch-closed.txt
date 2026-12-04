@@ -1,38 +1,46 @@
 # made by 100x verify mutate
 # command: node --test --test-name-pattern="logline is who|hook is at most|everything else sits in the one closed fold" test/machine.test.ts test/page.test.ts
-# defect: src/app/views.ts:69 word: 'details' becomes 'summary'
+# defect: src/app/views.ts:60 word: '--w-bg' becomes 'more'
 # exit: 1
-# digest: c1b1085d9ce948dc
-FAIL  pitch-closed. a planted defect made the check fail at src/app/views.ts:69: word: 'details' becomes 'summary' (exit 1)
-✔ the logline is who you are, the hook and the pressure line, and the hook is the one sentence the pitch shows (719.70475ms)
-✔ for 300 real ideas the hook is at most 32 words and the closed pitch is at most 40 (1590.147375ms)
+# digest: 9dbd4956b287acfc
+FAIL  pitch-closed. a planted defect made the check fail at src/app/views.ts:60: word: '--w-bg' becomes 'more' (exit 1)
+✔ the logline is who you are, the hook and the pressure line, and the hook is the one sentence the pitch shows (114.716625ms)
+✔ for 300 real ideas the hook is at most 32 words and the closed pitch is at most 40 (283.175666ms)
 ℹ longest hook 32 words, longest closed pitch 38 words, over 300 ideas
-✔ for every verb, twist and world in the deck the hook is at most 36 words and the closed pitch is at most 42 (5553.820916ms)
+✔ for every verb, twist and world in the deck the hook is at most 36 words and the closed pitch is at most 42 (1212.007625ms)
 ℹ longest hook 36 words, longest closed pitch 42 words, over 46080 combinations
-✖ the pitch shows the stamp, the rarity, the title and the hook, and everything else sits in the one closed fold (1.717833ms)
-ℹ tests 4
+✔ the pitch shows the stamp, the rarity, the title and the hook, and everything else sits in the one closed fold (1.625167ms)
+✖ everything else sits in the one closed fold: a rendered pitch shows the stamp, rarity, title, hook and More, and the fold holds the rest (16.566583ms)
+ℹ tests 5
 ℹ suites 0
-ℹ pass 3
+ℹ pass 4
 ℹ fail 1
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 9534.812292
+ℹ duration_ms 1882.865084
 
 ✖ failing tests:
 
-test at test/page.test.ts:59:1
-✖ the pitch shows the stamp, the rarity, the title and the hook, and everything else sits in the one closed fold (1.717833ms)
-  AssertionError [ERR_ASSERTION]: the fold starts closed and keeps the visitor's choice across rolls
-      at TestContext.<anonymous> (file://<project>/test/page.test.ts:70:10)
+test at test/page.test.ts:98:1
+✖ everything else sits in the one closed fold: a rendered pitch shows the stamp, rarity, title, hook and More, and the fold holds the rest (16.566583ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined
+  - '#FFF8F0'
+  
+      at TestContext.<anonymous> (file://<project>/test/page.test.ts:121:14)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
-      at Test.start (node:internal/test_runner/test:1262:17)
-      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
-    generatedMessage: false,
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
     code: 'ERR_ASSERTION',
-    actual: false,
-    expected: true,
-    operator: '==',
+    actual: undefined,
+    expected: '#FFF8F0',
+    operator: 'strictEqual',
     diff: 'simple'
   }
