@@ -87,9 +87,3 @@ export function rollLooks(current: Pick<Settings, LookSlot>, held: Readonly<Look
 export function pinsFromSettings(s: Pick<Settings, LookSlot>, defaults: Pick<Settings, LookSlot>): LookHeld {
   return { art: s.art !== defaults.art, vibe: s.vibe !== defaults.vibe, mechanic: s.mechanic !== defaults.mechanic };
 }
-
-/** What a screen reader hears for the look: "Pixel art". */
-export function looksSentence(s: Pick<Settings, LookSlot>): string {
-  const l = looksOf(s);
-  return LOOK_SLOTS.map((k) => l[k].name).join(', ');
-}

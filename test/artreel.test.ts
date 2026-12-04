@@ -11,7 +11,7 @@ import { rngFromString } from '../src/core/rng.ts';
 import { ART_STYLES } from '../src/core/art.ts';
 import { buildStrip, restingTriple } from '../src/core/strip.ts';
 import { DEFAULT_SETTINGS, SLOTS } from '../src/core/types.ts';
-import { LOOK_LABEL, LOOK_SLOTS, looksOf, looksSentence, lookCard, lookPool, noLookHeld, pinsFromSettings, rollLooks } from '../src/core/looks.ts';
+import { LOOK_LABEL, LOOK_SLOTS, looksOf, lookCard, lookPool, noLookHeld, pinsFromSettings, rollLooks } from '../src/core/looks.ts';
 
 const memory = (): StorageLike & { data: Map<string, string> } => {
   const data = new Map<string, string>();
@@ -41,8 +41,6 @@ test("an id this version does not know shows the reel's first card, and the card
   assert.equal(lookCard('art', 'mosaic').id, 'shapes');
   const any = { vibe: 'any', mechanic: 'any' };
   assert.equal(looksOf({ art: 'pixel', ...any }).art.id, 'pixel');
-  assert.equal(looksSentence({ art: 'pixel', ...any }), 'Pixel art, Any vibe, Any mechanic');
-  assert.equal(looksSentence({ art: 'pixel', vibe: 'horror', mechanic: 'idler' }), 'Pixel art, Horror, Idler');
   assert.deepEqual(LOOK_LABEL, { art: 'Art', vibe: 'Vibe', mechanic: 'Mechanic' });
   assert.equal(lookCard('vibe', 'any').id, 'any', 'the genre reels can rest on Any');
   assert.equal(lookCard('vibe', 'nope').id, 'any', 'an unknown genre id is Any, so the prompt leaves it out');

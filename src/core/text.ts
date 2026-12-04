@@ -1,7 +1,7 @@
 // Pitch text. Everything is assembled from short card fields (docs/spec.md, "Text templates"),
 // and every function here is pure: the same idea always gives the same words, on the page, in a link and in the prompt.
 
-import type { Deck, Goal, Idea, Verb, World } from './types.ts';
+import type { Idea, Verb, World } from './types.ts';
 import { pick, rngFromString } from './rng.ts';
 
 export const cap = (s: string): string => (s ? s[0].toUpperCase() + s.slice(1) : s);
@@ -75,14 +75,7 @@ export function milestones(idea: Idea): string[] {
 
 export const juiceList = (idea: Idea): string[] => [idea.verb.juice[0], idea.verb.juice[1], idea.world.juice].filter(Boolean);
 
-export const goalNote = (goal: Goal): string =>
-  goal === 'practice'
-    ? 'This is a practice roll. Finish it, share it, learn.'
-    : goal === 'prototype'
-      ? 'This is a prototype roll. Get the twist playable first, then show it to five people and watch without explaining.'
-      : 'This is a ship roll. The fun comes first, and the odds below say what the market looks like.';
-
-// ---- market note -----------------------------------------------------------------------------
+// ---- niche names -----------------------------------------------------------------------------
 
 const NICHE_NAMES: Record<string, string> = {
   platformer_2d: '2D Platformer',
@@ -95,40 +88,6 @@ const NICHE_NAMES: Record<string, string> = {
 
 export const nicheName = (key: string): string =>
   NICHE_NAMES[key] ?? key.split('_').map(cap).join(' ');
-
-export const ratioText = (ratio: number): string => `${ratio.toFixed(1)}x`;
-
-export interface MarketNote {
-  /** The closest Steam niche, or null when the verb has none. */
-  niche: string | null;
-  nicheKey: string | null;
-  ratio: number | null;
-  band: 'Strong' | 'Fair' | 'Tough' | 'Very tough' | null;
-  text: string;
-  sourceUrl: string | null;
-}
-
-export function marketNote(deck: Deck, verb: Verb): MarketNote {
-  let best: { key: string; ratio: number } | null = null;
-  for (const key of verb.niches ?? []) {
-    const n = deck.market.niches[key];
-    if (n && (!best || n.ratio > best.ratio)) best = { key, ratio: n.ratio };
-  }
-  if (!best) {
-    return { niche: null, nicheKey: null, ratio: null, band: null, text: 'No clear niche: treat as practice.', sourceUrl: null };
-  }
-  const band = deck.market.bands.find((b) => best!.ratio >= b.min)?.label ?? 'Very tough';
-  const name = nicheName(best.key);
-  const src = deck.market.niches[best.key].source;
-  return {
-    niche: name,
-    nicheKey: best.key,
-    ratio: best.ratio,
-    band,
-    text: `${name} games reached 1,000 reviews at ${ratioText(best.ratio)} the Steam rate.`,
-    sourceUrl: deck.market.sources[src] ?? null,
-  };
-}
 
 // ---- lint (used by tests and the card-health script) --------------------------------------------
 

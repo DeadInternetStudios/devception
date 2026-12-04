@@ -74,7 +74,7 @@ test('the ticket shows the stamp, the rarity, the title, the hook and the genre 
     assert.ok(fold.includes(part), `${part} is in the fold`);
     assert.equal(shown.includes(part), false, `${part} is not outside the fold`);
   }
-  for (const gone of ['marketBlock', 'goalNote', 'p.market', 'data-genre']) assert.equal(body.includes(gone), false, `${gone} is gone from the ticket`);
+  for (const gone of ['marketBlock', 'goalNote', 'p.market', 'marketNote', 'data-genre']) assert.equal(body.includes(gone), false, `${gone} is gone from the ticket`);
   assert.equal(/p\.logline/.test(body), false, 'the page never shows the whole logline before the fold');
 });
 
@@ -147,8 +147,7 @@ test('everything else sits in the one closed fold: a rendered ticket shows the s
         assert.ok(inner.textContent.includes(part), `"${part.slice(0, 30)}" is in the fold`);
         assert.equal(closed.includes(part), false, `"${part.slice(0, 30)}" is not shown with the fold closed`);
       }
-      assert.equal(host.textContent.includes(p.goalNote), false, 'the goal note is gone');
-      assert.equal(host.textContent.includes(p.market.text), false, 'so is the old market signal: the readout is the market now');
+      assert.equal('goalNote' in p || 'market' in p, false, 'the goal note and the old market signal are gone from the pitch: the readout is the market now');
       assert.equal(closed.includes(p.logline), false, 'the page never shows the whole logline before the fold');
       assert.deepEqual(inner.querySelectorAll('details').map((d) => [d.elements[0].textContent, d.open]), [['How it plays', false], ['First playable in 4 steps', false], ['Juice list', false]], 'three closed folds inside the fold');
 

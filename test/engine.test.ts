@@ -214,7 +214,7 @@ test('50 fresh pitches read cleanly in every part', () => {
       ...p.howItPlays.map((t, i): [string, string] => [`howItPlays ${i}`, t]),
       ...p.milestones.map((t, i): [string, string] => [`milestone ${i}`, t]),
       ...p.juice.map((t, i): [string, string] => [`juice ${i}`, t]),
-      ['market', p.market.text], ['prompt', p.prompt],
+      ['prompt', p.prompt],
     ];
     for (const [name, text] of parts) assert.deepEqual(lintText(text), [], `${p.code} ${name}: ${text.slice(0, 160)}`);
     assert.match(p.logline, /^You're .+\. [A-Z].+, but .+\./);

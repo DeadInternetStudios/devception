@@ -6,8 +6,7 @@ import type { Idea, Rarity, Settings } from './types.ts';
 import { buildPrompt } from './prompt.ts';
 import { genreLines, readPair } from './genremix.ts';
 import type { Reading } from './genremix.ts';
-import { goalNote, hook, howItPlays, juiceList, logline, marketNote, milestones, tension, titleFor } from './text.ts';
-import type { MarketNote } from './text.ts';
+import { hook, howItPlays, juiceList, logline, milestones, tension, titleFor } from './text.ts';
 import { themeFor } from './theme.ts';
 import type { Theme } from './theme.ts';
 
@@ -25,8 +24,6 @@ export interface Pitch {
   howItPlays: string[];
   milestones: string[];
   juice: string[];
-  goalNote: string;
-  market: MarketNote;
   /** The genre pair's readout. It is not part of the description: it is read from the pair alone and sits beside it. */
   pair: Reading | null;
   theme: Theme;
@@ -52,8 +49,6 @@ export function makePitch(engine: Engine, idea: Idea, settings: Pick<Settings, '
     howItPlays: howItPlays(idea),
     milestones: milestones(idea),
     juice: juiceList(idea),
-    goalNote: goalNote(settings.goal),
-    market: marketNote(engine.deck, idea.verb),
     pair: readPair(engine.deck.market, settings.vibe ?? 'any', settings.mechanic ?? 'any'),
     theme: themeFor(idea.world.palette),
     prompt: buildPrompt(engine.deck, idea, {
