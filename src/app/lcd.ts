@@ -30,7 +30,7 @@ export class Lcd {
       item.classList.toggle('is-off', entry.off);
       item.classList.toggle('is-pending', wait);
       item.classList.remove('is-printed');
-      item.lastElementChild!.textContent = wait ? '···' : entry.name;
+      item.lastElementChild!.textContent = entry.name; // a waiting name is hidden by CSS but still takes its room, so Roll does not move as the names print
     }
   }
 

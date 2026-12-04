@@ -202,17 +202,22 @@
 /* ---- readout ------------------------------------------------------------------------------------- */
 
 .lcd {
-  min-height: 3.75rem;
-  padding: 10px 12px;
+  padding: 8px 12px;
   border-radius: var(--r-key);
   background: var(--glass);
   box-shadow: inset 0 0 0 2px var(--cab-lo), inset 0 3px 10px color-mix(in oklab, var(--glass) 100%, #000);
 }
-.lcd__list { display: flex; flex-wrap: wrap; gap: 4px 14px; align-content: center; min-height: 2.5rem; }
-.lcd__item { display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%; color: var(--hue); font: 700 1rem / 1.2 var(--font-ui); }
+/* Five fixed rows (three rows of two on a wide machine): the readout is the same height on every roll, so the keys under it never move. */
+.lcd { container: lcd / inline-size; }
+.lcd__list { display: grid; gap: 2px 14px; align-content: center; margin: 0; padding: 0; list-style: none; }
+@container lcd (min-width: 420px) { .lcd__list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.lcd__item { display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%; color: var(--hue); font: 700 1rem / 1.15 var(--font-ui); }
 .lcd__name { min-width: 0; overflow-wrap: anywhere; }
 .lcd__item.is-off { color: var(--ink-muted); }
-.lcd__item.is-pending .lcd__name { opacity: 0.35; }
+/* A waiting name is invisible but keeps its width and lines (the dots sit on top), so the readout is as tall as it will end up and the Roll key stays where it is. */
+.lcd__item.is-pending .lcd__name { position: relative; color: transparent; }
+.lcd__item.is-pending .lcd__name::after { content: "···"; position: absolute; left: 0; top: 0; color: var(--hue); opacity: 0.35; }
+.lcd__item.is-pending.is-off .lcd__name::after { color: var(--ink-muted); }
 .lcd__item.is-printed .lcd__name { animation: print 200ms ease-out both; }
 @keyframes print { from { opacity: 0; } to { opacity: 1; } }
 

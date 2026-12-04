@@ -22,6 +22,7 @@ a { color: inherit; text-underline-offset: 0.2em; }
 svg { display: block; }
 [hidden] { display: none !important; }
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.pitch :focus-visible { outline-color: var(--w-ink); } /* the card can be pale: the page's light ring would vanish on it */
 .skip { position: absolute; left: var(--s2); top: -64px; z-index: 100; display: inline-flex; align-items: center; min-height: var(--touch); padding: 0 var(--s4); background: var(--key); color: var(--on-key); border-radius: var(--r-key); font: var(--t-label); text-transform: uppercase; letter-spacing: var(--track-label); }
 /* Absolute, not fixed: it waits above the top of the page, so a scan of the page never finds it on top of the keys after a scroll. */
 .skip:focus { top: var(--s2); }
