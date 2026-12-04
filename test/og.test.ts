@@ -323,3 +323,24 @@ test('a title of 44 letters is set in two lines at the second size, the first as
   assert.ok(first.min < 60 && first.max > 540, `the first line runs nearly the width of the marquee (${first.min} to ${first.max})`);
   assert.equal(rows(22, 30).n + rows(64, 72).n, 0, 'nothing above or below the two lines');
 });
+
+test('a title is set as large as the marquee fits: 4, then 3, then 2 pixels per font pixel, then two lines', () => {
+  const base = know('STTI-FLSN-MO')!.spec;
+  const BULB_AT = (title: string): { height: number; lines: number } => {
+    const { pixels, palette } = drawCard({ ...base, title });
+    const bulb = palette.indexOf(0xffe9b8);
+    const hasRow: boolean[] = [];
+    for (let y = 30; y < 66; y++) { let any = false; for (let x = 24; x < W - 24 && !any; x++) any = px(pixels, x, y) === bulb; hasRow.push(any); }
+    const first = hasRow.indexOf(true), last = hasRow.lastIndexOf(true);
+    let lines = 0;
+    hasRow.forEach((v, i) => { if (v && !hasRow[i - 1]) lines++; });
+    return { height: last - first + 1, lines };
+  };
+  const unit = BULB_AT('H').height / 4;
+  assert.ok(Number.isInteger(unit) && unit > 4, `one letter at size 4 is ${unit * 4} rows high`);
+  for (const [letters, scale, lines] of [[1, 4, 1], [16, 4, 1], [17, 3, 1], [22, 3, 1], [23, 2, 1], [33, 2, 1]] as const) {
+    const got = BULB_AT('H'.repeat(letters));
+    assert.deepEqual(got, { height: unit * scale, lines }, `${letters} letters are set at size ${scale}`);
+  }
+  assert.equal(BULB_AT(`${'H'.repeat(20)} ${'H'.repeat(20)}`).lines, 2, '41 letters no longer fit on a line at the smallest size');
+});
