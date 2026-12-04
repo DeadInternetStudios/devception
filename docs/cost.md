@@ -10,11 +10,11 @@ I read the prices from Cloudflare's docs on 2026-12-03. They change, so the cons
 | --- | --- | --- |
 | `/`, `/reality/`, `/404`, scripts, styles, fonts, icons | No | Static files. Requests for static assets are free and unlimited. |
 | A roll | No | It happens in the browser. The deck is a static file and the random numbers come from the page. |
-| `/i/<code>`, `/daily`, `/daily/<n>` | Yes, once per opened link | The page's tags have to name the idea so a chat app can show it. The Worker rewrites a handful of tags in the static page. About 1 ms of CPU. |
+| `/i/<code>`, `/daily`, `/daily/<n>`, `/weekly` | Yes, once per opened link | The page's tags have to name the idea so a chat app can show it. The Worker rewrites a handful of tags in the static page. About 1 ms of CPU. |
 | `/og/<code>.png` | Yes, once per code per data center per month | Draws the preview picture in plain JavaScript and caches it at the edge for a month. |
 | `/e` | Yes, at most 3 a visit | Anonymous counters for copy, share and post. |
 
-`wrangler.jsonc` lists those four paths in `run_worker_first`. Every other path never reaches the Worker. There is no database, no Durable Object and no secret. An earlier version had a Durable Object that counted rolls. The deploy that removed it also deleted its class and its data.
+`wrangler.jsonc` lists those paths in `run_worker_first`. Every other path never reaches the Worker. The site has two addresses, `devception.com` and `www.devception.com`, and no `workers.dev` address. There is no database, no Durable Object and no secret. An earlier version had a Durable Object that counted rolls. The deploy that removed it also deleted its class and its data.
 
 ## The model
 

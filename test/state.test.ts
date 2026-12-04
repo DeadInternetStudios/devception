@@ -248,6 +248,75 @@ test('storage round trip restores the tray, the view, the pick, settings, bans a
   assert.equal(b.muted, true);
 });
 
+test("a friend's link shapes this visit and leaves the visitor's own saved settings alone", () => {
+  const { make, storage } = setup('link-settings');
+  const mine = make('mine');
+  mine.set('stack', 'godot');
+  mine.set('goal', 'prototype');
+  const saved = (): { settings: Record<string, unknown> } => JSON.parse(storage.data.get(STORE_KEY)!) as { settings: Record<string, unknown> };
+  const before = saved().settings;
+
+  const visit = make('visit');
+  visit.applyLink({ goal: 'ship', scope: 'week', stack: 'unity', art: 'pixel', view: 'top' });
+  assert.equal(visit.settings.stack, 'unity', 'the link is used for this visit');
+  assert.equal(visit.settings.art, 'pixel');
+  assert.ok(visit.rollAll());
+  assert.equal(visit.settings.stack, 'unity', 'rolling keeps using it');
+  assert.deepEqual(saved().settings, before, 'a roll saved the page, and the settings saved are still the visitor\'s own');
+
+  const next = make('next');
+  assert.equal(next.settings.stack, 'godot', 'the next plain visit has the visitor\'s tool');
+  assert.equal(next.settings.goal, 'prototype');
+  assert.equal(next.settings.art, DEFAULT_SETTINGS.art);
+});
+
+test("a choice the visitor makes on a link's page is saved, and the link's other settings are not", () => {
+  const { make, storage } = setup('link-then-choice');
+  const first = make('first');
+  first.set('stack', 'godot');
+  const visit = make('visit');
+  visit.applyLink({ stack: 'unity', art: 'pixel', view: 'top' });
+  visit.set('weirdness', 'unhinged');
+  assert.deepEqual([visit.settings.stack, visit.settings.art, visit.settings.weirdness], ['unity', 'pixel', 'unhinged'], 'the page shows both');
+  const saved = JSON.parse(storage.data.get(STORE_KEY)!) as { settings: Record<string, unknown> };
+  assert.deepEqual([saved.settings.stack, saved.settings.art, saved.settings.view, saved.settings.weirdness], ['godot', DEFAULT_SETTINGS.art, DEFAULT_SETTINGS.view, 'unhinged']);
+  // Choosing the same tool the link had is a choice too, and a later one wins over the saved copy.
+  visit.set('stack', 'unreal');
+  assert.equal((JSON.parse(storage.data.get(STORE_KEY)!) as { settings: { stack: string } }).settings.stack, 'unreal');
+});
+
+test('choosing the setting you already have does nothing, and a link with no settings leaves the screen as it is', () => {
+  const { store: s } = setup('same-value');
+  assert.ok(s.rollAll());
+  const changed = [...s.changed];
+  assert.ok(changed.length > 0);
+  let calls = 0;
+  s.subscribe(() => { calls++; });
+  s.set('scope', s.settings.scope);
+  assert.equal(calls, 0, 'the same value is not a change, so nothing redraws or saves');
+  assert.deepEqual(s.changed, changed);
+  s.applyLink({});
+  assert.equal(calls, 0);
+  assert.deepEqual(s.changed, changed, 'a link without settings does not touch what changed on screen');
+  s.set('scope', s.settings.scope === 'week' ? 'hour' : 'week');
+  assert.equal(calls, 1);
+  assert.deepEqual(s.changed, [], 'a real change leaves nothing marked as new');
+});
+
+test('a link with no settings changes nothing, and a link that repeats the visitor\'s settings changes nothing', () => {
+  const { make, storage } = setup('link-nothing');
+  const a = make('a');
+  a.set('art', 'pixel');
+  const before = (JSON.parse(storage.data.get(STORE_KEY)!) as { settings: unknown }).settings;
+  const b = make('b');
+  b.applyLink({});
+  assert.equal(b.settings.art, 'pixel');
+  b.applyLink({ art: 'pixel' });
+  assert.ok(b.rollAll());
+  assert.deepEqual((JSON.parse(storage.data.get(STORE_KEY)!) as { settings: unknown }).settings, before);
+  assert.equal(b.settings.art, 'pixel');
+});
+
 test('a tool, a style or a view that this version does not know falls back to the default', () => {
   const storage = memory();
   const saved = { v: 2, settings: { stack: 'cobol', art: 'mosaic', view: 'underwater', scope: 'week' }, day: '2026-12-03', rolls: [], view: -1, pick: null, picks: [], banned: [], recent: {}, seen: {}, muted: false };

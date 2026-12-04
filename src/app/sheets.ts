@@ -4,10 +4,12 @@
 import type { Engine } from '../core/engine.ts';
 import type { Settings, SlotName } from '../core/types.ts';
 import type { Store } from '../core/state.ts';
+import { STORE_KEY } from '../core/state.ts';
 import { titleFor } from '../core/text.ts';
 import { ART_STYLES, VIEWS } from '../core/art.ts';
 import { STACKS } from '../core/stacks.ts';
 import { $, el, icon } from './dom.ts';
+import { JAM_KEY } from './jam.ts';
 import { SLOT_LABEL } from './reels.ts';
 import { stampEl } from './views.ts';
 
@@ -93,7 +95,7 @@ export function tuneSheet(store: Store, engine: Engine, changed: () => void): Sh
           el('span', { class: 'field__help' }, 'Your latest rolls, picks, bans and settings live in this browser and nowhere else.'),
           el('div', { class: 'seg' }, el('button', { type: 'button', onclick: () => {
             if (!confirm('Forget your latest rolls, picks, bans and settings on this device?')) return;
-            try { localStorage.removeItem('dc:v2'); sessionStorage.clear(); } catch { /* ignore */ }
+            try { localStorage.removeItem(STORE_KEY); localStorage.removeItem(JAM_KEY); sessionStorage.clear(); } catch { /* ignore */ }
             location.href = '/';
           } }, 'Forget everything'))),
       );

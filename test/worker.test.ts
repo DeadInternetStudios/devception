@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { metaFor, shorten } from '../worker/meta.ts';
 import { handleBeacon } from '../worker/events.ts';
-import { dailyCodeFor, dailyForLink } from '../src/core/daily.ts';
+import { dailyCodeFor, dailyForLink, weeklyCodeFor } from '../src/core/daily.ts';
 import { engine as workerEngine } from '../worker/card.ts';
 import deck from '../data/deck.json' with { type: 'json' };
 import { createEngine } from '../src/core/engine.ts';
@@ -53,6 +53,33 @@ test('the page and the Worker pick the same Daily', () => {
   assert.deepEqual(dailyForLink(5, noon('2026-12-03')), { n: 1, date: '2026-12-03' });
   assert.deepEqual(dailyForLink(null, noon('2026-12-04')), { n: 2, date: '2026-12-04' });
   assert.deepEqual(dailyForLink(1.5, noon('2026-12-04')), { n: 2, date: '2026-12-04' });
+});
+
+test('the Weekly preview names the ISO week and shows the idea the app shows for that week', () => {
+  // 2026-12-07 is a Monday and 2026-12-13 the Sunday that ends the same ISO week; 2026-12-14 starts the next.
+  const mon = metaFor('/weekly', noon('2026-12-07'))!;
+  const sun = metaFor('/weekly', noon('2026-12-13'))!;
+  const next = metaFor('/weekly', noon('2026-12-14'))!;
+  assert.ok(mon && sun && next);
+  assert.equal(mon.url, 'https://devception.com/weekly');
+  assert.match(mon.title, /^Weekly 2026-W50, .+: a game idea \| DEVCEPTION$/);
+  assert.equal(mon.image, sun.image, 'one idea for the whole week');
+  assert.match(next.title, /^Weekly 2026-W51, /);
+  assert.notEqual(next.image, mon.image, 'the next week is another idea');
+  assert.equal(mon.noindex, false);
+  assert.ok(mon.description.length > 40 && mon.description.length <= 200);
+  // The page deals the Weekly with the same function the Worker uses, in both engines.
+  for (const date of ['2026-12-07', '2026-12-14', '2027-01-04', '2027-06-15']) {
+    const a = weeklyCodeFor(engine, date);
+    assert.equal(a, weeklyCodeFor(workerEngine, date), date);
+    assert.ok(engine.decode(a).ok, `${date} decodes`);
+  }
+});
+
+test('a deck that cannot deal makes the Daily and the Weekly fail loudly, never hand out a made-up code', () => {
+  const broken = { roll: () => ({ ok: false, reason: 'no cards' }), encode: () => 'ZZZZ-ZZZZ-ZZ', decode: () => ({ ok: false }) } as unknown as Parameters<typeof weeklyCodeFor>[0];
+  assert.throws(() => weeklyCodeFor(broken, '2026-12-07'), /cannot deal a weekly/);
+  assert.throws(() => dailyCodeFor(broken, {}, '2026-12-07'), /cannot deal a daily/);
 });
 
 test('descriptions are cut at a word and never longer than 200', () => {
@@ -130,11 +157,12 @@ test('the Worker does not answer /r, so a request to it goes to the static files
   assert.deepEqual(seen, ['/r', '/roll', '/api/roll', '/__reset-rolls', '/god']);
 });
 
-test('the deploy file runs the Worker first on its five routes only, keeps no Durable Object and deletes the old one', () => {
+test('the deploy file runs the Worker first on its six routes only, keeps no Durable Object, has one public address and deletes the old one', () => {
   const text = readFileSync('wrangler.jsonc', 'utf8');
   const config = text.replace(/^\s*\/\/.*$/gm, '');
-  const json = JSON.parse(config) as { assets: { run_worker_first: string[] }; migrations: { tag: string; deleted_classes?: string[] }[]; durable_objects?: unknown };
-  assert.deepEqual(json.assets.run_worker_first, ['/e', '/i/*', '/daily', '/daily/*', '/og/*']);
+  const json = JSON.parse(config) as { assets: { run_worker_first: string[] }; migrations: { tag: string; deleted_classes?: string[] }[]; durable_objects?: unknown; workers_dev?: boolean };
+  assert.deepEqual(json.assets.run_worker_first, ['/e', '/i/*', '/daily', '/daily/*', '/weekly', '/og/*']);
+  assert.equal(json.workers_dev, false, 'the site answers on its two custom domains and on no workers.dev address');
   assert.equal(json.durable_objects, undefined);
   assert.deepEqual(json.migrations.at(-1), { tag: 'v2', deleted_classes: ['RollLedger'] });
   assert.equal(/GOD|LEDGER/.test(text.replace(/RollLedger/g, '')), false, 'no owner code and no counter binding');
@@ -152,8 +180,8 @@ function routeEnv(): { env: Env; seen: string[] } {
 }
 const ctx0 = { waitUntil: () => {}, passThroughOnException: () => {} } as unknown as ExecutionContext;
 
-test('an idea link, the Daily and an unknown idea code all get the front page shell, and a path that only looks like them does not', async () => {
-  for (const path of ['/i/STTI-FLSN-MO', '/i/', '/i/ZZZZ-ZZZZ-ZZ', '/daily', '/daily/2']) {
+test('an idea link, the Daily, the Weekly and an unknown idea code all get the front page shell, and a path that only looks like them does not', async () => {
+  for (const path of ['/i/STTI-FLSN-MO', '/i/', '/i/ZZZZ-ZZZZ-ZZ', '/daily', '/daily/2', '/weekly']) {
     const { env, seen } = routeEnv();
     const res = await worker.fetch(new Request(`https://devception.com${path}`), env, ctx0);
     assert.equal(res.status, 200, path);
@@ -161,15 +189,15 @@ test('an idea link, the Daily and an unknown idea code all get the front page sh
     assert.match(res.headers.get('content-type') ?? '', /text\/html/);
     assert.equal(res.headers.get('cache-control'), 'no-cache');
   }
-  for (const path of ['/dailyx', '/idea/STTI-FLSN-MO', '/inbox', '/', '/reality/', '/assets/app.css']) {
+  for (const path of ['/dailyx', '/weeklyx', '/idea/STTI-FLSN-MO', '/inbox', '/', '/reality/', '/assets/app.css']) {
     const { env, seen } = routeEnv();
     await worker.fetch(new Request(`https://devception.com${path}`), env, ctx0);
     assert.deepEqual(seen, [path], `${path} goes straight to the static files`);
   }
 });
 
-test('idea links and the Daily take GET and HEAD, and turn every other method away with the list that works', async () => {
-  for (const path of ['/i/STTI-FLSN-MO', '/daily', '/daily/2']) {
+test('idea links, the Daily and the Weekly take GET and HEAD, and turn every other method away with the list that works', async () => {
+  for (const path of ['/i/STTI-FLSN-MO', '/daily', '/daily/2', '/weekly']) {
     for (const method of ['POST', 'PUT', 'DELETE', 'PATCH']) {
       const { env, seen } = routeEnv();
       const res = await worker.fetch(new Request(`https://devception.com${path}`, { method, body: method === 'DELETE' ? undefined : '{}' }), env, ctx0);

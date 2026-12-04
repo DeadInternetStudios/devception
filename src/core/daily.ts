@@ -2,7 +2,7 @@
 
 import type { Engine } from './engine.ts';
 import { rngFromString } from './rng.ts';
-import { DAILY_SETTINGS, dailyNumber, dailySeed, dateOfDaily, utcDate } from './share.ts';
+import { DAILY_SETTINGS, WEEKLY_SETTINGS, dailyNumber, dailySeed, dateOfDaily, utcDate, weeklySeed } from './share.ts';
 import { emptyRecent } from './types.ts';
 
 /** The curated pick for the date when the table has one that decodes, otherwise the seeded roll. */
@@ -11,6 +11,13 @@ export function dailyCodeFor(engine: Engine, table: Record<string, string>, date
   if (curated && engine.decode(curated).ok) return curated;
   const r = engine.roll(DAILY_SETTINGS, {}, emptyRecent(), rngFromString(dailySeed(date)));
   if (!r.ok) throw new Error('the deck cannot deal a daily');
+  return engine.encode(r.idea);
+}
+
+/** The Weekly for the ISO week that holds the UTC date: one seeded roll with fixed settings, the same for everyone that week. */
+export function weeklyCodeFor(engine: Engine, date: string): string {
+  const r = engine.roll(WEEKLY_SETTINGS, {}, emptyRecent(), rngFromString(weeklySeed(date)));
+  if (!r.ok) throw new Error('the deck cannot deal a weekly');
   return engine.encode(r.idea);
 }
 

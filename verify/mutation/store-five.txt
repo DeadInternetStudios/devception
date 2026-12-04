@@ -1,11 +1,11 @@
 $ node --test test/state.test.ts test/rolls.test.ts
 mutate store-five
-files src/core/state.ts (lines 127 to 185)
-planted 12 of 80 possible edits (sampled, seed 1, at most 12).
-killed    12. The check failed on a planted defect.
+files src/core/state.ts (lines 399 to 420)
+planted 11 edits, every one this command can make here.
+killed    11. The check failed on a planted defect.
 survived  0. The check passed with the defect in place.
 invalid   0. The edit left code that does not parse, so it was not run.
-score     12 of 12 caught of the defects that ran, 100%.
+score     11 of 11 caught of the defects that ran, 100%.
 
 What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
 A count is about the defects planted and says nothing about the ones that were not.
@@ -13,15 +13,14 @@ Edits are single and come from a fixed list, so a defect that needs two is not m
 The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
 
 every defect
-  killed    src/core/state.ts:131  condition: raw becomes false. exit 1
-  killed    src/core/state.ts:133  word: 'object' becomes 'number'. exit 1
-  killed    src/core/state.ts:141  boolean: false becomes true. exit 1
-  killed    src/core/state.ts:152  compare: > becomes >=. exit 1
-  killed    src/core/state.ts:154  compare: === becomes !==. exit 1
-  killed    src/core/state.ts:158  word: 'string' becomes 'object'. exit 1
-  killed    src/core/state.ts:160  word: 'object' becomes 'string'. exit 1
-  killed    src/core/state.ts:164  word: 'string' becomes 'number'. exit 1
-  killed    src/core/state.ts:168  number: 0 becomes 1. exit 1
-  killed    src/core/state.ts:170  word: 'number' becomes 'string'. exit 1
-  killed    src/core/state.ts:175  condition: v >= 0 && this.show(this.rolls[v]) becomes false. exit 1
-  killed    src/core/state.ts:181  number: 2 becomes 3. exit 1
+  killed    src/core/state.ts:400  compare: < becomes <=. exit 1
+  killed    src/core/state.ts:400  compare: > becomes >=. exit 1
+  killed    src/core/state.ts:401  condition: this.settings[key] === value becomes true. exit 1
+  killed    src/core/state.ts:401  condition: this.settings[key] === value becomes false. exit 1
+  killed    src/core/state.ts:401  compare: === becomes !==. exit 1
+  killed    src/core/state.ts:404  condition: this.own becomes true. exit 1
+  killed    src/core/state.ts:404  condition: this.own becomes false. exit 1
+  killed    src/core/state.ts:414  compare: < becomes <=. exit 1
+  killed    src/core/state.ts:414  compare: > becomes >=. exit 1
+  killed    src/core/state.ts:415  condition: !Object.keys(patch).length becomes true. exit 1
+  killed    src/core/state.ts:415  condition: !Object.keys(patch).length becomes false. exit 1

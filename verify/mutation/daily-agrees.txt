@@ -1,15 +1,14 @@
 $ node --test test/worker.test.ts
 mutate daily-agrees
-files src/core/daily.ts
-planted 10 of 18 possible edits (sampled, seed 1, at most 10).
-killed    8. The check failed on a planted defect.
-survived  2. The check passed with the defect in place.
+files src/core/daily.ts (lines 8 to 23)
+planted 13 edits, every one this command can make here.
+killed    12. The check failed on a planted defect.
+survived  1. The check passed with the defect in place.
 invalid   0. The edit left code that does not parse, so it was not run.
-score     8 of 10 caught of the defects that ran, 80%.
+score     12 of 13 caught of the defects that ran, 92.3%.
 
 survivors. Each is a defect the check did not notice.
   src/core/daily.ts:11  operand: delete curated &&
-  src/core/daily.ts:13  throw: delete throw new Error('the deck cannot deal a daily');
 
 next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
 
@@ -19,13 +18,16 @@ Edits are single and come from a fixed list, so a defect that needs two is not m
 The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
 
 every defect
+  killed    src/core/daily.ts:9  compare: < becomes <=. exit 1
   killed    src/core/daily.ts:9  compare: > becomes >=. exit 1
   killed    src/core/daily.ts:11  condition: curated && engine.decode(curated).ok becomes true. exit 1
+  killed    src/core/daily.ts:11  condition: curated && engine.decode(curated).ok becomes false. exit 1
   survived  src/core/daily.ts:11  operand: delete curated &&
   killed    src/core/daily.ts:11  operand: delete && engine.decode(curated).ok. exit 1
   killed    src/core/daily.ts:11  logic: && becomes ||. exit 1
-  survived  src/core/daily.ts:13  throw: delete throw new Error('the deck cannot deal a daily');
-  killed    src/core/daily.ts:22  number: 1 becomes 0. exit 1
-  killed    src/core/daily.ts:23  logic: && becomes ||. exit 1
-  killed    src/core/daily.ts:23  number: 1 becomes 0. exit 1
-  killed    src/core/daily.ts:23  logic: && becomes ||. exit 1
+  killed    src/core/daily.ts:13  condition: !r.ok becomes true. exit 1
+  killed    src/core/daily.ts:13  condition: !r.ok becomes false. exit 1
+  killed    src/core/daily.ts:13  throw: delete throw new Error('the deck cannot deal a daily');. exit 1
+  killed    src/core/daily.ts:20  condition: !r.ok becomes true. exit 1
+  killed    src/core/daily.ts:20  condition: !r.ok becomes false. exit 1
+  killed    src/core/daily.ts:20  throw: delete throw new Error('the deck cannot deal a weekly');. exit 1

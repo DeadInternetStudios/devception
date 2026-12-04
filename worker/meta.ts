@@ -1,9 +1,9 @@
-// Link previews. `/i/CODE` and `/daily/N` are the app's own pages, so the Worker hands out the front page's HTML with
+// Link previews. `/i/CODE`, `/daily/N` and `/weekly` are the app's own pages, so the Worker hands out the front page's HTML with
 // the title, description and image of the idea in it. The page then draws the same idea in the browser.
 
 import daily from '../data/daily.json' with { type: 'json' };
-import { dailyCodeFor, dailyForLink } from '../src/core/daily.ts';
-import { ORIGIN } from '../src/core/share.ts';
+import { dailyCodeFor, dailyForLink, weeklyCodeFor } from '../src/core/daily.ts';
+import { ORIGIN, isoWeek, utcDate } from '../src/core/share.ts';
 import { engine, know } from './card.ts';
 import type { Known } from './card.ts';
 import type { Env } from './index.ts';
@@ -42,6 +42,12 @@ export function metaFor(pathname: string, now: number): Meta | null {
     const k = know(dailyCodeFor(engine, table, link.date));
     if (!k) return null;
     return forKnown(k, `${ORIGIN}/daily/${link.n}`, `Daily #${link.n}, ${k.title}: a game idea | DEVCEPTION`, false);
+  }
+  // The Weekly is this ISO week's idea, so the same link shows a new idea each week. A Weekend jam, for a Friday thread.
+  if (/^\/weekly\/?$/.test(pathname)) {
+    const date = utcDate(now);
+    const k = know(weeklyCodeFor(engine, date));
+    return k ? forKnown(k, `${ORIGIN}/weekly`, `Weekly ${isoWeek(date)}, ${k.title}: a game idea | DEVCEPTION`, false) : null;
   }
   return null;
 }

@@ -1,20 +1,20 @@
 # made by 100x verify mutate
 # command: node --test test/worker.test.ts
-# defect: src/core/daily.ts:9 compare: > becomes >=
+# defect: src/core/daily.ts:9 compare: < becomes <=
 # exit: 1
-# digest: da923ecde515bec4
-FAIL  daily-agrees. a planted defect made the check fail at src/core/daily.ts:9: compare: > becomes >= (exit 1)
+# digest: 96ea6808a7a96675
+FAIL  daily-agrees. a planted defect made the check fail at src/core/daily.ts:9: compare: < becomes <= (exit 1)
 node:internal/modules/run_main:111
     triggerUncaughtException(
     ^
 
 file://<project>/src/core/daily.ts:9
 /** The curated pick for the date when the table has one that decodes, otherwise the seeded roll. */
-export function dailyCodeFor(engine: Engine, table: Record<string, string>=, date: string): string {
-                                                                           ^
+export function dailyCodeFor(engine: Engine, table: Record<=string, string>, date: string): string {
+                                                           ^
   const curated = table[date];
 
-SyntaxError [ERR_INVALID_TYPESCRIPT_SYNTAX]: Expression expected
+SyntaxError [ERR_INVALID_TYPESCRIPT_SYNTAX]: Unexpected token `=`. Expected an identifier, void, yield, null, await, break, a string literal, a numeric literal, true, false, `, -, import, this, typeof, {, [, (
     at parseTypeScript (node:internal/modules/typescript:61:36)
     at processTypeScriptCode (node:internal/modules/typescript:129:37)
     at Object.stripTypeScriptModuleTypes (node:internal/modules/typescript:172:22)
@@ -29,7 +29,7 @@ SyntaxError [ERR_INVALID_TYPESCRIPT_SYNTAX]: Expression expected
 }
 
 Node.js v26.13.1
-✖ test/worker.test.ts (2697.404541ms)
+✖ test/worker.test.ts (2757.559208ms)
 ℹ tests 1
 ℹ suites 0
 ℹ pass 0
@@ -37,10 +37,10 @@ Node.js v26.13.1
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 3002.610417
+ℹ duration_ms 2765.0475
 
 ✖ failing tests:
 
 test at test/worker.test.ts:1:1
-✖ test/worker.test.ts (2697.404541ms)
+✖ test/worker.test.ts (2757.559208ms)
   'test failed'

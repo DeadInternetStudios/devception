@@ -8,8 +8,8 @@ import type { Engine } from './engine.ts';
 import type { Conflict, Idea, Locks, Recent, Rng, RolledIdea, Settings, SlotName, Twist } from './types.ts';
 import { DEFAULT_SETTINGS, SLOTS, emptyRecent } from './types.ts';
 import { randomSeed, rngFromString } from './rng.ts';
-import { dailyCodeFor } from './daily.ts';
-import { GOALS, SCOPES, WEEKLY_SETTINGS, WEIRDS, dailyNumber, weeklySeed } from './share.ts';
+import { dailyCodeFor, weeklyCodeFor } from './daily.ts';
+import { GOALS, SCOPES, WEIRDS, dailyNumber, weeklySeed } from './share.ts';
 import { TRAY_SIZE, addToTray, utcDay } from './rolls.ts';
 import { ART_IDS, VIEW_IDS } from './art.ts';
 import { STACK_IDS } from './stacks.ts';
@@ -79,6 +79,8 @@ function sanitize(s: Settings): Settings {
 export class Store {
   engine: Engine;
   settings: Settings = { ...DEFAULT_SETTINGS };
+  /** The visitor's own saved settings while a shared link's settings are in use. `null` when `settings` is all their own. */
+  private own: Settings | null = null;
   held: Held = noHeld();
   /** The UTC day the rolls below belong to. */
   day: string;
@@ -178,7 +180,7 @@ export class Store {
   save(): void {
     if (!this.storage) return;
     const s: Saved = {
-      v: 2, settings: this.settings, day: this.day, rolls: this.rolls, view: this.view, pick: this.pick, picks: this.picks,
+      v: 2, settings: this.own ?? this.settings, day: this.day, rolls: this.rolls, view: this.view, pick: this.pick, picks: this.picks,
       banned: [...this.banned], recent: this.recent, seen: this.seen, muted: this.muted,
     };
     try { this.storage.setItem(STORE_KEY, JSON.stringify(s)); } catch { /* storage full or blocked: the app keeps working */ }
@@ -376,11 +378,7 @@ export class Store {
   /** The Daily for a UTC date: the curated pick when there is one, otherwise the seeded roll. */
   dailyCode(date: string): string { return dailyCodeFor(this.engine, this.dailyTable, date); }
 
-  weeklyCode(date: string): string {
-    const r = this.engine.roll(WEEKLY_SETTINGS, {}, emptyRecent(), rngFromString(weeklySeed(date)));
-    if (!r.ok) throw new Error('the deck cannot deal a weekly');
-    return this.engine.encode(r.idea);
-  }
+  weeklyCode(date: string): string { return weeklyCodeFor(this.engine, date); }
 
   openDaily(date: string): void {
     const d = this.engine.decode(this.dailyCode(date));
@@ -402,9 +400,23 @@ export class Store {
   set<K extends keyof Settings>(key: K, value: Settings[K]): void {
     if (this.settings[key] === value) return;
     this.settings = { ...this.settings, [key]: value };
+    // A choice made here is the visitor's own, so it is saved. The link's other settings are not.
+    if (this.own) this.own = { ...this.own, [key]: value };
     this.notice = null;
     this.changed = [];
     this.emit();
+  }
+
+  /**
+   * Settings that come on a shared link (tool, art style, view, scope...) apply to this visit only. What is saved stays the
+   * visitor's own copy, so following a friend's link does not change the next visit.
+   */
+  applyLink(patch: Partial<Settings>): void {
+    if (!Object.keys(patch).length) return;
+    this.own ??= { ...this.settings };
+    this.settings = { ...this.settings, ...patch };
+    this.notice = null;
+    this.changed = [];
   }
 
   /** Never deal this card again. The idea on screen stays as it is. */

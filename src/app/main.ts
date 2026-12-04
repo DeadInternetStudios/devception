@@ -4,7 +4,7 @@
 
 import deckJson from '../../data/deck.json';
 import { createEngine } from '../core/engine.ts';
-import type { Deck, Settings, SlotName } from '../core/types.ts';
+import type { Deck, SlotName } from '../core/types.ts';
 import { SLOTS } from '../core/types.ts';
 import { Store } from '../core/state.ts';
 import { TRAY_SIZE } from '../core/rolls.ts';
@@ -309,7 +309,10 @@ function openShare(): void {
   shareSheet(items, code);
 }
 
-function cycle(key: 'scope' | 'weirdness' | 'goal'): void {
+const CYCLED = ['scope', 'weirdness', 'goal'] as const;
+type Cycled = (typeof CYCLED)[number];
+
+function cycle(key: Cycled): void {
   const s = store.settings;
   if (key === 'scope') store.set('scope', nextOf(['hour', 'weekend', 'week'] as const, s.scope));
   else if (key === 'weirdness') store.set('weirdness', nextOf(['grounded', 'fresh', 'unhinged'] as const, s.weirdness));
@@ -356,7 +359,11 @@ $('#btn-saved').addEventListener('click', () => savedSheet(store, engine, {
   pick: (code) => { store.loadCode(code, { kind: 'earlier' }); void render({ animate: true }); },
 }));
 soundBtn.addEventListener('click', () => { store.setMuted(!store.muted); setMuted(store.muted); syncChips(); blip(); });
-for (const chip of document.querySelectorAll<HTMLElement>('.chip')) chip.addEventListener('click', () => cycle(chip.dataset.setting as 'scope' | 'weirdness' | 'goal'));
+// Only the three setting chips cycle. The Daily key is a chip in look only, and has its own handler above.
+for (const chip of document.querySelectorAll<HTMLElement>('.chip[data-setting]')) {
+  const key = CYCLED.find((k) => k === chip.dataset.setting);
+  if (key) chip.addEventListener('click', () => cycle(key));
+}
 
 pitchEl.addEventListener('click', (e) => {
   const b = (e.target as HTMLElement).closest<HTMLElement>('[data-remix]');
@@ -423,8 +430,8 @@ async function boot(): Promise<void> {
 
   // None of these spends a roll. The Daily, a shared idea and the Weekly are the same for everyone.
   if (idMatch) {
-    const patch = parseSettings(q);
-    for (const [k, v] of Object.entries(patch)) store.set(k as keyof Settings, v as never);
+    // The link's settings shape this visit's rolls. They are not saved: the visitor's own settings stay as they were.
+    store.applyLink(parseSettings(q));
     const err = store.loadCode(idMatch[1]);
     if (err) { toast(err); await loadDailyTable(); store.openDaily(todayDaily().date); } else {
       fromLink = true;

@@ -1,10 +1,22 @@
-// The jam timer: a countdown in the corner. It survives a reload through sessionStorage and offers "Post it" when it ends.
+// The jam timer: a countdown in the corner. It survives a reload and a closed tab, because the weekend and week jams last longer
+// than a tab does. The end time is saved as a clock time, so the countdown is right after any time away. It offers "Post it" when it ends.
 
 import { el, icon } from './dom.ts';
 
-const KEY = 'dc:jam';
+export const JAM_KEY = 'dc:jam';
+const LONGEST_MS = 7 * 24 * 3_600_000;
 
 export interface JamState { end: number; code: string; minutes: number }
+
+/** A saved jam that has not ended and is not longer than the longest one the app starts. Anything else is not a jam. */
+export function readJam(raw: string | null, now: number): JamState | null {
+  if (!raw) return null;
+  try {
+    const j = JSON.parse(raw) as Partial<JamState> | null;
+    if (!j || typeof j.end !== 'number' || typeof j.code !== 'string' || typeof j.minutes !== 'number') return null;
+    return j.end > now && j.end - now <= LONGEST_MS + 60_000 ? (j as JamState) : null;
+  } catch { return null; }
+}
 
 export class Jam {
   private host: HTMLElement;
@@ -15,13 +27,10 @@ export class Jam {
   constructor(host: HTMLElement, onEnd: (j: JamState) => void) {
     this.host = host;
     this.onEnd = onEnd;
-    try {
-      const raw = sessionStorage.getItem(KEY);
-      if (raw) {
-        const j = JSON.parse(raw) as JamState;
-        if (j.end > Date.now()) this.begin(j);
-      }
-    } catch { /* ignore */ }
+    let raw: string | null = null;
+    try { raw = localStorage.getItem(JAM_KEY); } catch { /* storage blocked: no saved jam */ }
+    const j = readJam(raw, Date.now());
+    if (j) this.begin(j);
   }
 
   start(minutes: number, code: string): void {
@@ -30,7 +39,7 @@ export class Jam {
 
   private begin(j: JamState): void {
     this.state = j;
-    try { sessionStorage.setItem(KEY, JSON.stringify(j)); } catch { /* ignore */ }
+    try { localStorage.setItem(JAM_KEY, JSON.stringify(j)); } catch { /* ignore */ }
     this.host.hidden = false;
     window.clearInterval(this.timer);
     this.tick();
@@ -41,7 +50,7 @@ export class Jam {
     window.clearInterval(this.timer);
     this.state = null;
     this.host.hidden = true;
-    try { sessionStorage.removeItem(KEY); } catch { /* ignore */ }
+    try { localStorage.removeItem(JAM_KEY); } catch { /* ignore */ }
   }
 
   private tick(): void {
@@ -64,4 +73,3 @@ export class Jam {
     }
   }
 }
-

@@ -1,9 +1,10 @@
 # made by 100x verify mutate
-# command: node --test --test-name-pattern="does not answer|deploy file|front page shell|GET and HEAD|never reach" test/worker.test.ts
+# command: node --test --test-name-pattern="does not answer|deploy file|front page shell|GET and HEAD|never reach|path the page handles" test/worker.test.ts test/page.test.ts
 # defect: worker/index.ts:15 compare: < becomes <=
 # exit: 1
-# digest: 6dc0743486630e14
+# digest: 9acb68567b149bd1
 FAIL  worker-routes. a planted defect made the check fail at worker/index.ts:15: compare: < becomes <= (exit 1)
+✔ every path the page handles on load is a path the Worker runs first, so the host serves it (1.366458ms)
 node:internal/modules/run_main:111
     triggerUncaughtException(
     ^
@@ -29,18 +30,18 @@ SyntaxError [ERR_INVALID_TYPESCRIPT_SYNTAX]: Unexpected token `=`. Expected an i
 }
 
 Node.js v26.13.1
-✖ test/worker.test.ts (3398.669417ms)
-ℹ tests 1
+✖ test/worker.test.ts (3635.053708ms)
+ℹ tests 2
 ℹ suites 0
-ℹ pass 0
+ℹ pass 1
 ℹ fail 1
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 3570.631542
+ℹ duration_ms 4073.422916
 
 ✖ failing tests:
 
 test at test/worker.test.ts:1:1
-✖ test/worker.test.ts (3398.669417ms)
+✖ test/worker.test.ts (3635.053708ms)
   'test failed'
