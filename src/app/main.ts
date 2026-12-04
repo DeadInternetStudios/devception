@@ -53,10 +53,18 @@ const pickBtn = $<HTMLButtonElement>('#btn-pick');
 const trayEl = $('#tray');
 const bannerEl = $('#banner');
 const heardEl = $('#heard');
+const marqueeIdea = $('#marquee-idea');
 const leverEl = $<HTMLButtonElement>('#lever');
 const lcd = new Lcd($('#lcd'));
 const soundBtn = $<HTMLButtonElement>('#btn-sound');
 const confettiCanvas = $<HTMLCanvasElement>('#confetti');
+
+/** The machine says the idea's name on its marquee. Blank while the reels turn, lit when they stop. */
+function sayTitle(title: string, lit: boolean): void {
+  marqueeIdea.textContent = title;
+  marqueeIdea.classList.remove('is-lit');
+  if (lit) { void marqueeIdea.offsetWidth; marqueeIdea.classList.add('is-lit'); }
+}
 
 let focusSlot: SlotName = 'verb';
 let current: Pitch | null = null;
@@ -144,12 +152,14 @@ async function render(opts: RenderOpts): Promise<void> {
   shareBtn.disabled = busy;
   pitchEl.style.opacity = busy ? '0.45' : '';
   const rolled = busy;
+  sayTitle(busy ? '' : pitch.title, false);
   if (busy) endShow();
   cabinet.classList.toggle('is-spinning', busy);
   renderControls();
   await reels.show(idea, s, changed, !!opts.animate && store.changed.length > 0);
   if (token !== seq) return;
   busy = false;
+  sayTitle(pitch.title, rolled);
   cabinet.classList.remove('is-spinning');
   copyBtn.disabled = false;
   shareBtn.disabled = false;

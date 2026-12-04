@@ -45,6 +45,15 @@
   text-shadow: 0 0 14px color-mix(in oklab, var(--bulb) 45%, transparent);
   text-align: center;
 }
+/* Once the reels have stopped the machine says the idea's name, so the title is on the first screen of a phone too. The pitch below has the same title for screen readers. */
+.marquee__idea {
+  margin: 6px 0 0; min-height: 20px; max-width: 100%;
+  font: 800 clamp(13px, 4.2vw, 18px) / 20px var(--font-ui);
+  letter-spacing: 0.12em; text-transform: uppercase; text-align: center; text-wrap: balance; overflow-wrap: anywhere;
+  color: var(--brass-hi);
+}
+.marquee__idea.is-lit { animation: idea-on 260ms ease-out; }
+@keyframes idea-on { from { opacity: 0; letter-spacing: 0.3em; } to { opacity: 1; letter-spacing: 0.12em; } }
 .marquee::after {
   content: "";
   position: absolute; inset: 0;
@@ -293,11 +302,15 @@
   .bezel { grid-area: bz; }
   .lcd { grid-area: lcd; }
   .panel { grid-area: side; align-content: start; }
+  .marquee__idea { display: none; }
   .cabinet .chips { grid-template-columns: minmax(0, 1fr); gap: 4px; }
   .cabinet .chip { grid-auto-flow: column; justify-content: space-between; align-items: center; min-height: var(--touch); padding: 0 var(--s3); }
 }
 
+@media (min-width: 1000px) { .marquee__idea { display: none; } } /* the pitch sits beside the machine there */
+
 @media (prefers-reduced-motion: reduce) {
+  .marquee__idea.is-lit { animation: none; }
   .bulbs::before, .bulbs::after { animation: none; }
   .bulbs::after { opacity: 0.12; }
   .cabinet.is-show .marquee::after, .cabinet.is-show .glass::after { animation: none; }
