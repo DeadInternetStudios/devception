@@ -142,7 +142,7 @@
 }
 .reel { position: relative; min-width: 0; overflow: hidden; background: var(--reel); color: var(--reel-ink); border-radius: 4px; }
 .reel__body { display: block; width: 100%; height: 100%; padding: 0; margin: 0; background: none; border: 0; border-radius: 4px; color: inherit; overflow: hidden; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
-.reel__body:focus-visible { outline-offset: -4px; }
+.reel__body:focus-visible { outline: 3px solid var(--reel-ink); outline-offset: -5px; } /* the reel is pale: the page's light ring was invisible on it */
 .reel__strip { display: flex; flex-direction: column; will-change: transform; /* the middle cell sits on the payline, at any window height */ transform: translateY(calc(var(--cell) * ((var(--rows) - 1) / 2 - 1))); }
 .cell { flex: none; height: var(--cell); display: grid; place-items: center; }
 .tile {
