@@ -109,9 +109,9 @@
   pointer-events: none;
   z-index: 1; /* above the flash light, which would wash the word out */
 }
-/* The plate flashes as well, but only its red: the word keeps its contrast (3.5 to 1 at the brightest). */
+/* The plate flashes as well, but only its red: the word keeps its contrast (measured at the brightest moment). */
 .cabinet.is-show .banner:not(:empty) { display: grid; animation: banner 1.8s ease-out both, plate 440ms ease-out var(--flashes, 1) both; }
-@keyframes plate { 0% { background-color: var(--lamp); } 18% { background-color: color-mix(in oklab, var(--lamp) 74%, var(--bulb)); } 100% { background-color: var(--lamp); } }
+@keyframes plate { 0% { background-color: var(--lamp); } 18% { background-color: color-mix(in oklab, var(--lamp) 84%, var(--bulb)); } 100% { background-color: var(--lamp); } }
 @keyframes banner { 0% { opacity: 0; transform: scale(0.6); } 12% { opacity: 1; transform: scale(1.06); } 20% { transform: scale(1); } 85% { opacity: 1; } 100% { opacity: 0; } }
 
 /* ---- bezel, window and reels --------------------------------------------------------------------- */
@@ -234,6 +234,8 @@
 /* ---- setting chips ------------------------------------------------------------------------------- */
 
 .cabinet .chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); }
+/* A tall phone: the pinned dock would sit over the three setting chips, and the Tune button in the top bar holds the same settings, so the machine ends with the tray. */
+@media (max-width: 519px) and (min-height: 700px) { .cabinet .chips { display: none; } }
 .cabinet .chip { background: var(--cab-lo); border: 1px solid var(--brass-lo); padding: var(--s2) var(--s2); min-width: 0; }
 .cabinet .chip:active { background: var(--cab); }
 .cabinet .chip__k { color: var(--brass); }
