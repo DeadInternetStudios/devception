@@ -6,6 +6,9 @@ import { renderCard } from './og.ts';
 
 const PATH = /^\/og\/([A-Za-z0-9-]{1,24})\.png$/;
 
+/** Part of every cache key. Change it whenever the drawing changes (not only when the deck does), so the edge stops serving the old picture. */
+export const PICTURE_VERSION = 'machine-1';
+
 const plain = (status: number, text: string): Response =>
   new Response(text, { status, headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=300' } });
 
@@ -17,8 +20,8 @@ export async function ogImage(req: Request, ctx: ExecutionContext): Promise<Resp
   const known = wanted === 'default' ? null : know(wanted);
   if (wanted !== 'default' && !known) return plain(404, 'not an idea code');
 
-  // One cache entry per idea, whatever spelling the link used.
-  const key = new Request(new URL(`/og/${known ? known.code : 'default'}.png`, req.url).toString());
+  // One cache entry per idea and drawing, whatever spelling the link used.
+  const key = new Request(new URL(`/og/${known ? known.code : 'default'}.png?v=${PICTURE_VERSION}`, req.url).toString());
   const cache = caches.default;
   const hit = await cache.match(key);
   if (hit) return hit;
@@ -26,7 +29,7 @@ export async function ogImage(req: Request, ctx: ExecutionContext): Promise<Resp
   const res = new Response(renderCard(known ? known.spec : DEFAULT_SPEC), {
     headers: {
       'content-type': 'image/png',
-      // A day in browsers, a month at the edge. The picture for a code only changes when the deck does.
+      // A day in browsers, a month at the edge. The picture for a code changes when the deck or the drawing does (PICTURE_VERSION).
       'cache-control': 'public, max-age=86400, s-maxage=2592000',
       'x-content-type-options': 'nosniff',
     },

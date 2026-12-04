@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { metaFor, shorten } from '../worker/meta.ts';
 import { handleBeacon } from '../worker/events.ts';
+import { PICTURE_VERSION } from '../worker/og-route.ts';
 import { dailyCodeFor, dailyForLink, weeklyCodeFor } from '../src/core/daily.ts';
 import { engine as workerEngine } from '../worker/card.ts';
 import deck from '../data/deck.json' with { type: 'json' };
@@ -245,6 +246,28 @@ test('/e and the preview pictures are answered by the Worker and never reach the
     assert.equal(png.headers.get('content-type'), 'image/png');
     assert.equal((await worker.fetch(new Request('https://devception.com/og/not-a-code.png'), both, ctx0)).status, 404);
     assert.deepEqual(seen, [], 'none of the three requests went to the static files');
+  } finally { (globalThis as { caches?: unknown }).caches = stash; }
+});
+
+test('a preview picture saved at the edge before the drawing changed is not served: the cache key names the drawing', async () => {
+  const stash = (globalThis as { caches?: unknown }).caches;
+  const stored: string[] = [];
+  const old = new Response('the old picture', { headers: { 'content-type': 'image/png' } });
+  (globalThis as { caches?: unknown }).caches = {
+    default: {
+      // what the edge held before this version: the same path with no version in the key
+      match: async (r: Request) => (new URL(r.url).search === '' ? old.clone() : undefined),
+      put: async (r: Request) => void stored.push(new URL(r.url).pathname + new URL(r.url).search),
+    },
+  };
+  try {
+    const { env } = beaconEnv();
+    for (const path of ['/og/default.png', '/og/STTI-FLSN-MO.png']) {
+      const res = await worker.fetch(new Request(`https://devception.com${path}`), env, ctx0);
+      assert.equal(res.status, 200, path);
+      assert.notEqual(await res.text(), 'the old picture', `${path} came from the old entry`);
+    }
+    assert.deepEqual(stored, [`/og/default.png?v=${PICTURE_VERSION}`, `/og/STTI-FLSN-MO.png?v=${PICTURE_VERSION}`], 'a new picture is saved under the versioned key');
   } finally { (globalThis as { caches?: unknown }).caches = stash; }
 });
 
