@@ -1,20 +1,18 @@
-// The share card: a 1080 x 1350 PNG drawn on a canvas from the same tokens as the page. The rolled world's palette is the
-// background, the five cards are chips in their slot hues, and the rarity is the frame. It is made in the browser on demand,
-// so serving it costs nothing.
+// The share card: a 1080 x 1350 PNG drawn on a canvas from the same tokens as the page. It is the slot machine: the title on
+// the marquee, five cream reels with the cards' symbols, the names on the readout, the code on its stamp and the one-sentence
+// hook. The rolled world's palette is the margin and the bulbs, and the rarity is the frame. It wears the cabinet skin the
+// visitor chose. It is made in the browser on demand, so serving it costs nothing.
 
-import type { Idea, Settings, SlotName } from '../core/types.ts';
+import type { Idea, SlotName } from '../core/types.ts';
 import { SLOTS } from '../core/types.ts';
 import type { Pitch } from '../core/pitch.ts';
-import type { Origin } from '../core/state.ts';
 import { ORIGIN, ideaPath } from '../core/share.ts';
-import { metaLine } from './views.ts';
 
 const W = 1080;
 const H = 1350;
 const EMOJI = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
 const DISPLAY = '"Bricolage Grotesque", system-ui, sans-serif';
 const MONO = '"DM Mono", ui-monospace, Menlo, monospace';
-const PLANE = '#0f0e13';
 
 function hue(name: SlotName): string {
   return getComputedStyle(document.documentElement).getPropertyValue(`--${name}`).trim() || '#fff';
@@ -61,7 +59,7 @@ function pipPath(g: CanvasRenderingContext2D, slot: SlotName, cx: number, cy: nu
   g.closePath();
 }
 
-export async function drawShareCard(idea: Idea, pitch: Pitch, settings: Settings, origin: Origin): Promise<HTMLCanvasElement> {
+export async function drawShareCard(idea: Idea, pitch: Pitch): Promise<HTMLCanvasElement> {
   await Promise.all([
     document.fonts.load(`800 120px ${DISPLAY}`), document.fonts.load(`600 40px ${DISPLAY}`), document.fonts.load(`700 34px ${DISPLAY}`),
     document.fonts.load(`500 30px ${MONO}`),
@@ -91,8 +89,14 @@ export async function drawShareCard(idea: Idea, pitch: Pitch, settings: Settings
   }
   if (pitch.rarity === 'Legendary') { g.strokeStyle = foil(g); g.lineWidth = 12; rr(g, inset - 6, inset - 6, W - (inset - 6) * 2, H - (inset - 6) * 2, 46); g.stroke(); }
 
-  const left = 96;
-  const inner = W - left * 2;
+  // The cabinet, in the colors the page is wearing: lacquer in a brass rim.
+  const tok = (name: string): string => getComputedStyle(document.documentElement).getPropertyValue(`--${name}`).trim() || '#fff';
+  const [LACQ, BRASS, GLASS, REEL, RINK, BULB, LAMP] = ['cab', 'brass', 'glass', 'reel', 'reel-ink', 'bulb', 'lamp'].map(tok);
+  const cabX = 72, cabY = 72, cabW = W - 144, cabH = H - 144;
+  g.fillStyle = BRASS; rr(g, cabX, cabY, cabW, cabH, 48); g.fill();
+  g.fillStyle = LACQ; rr(g, cabX + 8, cabY + 8, cabW - 16, cabH - 16, 42); g.fill();
+  const left = cabX + 40;
+  const inner = cabW - 80;
 
   // Stamp plate and rarity.
   const code = pitch.code;
@@ -101,92 +105,113 @@ export async function drawShareCard(idea: Idea, pitch: Pitch, settings: Settings
   const cw = g.measureText('M').width;
   const stampText = 'DC-' + pairs[0] + pairs[1] + '-' + pairs[2] + pairs[3] + '-' + pairs[4];
   const plateW = Math.ceil(cw * stampText.length + 40);
-  g.fillStyle = PLANE;
-  rr(g, left, 96, plateW, 64, 12); g.fill();
+  const rowY = cabY + 40;
+  g.fillStyle = GLASS;
+  rr(g, left, rowY, plateW, 64, 12); g.fill();
   g.textBaseline = 'middle';
   let x = left + 20;
   const seq: [string, string][] = [['DC-', '#a8a3b3'], [pairs[0], hue('verb')], [pairs[1], hue('twist')], ['-', '#a8a3b3'], [pairs[2], hue('pressure')], [pairs[3], hue('world')], ['-', '#a8a3b3'], [pairs[4], hue('spice')]];
-  for (const [txt, col] of seq) { g.fillStyle = col; g.fillText(txt, x, 129); x += cw * txt.length; }
-  g.fillStyle = t.ink;
-  g.font = `700 30px ${DISPLAY}`;
+  for (const [txt, col] of seq) { g.fillStyle = col; g.fillText(txt, x, rowY + 33); x += cw * txt.length; }
+  g.fillStyle = pitch.rarity === 'Common' ? REEL : pitch.rarity === 'Rare' ? BRASS : BULB;
+  g.font = `700 32px ${DISPLAY}`;
   g.textAlign = 'right';
-  g.fillText(pitch.rarity.toUpperCase(), W - left, 129);
+  g.fillText(pitch.rarity.toUpperCase(), left + inner, rowY + 33);
   g.textAlign = 'left';
 
-  // Meta line.
-  g.font = `500 28px ${MONO}`;
-  g.globalAlpha = 0.8;
-  g.fillStyle = t.ink;
-  g.fillText(metaLine(origin, settings).toUpperCase(), left, 206);
-  g.globalAlpha = 1;
-
-  // Chips are anchored to the bottom; title and logline use what is left above them.
-  const chipH = 66, chipGap = 10;
-  const chipsH = chipH * 5 + chipGap * 4;
-  const footerY = H - 120;
-  const chipsTop = footerY - 36 - chipsH;
-  const textTop = 244;
-  const textBottom = chipsTop - 28;
-
-  // Title: as large as fits in three lines.
-  let size = 128, lines: string[] = [];
-  const title = pitch.title.toUpperCase();
-  for (; size >= 64; size -= 4) {
-    g.font = `800 ${size}px ${DISPLAY}`;
-    lines = wrap(g, title, inner);
-    if (lines.length <= 3 && lines.every((l) => g.measureText(l).width <= inner)) break;
+  // Marquee: the idea's title in lit letters, with a chase of bulbs in the world's two accent colors.
+  const mqY = rowY + 64 + 28, mqH = 232;
+  g.fillStyle = GLASS; rr(g, left, mqY, inner, mqH, 22); g.fill();
+  for (let bx = left + 30, i = 0; bx < left + inner - 20; bx += 36, i++) {
+    g.fillStyle = i % 2 ? t.a : t.b; g.beginPath(); g.arc(bx, mqY + 24, 7, 0, Math.PI * 2); g.fill();
+    g.fillStyle = i % 2 ? t.b : t.a; g.beginPath(); g.arc(bx, mqY + mqH - 24, 7, 0, Math.PI * 2); g.fill();
   }
-  g.fillStyle = t.ink;
+  let size = 124, lines: string[] = [];
+  const title = pitch.title.toUpperCase();
+  const room = inner - 60;
+  for (; size >= 52; size -= 4) {
+    g.font = `800 ${size}px ${DISPLAY}`;
+    lines = wrap(g, title, room);
+    if (lines.length <= 2 && lines.every((l) => g.measureText(l).width <= room) && lines.length * size * 0.96 <= mqH - 100) break;
+  }
+  g.fillStyle = BULB;
   g.textBaseline = 'alphabetic';
-  const lead = size * 0.94;
-  lines.forEach((l, i) => g.fillText(l, left, textTop + size * 0.86 + i * lead));
-  let y = textTop + lines.length * lead + 30;
+  g.textAlign = 'center';
+  const lead = size * 0.96;
+  const block = lines.length * lead;
+  lines.forEach((l, i) => g.fillText(l, left + inner / 2, mqY + mqH / 2 - block / 2 + size * 0.8 + i * lead));
+  g.textAlign = 'left';
 
-  // Logline.
-  g.font = `500 38px ${DISPLAY}`;
-  const lh = 54;
-  const room = Math.max(2, Math.floor((textBottom - y) / lh));
-  let ll = wrap(g, pitch.logline, inner);
-  if (ll.length > room) { ll = ll.slice(0, room); ll[room - 1] = `${ll[room - 1].replace(/[\s,.;:]+\S*$/, '')}…`; }
-  ll.forEach((l, i) => g.fillText(l, left, y + 38 + i * lh));
-
-  // The five cards.
+  // The reels: five cream windows behind glass, each with its hue band, its slot's name, the card's symbol on a tile and the slot's shape.
+  const rwY = mqY + mqH + 24, rwH = 316;
+  g.fillStyle = GLASS; rr(g, left, rwY, inner, rwH, 22); g.fill();
+  const gap = 16, reelW = Math.floor((inner - 40 - gap * 4) / 5);
+  const rx0 = left + 20;
+  const reelY = rwY + 18, reelH = rwH - 36;
+  const payY = reelY + 66 + 62;
+  g.fillStyle = LAMP; g.fillRect(left + 8, payY - 3, inner - 16, 6);
+  for (const dir of [1, -1]) {
+    const ax = dir === 1 ? left + 4 : left + inner - 4;
+    g.beginPath(); g.moveTo(ax, payY - 14); g.lineTo(ax + dir * 16, payY); g.lineTo(ax, payY + 14); g.closePath(); g.fill();
+  }
   SLOTS.forEach((slot, i) => {
     const card = idea[slot];
-    const cy = chipsTop + i * (chipH + chipGap);
-    g.fillStyle = PLANE;
-    rr(g, left, cy, inner, chipH, 14); g.fill();
-    g.fillStyle = hue(slot);
-    rr(g, left + 8, cy + 8, 50, 50, 8); g.fill();
-    g.font = `30px ${EMOJI}`;
-    g.textBaseline = 'middle';
-    g.textAlign = 'center';
-    g.fillStyle = '#000';
-    g.fillText(card?.emoji ?? '–', left + 33, cy + chipH / 2 + 2);
-    g.textAlign = 'left';
-    pipPath(g, slot, left + 90, cy + chipH / 2, 9);
+    const rx = rx0 + i * (reelW + gap);
+    g.fillStyle = REEL; rr(g, rx, reelY, reelW, reelH, 8); g.fill();
+    g.fillStyle = hue(slot); g.fillRect(rx, reelY, reelW, 14);
+    g.fillStyle = RINK; g.font = `700 22px ${DISPLAY}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(slot.toUpperCase(), rx + reelW / 2, reelY + 40);
+    const tile = reelW - 24;
+    if (card) {
+      g.fillStyle = hue(slot); rr(g, rx + 12, reelY + 66, tile, tile, 18); g.fill();
+      g.font = `${Math.round(tile * 0.62)}px ${EMOJI}`;
+      g.fillStyle = '#000';
+      g.fillText(card.emoji, rx + reelW / 2, reelY + 66 + tile / 2 + 4);
+    } else {
+      g.strokeStyle = hue(slot); g.lineWidth = 4; g.setLineDash([14, 10]); rr(g, rx + 14, reelY + 68, tile - 4, tile - 4, 16); g.stroke(); g.setLineDash([]);
+    }
+    pipPath(g, slot, rx + reelW / 2, reelY + 66 + tile + 40, 18);
     g.fillStyle = hue(slot); g.fill();
-    g.font = `700 24px ${DISPLAY}`;
-    g.fillText(slot.toUpperCase(), left + 112, cy + chipH / 2 + 1);
-    g.font = `700 32px ${DISPLAY}`;
-    g.fillStyle = '#f3eee4';
-    let name = card?.name ?? 'No spice';
-    const maxName = inner - 300;
-    while (g.measureText(name).width > maxName && name.length > 4) name = `${name.slice(0, -2)}…`;
-    g.fillText(name, left + 290, cy + chipH / 2 + 1);
   });
+  g.textAlign = 'left';
+
+  // The readout: the five names in their slot's hue, whole.
+  const roY = rwY + rwH + 20, roH = 130;
+  g.fillStyle = GLASS; rr(g, left, roY, inner, roH, 22); g.fill();
+  g.font = `700 27px ${DISPLAY}`;
+  g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+  SLOTS.forEach((slot, i) => {
+    const card = idea[slot];
+    const cx = rx0 + i * (reelW + gap) + reelW / 2;
+    let rows = wrap(g, card?.name ?? 'No spice', reelW + gap - 4).slice(0, 3);
+    if (rows.length === 3 && wrap(g, card?.name ?? '', reelW + gap - 4).length > 3) rows[2] = `${rows[2].slice(0, -1)}…`;
+    g.fillStyle = card ? hue(slot) : BRASS;
+    const top = roY + roH / 2 - (rows.length * 32) / 2 + 24;
+    rows.forEach((r, j) => g.fillText(r, cx, top + j * 32));
+  });
+  g.textAlign = 'left';
+
+  // The hook: the one sentence of the idea, as big as it can be while still whole (the longest real one is 186 characters).
+  g.fillStyle = REEL;
+  const hookTop = roY + roH + 28;
+  const footerY = cabY + cabH - 40 - 34;
+  const hookRoom = footerY - 24 - hookTop;
+  let hookSize = 42, hl: string[] = [];
+  for (; hookSize >= 26; hookSize -= 2) {
+    g.font = `500 ${hookSize}px ${DISPLAY}`;
+    hl = wrap(g, pitch.hook, inner);
+    if (hl.length * hookSize * 1.36 <= hookRoom) break;
+  }
+  hl.forEach((l, i) => g.fillText(l, left, hookTop + hookSize + i * hookSize * 1.36));
 
   // Footer: the link is the call to action.
-  g.textBaseline = 'alphabetic';
-  g.fillStyle = t.ink;
+  g.fillStyle = BULB;
   g.font = `500 34px ${MONO}`;
   const url = `${ORIGIN.replace('https://', '')}${ideaPath(pitch.code)}`;
   g.fillText(url, left, footerY + 22);
   g.font = `700 24px ${DISPLAY}`;
-  g.globalAlpha = 0.85;
+  g.fillStyle = BRASS;
   g.textAlign = 'right';
-  g.fillText('ROLL YOUR OWN', W - left, footerY + 22);
-  g.globalAlpha = 1;
+  g.fillText('ROLL YOUR OWN', left + inner, footerY + 22);
   g.textAlign = 'left';
   return canvas;
 }

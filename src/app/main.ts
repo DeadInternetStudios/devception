@@ -288,7 +288,7 @@ function openShare(): void {
       icon: 'image', label: 'Share card image', hint: '1080 x 1350',
       run: async () => {
         try {
-          const canvas = await drawShareCard(idea, p, store.settings, store.origin);
+          const canvas = await drawShareCard(idea, p);
           const blob = await toBlob(canvas);
           const file = new File([blob], `devception-${code}.png`, { type: 'image/png' });
           beacon(beaconBase('share'));

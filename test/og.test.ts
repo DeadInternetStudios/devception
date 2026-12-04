@@ -234,3 +234,54 @@ test('rendering is fast enough for a free-plan Worker (CPU time, not wall time)'
   console.log(`  200 renders, Node CPU time: p50 ${p50.toFixed(2)} ms, p95 ${p95.toFixed(2)} ms, max ${max.toFixed(2)} ms`);
   assert.ok(p95 < 8, `p95 ${p95.toFixed(2)} ms is over the 8 ms budget`);
 });
+
+
+// ---- the machine in the preview -----------------------------------------------------------------------
+
+const px = (pixels: Uint8Array, x: number, y: number): number => pixels[y * W + x];
+const REEL_X0 = 38, REEL_STEP = 106;
+const count = (pixels: Uint8Array, x0: number, y0: number, w: number, h: number, v: number): number => {
+  let n = 0;
+  for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) if (px(pixels, x, y) === v) n++;
+  return n;
+};
+
+test('the preview is the machine: five cream reels, each with its slot tile, a payline, the names and the stamp', () => {
+  const spec = know('STTI-FLSN-MO')!.spec;
+  const { pixels, palette } = drawCard(spec);
+  assert.equal(palette.length, 16, 'a 4-bit PNG holds sixteen colors');
+  const REEL = palette.indexOf(0xf3eee4), LAMP = palette.indexOf(0xcf1f45), BULB = palette.indexOf(0xffe9b8), GLASS = palette.indexOf(0x14101a);
+  const HUE = palette.indexOf(0xff7a59);
+  for (let i = 0; i < 5; i++) {
+    const x = REEL_X0 + i * REEL_STEP;
+    assert.equal(px(pixels, x + 3, 100), REEL, `reel ${i} is cream`);
+    assert.equal(px(pixels, x + 24, 112), HUE + i, `reel ${i} has a tile in slot hue ${i}`);
+    assert.equal(px(pixels, x + 50, 88), HUE + i, `reel ${i} has its hue band`);
+    assert.ok(count(pixels, x, 202, 100, 30, HUE + i) > 20, `the readout names reel ${i} in its hue`);
+  }
+  for (let i = 0; i < 4; i++) assert.equal(px(pixels, REEL_X0 + 100 + 3 + i * REEL_STEP, 137), LAMP, `the payline shows in the gap after reel ${i}`);
+  assert.equal(px(pixels, 30, 137), LAMP, 'and in the margin at the left');
+  assert.ok(count(pixels, 24, 30, 552, 34, BULB) > 100, 'the title is lit on the marquee');
+  assert.ok(count(pixels, 24, 246, 380, 38, HUE) > 20 && px(pixels, 30, 250) === GLASS, 'the stamp plate carries the code in pair colors');
+});
+
+test('with Spice off its reel is an empty dashed tile and the readout says so', () => {
+  const spec = know('STTI-FLSN-MO')!.spec;
+  const off = { ...spec, chips: spec.chips.filter((c) => c.slot !== 'spice') };
+  const { pixels, palette } = drawCard(off);
+  const SPICE = palette.indexOf(0xb4e94a);
+  const x = REEL_X0 + 4 * REEL_STEP;
+  assert.notEqual(px(pixels, x + 24, 112), SPICE, 'no filled tile');
+  assert.equal(px(pixels, x + 20, 108), SPICE, 'a dashed outline starts at the corner');
+  const BRASS = palette.indexOf(0xcaa86a);
+  assert.ok(count(pixels, x, 202, 100, 30, BRASS) > 20, 'the readout says NO SPICE');
+});
+
+test('a long title wraps to two lines on the marquee and a huge one is cut, never spilling out of it', () => {
+  const spec = { ...know('STTI-FLSN-MO')!.spec, title: 'Everything Disappears Underwater At Midnight Today Again And Again And Again' };
+  const { pixels, palette } = drawCard(spec);
+  const BULB = palette.indexOf(0xffe9b8);
+  assert.ok(count(pixels, 24, 30, 552, 34, BULB) > 100);
+  assert.equal(count(pixels, 24, 72, 552, 8, BULB), 0, 'nothing of the title below the marquee');
+  assert.equal(count(pixels, 0, 0, W, 22, BULB), 0, 'nothing above it');
+});
