@@ -7,7 +7,7 @@ import type { Idea } from '../src/core/types.ts';
 import { makePitch } from '../src/core/pitch.ts';
 import {
   DAILY_ONE, ORIGIN, absolute, dailyNumber, dateOfDaily, fullCode, ideaPath, isoWeek, msUntilNextDaily, parseDare, parseSettings,
-  redditSearchUrl, redditSubmitUrl, redditTitle, shareText, utcDate, weeklySeed, dailySeed,
+  redditSearchUrl, redditSubmitUrl, redditTitle, scopeMinutes, scopeOfOrigin, shareText, utcDate, weeklySeed, dailySeed,
 } from '../src/core/share.ts';
 import { know } from '../worker/card.ts';
 import { ART_IDS, VIEW_IDS } from '../src/core/art.ts';
@@ -141,4 +141,15 @@ test('the Reddit title and links carry the code, and the code is encoded once', 
   assert.equal(search.origin + search.pathname, 'https://www.reddit.com/search/');
   assert.equal(search.searchParams.get('q'), `DC-${code}`);
   assert.equal(absolute('/x'), `${ORIGIN}/x`);
+});
+
+test('a jam is as long as the idea on screen: the Daily one hour, the Weekly a weekend, anything else the Scope chip', () => {
+  for (const chip of ['hour', 'weekend', 'week'] as const) {
+    assert.equal(scopeOfOrigin('daily', chip), 'hour', `daily with chip ${chip}`);
+    assert.equal(scopeOfOrigin('weekly', chip), 'weekend', `weekly with chip ${chip}`);
+    for (const kind of ['roll', 'shared', 'earlier', 'pick']) assert.equal(scopeOfOrigin(kind, chip), chip, `${kind} with chip ${chip}`);
+  }
+  assert.equal(scopeMinutes('hour'), 60);
+  assert.equal(scopeMinutes('weekend'), 2880);
+  assert.equal(scopeMinutes('week'), 10080);
 });

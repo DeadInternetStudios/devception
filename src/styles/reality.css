@@ -19,6 +19,8 @@
 .cap--second { margin-top: var(--s4); }
 .from { display: block; margin-top: var(--s1); font: var(--t-note); color: var(--ink-muted); }
 .ledger a { text-decoration-thickness: 1px; }
+/* A link that stands on its own line is a tap target; a link inside a sentence is not. */
+.ledger td a, .from a, .sources li a { display: inline-flex; align-items: center; min-height: var(--touch); }
 
 /* ---- headline ---------------------------------------------------------------------------------- */
 

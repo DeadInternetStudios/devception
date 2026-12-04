@@ -11,7 +11,7 @@ import { TRAY_SIZE } from '../core/rolls.ts';
 import { makePitch } from '../core/pitch.ts';
 import type { Pitch } from '../core/pitch.ts';
 import {
-  ORIGIN, absolute, ideaPath, parseDare, parseSettings, redditSearchUrl, redditSubmitUrl, shareText, utcDate,
+  ORIGIN, absolute, ideaPath, parseDare, parseSettings, redditSearchUrl, redditSubmitUrl, scopeMinutes, scopeOfOrigin, shareText, utcDate,
 } from '../core/share.ts';
 import { $, el, icon, reducedMotion, setIcon } from './dom.ts';
 import { Reels } from './reels.ts';
@@ -188,7 +188,7 @@ function renderControls(): void {
   $('#roll-label').textContent = label;
   rollBtn.disabled = n === 0 && !busy;
   rollBtn.setAttribute('aria-label', busy ? 'Stop the reels now.' : n === 0 ? 'Every card is locked. Unlock one to roll.' : `Roll ${n} unlocked card${n === 1 ? '' : 's'}.`);
-  const text = busy ? '' : store.rolls.length === 0 ? 'Tap a card to lock it, then roll the rest.' : store.rolls.length >= TRAY_SIZE ? `Keep rolling. The boxes keep your latest ${TRAY_SIZE} rolls.` : '';
+  const text = busy ? '' : store.rolls.length === 0 ? 'Five cards make one game idea. Tap a card to lock it, then roll the rest.' : store.rolls.length >= TRAY_SIZE ? `Keep rolling. The boxes keep your latest ${TRAY_SIZE} rolls.` : '';
   statusEl.hidden = !text;
   statusEl.textContent = text;
 }
@@ -303,8 +303,9 @@ function openShare(): void {
     { icon: 'out', label: 'Built it? Post it', hint: 'Reddit', run: () => { beacon(beaconBase('post')); window.open(redditSubmitUrl(idea, code, store.settings), '_blank', 'noopener'); } },
     { icon: 'search', label: 'See who built this', hint: `DC-${code}`, run: () => { window.open(redditSearchUrl(code), '_blank', 'noopener'); } },
   );
-  const mins = store.settings.scope === 'hour' ? 60 : store.settings.scope === 'weekend' ? 48 * 60 : 7 * 24 * 60;
-  items.push({ icon: 'timer', label: `Start a ${SCOPE_LABEL[store.settings.scope].toLowerCase()} jam`, hint: mins === 60 ? '1 hour' : mins === 2880 ? '48 hours' : '7 days', run: () => { jam.start(mins, code); toast('Jam started. The timer sits in the corner.'); } });
+  const jamScope = scopeOfOrigin(store.origin.kind, store.settings.scope);
+  const mins = scopeMinutes(jamScope);
+  items.push({ icon: 'timer', label: `Start a ${jamScope === 'hour' ? '1-hour' : jamScope} jam`, hint: mins === 60 ? '1 hour' : mins === 2880 ? '48 hours' : '7 days', run: () => { jam.start(mins, code); toast('Jam started. The timer sits in the corner.'); } });
   shareSheet(items, code);
 }
 

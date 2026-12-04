@@ -41,6 +41,12 @@ export const msUntilNextDaily = (now: number = Date.now()): number => (Math.floo
 export const DAILY_SETTINGS: Settings = { ...DEFAULT_SETTINGS, scope: 'hour', weirdness: 'fresh', goal: 'practice', input: 'any', spice: true };
 export const WEEKLY_SETTINGS: Settings = { ...DEFAULT_SETTINGS, scope: 'weekend', weirdness: 'fresh', goal: 'practice', input: 'any', spice: true };
 
+/** The time box of the idea on screen. The Daily is always one hour and the Weekly a weekend; any other idea follows the Scope chip. */
+export const scopeOfOrigin = (kind: string, chip: Scope): Scope => (kind === 'daily' ? DAILY_SETTINGS.scope : kind === 'weekly' ? WEEKLY_SETTINGS.scope : chip);
+
+/** The length of a jam in minutes. */
+export const scopeMinutes = (scope: Scope): number => (scope === 'hour' ? 60 : scope === 'weekend' ? 48 * 60 : 7 * 24 * 60);
+
 // ---- URLs ----------------------------------------------------------------------------------------
 
 export const SCOPES: Scope[] = ['hour', 'weekend', 'week'];

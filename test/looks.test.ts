@@ -8,6 +8,7 @@ import { lintText } from '../src/core/text.ts';
 import { rngFromString } from '../src/core/rng.ts';
 import { DEFAULT_SETTINGS, emptyRecent } from '../src/core/types.ts';
 import type { Settings } from '../src/core/types.ts';
+import { lookLine } from '../src/app/views.ts';
 
 const idea = (() => {
   const d = engine.decode('DC-STTI-FLSN-MO');
@@ -120,4 +121,15 @@ test('a prompt for any tool, style and view reads cleanly', () => {
     const p = makePitch(engine, r.idea, { ...DEFAULT_SETTINGS, stack, art, view, promptType: n % 2 ? 'chat' : 'agent' }).prompt;
     assert.deepEqual(lintText(p), [], `${stack} ${art} ${view}`);
   }
+});
+
+test('the card names what the visitor chose in Tune, and only what is not the default', () => {
+  assert.equal(lookLine(DEFAULT_SETTINGS), '');
+  assert.equal(lookLine({ ...DEFAULT_SETTINGS, stack: 'unity' }), 'Unity');
+  assert.equal(lookLine({ ...DEFAULT_SETTINGS, art: 'pixel' }), 'Pixel art');
+  assert.equal(lookLine({ ...DEFAULT_SETTINGS, stack: 'unity', art: 'pixel', view: 'top' }), `Unity · Pixel art · ${viewOf('top').label}`);
+  // Every non-default choice shows up by its own label, so no choice can change the prompt and stay invisible.
+  for (const st of STACKS) if (st.id !== DEFAULT_SETTINGS.stack) assert.equal(lookLine({ ...DEFAULT_SETTINGS, stack: st.id as Settings['stack'] }), st.label);
+  for (const a of ART_STYLES) if (a.id !== DEFAULT_ART) assert.equal(lookLine({ ...DEFAULT_SETTINGS, art: a.id }), a.label);
+  for (const v of VIEWS) if (v.id !== DEFAULT_VIEW) assert.equal(lookLine({ ...DEFAULT_SETTINGS, view: v.id }), v.label);
 });

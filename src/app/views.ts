@@ -1,7 +1,9 @@
 // Drawing the pitch card and the notice. Every string goes in as text, never as markup.
 
 import type { Idea, Settings, SlotName } from '../core/types.ts';
-import { SLOTS } from '../core/types.ts';
+import { DEFAULT_SETTINGS, SLOTS } from '../core/types.ts';
+import { artOf, viewOf } from '../core/art.ts';
+import { STACKS } from '../core/stacks.ts';
 import type { Pitch } from '../core/pitch.ts';
 import type { Notice, Origin, Store } from '../core/state.ts';
 import { el } from './dom.ts';
@@ -32,6 +34,15 @@ export function metaLine(origin: Origin, s: Settings): string {
   }
 }
 
+/** What the visitor chose in Tune that is not the default, as "Unity · Pixel art · Top down". Empty when all three are default. */
+export function lookLine(s: Settings): string {
+  const parts: string[] = [];
+  if (s.stack !== DEFAULT_SETTINGS.stack) parts.push(STACKS.find((x) => x.id === s.stack)?.label ?? s.stack);
+  if (s.art !== DEFAULT_SETTINGS.art) parts.push(artOf(s.art).label);
+  if (s.view !== DEFAULT_SETTINGS.view) parts.push(viewOf(s.view).label);
+  return parts.join(' · ');
+}
+
 const METER: Record<string, number> = { Strong: 4, Fair: 3, Tough: 2, 'Very tough': 1 };
 
 function details(title: string, body: HTMLElement, open = false): HTMLElement {
@@ -50,7 +61,7 @@ export function renderPitch(host: HTMLElement, store: Store, p: Pitch): void {
 
   const kids: (Node | null)[] = [
     el('div', { class: 'pitch__head' }, stampEl(p.code), el('span', { class: 'rarity-tag' }, p.rarity)),
-    el('p', { class: 'pitch__meta' }, metaLine(store.origin, s)),
+    el('p', { class: 'pitch__meta' }, [metaLine(store.origin, s), lookLine(s)].filter(Boolean).join(' · ')),
     el('h2', { class: 'pitch__title' }, p.title),
     el('p', { class: 'pitch__lede' }, p.logline),
     el('div', { class: 'fact' }, el('span', { class: 'fact__k' }, 'The tension'), el('p', { class: 'fact__v' }, p.tension)),
