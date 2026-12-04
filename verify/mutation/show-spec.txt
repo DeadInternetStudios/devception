@@ -2,10 +2,10 @@ $ node --test --test-name-pattern="rarity has a show" test/machine.test.ts
 mutate show-spec
 files src/core/show.ts
 planted 60 of 94 possible edits (sampled, seed 5, at most 60).
-killed    44. The check failed on a planted defect.
-survived  16. The check passed with the defect in place.
+killed    46. The check failed on a planted defect.
+survived  14. The check passed with the defect in place.
 invalid   0. The edit left code that does not parse, so it was not run.
-score     44 of 60 caught of the defects that ran, 73.3%.
+score     46 of 60 caught of the defects that ran, 76.7%.
 
 survivors. Each is a defect the check did not notice.
   src/core/show.ts:6  word: 'none' becomes 'chime'
@@ -22,8 +22,6 @@ survivors. Each is a defect the check did not notice.
   src/core/show.ts:6  word: 'chord' becomes 'JACKPOT'
   src/core/show.ts:6  word: 'jackpot' becomes 'RARE'
   src/core/show.ts:22  number: 3 becomes 4
-  src/core/show.ts:25  number: 0 becomes 1
-  src/core/show.ts:25  word: 'none' becomes 'chime'
 
 next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
 
@@ -52,11 +50,11 @@ every defect
   killed    src/core/show.ts:22  number: 2 becomes 3. exit 1
   survived  src/core/show.ts:22  number: 3 becomes 4
   killed    src/core/show.ts:24  compare: < becomes <=. exit 1
-  survived  src/core/show.ts:25  number: 0 becomes 1
+  killed    src/core/show.ts:25  number: 0 becomes 1. exit 1
   killed    src/core/show.ts:25  boolean: false becomes true. exit 1
   killed    src/core/show.ts:25  boolean: false becomes true. exit 1
   killed    src/core/show.ts:25  number: 0 becomes 1. exit 1
-  survived  src/core/show.ts:25  word: 'none' becomes 'chime'
+  killed    src/core/show.ts:25  word: 'none' becomes 'chime'. exit 1
   killed    src/core/show.ts:25  word: 'none' becomes 'jackpot'. exit 1
   killed    src/core/show.ts:25  word: 'none' becomes 'EPIC'. exit 1
   killed    src/core/show.ts:25  word: 'none' becomes 'JACKPOT'. exit 1

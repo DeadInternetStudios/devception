@@ -2,7 +2,7 @@
 # command: node --test --test-name-pattern="rarity has a show" test/machine.test.ts
 # defect: src/core/show.ts:22 compare: < becomes <=
 # exit: 1
-# digest: c12047b96f9c702e
+# digest: a8ceb7301723fb14
 FAIL  show-spec. a planted defect made the check fail at src/core/show.ts:22: compare: < becomes <= (exit 1)
 node:internal/modules/run_main:111
     triggerUncaughtException(
@@ -28,7 +28,7 @@ SyntaxError [ERR_INVALID_TYPESCRIPT_SYNTAX]: Unexpected token `=`. Expected an i
 }
 
 Node.js v26.13.1
-✖ test/machine.test.ts (5384.689334ms)
+✖ test/machine.test.ts (1653.383125ms)
 ℹ tests 1
 ℹ suites 0
 ℹ pass 0
@@ -36,10 +36,10 @@ Node.js v26.13.1
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 5399.775917
+ℹ duration_ms 1839.041542
 
 ✖ failing tests:
 
 test at test/machine.test.ts:1:1
-✖ test/machine.test.ts (5384.689334ms)
+✖ test/machine.test.ts (1653.383125ms)
   'test failed'

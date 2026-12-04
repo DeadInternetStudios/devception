@@ -2,11 +2,11 @@
 # command: node --test --test-name-pattern="title" test/og.test.ts
 # defect: worker/og.ts:178 arithmetic: - becomes +
 # exit: 1
-# digest: c64961dd678b8234
+# digest: 06f8421ba73d9ab2
 FAIL  title-fits. a planted defect made the check fail at worker/og.ts:178: arithmetic: - becomes + (exit 1)
-✖ a long title wraps to two lines on the marquee and a huge one is cut, never spilling out of it (8.442875ms)
-✔ a title of 44 letters is set in two lines at the second size, the first as wide as the marquee allows, and never one line shrunk to the smallest size (1.866833ms)
-✖ a title is set as large as the marquee fits: 4, then 3, then 2 pixels per font pixel, then two lines (117.08175ms)
+✖ a long title wraps to two lines on the marquee and a huge one is cut, never spilling out of it (25.280375ms)
+✔ a title of 44 letters is set in two lines at the second size, the first as wide as the marquee allows, and never one line shrunk to the smallest size (29.618209ms)
+✖ a title is set as large as the marquee fits: 4, then 3, then 2 pixels per font pixel, then two lines, and it sits in the middle (245.357542ms)
 ℹ tests 3
 ℹ suites 0
 ℹ pass 1
@@ -14,12 +14,12 @@ FAIL  title-fits. a planted defect made the check fail at worker/og.ts:178: arit
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 5254.000917
+ℹ duration_ms 1466.45725
 
 ✖ failing tests:
 
 test at test/og.test.ts:281:1
-✖ a long title wraps to two lines on the marquee and a huge one is cut, never spilling out of it (8.442875ms)
+✖ a long title wraps to two lines on the marquee and a huge one is cut, never spilling out of it (25.280375ms)
   AssertionError [ERR_ASSERTION]: nothing of the title beside it, so it was wrapped and not run off both ends
   
   116 !== 0
@@ -38,7 +38,7 @@ test at test/og.test.ts:281:1
   }
 
 test at test/og.test.ts:327:1
-✖ a title is set as large as the marquee fits: 4, then 3, then 2 pixels per font pixel, then two lines (117.08175ms)
+✖ a title is set as large as the marquee fits: 4, then 3, then 2 pixels per font pixel, then two lines, and it sits in the middle (245.357542ms)
   AssertionError [ERR_ASSERTION]: 17 letters are set at size 3
   + actual - expected
   
@@ -48,7 +48,7 @@ test at test/og.test.ts:327:1
       lines: 1
     }
   
-      at TestContext.<anonymous> (file://<project>/test/og.test.ts:343:12)
+      at TestContext.<anonymous> (file://<project>/test/og.test.ts:348:12)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)

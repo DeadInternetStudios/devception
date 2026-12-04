@@ -287,3 +287,7 @@ ts	id	event	commit	hash	note	result
 2026-12-04T17:01:33Z	readout-deck	mutate	aedbb59	7655619e15cdf3f3	killed 4, survived 0, invalid 0. 4 planted. Report in verify/mutation/readout-deck.txt	killed 4 of 4
 2026-12-04T17:03:15Z	title-fits	mutate	aedbb59	7fb2083d81684021	killed 23, survived 17, invalid 0. 40 planted of 56 possible, seed 5. Report in verify/mutation/title-fits.txt	killed 23 of 40
 2026-12-04T17:04:14Z	preview-pinned	mutate	aedbb59	0c22f7fd9339da9f	killed 33, survived 7, invalid 0. 40 planted of 752 possible, seed 5. Report in verify/mutation/preview-pinned.txt	killed 33 of 40
+2026-12-04T17:06:31Z	lever-once	mutate	62e6e44	fc6e6734cba2e919	killed 31, survived 9, invalid 0. 40 planted. Report in verify/mutation/lever-once.txt	killed 31 of 40
+2026-12-04T17:07:17Z	lever-fires	mutate	62e6e44	fc6e6734cba2e919	killed 33, survived 7, invalid 0. 40 planted. Report in verify/mutation/lever-fires.txt	killed 33 of 40
+2026-12-04T17:08:15Z	show-spec	mutate	62e6e44	0acf3bd1722ccf47	killed 46, survived 14, invalid 0. 60 planted of 94 possible, seed 5. Report in verify/mutation/show-spec.txt	killed 46 of 60
+2026-12-04T17:08:55Z	title-fits	mutate	62e6e44	7fb2083d81684021	killed 32, survived 6, invalid 0. 38 planted. Report in verify/mutation/title-fits.txt	killed 32 of 38

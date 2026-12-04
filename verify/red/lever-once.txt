@@ -2,11 +2,11 @@
 # command: node --test --test-name-pattern="lever counts a press|2000 random gestures|fires at 62%" test/machine.test.ts
 # defect: src/core/lever.ts:5 number: 0.62 becomes 1.62
 # exit: 1
-# digest: 328e5723ba316bba
+# digest: 9145f3919e73ae86
 FAIL  lever-once. a planted defect made the check fail at src/core/lever.ts:5: number: 0.62 becomes 1.62 (exit 1)
-✔ 2000 random gestures: at most one roll each, progress stays in 0 to 1, and a fired gesture never also taps (15.682041ms)
-✔ the lever counts a press as a tap only up to 350 ms and under 8 px, and a release or a move with no press rolls nothing (1.863792ms)
-✖ the lever fires at 62% of any stroke length and never a quarter pixel before, and fires once (0.666834ms)
+✔ 2000 random gestures: at most one roll each, progress stays in 0 to 1, and a fired gesture never also taps (21.981708ms)
+✔ the lever counts a press as a tap only up to 350 ms and under 8 px, and a release or a move with no press rolls nothing (1.133958ms)
+✖ the lever fires at 62% of any stroke length and never a quarter pixel before, and fires once (0.643875ms)
 ℹ tests 3
 ℹ suites 0
 ℹ pass 2
@@ -14,17 +14,17 @@ FAIL  lever-once. a planted defect made the check fail at src/core/lever.ts:5: n
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 1782.196667
+ℹ duration_ms 2414.212708
 
 ✖ failing tests:
 
-test at test/machine.test.ts:426:1
-✖ the lever fires at 62% of any stroke length and never a quarter pixel before, and fires once (0.666834ms)
+test at test/machine.test.ts:427:1
+✖ the lever fires at 62% of any stroke length and never a quarter pixel before, and fires once (0.643875ms)
   AssertionError [ERR_ASSERTION]: stroke 20 px, drag 12.5 px
   
   false !== true
   
-      at TestContext.<anonymous> (file://<project>/test/machine.test.ts:436:14)
+      at TestContext.<anonymous> (file://<project>/test/machine.test.ts:437:14)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
