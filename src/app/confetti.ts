@@ -1,9 +1,9 @@
-// Legendary confetti: one burst in the five slot hues on a canvas that covers the page. It lasts about 1.2 s.
-// Reduced motion skips it, and the gold frame is the only celebration.
+// The Legendary burst: sparks in the five slot hues on a canvas that covers the page. It lasts about 1.2 s.
+// Reduced motion skips it, and the banner and the bulbs are the only celebration.
 
 import { reducedMotion } from './dom.ts';
 
-export function confetti(canvas: HTMLCanvasElement): void {
+export function confetti(canvas: HTMLCanvasElement, count = 90): void {
   if (reducedMotion()) return;
   canvas.hidden = false;
   const style = getComputedStyle(document.documentElement);
@@ -13,7 +13,7 @@ export function confetti(canvas: HTMLCanvasElement): void {
   const h = (canvas.height = Math.floor(innerHeight * dpr));
   const g = canvas.getContext('2d');
   if (!g) return;
-  const N = 90;
+  const N = count;
   const parts = Array.from({ length: N }, (_, i) => ({
     x: w / 2 + (Math.random() - 0.5) * w * 0.3,
     y: h * 0.38,

@@ -4,7 +4,7 @@
 
 import deckJson from '../../data/deck.json';
 import { createEngine } from '../core/engine.ts';
-import type { Deck, SlotName } from '../core/types.ts';
+import type { Deck, Rarity, SlotName } from '../core/types.ts';
 import { SLOTS } from '../core/types.ts';
 import { Store } from '../core/state.ts';
 import { TRAY_SIZE } from '../core/rolls.ts';
@@ -14,15 +14,19 @@ import {
   ORIGIN, absolute, ideaPath, parseDare, parseSettings, redditSearchUrl, redditSubmitUrl, scopeMinutes, scopeOfOrigin, shareText, utcDate,
 } from '../core/share.ts';
 import { $, el, icon, reducedMotion, setIcon } from './dom.ts';
+import { Lcd } from './lcd.ts';
 import { Reels } from './reels.ts';
+import { LeverGesture } from '../core/lever.ts';
+import { readoutSentence } from '../core/readout.ts';
+import { showFor } from '../core/show.ts';
 import { GOAL_LABEL, SCOPE_LABEL, WEIRD_LABEL, renderNotice, renderPitch } from './views.ts';
-import { blip, chord, chime, haptic, setMuted } from './audio.ts';
+import { blip, chord, chime, fanfare, haptic, holdClick, leverPull, setMuted } from './audio.ts';
 import { confetti } from './confetti.ts';
 import { Jam } from './jam.ts';
 import { dailyForLink } from '../core/daily.ts';
 import { beacon } from './analytics.ts';
 import { drawShareCard, toBlob } from './sharecard.ts';
-import { cardSheet, firstRunSheet, savedSheet, shareSheet, tuneSheet } from './sheets.ts';
+import { cardSheet, savedSheet, shareSheet, tuneSheet } from './sheets.ts';
 import type { ShareItem } from './sheets.ts';
 
 const engine = createEngine(deckJson as unknown as Deck);
@@ -46,7 +50,10 @@ const copyBtn = $<HTMLButtonElement>('#btn-copy');
 const shareBtn = $<HTMLButtonElement>('#btn-share');
 const pickBtn = $<HTMLButtonElement>('#btn-pick');
 const trayEl = $('#tray');
-const statusEl = $('#status');
+const bannerEl = $('#banner');
+const heardEl = $('#heard');
+const leverEl = $<HTMLButtonElement>('#lever');
+const lcd = new Lcd($('#lcd'));
 const soundBtn = $<HTMLButtonElement>('#btn-sound');
 const confettiCanvas = $<HTMLCanvasElement>('#confetti');
 
@@ -57,10 +64,12 @@ let busy = false;
 /** True while the spin on screen is a roll. The opening spin and a tray ticket's spin are not, and Roll skips them and rolls. */
 let rollSpin = false;
 
-const reels = new Reels($('#reels'), engine, {
-  hold: (slot) => { store.toggleHold(slot); blip(); void render({ animate: false }); },
+const reels = new Reels($('#reels'), $('#holds'), engine, {
+  hold: (slot) => { store.toggleHold(slot); holdClick(!!store.held[slot]); haptic(8); void render({ animate: false }); },
   more: (slot) => openCardSheet(slot),
   focus: (slot) => { focusSlot = slot; },
+  started: (spinning) => lcd.set(store.idea, spinning),
+  stopped: (slot) => lcd.reveal(slot),
 });
 
 const jam = new Jam($('#jam'), () => {
@@ -133,25 +142,45 @@ async function render(opts: RenderOpts): Promise<void> {
   copyBtn.disabled = busy;
   shareBtn.disabled = busy;
   pitchEl.style.opacity = busy ? '0.45' : '';
-  if (busy) cabinet.classList.remove('is-revealed');
+  const rolled = busy;
+  if (busy) endShow();
+  cabinet.classList.toggle('is-spinning', busy);
   renderControls();
   await reels.show(idea, s, changed, !!opts.animate && store.changed.length > 0);
   if (token !== seq) return;
   busy = false;
+  cabinet.classList.remove('is-spinning');
   copyBtn.disabled = false;
   shareBtn.disabled = false;
   pitchEl.style.opacity = '';
   renderControls();
 
   cabinet.dataset.rarity = pitch.rarity;
-  $('#rarity-line').textContent = `${pitch.rarity} combo`;
-  void cabinet.offsetWidth; // restart the one-time frame animation
-  cabinet.classList.add('is-revealed');
-  if (opts.celebrate) {
-    if (pitch.rarity === 'Rare') chime();
-    else if (pitch.rarity === 'Epic') { chime(); chord(); haptic(20); }
-    else if (pitch.rarity === 'Legendary') { chord(); confetti(confettiCanvas); haptic([20, 40, 30]); }
-  }
+  if (rolled) heardEl.textContent = `${readoutSentence(idea)}. ${pitch.rarity} combo.`;
+  if (opts.celebrate) playShow(pitch.rarity);
+}
+
+// The show for a rarity (src/core/show.ts has the table): marquee flashes, a glint, a banner, a sound and a burst of sparks.
+let showTimer = 0;
+function endShow(): void {
+  window.clearTimeout(showTimer);
+  cabinet.classList.remove('is-show');
+}
+function playShow(rarity: Rarity): void {
+  const show = showFor(rarity);
+  endShow();
+  if (!show.banner) return;
+  cabinet.style.setProperty('--flashes', String(show.flashes));
+  cabinet.toggleAttribute('data-glint', show.glint);
+  bannerEl.textContent = show.banner;
+  void cabinet.offsetWidth; // let the animations start over
+  cabinet.classList.add('is-show');
+  showTimer = window.setTimeout(endShow, 2000);
+  if (show.sound === 'chime') chime();
+  else if (show.sound === 'chord') { chime(); chord(); }
+  else if (show.sound === 'jackpot') { fanfare(); chord(); }
+  haptic(show.sound === 'jackpot' ? [20, 40, 30] : show.sound === 'chord' ? 20 : 12);
+  if (show.sparks) confetti(confettiCanvas, show.sparks);
 }
 
 // The tray: five numbered keys for your latest rolls of the day. Built once, updated on every render.
@@ -180,17 +209,15 @@ function renderTray(): void {
   trayEl.setAttribute('aria-label', `Your latest ${TRAY_SIZE} rolls today.`);
 }
 
-/** The Roll key and the line under it. While the reels spin, the key stops them. */
+/** The Roll key and the lever. While the reels spin, both stop them. */
 function renderControls(): void {
   const n = store.unlockedCount;
   const shared = store.origin.kind === 'shared';
   const label = busy ? 'Stop' : n === 0 ? 'Unlock a card' : shared ? 'Roll your own' : 'Roll';
   $('#roll-label').textContent = label;
   rollBtn.disabled = n === 0 && !busy;
+  leverEl.disabled = rollBtn.disabled;
   rollBtn.setAttribute('aria-label', busy ? 'Stop the reels now.' : n === 0 ? 'Every card is locked. Unlock one to roll.' : `Roll ${n} unlocked card${n === 1 ? '' : 's'}.`);
-  const text = busy ? '' : store.rolls.length === 0 ? 'Five cards make one game idea. Tap a card to lock it, then roll the rest.' : store.rolls.length >= TRAY_SIZE ? `Keep rolling. The boxes keep your latest ${TRAY_SIZE} rolls.` : '';
-  statusEl.hidden = !text;
-  statusEl.textContent = text;
 }
 
 function syncPick(): void {
@@ -215,26 +242,11 @@ function syncChips(): void {
 
 // ---- actions ------------------------------------------------------------------------------------------------
 
-// True until the four first-run cards have been shown. The first tap on Roll opens them, and closing them deals the roll.
-let introDue = false;
-
-function showFirstRun(then: () => void): void {
-  const f = deckJson.market.steamFacts;
-  const niches = deckJson.market.niches;
-  firstRunSheet({
-    median: `$${f.medianLifetimeGross.toLocaleString('en-US')}`,
-    top1: `${Math.round(f.top1ShareOfRevenue * 100)}%`,
-    shop: `${niches.shop_keeper.hitRate}%`,
-    puzzle: `${niches.puzzle.hitRate}%`,
-  }, () => { store.markFirstRunSeen(); then(); });
-}
-
 function doRoll(): void {
   // While a roll spins, the Roll key is a Stop key: it shows the result now and deals nothing new. Any other spin (the
   // opening one, or a ticket you looked at again) is only finished, and the roll goes ahead.
   if (busy && rollSpin) { reels.stop(); return; }
   if (busy) reels.settle();
-  if (introDue) { introDue = false; showFirstRun(doRoll); return; }
   const ok = store.rollAll();
   if (ok) { leaveSharedUrl(); $('#dare').hidden = true; }
   void render({ animate: ok, celebrate: ok, roll: true });
@@ -343,6 +355,32 @@ function openDaily(): void {
 // ---- wiring --------------------------------------------------------------------------------------------------
 
 rollBtn.addEventListener('click', doRoll);
+
+// The lever. Drag it down 62% of its stroke and it rolls once. A tap rolls once. Enter or Space on it (a click with no
+// pointer behind it) rolls once. A pointer that is cancelled rolls nothing and the knob goes home.
+const LEVER_STROKE_PX = 64;
+const gesture = new LeverGesture(LEVER_STROKE_PX);
+const setPull = (p: number): void => { leverEl.style.setProperty('--pull', String(p)); };
+function pullLever(): void { leverPull(); haptic(15); doRoll(); }
+function leverHome(): void { leverEl.classList.remove('is-dragging'); setPull(0); }
+leverEl.addEventListener('pointerdown', (e) => {
+  if (e.pointerType === 'mouse' && e.button !== 0) return;
+  leverEl.setPointerCapture(e.pointerId);
+  gesture.down(e.clientY, e.timeStamp);
+  leverEl.classList.add('is-dragging');
+});
+leverEl.addEventListener('pointermove', (e) => {
+  if (!gesture.dragging) return;
+  const m = gesture.move(e.clientY);
+  setPull(m.progress);
+  if (m.fire) pullLever();
+});
+leverEl.addEventListener('pointerup', (e) => {
+  const up = gesture.up(e.timeStamp);
+  if (up.roll) { setPull(0.9); window.setTimeout(leverHome, 120); pullLever(); } else leverHome();
+});
+leverEl.addEventListener('pointercancel', () => { gesture.cancel(); leverHome(); });
+leverEl.addEventListener('click', (e) => { if (e.detail === 0) pullLever(); });
 copyBtn.addEventListener('click', () => void copyPrompt());
 shareBtn.addEventListener('click', openShare);
 pickBtn.addEventListener('click', () => {
@@ -456,10 +494,6 @@ async function boot(): Promise<void> {
   if (!fromLink && store.idea) store.changed = [...SLOTS];
   await render({ animate: !fromLink && !reducedMotion(), celebrate: false });
 
-  // Four short cards before the first roll, once, on the front page only. They wait for the first tap on Roll, so the first
-  // screen is an idea and not a sheet over half of it.
-  introDue = path === '/' && !store.seen.firstRun;
-
   if ('serviceWorker' in navigator && import.meta.env.PROD) {
     window.addEventListener('load', () => { navigator.serviceWorker.register('/sw.js').catch(() => undefined); });
   }
@@ -471,4 +505,7 @@ boot().catch((err) => {
 });
 
 // Midnight UTC starts a new tray. A tab left open past midnight notices when it is shown again.
-document.addEventListener('visibilitychange', () => { if (!document.hidden && store.refreshDay()) void render({ animate: false }); });
+document.addEventListener('visibilitychange', () => {
+  document.documentElement.classList.toggle('is-hidden', document.hidden); // the bulbs stop while nobody is looking
+  if (!document.hidden && store.refreshDay()) void render({ animate: false });
+});

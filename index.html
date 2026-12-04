@@ -27,7 +27,6 @@
 <header class="bar">
   <a class="brand" href="/" aria-label="DEVCEPTION, home">
     <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true"><use href="#mark"/></svg>
-    <span class="brand__word">DEVCEPTION</span>
   </a>
   <nav class="bar__tools" aria-label="Tools">
     <button class="chip chip--daily" id="btn-daily" type="button" aria-label="Open today's Daily"><span class="chip__k">Daily</span><span class="chip__v" id="daily-n">#1</span></button>
@@ -39,33 +38,70 @@
 
 <main id="machine" class="column">
   <div class="machine">
-    <div class="chips" id="chips" role="group" aria-label="Settings">
-      <button class="chip" id="chip-scope" type="button" data-setting="scope"><span class="chip__k">Scope</span><span class="chip__v">Weekend</span></button>
-      <button class="chip" id="chip-weirdness" type="button" data-setting="weirdness"><span class="chip__k">Weird</span><span class="chip__v">Fresh</span></button>
-      <button class="chip" id="chip-goal" type="button" data-setting="goal"><span class="chip__k">Goal</span><span class="chip__v">Practice</span></button>
-    </div>
-
     <p class="dare" id="dare" hidden></p>
 
     <section class="cabinet" id="cabinet" data-rarity="Common" aria-label="Idea machine">
-      <ol class="reels" id="reels">
-        <li class="reel" data-slot="verb"></li>
-        <li class="reel" data-slot="twist"></li>
-        <li class="reel" data-slot="pressure"></li>
-        <li class="reel" data-slot="world"></li>
-        <li class="reel" data-slot="spice"></li>
-      </ol>
+      <div class="marquee">
+        <i class="bulbs bulbs--t" aria-hidden="true"></i>
+        <h1 class="marquee__name">DEVCEPTION</h1>
+        <i class="bulbs bulbs--b" aria-hidden="true"></i>
+        <p class="banner" id="banner" aria-hidden="true"></p>
+      </div>
+
+      <div class="bezel">
+        <ol class="labels" aria-hidden="true">
+          <li data-slot="verb"><i class="pip"></i><span>Verb</span></li>
+          <li data-slot="twist"><i class="pip"></i><span>Twist</span></li>
+          <li data-slot="pressure"><i class="pip"></i><span>Pressure</span></li>
+          <li data-slot="world"><i class="pip"></i><span>World</span></li>
+          <li data-slot="spice"><i class="pip"></i><span>Spice</span></li>
+        </ol>
+        <div class="frame">
+          <div class="window">
+            <ol class="reels" id="reels">
+              <li class="reel" data-slot="verb"></li>
+              <li class="reel" data-slot="twist"></li>
+              <li class="reel" data-slot="pressure"></li>
+              <li class="reel" data-slot="world"></li>
+              <li class="reel" data-slot="spice"></li>
+            </ol>
+            <i class="payline" aria-hidden="true"></i>
+            <i class="glass" aria-hidden="true"></i>
+          </div>
+        </div>
+        <ol class="holds" id="holds">
+          <li data-slot="verb"></li>
+          <li data-slot="twist"></li>
+          <li data-slot="pressure"></li>
+          <li data-slot="world"></li>
+          <li data-slot="spice"></li>
+        </ol>
+      </div>
+
+      <div class="lcd" id="lcd" aria-hidden="true"></div>
+      <p class="sr-only" id="heard" aria-live="polite"></p>
+
+      <div class="panel">
+      <div class="notice" id="notice" role="status" hidden></div>
+
+      <div class="deck">
+        <button class="key key--roll" id="btn-roll" type="button"><span id="roll-label">Roll</span></button>
+        <button class="lever" id="lever" type="button" aria-label="Lever. Pull it down to roll.">
+          <i class="lever__slot" aria-hidden="true"></i>
+          <i class="lever__rod" aria-hidden="true"></i>
+          <i class="lever__ball" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <div class="chips" id="chips" role="group" aria-label="Settings">
+        <button class="chip" id="chip-scope" type="button" data-setting="scope"><span class="chip__k">Scope</span><span class="chip__v">Weekend</span></button>
+        <button class="chip" id="chip-weirdness" type="button" data-setting="weirdness"><span class="chip__k">Weird</span><span class="chip__v">Fresh</span></button>
+        <button class="chip" id="chip-goal" type="button" data-setting="goal"><span class="chip__k">Goal</span><span class="chip__v">Practice</span></button>
+      </div>
+
       <div class="tray" id="tray" role="group" aria-label="Your latest rolls today"></div>
-      <p class="sr-only" id="rarity-line" aria-live="polite"></p>
-      <div class="notches" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      </div>
     </section>
-
-    <div class="notice" id="notice" role="status" hidden></div>
-
-    <div class="controls">
-      <button class="key key--big" id="btn-roll" type="button"><span id="roll-label">Roll</span></button>
-    </div>
-    <p class="status" id="status" hidden></p>
   </div>
 
   <div class="pitch-col">

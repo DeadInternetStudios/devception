@@ -21,7 +21,7 @@
 :root {
   color-scheme: dark;
 
-  /* Cabinet (surface: play). Warm black, cream ink. No hue anywhere in the chrome. */
+  /* The hall (surface: play). Warm black, cream ink. */
   --plane: #0f0e13;
   --panel: #1a1921;
   --panel-up: #23212c;
@@ -39,6 +39,23 @@
   --world: #3ccfc0;
   --spice: #b4e94a;
   --on-hue: #17151c;
+
+  /* The machine: a lacquered slot cabinet with brass, cream reels, warm bulbs and one cherry lamp. None of these is a slot hue.
+     Each sits at least 25 apart (CIELAB) from every slot hue above, and test/tokens.test.ts prints the distances. */
+  --cab: #5a1a2f;
+  --cab-hi: #74243f;
+  --cab-lo: #34101d;
+  --brass: #caa86a;
+  --brass-hi: #efdcaa;
+  --brass-lo: #7b6234;
+  --glass: #14101a;
+  --reel: #f3eee4;
+  --reel-ink: #17151c;
+  --bulb: #ffe9b8;
+  --bulb-off: #6a4a45;
+  --lamp: #cf1f45;
+  --lamp-hi: #e8647c;
+  --lamp-lo: #7a1229;
 
   /* The rolled world re-themes the pitch card. app code writes these four, with contrast ensured. */
   --w-bg: #2b1d14;

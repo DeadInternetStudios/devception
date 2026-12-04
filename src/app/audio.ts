@@ -65,6 +65,27 @@ export function chord(): void {
   [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, i * 0.045, 0.9, 'triangle', 0.07, c));
 }
 
+/** Legendary: a rising run of notes, then the chord. */
+export function fanfare(): void {
+  const c = context();
+  if (!c) return;
+  [523.25, 659.25, 783.99, 1046.5, 1318.5, 1568].forEach((f, i) => tone(f, i * 0.075, 0.5, 'triangle', 0.07, c));
+}
+
+/** The lever going down: a ratchet of short clicks, then a thunk at the bottom. */
+export function leverPull(): void {
+  const c = context();
+  if (!c) return;
+  for (let i = 0; i < 5; i++) tone(340 - i * 24, i * 0.035, 0.03, 'square', 0.035, c);
+  tone(120, 0.18, 0.12, 'triangle', 0.14, c, 60);
+}
+
+/** A Hold key clicks down when it locks a card and up when it lets it go. */
+export function holdClick(on: boolean): void {
+  const c = context();
+  if (c) tone(on ? 640 : 420, 0, 0.045, 'square', 0.05, c, on ? 800 : 300);
+}
+
 export function blip(): void {
   const c = context();
   if (c) tone(740, 0, 0.07, 'triangle', 0.07, c, 980);
