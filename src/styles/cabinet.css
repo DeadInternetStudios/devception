@@ -313,7 +313,8 @@
 .panel { display: grid; gap: var(--s3); }
 @media (orientation: landscape) and (max-height: 520px) and (min-width: 640px) and (max-width: 999px) {
   main.column { --column: 880px; max-width: 880px; } /* main.column outranks the 560 px rule that app.css sets later */
-  .cabinet { grid-template-columns: minmax(0, 340px) minmax(0, 1fr); grid-template-areas: "mq side" "bz side" "lcd side"; column-gap: var(--s4); align-items: start; }
+  /* The right column never drops under 256 px: five 44 px picks, their gaps and the tray's padding need that much. */
+  .cabinet { grid-template-columns: minmax(0, 340px) minmax(256px, 1fr); grid-template-areas: "mq side" "bz side" "lcd side"; column-gap: var(--s4); align-items: start; }
   .marquee { grid-area: mq; padding: 14px 8px 12px; }
   .bezel { grid-area: bz; }
   .lcd { grid-area: lcd; }
