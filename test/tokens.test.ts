@@ -43,7 +43,7 @@ const wear = (skin: Record<string, string>, name: string): string => skin[name] 
 
 test('every cabinet colour sits at least 25 CIELAB units from each of the five slot hues', (t) => {
   const rows: string[] = [];
-  for (const c of CHROME) {
+  for (const c of [...CHROME, 'bulb-off']) {
     const dists = SLOT_HUES.map((h) => [h, distance(token(c), token(h))] as const);
     const min = Math.min(...dists.map(([, d]) => d));
     rows.push(`${c.padEnd(9)} ${token(c)}  nearest ${dists.find(([, d]) => d === min)![0].padEnd(8)} ${min.toFixed(1)}   ${dists.map(([h, d]) => `${h} ${d.toFixed(0)}`).join('  ')}`);
@@ -101,4 +101,49 @@ test('under every skin the Roll label, the marquee name and the reels stay reada
     assert.ok(contrast(w('reel-ink'), w('reel')) >= 7, `${b.id}: symbol ink on the reel is ${contrast(w('reel-ink'), w('reel')).toFixed(2)}`);
     assert.ok(contrast(w('brass'), w('glass')) >= 4.5, `${b.id}: the trim on the glass is ${contrast(w('brass'), w('glass')).toFixed(2)}`);
   }
+});
+
+// ---- colours the stylesheet makes up from the tokens -------------------------------------------------------
+
+/** Two sRGB colours mixed in OKLab, as `color-mix(in oklab, a p%, b)` does. */
+function mixOklab(a: string, p: number, b: string): string {
+  const toOk = (hex: string): number[] => {
+    const [r, g, bl] = [1, 3, 5].map((i) => lin(parseInt(hex.slice(i, i + 2), 16)));
+    const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * bl);
+    const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * bl);
+    const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * bl);
+    return [0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s];
+  };
+  const [A, B] = [toOk(a), toOk(b)];
+  const [L, x, y] = A.map((v, i) => v * p + B[i] * (1 - p));
+  const l = (L + 0.3963377774 * x + 0.2158037573 * y) ** 3;
+  const m = (L - 0.1055613458 * x - 0.0638541728 * y) ** 3;
+  const s = (L - 0.0894841775 * x - 1.291485548 * y) ** 3;
+  const rgb = [4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s, -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s];
+  return '#' + rgb.map((v) => Math.round(255 * Math.min(1, Math.max(0, v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055))).toString(16).padStart(2, '0')).join('');
+}
+
+test('the mixing function is right: all of one colour is that colour, and half way is between', () => {
+  assert.equal(mixOklab('#cf1f45', 1, '#ffe9b8'), '#cf1f45');
+  assert.equal(mixOklab('#cf1f45', 0, '#ffe9b8'), '#ffe9b8');
+  const half = mixOklab('#000000', 0.5, '#ffffff');
+  assert.ok(half > '#555555' && half < '#999999', half);
+});
+
+test('the flash peak of the JACKPOT banner plate stays 25 CIELAB units from the slot hues and keeps its word readable, under every skin', (t) => {
+  const css = readFileSync('src/styles/cabinet.css', 'utf8');
+  const keyframes = /@keyframes plate \{([^}]*(?:\}[^}]*)*?)\}\s*(?:@|\/\*|\.|$)/.exec(css)?.[0] ?? '';
+  const peak = /color-mix\(in oklab, var\(--([a-z-]+)\) (\d+)%, var\(--([a-z-]+)\)\)/.exec(keyframes);
+  assert.ok(peak, 'the plate keyframes mix two tokens at their peak');
+  const [, from, pct, to] = peak;
+  const rows: string[] = [];
+  for (const b of [{ id: 'claret', tokens: {} as Record<string, string> }, ...skinBlocks]) {
+    const colour = mixOklab(wear(b.tokens, from), Number(pct) / 100, wear(b.tokens, to));
+    const dists = SLOT_HUES.map((h) => [h, distance(colour, token(h))] as const);
+    const read = contrast(wear(b.tokens, 'bulb'), colour);
+    rows.push(`${b.id.padEnd(7)} peak ${colour}  nearest ${Math.min(...dists.map(([, d]) => d)).toFixed(1)}  word ${read.toFixed(2)}:1`);
+    for (const [h, d] of dists) assert.ok(d >= 25, `${b.id}: the plate peak ${colour} is only ${d.toFixed(1)} from --${h}`);
+    assert.ok(read >= 3, `${b.id}: the banner word on the plate peak is ${read.toFixed(2)}:1, large text needs 3:1`);
+  }
+  t.diagnostic(`\n${rows.join('\n')}`);
 });

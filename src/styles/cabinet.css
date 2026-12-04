@@ -111,7 +111,7 @@
 }
 /* The plate flashes as well, but only its red: the word keeps its contrast (measured at the brightest moment). */
 .cabinet.is-show .banner:not(:empty) { display: grid; animation: banner 1.8s ease-out both, plate 440ms ease-out var(--flashes, 1) both; }
-@keyframes plate { 0% { background-color: var(--lamp); } 18% { background-color: color-mix(in oklab, var(--lamp) 84%, var(--bulb)); } 100% { background-color: var(--lamp); } }
+@keyframes plate { 0% { background-color: var(--lamp); } 18% { background-color: color-mix(in oklab, var(--lamp) 70%, var(--lamp-hi)); } 100% { background-color: var(--lamp); } }
 @keyframes banner { 0% { opacity: 0; transform: scale(0.6); } 5% { opacity: 1; transform: scale(0.9); } 12% { transform: scale(1.06); } 20% { transform: scale(1); } 85% { opacity: 1; } 100% { opacity: 0; } }
 
 /* ---- bezel, window and reels --------------------------------------------------------------------- */

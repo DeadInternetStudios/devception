@@ -4,7 +4,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { engine } from './helpers.ts';
+import vm from 'node:vm';
+import { deck, engine } from './helpers.ts';
 import { rngFromString } from '../src/core/rng.ts';
 import { DEFAULT_SETTINGS, SLOTS, emptyRecent } from '../src/core/types.ts';
 import type { AnyCard, Rarity, RolledIdea } from '../src/core/types.ts';
@@ -84,6 +85,24 @@ test('a pool of two or one cards still lands on the right card and never throws'
   assert.equal(none.cells[none.at], null);
 });
 
+test('with a pool of three or more, no card sits next to itself in a strip, from any start, for any card landing, and the card lands on the payline', () => {
+  let strips = 0;
+  for (const size of [3, 4, 5]) {
+    const pool = Array.from({ length: size }, (_, i) => String.fromCharCode(65 + i));
+    const starts: ({ prev: string | null; cur: string | null; next: string | null } | null)[] = [null];
+    for (const a of pool) for (const b of pool) for (const c of pool) if (a !== b && b !== c) starts.push({ prev: a, cur: b, next: c });
+    for (const start of starts) for (const final of pool) for (let passes = 0; passes <= 6; passes++) for (let seed = 0; seed < 6; seed++) {
+      const strip = buildStrip<string>(pool, start, final, passes, rngFromString(`seam-${size}-${passes}-${seed}-${final}-${JSON.stringify(start)}`));
+      strips++;
+      assert.equal(strip.cells[strip.at], final, 'the idea\'s card is on the payline');
+      for (let i = 0; i < strip.cells.length - 1; i++) {
+        assert.notEqual(strip.cells[i], strip.cells[i + 1], `pool of ${size}, start ${JSON.stringify(start)}, ${passes} passes: ${strip.cells.join('')} repeats a card at ${i}`);
+      }
+    }
+  }
+  assert.ok(strips > 10000, `${strips} strips tried`);
+});
+
 // ---- readout ---------------------------------------------------------------------------------------
 
 test('for 300 real ideas the readout has five entries in reel order that name the idea\'s cards', (t) => {
@@ -118,6 +137,25 @@ test('a readout with no idea yet shows five empty entries', () => {
   assert.equal(r.length, 5);
   assert.ok(r.every((e) => e.off && e.name === NO_SPICE));
   assert.equal(readoutSentence(null), '');
+});
+
+test('every card in the deck reads out whole in its slot, and the spoken sentence splits back into the names', () => {
+  const lists = { verb: deck.verbs, twist: deck.twists, pressure: deck.pressures, world: deck.worlds, spice: deck.spices } as const;
+  const first = { verb: deck.verbs[0], twist: deck.twists[0], pressure: deck.pressures[0], world: deck.worlds[0], spice: deck.spices[0] };
+  let cards = 0;
+  for (const [slot, list] of Object.entries(lists) as [keyof typeof lists, readonly AnyCard[]][]) {
+    for (const card of list) {
+      cards++;
+      const idea = { ...first, [slot]: card };
+      const entry = readout(idea)[SLOTS.indexOf(slot)];
+      assert.equal(entry.name, card.name, `${slot} ${card.id}`);
+      assert.equal(entry.off, false);
+      assert.equal(card.name, card.name.trim(), `${card.id} has no space at its edges`);
+      assert.equal(card.name.includes(', '), false, `${card.id} has no comma and space, which would split the sentence`);
+      assert.deepEqual(readoutSentence(idea).split(', '), readout(idea).map((e) => e.name), `${slot} ${card.id}`);
+    }
+  }
+  assert.equal(cards, deck.verbs.length + deck.twists.length + deck.pressures.length + deck.worlds.length + deck.spices.length);
 });
 
 // ---- lever -----------------------------------------------------------------------------------------
@@ -219,7 +257,7 @@ test('Common is quiet, only Legendary runs the five slot hues and throws sparks,
   for (const bad of ['cash', 'coin', 'bet', 'credit', 'win', 'prize', 'money']) assert.equal(new RegExp(`\\b${bad}\\b`).test(words), false, `no "${bad}" in the show`);
 });
 
-test('a show never flashes more than three times a second', () => {
+test('a show never flashes more than three times a second, and no repeating animation in the cabinet runs faster than that', () => {
   const css = readFileSync('src/styles/cabinet.css', 'utf8');
   const m = /\.cabinet\.is-show \.marquee::after \{ animation: flash (\d+)ms/.exec(css);
   assert.ok(m, 'the marquee flash is declared in cabinet.css');
@@ -227,6 +265,28 @@ test('a show never flashes more than three times a second', () => {
   assert.ok(1000 / flashMs <= 3, `${flashMs} ms a flash is ${(1000 / flashMs).toFixed(2)} a second`);
   const longest = Math.max(...Object.values(SHOW).map((s) => s.flashes));
   assert.ok(longest * flashMs <= 3000, 'the longest show of flashes ends within three seconds');
+
+  // Every animation that repeats (it runs for ever, or once per flash of a show) and every duration written over one.
+  const toMs = (n: string, unit: string): number => Number(n) * (unit === 's' ? 1000 : 1);
+  const periods: string[] = [];
+  for (const line of css.split('\n')) {
+    if (/^\s*(\/\*|\*)/.test(line)) continue;
+    for (const decl of line.matchAll(/animation(-duration)?:\s*([^;}]*)/g)) {
+      const text = decl[2];
+      if (decl[1]) { for (const d of text.matchAll(/(\d*\.?\d+)(ms|s)\b/g)) periods.push(`${toMs(d[1], d[2])} ${line.trim().slice(0, 60)}`); continue; }
+      for (const one of text.split(/,(?![^(]*\))/)) {
+        if (!/infinite|--flashes/.test(one)) continue;
+        const d = /(\d*\.?\d+)(ms|s)\b/.exec(one);
+        assert.ok(d, `a repeating animation has a duration: ${one.trim()}`);
+        periods.push(`${toMs(d[1], d[2])} ${one.trim()}`);
+      }
+    }
+  }
+  assert.ok(periods.length >= 4, `found the repeating animations: ${periods.join(' | ')}`);
+  for (const p of periods) {
+    const ms = Number(p.split(' ')[0]);
+    assert.ok(ms > 0 && 1000 / ms <= 3, `${p} is ${(1000 / ms).toFixed(2)} cycles a second, over three`);
+  }
 });
 
 // ---- pitch words -----------------------------------------------------------------------------------
@@ -262,6 +322,23 @@ test('for 300 real ideas the hook is at most 32 words and the closed pitch is at
   t.diagnostic(`longest hook ${longestHook} words, longest closed pitch ${longestPitch} words, over 300 ideas`);
 });
 
+test('for every verb, twist and world in the deck the hook is at most 36 words and the closed pitch is at most 42', (t) => {
+  let longestHook = 0;
+  let longestPitch = 0;
+  let combos = 0;
+  for (const verb of deck.verbs) for (const twist of deck.twists) for (const world of deck.worlds) {
+    const p = makePitch(engine, { verb, twist, world, pressure: deck.pressures[0], spice: null }, DEFAULT_SETTINGS);
+    const shown = 1 + 1 + 1 + words(p.title) + words(p.hook) + 1;
+    longestHook = Math.max(longestHook, words(p.hook));
+    longestPitch = Math.max(longestPitch, shown);
+    combos++;
+    assert.ok(words(p.hook) <= 36, `the hook for ${verb.id}, ${twist.id}, ${world.id} is ${words(p.hook)} words`);
+    assert.ok(shown <= 42, `the closed pitch for ${verb.id}, ${twist.id}, ${world.id} is ${shown} words`);
+  }
+  assert.equal(combos, deck.verbs.length * deck.twists.length * deck.worlds.length);
+  t.diagnostic(`longest hook ${longestHook} words, longest closed pitch ${longestPitch} words, over ${combos} combinations`);
+});
+
 // ---- the lever nudge -------------------------------------------------------------------------------
 
 const quiet: NudgeFacts = { saved: null, reducedMotion: false, touched: false, spinning: false, hidden: false };
@@ -290,6 +367,23 @@ test('the nudge is small and never pulls the lever: it stays under the firing po
 });
 
 
+test('the lever fires at 62% of any stroke length and never a quarter pixel before, and fires once', () => {
+  let cases = 0;
+  for (let stroke4 = 4 * 20; stroke4 <= 4 * 400; stroke4++) { // strokes from 20 to 400 px in quarter pixels
+    const stroke = stroke4 / 4;
+    const line = (62 * stroke4) / 100; // the firing point, in quarter pixels
+    for (let drag4 = Math.max(0, Math.floor(line) - 3); drag4 <= Math.ceil(line) + 3; drag4++) {
+      const g = new LeverGesture(stroke);
+      g.down(100, 0);
+      const e = g.move(100 + drag4 / 4);
+      cases++;
+      assert.equal(e.fire, drag4 * 100 >= 62 * stroke4, `stroke ${stroke} px, drag ${drag4 / 4} px`);
+      if (e.fire) assert.equal(g.move(100 + drag4 / 4 + 5).fire, false, 'once per gesture');
+    }
+  }
+  assert.ok(cases > 10000, `${cases} pulls tried`);
+});
+
 // ---- cabinet skins ---------------------------------------------------------------------------------
 
 test('whatever the device saved, the skin is a known one or the default', () => {
@@ -300,6 +394,17 @@ test('whatever the device saved, the skin is a known one or the default', () => 
   assert.equal(new Set(SKINS.map((s) => s.id)).size, SKINS.length, 'ids are unique');
   assert.equal(SKINS[0].id, DEFAULT_SKIN, 'the default is listed first');
   assert.equal(SKIN_KEY, 'dc:skin');
+});
+
+test('the early script and skinFrom agree on every saved value, hostile ones too, and the script survives a denied storage', () => {
+  const early = readFileSync('public/skin.js', 'utf8');
+  const saved: unknown[] = ['constructor', '__proto__', 'toString', 'hasOwnProperty', 'valueOf', 'Night', 'NIGHT', ' night', 'night ', 'night\u0000', 'arcade\n', ['night'], { id: 'night' }, 0, null, undefined, true, '', ...SKINS.map((k) => k.id)];
+  for (const value of saved) {
+    const root = { dataset: {} as { skin?: string } };
+    vm.runInNewContext(early, { localStorage: { getItem: () => value }, document: { documentElement: root } });
+    assert.equal(root.dataset.skin ?? DEFAULT_SKIN, skinFrom(value), `saved ${JSON.stringify(value)}`);
+  }
+  assert.doesNotThrow(() => vm.runInNewContext(early, { localStorage: { getItem() { throw new Error('denied'); } }, document: { documentElement: { dataset: {} } } }));
 });
 
 test('the early script, the page and the skins file all name the same skins and the same key', () => {
