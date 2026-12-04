@@ -285,6 +285,7 @@ test('a long title wraps to two lines on the marquee and a huge one is cut, neve
   assert.ok(count(pixels, 24, 30, 552, 34, BULB) > 100);
   assert.equal(count(pixels, 24, 72, 552, 8, BULB), 0, 'nothing of the title below the marquee');
   assert.equal(count(pixels, 0, 0, W, 22, BULB), 0, 'nothing above it');
+  assert.equal(count(pixels, 0, 22, 24, 50, BULB) + count(pixels, W - 24, 22, 24, 50, BULB), 0, 'nothing of the title beside it, so it was wrapped and not run off both ends');
 });
 
 test('the preview pictures are pinned: one fixed card in each rarity, and one with Spice off, draw to the pixels that were looked at', () => {

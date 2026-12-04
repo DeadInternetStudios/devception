@@ -145,6 +145,12 @@ test('everything else sits in the one closed fold: a rendered pitch shows the st
       assert.equal(body.querySelector('.market__band')?.textContent, p.market.band ?? 'Practice', 'the market signal names its band');
       assert.equal(body.querySelector('.market__text')?.textContent, p.market.text);
       assert.deepEqual(body.querySelectorAll('a').map((a) => a.attrs.get('href')), [...(p.market.sourceUrl ? [p.market.sourceUrl] : []), '/reality/'], 'the source link when there is one, then the Reality page');
+      assert.deepEqual(body.querySelectorAll('a').filter((a) => a.attrs.has('target')).map((a) => [a.attrs.get('rel'), a.attrs.get('target')]), p.market.sourceUrl ? [['noopener', '_blank']] : [], 'a source opens in a new tab without handing it the page');
+      assert.deepEqual(
+        body.querySelectorAll('button').map((b) => [b.attrs.get('type'), b.attrs.get('data-remix'), b.attrs.get('aria-label')]),
+        remixes.map((t) => ['button', t.id, `Swap the twist for ${t.name}.`]),
+        'each remix key is a button that names the twist it swaps in',
+      );
       assert.equal(body.querySelector('.remix') !== null, remixes.length > 0, 'the remix keys are in the fold when there are twists to swap');
       assert.equal(host.querySelectorAll('button').length, remixes.length, 'no key outside the fold: the only buttons are the remix keys inside it');
       assert.equal(host.querySelectorAll('button').every((b) => body.querySelectorAll('button').includes(b)), true);
