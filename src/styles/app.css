@@ -125,6 +125,7 @@ svg { display: block; }
   min-height: 12rem;
   container-type: inline-size; /* the title sizes itself against this card */
   margin-bottom: 8px; /* room for the torn edge */
+  scroll-margin-top: var(--s3); /* where the first roll of a visit scrolls it to */
 }
 /* The torn edge: the hall's own colour bites half-circles out of the paper. */
 .pitch::after {

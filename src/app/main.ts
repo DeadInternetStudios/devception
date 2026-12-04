@@ -190,6 +190,7 @@ async function render(opts: RenderOpts): Promise<void> {
   cabinet.classList.remove('is-spinning');
   setPips([]);
   if (gated) renderPitch(pitchEl, store, pitch, { print: true });
+  if (gated && opts.roll && !pointedAtTicket) pointAtTicket();
   document.title = `${pitch.title} · DEVCEPTION`;
   sayTitle(pitch.title, spinIdeas);
   copyBtn.disabled = false;
@@ -202,6 +203,17 @@ async function render(opts: RenderOpts): Promise<void> {
     landed();
   }
   if (opts.celebrate && spinIdeas) playShow(pitch.rarity);
+}
+
+/**
+ * On a phone the ticket prints under the machine, out of sight. The first roll of a visit scrolls it into view once, so the visitor learns
+ * where the idea is. Later rolls leave the page where it is, so a visitor who rolls again and again keeps the Roll key under the thumb.
+ */
+let pointedAtTicket = false;
+function pointAtTicket(): void {
+  pointedAtTicket = true;
+  if (pitchEl.getBoundingClientRect().top < window.innerHeight * 0.8) return; // beside the machine, or already in view
+  pitchEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 // The show for a rarity (src/core/show.ts has the table): marquee flashes, a glint, a banner, a sound and a burst of sparks.

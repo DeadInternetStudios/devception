@@ -36,6 +36,16 @@ test('Reduced motion and a plain visit never wait: with no reel turning the tick
   assert.ok(/prefers-reduced-motion: reduce\) \{\s*\*, \*::before, \*::after \{ animation-duration: 1ms !important/.test(css), 'printing is an animation, and Reduced motion cuts every animation to a blink');
 });
 
+test('the first roll of a visit scrolls the ticket into view once, and only a roll, never the opening spin or a later roll', () => {
+  assert.ok(/if \(gated && opts\.roll && !pointedAtTicket\) pointAtTicket\(\);/.test(render), 'a spin that is a roll, with the ticket gated, and not yet pointed at');
+  const fn = main.slice(main.indexOf('function pointAtTicket'), main.indexOf('// The show for a rarity'));
+  assert.ok(/pointedAtTicket = true;/.test(fn), 'it counts itself first, so it happens once');
+  assert.ok(/getBoundingClientRect\(\)\.top < window\.innerHeight \* 0\.8\) return;/.test(fn), 'a ticket beside the machine, or already in view, stays where it is');
+  assert.ok(/scrollIntoView\(\{ behavior: 'smooth', block: 'start' \}\)/.test(fn));
+  assert.ok(/gated = busy && !reducedMotion\(\)/.test(render), 'Reduced motion has no gate and so no scroll');
+  assert.ok(/boot|animate: true/.test(main) && !/pointAtTicket\(\)/.test(main.slice(main.indexOf('async function boot()'))), 'boot never calls it');
+});
+
 test('the blank says nothing about the idea, and the ticket that replaces it is marked ready', () => {
   const restore = installFakeDocument();
   try {
