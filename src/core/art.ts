@@ -22,7 +22,7 @@ const MOOD = 'Mood and mix';
 export const ART_STYLES = [
   { id: 'shapes', label: 'Plain shapes', group: '', how: '' },
 
-  { id: 'pixel', label: 'Pixel art', group: PIXEL, how: 'Draw to a small off-screen canvas of about 192 x 108 pixels and scale it up with no smoothing. Hard pixel edges, no anti-aliasing, at most 16 colors.' },
+  { id: 'pixel', label: 'Pixel art', group: PIXEL, how: 'Render at a low resolution of about 192 x 108 pixels and scale it up with no smoothing. Hard pixel edges, no anti-aliasing, at most 16 colors.' },
   { id: 'pixel1bit', label: '1-bit pixel art', group: PIXEL, how: 'Two colors only, one dark and one light, on a small pixel grid scaled up with no smoothing. Show shade with dither patterns.' },
   { id: 'gameboy', label: 'Game Boy green', group: PIXEL, how: 'Four shades of green on a 160 x 144 pixel screen scaled up with no smoothing.' },
   { id: 'nes', label: '8-bit console', group: PIXEL, how: 'A 256 x 240 pixel screen with 8 x 8 and 16 x 16 pixel sprites, and at most 4 colors per sprite.' },

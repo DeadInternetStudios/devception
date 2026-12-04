@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { engine } from './helpers.ts';
-import { STORE_KEY, Store } from '../src/core/state.ts';
+import { PICKS_MAX, STORE_KEY, Store } from '../src/core/state.ts';
 import type { StorageLike } from '../src/core/state.ts';
 import { TRAY_SIZE } from '../src/core/rolls.ts';
 import { rngFromString } from '../src/core/rng.ts';
@@ -444,4 +444,41 @@ test('letting go of a held card makes it rollable again, and letting go of a fre
   const before = JSON.stringify([s.held, s.notice]);
   s.release('twist');
   assert.equal(JSON.stringify([s.held, s.notice]), before);
+});
+
+test('a clock that jumps back two days breaks nothing, empties the tray and keeps the pick', () => {
+  const { clock, make, store: a, storage } = setup('clock-back');
+  rollN(a, 2);
+  a.togglePick();
+  clock.t -= 2 * DAY;
+  const b = make('back', { storage });
+  assert.deepEqual(b.rolls, []);
+  assert.equal(b.picks.length, 1);
+  assert.equal(b.rollAll(), true);
+});
+
+test('a browser store that throws on every read and every write never stops a roll', () => {
+  const blocked: StorageLike = { getItem: () => { throw new Error('blocked'); }, setItem: () => { throw new Error('full'); } };
+  const s = setup('blocked').make('x', { storage: blocked });
+  rollN(s, 30);
+  assert.equal(s.rolls.length, TRAY_SIZE);
+});
+
+test('a saved state with ten thousand picks and ten thousand tray codes is cut down to its limits', () => {
+  const { make, store: a, storage } = setup('huge');
+  rollN(a, 1);
+  const code = a.code!;
+  storage.data.set(STORE_KEY, JSON.stringify({ v: 2, day: '2026-12-03', rolls: Array(10_000).fill(code), view: 0, pick: 0, picks: Array(10_000).fill({ day: '2026-01-01', code }) }));
+  const s = make('x', { storage });
+  assert.equal(s.rolls.length, TRAY_SIZE);
+  assert.equal(s.picks.length, PICKS_MAX);
+});
+
+test('two tabs on one store load each other\'s rolls and both keep rolling', () => {
+  const { make, store: a, storage } = setup('two-tabs');
+  rollN(a, 1);
+  const b = make('other', { storage });
+  assert.deepEqual(b.rolls, a.rolls);
+  for (let i = 0; i < 10; i++) { rollN(a, 1); rollN(b, 1); }
+  assert.equal(make('third', { storage }).rolls.length, TRAY_SIZE);
 });
