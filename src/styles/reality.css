@@ -116,7 +116,8 @@
   .tbl:not(.tbl--est) th, .tbl:not(.tbl--est) td { display: block; padding: 0; border: 0; }
   .tbl:not(.tbl--est) td::before { content: attr(data-label); display: block; font: var(--t-label); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--ink-muted); }
   /* The facts table is short rows, so keep the figure beside its name and the source under both. */
-  .tbl--facts tr { grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--s4); }
+  /* The figure column takes its own width but never more than 55%, so a long figure wraps and the name keeps room. */
+  .tbl--facts tr { grid-template-columns: minmax(6rem, 1fr) fit-content(55%); column-gap: var(--s4); }
   .tbl--facts td[data-label="Source"] { grid-column: 1 / -1; font: var(--t-note); color: var(--ink-muted); }
   .tbl--facts td::before { display: none !important; }
   .niche { grid-template-columns: minmax(5.5rem, 8rem) minmax(0, 1fr) 3.25rem; gap: var(--s2); }
