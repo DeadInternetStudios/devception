@@ -24,6 +24,7 @@
 }
 /* Two symbols fit where three do not: on a short screen the window shows the stopped card with a peek of its neighbours. */
 @media (max-height: 699px) { .cabinet { --rows: 1.6; --cell-cap: 14dvh; } .marquee { padding: 16px 8px 14px; } }
+@media (min-width: 1000px) and (min-height: 960px) { .cabinet { --cell-cap: calc((100dvh - 650px) / 3); } } /* a big monitor: the reels take the height the rest of the machine leaves over (see app.css for the width) */
 @media (max-width: 359px) { .cabinet { --gap: 4px; --bezel: 8px; } }
 
 /* ---- marquee and bulbs ------------------------------------------------------------------------ */

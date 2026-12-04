@@ -279,6 +279,11 @@ dialog.sheet::backdrop { background: color-mix(in oklab, #000 62%, transparent);
   .dock { padding-bottom: var(--s4); }
   .toast { bottom: var(--s7); }
 }
+/* A big monitor gets a bigger machine: it grows with the window's height (a cabinet is about 1.43 times as tall as it is wide), up to 700 px. */
+@media (min-width: 1000px) and (min-height: 960px) {
+  .bar { max-width: 1280px; }
+  .column { max-width: 1280px; grid-template-columns: minmax(440px, clamp(560px, calc((100svh - 130px) / 1.43), 700px)) minmax(0, 1fr); }
+}
 /* On a tall phone the machine and the pitch share one column, and the dock is the column's own child, so it pins to the bottom of the screen
    (the machine leaves room for it) instead of hanging below the machine inside the pitch's box. A short screen keeps the old way:
    a pinned dock there would sit on top of the tray. */
