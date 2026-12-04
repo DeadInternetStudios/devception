@@ -1,0 +1,55 @@
+$ node --test test/sw.test.ts
+mutate sw-pages
+files src/app/sw.template.js
+planted 40 of 73 possible edits (sampled, seed 1, at most 40).
+killed    40 (1 by a timeout). The check failed on a planted defect.
+survived  0. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     40 of 40 caught of the defects that ran, 100%. Without the 1 that only ran out of time: 39 of 40, 97.5%.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  killed    src/app/sw.template.js:5  word: '__VERSION__' becomes 'activate'. exit 1
+  killed    src/app/sw.template.js:5  word: '__VERSION__' becomes 'GET'. exit 1
+  killed    src/app/sw.template.js:5  word: '__VERSION__' becomes 'navigate'. exit 1
+  killed    src/app/sw.template.js:8  number: 4000 becomes 4001. exit 1
+  killed    src/app/sw.template.js:10  word: 'install' becomes '__VERSION__'. exit 1
+  killed    src/app/sw.template.js:10  word: 'install' becomes 'fetch'. exit 1
+  killed    src/app/sw.template.js:10  word: 'install' becomes 'GET'. exit 1
+  killed    src/app/sw.template.js:10  word: 'install' becomes 'navigate'. exit 1
+  killed    src/app/sw.template.js:14  word: 'activate' becomes 'fetch'. exit 1
+  killed    src/app/sw.template.js:14  word: 'activate' becomes 'GET'. exit 1
+  killed    src/app/sw.template.js:14  word: 'activate' becomes 'navigate'. exit 1
+  killed    src/app/sw.template.js:17  word: 'dc-' becomes 'install'. exit 1
+  killed    src/app/sw.template.js:17  word: 'dc-' becomes 'fetch'. exit 1
+  killed    src/app/sw.template.js:17  word: 'dc-' becomes 'GET'. exit 1
+  killed    src/app/sw.template.js:17  logic: && becomes ||. exit 1
+  killed    src/app/sw.template.js:17  compare: !== becomes ===. exit 1
+  killed    src/app/sw.template.js:22  word: 'fetch' becomes 'GET'. exit 1
+  killed    src/app/sw.template.js:24  condition: req.method !== 'GET' becomes true. exit 1
+  killed    src/app/sw.template.js:24  condition: req.method !== 'GET' becomes false. exit 1
+  killed    src/app/sw.template.js:24  compare: !== becomes ===. exit 1
+  killed    src/app/sw.template.js:24  word: 'GET' becomes '__VERSION__'. exit 1
+  killed    src/app/sw.template.js:24  word: 'GET' becomes 'dc-'. exit 1
+  killed    src/app/sw.template.js:24  word: 'GET' becomes 'fetch'. exit 1
+  killed    src/app/sw.template.js:26  condition: url.origin !== self.location.origin becomes true. exit 1
+  killed    src/app/sw.template.js:26  condition: url.origin !== self.location.origin becomes false. exit 1
+  killed    src/app/sw.template.js:28  condition: url.pathname === '/e' || url.pathname.startsWith('/og/') becomes false. exit 1
+  killed    src/app/sw.template.js:28  operand: delete || url.pathname.startsWith('/og/'). exit 1
+  killed    src/app/sw.template.js:28  compare: === becomes !==. exit 1
+  killed    src/app/sw.template.js:28  logic: || becomes &&. exit 1
+  killed    src/app/sw.template.js:30  condition: req.mode === 'navigate' becomes false. exit 1
+  killed    src/app/sw.template.js:30  compare: === becomes !==. exit 1
+  killed    src/app/sw.template.js:30  word: 'navigate' becomes 'install'. exit 1
+  killed    src/app/sw.template.js:30  word: 'navigate' becomes 'activate'. exit 1
+  killed    src/app/sw.template.js:30  word: 'navigate' becomes 'fetch'. exit 1
+  killed    src/app/sw.template.js:34  condition: url.pathname.startsWith('/reality') becomes false. exit 1
+  killed    src/app/sw.template.js:44  logic: || becomes &&. timed out after 60 s
+  killed    src/app/sw.template.js:53  logic: || becomes &&. exit 1
+  killed    src/app/sw.template.js:54  operand: delete res.ok &&. exit 1
+  killed    src/app/sw.template.js:54  operand: delete && url.pathname.startsWith('/assets/'). exit 1
+  killed    src/app/sw.template.js:54  logic: && becomes ||. exit 1

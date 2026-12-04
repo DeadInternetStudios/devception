@@ -1,0 +1,91 @@
+# made by 100x verify mutate
+# command: node --test test/sw.test.ts
+# defect: src/app/sw.template.js:5 word: '__VERSION__' becomes 'activate'
+# exit: 1
+# digest: 40f0ba4de4f295de
+FAIL  sw-pages. a planted defect made the check fail at src/app/sw.template.js:5: word: '__VERSION__' becomes 'activate' (exit 1)
+✔ a page the network answers is the network's page (1.7775ms)
+✔ a network that fails shows the saved app shell, and /reality/ shows its own saved page (3.618833ms)
+✔ a network that never answers is given four seconds, then the saved shell is shown (2.187375ms)
+✔ a page that comes before the four seconds are up is shown, not the saved shell (0.439875ms)
+✔ with nothing saved yet, a slow network is waited for (0.374041ms)
+✔ with nothing saved and no network, the request fails and nothing is invented (0.350709ms)
+✖ install saves the whole file list under this version before it takes over (2.512417ms)
+✖ activate drops every older version of our cache, keeps this one and anyone else's, then claims the open pages (4.569916ms)
+✔ what is not ours to answer is left to the network: other methods, other sites, the beacon and the preview pictures (92.927084ms)
+✔ a built file comes from the saved copy first, and a saved copy is not fetched again (0.713292ms)
+✖ a built file that arrives whole is saved for next time; a failed one, or a file outside /assets/, is not (12.349667ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 8
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 662.607666
+
+✖ failing tests:
+
+test at test/sw.test.ts:152:1
+✖ install saves the whole file list under this version before it takes over (2.512417ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'dc-activate'
+  -   'dc-test'
+    ]
+  
+      at TestContext.<anonymous> (file://<project>/test/sw.test.ts:155:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'dc-activate' ],
+    expected: [ 'dc-test' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at test/sw.test.ts:160:1
+✖ activate drops every older version of our cache, keeps this one and anyone else's, then claims the open pages (4.569916ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'dc-old',
+      'dc-older',
+  +   'dc-test'
+    ]
+  
+      at TestContext.<anonymous> (file://<project>/test/sw.test.ts:164:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'dc-old', 'dc-older', 'dc-test' ],
+    expected: [ 'dc-old', 'dc-older' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at test/sw.test.ts:190:1
+✖ a built file that arrives whole is saved for next time; a failed one, or a file outside /assets/, is not (12.349667ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   'https://x.test/assets/new.js'
+  - ]
+  
+      at TestContext.<anonymous> (file://<project>/test/sw.test.ts:200:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 'https://x.test/assets/new.js' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

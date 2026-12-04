@@ -93,3 +93,109 @@ test('with nothing saved and no network, the request fails and nothing is invent
   w.net.reject(new Error('offline'));
   assert.equal((await p).body, 'error');
 });
+
+// ---- the rest of what the worker does: install, activate, and what it leaves alone ---------------------------------------
+
+interface Res { ok: boolean; body: string; clone: () => Res }
+const res = (body: string, ok = true): Res => ({ ok, body, clone: () => res(body, ok) });
+
+function kit(fetchImpl: (url: string) => Promise<Res> = async (url) => res(`net ${url}`)) {
+  const listeners: Record<string, (e: unknown) => void> = {};
+  const caches = new Map<string, Map<string, Res>>();
+  const log = { claimed: 0, skipped: 0, fetched: [] as string[], deleted: [] as string[], order: [] as string[] };
+  const cacheOf = (name: string) => {
+    let m = caches.get(name);
+    if (!m) { m = new Map(); caches.set(name, m); }
+    const map = m;
+    return {
+      match: async (k: string | { url: string }) => map.get(typeof k === 'string' ? k : k.url),
+      addAll: async (list: string[]) => { log.order.push('addAll'); for (const u of list) map.set(u, res(`saved ${u}`)); },
+      put: async (k: string | { url: string }, v: Res) => { map.set(typeof k === 'string' ? k : k.url, v); },
+    };
+  };
+  const world = {
+    self: {
+      addEventListener: (type: string, fn: (e: unknown) => void) => { listeners[type] = fn; },
+      location: { origin: 'https://x.test' },
+      skipWaiting: async () => { log.skipped++; log.order.push('skipWaiting'); },
+      clients: { claim: async () => { log.claimed++; } },
+    },
+    caches: {
+      open: async (n: string) => cacheOf(n),
+      keys: async () => [...caches.keys()],
+      delete: async (k: string) => { log.deleted.push(k); return caches.delete(k); },
+      match: async (req: { url: string }) => { for (const m of caches.values()) { const h = m.get(req.url); if (h) return h; } return undefined; },
+    },
+    fetch: (req: { url: string }) => { log.fetched.push(req.url); return fetchImpl(req.url); },
+    setTimeout: () => 0,
+    Response: { error: () => res('error', false) },
+    URL, Promise,
+  };
+  vm.runInNewContext(source, world);
+  const lifecycle = async (type: 'install' | 'activate') => {
+    let waited: Promise<unknown> | undefined;
+    listeners[type]!({ waitUntil: (p: Promise<unknown>) => { waited = p; } });
+    await waited;
+  };
+  const request = (path: string, init: { method?: string; origin?: string } = {}) => {
+    let answered: Promise<Res> | undefined;
+    listeners.fetch!({
+      request: { method: init.method ?? 'GET', url: `${init.origin ?? 'https://x.test'}${path}`, mode: 'cors' },
+      respondWith: (p: Promise<Res>) => { answered = p; },
+    });
+    return answered;
+  };
+  const settle = () => new Promise((r) => setImmediate(r));
+  return { caches, log, lifecycle, request, settle };
+}
+
+test('install saves the whole file list under this version before it takes over', async () => {
+  const k = kit();
+  await k.lifecycle('install');
+  assert.deepEqual([...k.caches.keys()], ['dc-test']);
+  assert.deepEqual([...k.caches.get('dc-test')!.keys()].sort(), ['/', '/reality/']);
+  assert.deepEqual(k.log.order, ['addAll', 'skipWaiting'], 'the new worker waits for the files, then takes over');
+});
+
+test('activate drops every older version of our cache, keeps this one and anyone else\'s, then claims the open pages', async () => {
+  const k = kit();
+  for (const name of ['dc-old', 'dc-older', 'dc-test', 'other-app', 'dcx']) k.caches.set(name, new Map());
+  await k.lifecycle('activate');
+  assert.deepEqual(k.log.deleted.sort(), ['dc-old', 'dc-older']);
+  assert.deepEqual([...k.caches.keys()].sort(), ['dc-test', 'dcx', 'other-app']);
+  assert.equal(k.log.claimed, 1);
+});
+
+test('what is not ours to answer is left to the network: other methods, other sites, the beacon and the preview pictures', async () => {
+  const k = kit();
+  assert.equal(k.request('/assets/a.js', { method: 'POST' }), undefined, 'POST');
+  assert.equal(k.request('/assets/a.js', { method: 'HEAD' }), undefined, 'HEAD');
+  assert.equal(k.request('/assets/a.js', { origin: 'https://cdn.example' }), undefined, 'another origin');
+  assert.equal(k.request('/e'), undefined, 'the beacon');
+  assert.equal(k.request('/og/ABC.png'), undefined, 'a preview picture');
+  assert.equal(k.request('/og/'), undefined, 'the preview folder');
+  assert.notEqual(k.request('/assets/a.js'), undefined, 'a built file is ours');
+  assert.notEqual(k.request('/e2'), undefined, 'only /e itself is the beacon');
+  await k.settle();
+});
+
+test('a built file comes from the saved copy first, and a saved copy is not fetched again', async () => {
+  const k = kit();
+  k.caches.set('dc-test', new Map([['https://x.test/assets/a.js', res('saved a')]]));
+  const r = await k.request('/assets/a.js');
+  assert.equal(r!.body, 'saved a');
+  assert.deepEqual(k.log.fetched, []);
+});
+
+test('a built file that arrives whole is saved for next time; a failed one, or a file outside /assets/, is not', async () => {
+  const k = kit(async (url) => (url.endsWith('/gone.js') ? res('missing', false) : res(`net ${url}`)));
+  const ok = await k.request('/assets/new.js');
+  assert.equal(ok!.body, 'net https://x.test/assets/new.js');
+  const gone = await k.request('/assets/gone.js');
+  assert.equal(gone!.ok, false, 'the failure is shown as it is');
+  const other = await k.request('/data/deck.json');
+  assert.equal(other!.ok, true);
+  await k.settle();
+  const saved = [...(k.caches.get('dc-test')?.keys() ?? [])];
+  assert.deepEqual(saved, ['https://x.test/assets/new.js']);
+});

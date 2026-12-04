@@ -1,0 +1,93 @@
+# made by 100x verify mutate
+# command: node --test test/keys.test.ts
+# defect: src/core/keys.ts:31 condition: digit becomes true
+# exit: 1
+# digest: 03be16a38511c563
+FAIL  keys-held. a planted defect made the check fail at src/core/keys.ts:31: condition: digit becomes true (exit 1)
+✖ Space and Enter roll, and a button answers its own Space and Enter (0.607167ms)
+✖ a key that is held down is one press: 30 repeats after the first press roll once (0.161625ms)
+✖ a held roll key still keeps the page from scrolling (0.077167ms)
+✖ the stepping keys go on stepping while held, and do not take the key from the browser (0.087834ms)
+✖ 1 to 5 hold the five cards in order, and nothing else is a card key (0.42425ms)
+✖ P, C, S and B work in either case and nothing else is a command (0.091375ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 0
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1715.2585
+
+✖ failing tests:
+
+test at test/keys.test.ts:9:1
+✖ Space and Enter roll, and a button answers its own Space and Enter (0.607167ms)
+  TypeError [Error]: Cannot read properties of null (reading '1')
+      at keyAction (file://<project>/src/core/keys.ts:31:64)
+      at TestContext.<anonymous> (file://<project>/test/keys.test.ts:11:15)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+
+test at test/keys.test.ts:19:1
+✖ a key that is held down is one press: 30 repeats after the first press roll once (0.161625ms)
+  TypeError [Error]: Cannot read properties of null (reading '1')
+      at keyAction (file://<project>/src/core/keys.ts:31:64)
+      at run (file://<project>/test/keys.test.ts:20:41)
+      at TestContext.<anonymous> (file://<project>/test/keys.test.ts:22:19)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+
+test at test/keys.test.ts:29:1
+✖ a held roll key still keeps the page from scrolling (0.077167ms)
+  TypeError [Error]: Cannot read properties of null (reading '1')
+      at keyAction (file://<project>/src/core/keys.ts:31:64)
+      at TestContext.<anonymous> (file://<project>/test/keys.test.ts:30:13)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at test/keys.test.ts:36:1
+✖ the stepping keys go on stepping while held, and do not take the key from the browser (0.087834ms)
+  TypeError [Error]: Cannot read properties of null (reading '1')
+      at keyAction (file://<project>/src/core/keys.ts:31:64)
+      at TestContext.<anonymous> (file://<project>/test/keys.test.ts:39:17)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at test/keys.test.ts:47:1
+✖ 1 to 5 hold the five cards in order, and nothing else is a card key (0.42425ms)
+  TypeError [Error]: Cannot read properties of null (reading '1')
+      at keyAction (file://<project>/src/core/keys.ts:31:64)
+      at TestContext.<anonymous> (file://<project>/test/keys.test.ts:49:49)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at test/keys.test.ts:52:1
+✖ P, C, S and B work in either case and nothing else is a command (0.091375ms)
+  TypeError [Error]: Cannot read properties of null (reading '1')
+      at keyAction (file://<project>/src/core/keys.ts:31:64)
+      at TestContext.<anonymous> (file://<project>/test/keys.test.ts:55:22)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

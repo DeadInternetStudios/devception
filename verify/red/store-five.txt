@@ -1,52 +1,206 @@
 # made by 100x verify mutate
 # command: node --test test/state.test.ts test/rolls.test.ts
-# defect: src/core/state.ts:400 compare: < becomes <=
+# defect: src/core/state.ts:159 word: 'string' becomes 'number'
 # exit: 1
-# digest: bd7896c2ea22a1c8
-FAIL  store-five. a planted defect made the check fail at src/core/state.ts:400: compare: < becomes <= (exit 1)
-✔ the tray holds the newest five, oldest first, and a new roll goes last (8.664584ms)
-✔ a roll you get twice moves to the end and is not kept twice (1.221542ms)
-✔ the picked roll is never the one that goes (0.562792ms)
-✔ any run of rolls leaves at most five, newest last, with the picked roll still in (519.920875ms)
-✔ the day is the UTC date (22.270458ms)
-✔ every code the deck deals has the shape the beacon route accepts (7755.8815ms)
-node:internal/modules/run_main:111
-    triggerUncaughtException(
-    ^
-
-file://<project>/src/core/state.ts:400
-  /** Settings shape the next roll. They never change the idea on screen. */
-  set<=K extends keyof Settings>(key: K, value: Settings[K]): void {
-     ^^
-    if (this.settings[key] === value) return;
-
-SyntaxError [ERR_INVALID_TYPESCRIPT_SYNTAX]: Unexpected token `<=`. Expected identifier, string literal, numeric literal or [ for the computed key
-    at parseTypeScript (node:internal/modules/typescript:61:36)
-    at processTypeScriptCode (node:internal/modules/typescript:129:37)
-    at Object.stripTypeScriptModuleTypes (node:internal/modules/typescript:172:22)
-    at stripTypeScriptModuleTypes (node:internal/modules/esm/translators:35:49)
-    at ModuleLoader.<anonymous> (node:internal/modules/esm/translators:688:29)
-    at #translate (node:internal/modules/esm/loader:441:20)
-    at afterLoad (node:internal/modules/esm/loader:509:29)
-    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:514:12)
-    at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:567:36)
-    at afterResolve (node:internal/modules/esm/loader:614:52) {
-  code: 'ERR_INVALID_TYPESCRIPT_SYNTAX'
-}
-
-Node.js v26.13.1
-✖ test/state.test.ts (4135.51ms)
-ℹ tests 7
+# digest: d230fd97d37e7d3d
+FAIL  store-five. a planted defect made the check fail at src/core/state.ts:159: word: 'string' becomes 'number' (exit 1)
+✔ a conflict between held cards is named, and no roll is dealt (5.742416ms)
+✔ a remix chip is a new roll, and it is there on every roll (41.090667ms)
+✔ a code loads only when every part is a known card (0.267625ms)
+✔ a hand-written code that breaks a deck rule loads with a notice (0.100958ms)
+✖ storage round trip restores the tray, the view, the pick, settings, bans and mute (6.4475ms)
+✔ a friend's link shapes this visit and leaves the visitor's own saved settings alone (155.355834ms)
+✔ a choice the visitor makes on a link's page is saved, and the link's other settings are not (0.302625ms)
+✔ choosing the setting you already have does nothing, and a link with no settings leaves the screen as it is (2.756042ms)
+✔ a link with no settings changes nothing, and a link that repeats the visitor's settings changes nothing (4.123167ms)
+✔ a tool, a style or a view that this version does not know falls back to the default (0.406458ms)
+✔ saved settings of any kind that this version does not know never stop a roll (13.638458ms)
+✔ every value a setting can have is kept when it is saved and loaded again (0.731667ms)
+✔ every tool, style and view can be chosen, saved and loaded again (1.384166ms)
+✔ yesterday's tray is gone after a reload, but the pick is kept (5.666958ms)
+✔ broken storage is ignored (4.690625ms)
+✔ banned cards are never dealt (1508.958ms)
+✔ turning spice off or on changes the next roll, not the idea on screen (3.116125ms)
+✔ the Daily is the same for everyone, and the curated pick wins over the roll (4.688583ms)
+✔ every roll is an idea the deck would deal, and the tray never holds more than five (728.722458ms)
+✔ a pick on the first roll survives a reload (2.402959ms)
+✔ after midnight the idea still on screen is called an earlier one, and no roll is selected (3.672083ms)
+✔ a saved view that points past the tray falls back to the newest roll (4.602917ms)
+✔ a remix the deck refuses deals nothing, names the problem and leaves the tray alone (3.309583ms)
+✔ letting go of a held card makes it rollable again, and letting go of a free one does nothing (1.57075ms)
+✔ a clock that jumps back two days breaks nothing, empties the tray and keeps the pick (111.693209ms)
+✔ a browser store that throws on every read and every write never stops a roll (121.006333ms)
+✔ a saved state with ten thousand picks and ten thousand tray codes is cut down to its limits (77.990208ms)
+✔ two tabs on one store load each other's rolls and both keep rolling (102.771584ms)
+✔ a saved state of the right version and a wrong shape never stops the store, and the next roll works (154.269416ms)
+✔ the pick and the view still point at the same roll when a damaged code before them is dropped (5.698208ms)
+✖ what the visitor has seen and chosen comes back after a reload: intro, sound, bans and recent cards, minus anything that is not text (71.06725ms)
+✔ if reading a saved state throws for a reason nobody planned, the store starts clean instead of dying (0.534083ms)
+✖ a ban made in one tab is still there after the other tab saves something else (22.304708ms)
+✔ a pick made in one tab survives the other tab rolling (27.946ms)
+✔ taking a ban back in one tab is not undone by the other tab saving (1.257333ms)
+✔ the pick follows today's saved pick into this tab's tray, and goes when the other tab takes it back (1.2405ms)
+✔ syncing keeps what this tab is showing: its tray, its view and its idea (14.730208ms)
+✔ syncing writes nothing, so two tabs cannot answer each other for ever (1.394792ms)
+✔ a tab that follows a shared link keeps the link's settings and still passes on the other tab's (2.072ms)
+✔ a stored state that is not ours, or damaged, changes nothing (1.736208ms)
+✖ when the other tab forgot everything, the shared things are empty here too and the tray stays (1.158417ms)
+✖ law: what a store saved is what a new store reads back, after any run of actions (2.157041ms)
+✔ law: the day turning over twice is the day turning over once (4.657875ms)
+✔ law: syncing twice is syncing once, and neither writes (1.153542ms)
+✖ law: two tabs that hear each other's saves end with the same bans, picks and mute, in any order of actions (2.614125ms)
+✔ law: a roll in either tab never undoes a ban or a pick made in the other (262.835083ms)
+✔ a fresh device has seen nothing; a damaged "seen" or "recent" in storage is the same as none (0.212709ms)
+✔ the first roll is a roll on screen, and an idea that is not one of today's rolls is not (0.881709ms)
+✔ a pick on the first roll of the day, and the roll on screen, survive a reload and a sync (1.80925ms)
+✔ a storage that throws when read changes nothing in a sync (6.418292ms)
+ℹ tests 66
 ℹ suites 0
-ℹ pass 6
-ℹ fail 1
+ℹ pass 60
+ℹ fail 6
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 12182.498584
+ℹ duration_ms 10715.403041
 
 ✖ failing tests:
 
-test at test/state.test.ts:1:1
-✖ test/state.test.ts (4135.51ms)
-  'test failed'
+test at test/state.test.ts:227:1
+✖ storage round trip restores the tray, the view, the pick, settings, bans and mute (6.4475ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   'twist:health_ammo'
+  - ]
+  
+      at TestContext.<anonymous> (file://<project>/test/state.test.ts:248:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 'twist:health_ammo' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at test/state.test.ts:594:1
+✖ what the visitor has seen and chosen comes back after a reload: intro, sound, bans and recent cards, minus anything that is not text (71.06725ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(b.banned.has(banned))
+  
+      at TestContext.<anonymous> (file://<project>/test/state.test.ts:605:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/state.test.ts:639:1
+✖ a ban made in one tab is still there after the other tab saves something else (22.304708ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   'verb:orbit'
+  - ]
+  
+      at TestContext.<anonymous> (file://<project>/test/state.test.ts:644:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 'verb:orbit' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at test/state.test.ts:730:1
+✖ when the other tab forgot everything, the shared things are empty here too and the tray stays (1.158417ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(b.banned.size && b.picks.length)
+  
+      at TestContext.<anonymous> (file://<project>/test/state.test.ts:736:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/state.test.ts:753:1
+✖ law: what a store saved is what a new store reads back, after any run of actions (2.157041ms)
+  AssertionError [ERR_ASSERTION]: r1 step 8
+  + actual - expected
+  
+  + '{"r":[],"k":null,"v":-1,"c":null,"p":[],"b":[],"s":{"scope":"weekend","weirdness":"fresh","goal":"practice","input":"any","stack":"html","art":"shapes","view":"any","promptType":"agent","spice":true},"m":true,"d":"2026-12-06"}'
+  - '{"r":[],"k":null,"v":-1,"c":null,"p":[],"b":["spice:no_words"],"s":{"scope":"weekend","weirdness":"fresh","goal":"practice","input":"any","stack":"html","art":"shapes","view":"any","promptType":"agent","spice":true},"m":true,"d":"2026-12-06"}'
+  
+      at TestContext.<anonymous> (file://<project>/test/state.test.ts:771:14)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '{"r":[],"k":null,"v":-1,"c":null,"p":[],"b":[],"s":{"scope":"weekend","weirdness":"fresh","goal":"practice","input":"any","stack":"html","art":"shapes","view":"any","promptType":"agent","spice":true},"m":true,"d":"2026-12-06"}',
+    expected: '{"r":[],"k":null,"v":-1,"c":null,"p":[],"b":["spice:no_words"],"s":{"scope":"weekend","weirdness":"fresh","goal":"practice","input":"any","stack":"html","art":"shapes","view":"any","promptType":"agent","spice":true},"m":true,"d":"2026-12-06"}',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/state.test.ts:808:1
+✖ law: two tabs that hear each other's saves end with the same bans, picks and mute, in any order of actions (2.614125ms)
+  AssertionError [ERR_ASSERTION]: t1 step 8 bans
+  + actual - expected
+  
+  + [
+  +   'verb:defend'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file://<project>/test/state.test.ts:826:14)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'verb:defend' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

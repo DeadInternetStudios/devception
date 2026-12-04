@@ -8,6 +8,7 @@ import { rngFromString } from '../src/core/rng.ts';
 import { ART_IDS, VIEW_IDS } from '../src/core/art.ts';
 import { STACK_IDS } from '../src/core/stacks.ts';
 import { DEFAULT_SETTINGS, SLOTS } from '../src/core/types.ts';
+import type { SlotName } from '../src/core/types.ts';
 
 const memory = (): StorageLike & { data: Map<string, string> } => {
   const data = new Map<string, string>();
@@ -740,4 +741,173 @@ test('when the other tab forgot everything, the shared things are empty here too
   assert.equal(b.settings.goal, DEFAULT_SETTINGS.goal);
   assert.equal(b.rolls.length, 1, 'what this tab shows is its own');
   assert.equal(b.pick, null);
+});
+
+// ---- laws the ledger row did not state before round 1 (the property attack) ---------------------------------
+
+const snapshot = (s: Store) => JSON.stringify({
+  rolls: s.rolls, pick: s.pick, view: s.view, code: s.code, day: s.day, banned: [...s.banned].sort(), picks: s.picks,
+  settings: s.settings, muted: s.muted, seen: s.seen, held: s.held,
+});
+
+test('law: what a store saved is what a new store reads back, after any run of actions', () => {
+  for (const seed of ['r1', 'r2', 'r3', 'r4']) {
+    const { clock, storage, make } = setup(seed);
+    const rng = rngFromString(`walk-${seed}`);
+    const s = make(seed);
+    const slots = SLOTS as readonly SlotName[];
+    for (let i = 0; i < 120; i++) {
+      const n = Math.floor(rng() * 8);
+      if (n === 0) clock.t += DAY * (1 + Math.floor(rng() * 2));
+      else if (n === 1) s.ban(slots[Math.floor(rng() * slots.length)]!);
+      else if (n === 2) s.togglePick();
+      else if (n === 3) s.toggleHold(slots[Math.floor(rng() * slots.length)]!);
+      else if (n === 4) s.viewRoll(Math.floor(rng() * 5));
+      else if (n === 5) s.setMuted(rng() < 0.5);
+      else s.rollAll();
+      if (n === 0) s.refreshDay();
+      const back = make(`again-${i}`);
+      const shown = (x: Store) => JSON.stringify({ r: x.rolls, k: x.pick, v: x.view, c: x.view >= 0 ? x.code : null, p: x.picks, b: [...x.banned].sort(), s: x.settings, m: x.muted, d: x.day });
+      assert.equal(shown(back), shown(s), `${seed} step ${i}`);
+    }
+    assert.ok(storage.data.get(STORE_KEY), 'something was saved');
+  }
+});
+
+test('law: the day turning over twice is the day turning over once', () => {
+  const { clock, store: s } = setup('midnight');
+  rollN(s, 3);
+  s.togglePick();
+  clock.t += DAY;
+  assert.equal(s.refreshDay(), true);
+  const once = snapshot(s);
+  assert.equal(s.refreshDay(), false);
+  assert.equal(snapshot(s), once);
+  clock.t += DAY * 40;
+  s.refreshDay();
+  const later = snapshot(s);
+  s.refreshDay();
+  assert.equal(snapshot(s), later);
+});
+
+test('law: syncing twice is syncing once, and neither writes', () => {
+  const sets: string[] = [];
+  const data = new Map<string, string>();
+  const storage = { getItem: (k: string) => data.get(k) ?? null, setItem: (k: string, v: string) => { sets.push(k); data.set(k, v); } };
+  const a = new Store(engine, { storage, rng: rngFromString('a') });
+  const b = new Store(engine, { storage, rng: rngFromString('b') });
+  a.rollAll(); a.ban('verb'); a.togglePick(); a.setMuted(true); a.set('goal', 'ship');
+  const written = sets.length;
+  b.syncFromStorage();
+  const once = snapshot(b);
+  b.syncFromStorage();
+  assert.equal(snapshot(b), once);
+  assert.equal(sets.length, written);
+});
+
+test('law: two tabs that hear each other\'s saves end with the same bans, picks and mute, in any order of actions', () => {
+  for (const seed of ['t1', 't2', 't3']) {
+    const { storage, make } = setup(seed);
+    const a = make('ta');
+    const b = make('tb');
+    const tabsList = [a, b];
+    const rng = rngFromString(`tabs-${seed}`);
+    const slots = SLOTS as readonly SlotName[];
+    for (let i = 0; i < 80; i++) {
+      const me = tabsList[Math.floor(rng() * 2)]!;
+      const other = me === a ? b : a;
+      const n = Math.floor(rng() * 5);
+      if (n === 0) me.rollAll();
+      else if (n === 1) me.ban(slots[Math.floor(rng() * slots.length)]!);
+      else if (n === 2) { const k = [...me.banned][0]; if (k) me.unban(k); }
+      else if (n === 3) me.togglePick();
+      else me.setMuted(!me.muted);
+      other.syncFromStorage();
+      assert.deepEqual([...a.banned].sort(), [...b.banned].sort(), `${seed} step ${i} bans`);
+      assert.equal(a.muted, b.muted, `${seed} step ${i} mute`);
+      assert.equal(JSON.stringify(a.picks), JSON.stringify(b.picks), `${seed} step ${i} picks`);
+    }
+    assert.ok(storage.data.get(STORE_KEY));
+  }
+});
+
+test('law: a roll in either tab never undoes a ban or a pick made in the other', () => {
+  const { a, b } = tabs();
+  a.ban('verb');
+  a.togglePick();
+  b.syncFromStorage();
+  const bans = [...b.banned].sort();
+  const picks = JSON.stringify(b.picks);
+  for (let i = 0; i < 20; i++) {
+    b.rollAll();
+    a.syncFromStorage();
+    a.rollAll();
+    b.syncFromStorage();
+  }
+  assert.deepEqual([...a.banned].sort(), bans);
+  assert.deepEqual([...b.banned].sort(), bans);
+  assert.equal(JSON.stringify(a.picks), picks);
+  assert.equal(JSON.stringify(b.picks), picks);
+});
+
+// ---- gaps the planted defects found in the sync and restore lines ------------------------------------------
+
+test('a fresh device has seen nothing; a damaged "seen" or "recent" in storage is the same as none', () => {
+  const { storage, make } = setup('fresh');
+  const fresh = make();
+  assert.deepEqual(fresh.seen, { hint: false, firstRun: false });
+  assert.equal(fresh.muted, false);
+  for (const seen of [null, 'x', 7, [], { hint: 'yes' }]) {
+    storage.data.set(STORE_KEY, JSON.stringify({ v: 2, seen, recent: null }));
+    const s = make();
+    assert.equal(typeof s.seen.hint, 'boolean', JSON.stringify(seen));
+    assert.equal(typeof s.seen.firstRun, 'boolean', JSON.stringify(seen));
+    assert.equal(s.seen.firstRun, false, JSON.stringify(seen));
+    assert.deepEqual(s.recent.codes, [], 'recent from null');
+  }
+  storage.data.set(STORE_KEY, JSON.stringify({ v: 2, seen: { hint: true } }));
+  assert.deepEqual(make().seen, { hint: true, firstRun: false });
+});
+
+test('the first roll is a roll on screen, and an idea that is not one of today\'s rolls is not', () => {
+  const { store: s } = setup('isroll');
+  assert.equal(s.isRoll, false);
+  s.rollAll();
+  assert.equal(s.view, 0);
+  assert.equal(s.isRoll, true);
+  assert.equal(s.isPicked, false);
+  s.togglePick();
+  assert.equal(s.pick, 0);
+  assert.equal(s.isPicked, true);
+});
+
+test('a pick on the first roll of the day, and the roll on screen, survive a reload and a sync', () => {
+  const { storage, make, store: a } = setup('first-pick');
+  a.rollAll();
+  a.togglePick();
+  const b = make('again');
+  assert.equal(b.pick, 0);
+  assert.equal(b.view, 0);
+  assert.equal(b.code, a.code);
+  const c = make('tab');
+  c.rollAll();
+  a.syncFromStorage();
+  assert.equal(a.pick, 0, 'the same roll is still the pick in the other tab');
+  c.togglePick();
+  a.syncFromStorage();
+  assert.equal(a.pick, null, 'the other tab picked a roll that is not in this tray');
+  assert.ok(storage.data.get(STORE_KEY));
+});
+
+test('a storage that throws when read changes nothing in a sync', () => {
+  const { storage, make } = setup('throws');
+  const s = make();
+  s.rollAll();
+  s.ban('verb');
+  const before = snapshot(s);
+  const broken: StorageLike = { getItem: () => { throw new Error('denied'); }, setItem: () => undefined };
+  const t = new Store(engine, { storage: broken, rng: rngFromString('b') });
+  assert.equal(t.syncFromStorage(), false);
+  assert.equal(snapshot(s), before);
+  assert.ok(storage.data.size);
 });
