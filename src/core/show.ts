@@ -8,11 +8,11 @@ export type Fanfare = 'none' | 'chime' | 'chord' | 'jackpot';
 export interface Show {
   /** Times the marquee flashes. */
   flashes: number;
-  /** Bulbs run through the five slot hues, which means all five reels. Only the rarest roll earns it. */
+  /** Bulbs run through the slot hues, one per reel. Only the rarest roll earns it. */
   hues: boolean;
   /** A glint across the reel glass. */
   glint: boolean;
-  /** Sparks in the burst: brass stars and the five slot shapes. Never coins. */
+  /** Sparks in the burst: stars and the slot shapes. Never coins. */
   sparks: number;
   /** The word on the banner. Empty for no banner. */
   banner: string;

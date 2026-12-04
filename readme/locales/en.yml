@@ -2,7 +2,7 @@ hero:
   eyebrow: "A slot machine for game ideas"
   title: "DEVCEPTION"
   em: "CEPTION"
-  tagline: "Five slots, one idea. Then a prompt your AI agent can build."
+  tagline: "Six reels, one idea. Then a prompt your AI agent can build."
 proof:
   kicker: "The machine"
   title: "A small deck with a lot of games in it"
@@ -14,32 +14,32 @@ proof:
     styles: "art styles to ask for, from pixel art to watercolor"
 why:
   kicker: "Why it exists"
-  title: "Most game ideas are a verb and a twist away"
-  em: "a verb and a twist"
-  sub: "The machine deals the five cards. You keep the one you would build."
+  title: "Most game ideas are an action and a twist away"
+  em: "an action and a twist"
+  sub: "The machine deals the cards, and a ticket prints when the last reel stops. You keep the one you would build."
 voice:
   text: "The fun on the machine is free. This page is for when someone asks to sell."
   who: "The Reality page"
   role: "What it says before the numbers"
 how:
   kicker: "How it works"
-  title: "Roll, lock, pick, copy"
+  title: "Roll, hold, pick, copy"
   em: "pick"
   sub: "Every idea the machine deals passes the same checks. Its code means the same five cards everywhere."
 flow:
   steps:
     roll:
       title: "Roll"
-      text: "Six reels stop, the Twist last"
+      text: "The reels stop, then a ticket prints"
     lock:
-      title: "Lock"
-      text: "Hold a reel, roll the rest"
+      title: "Hold"
+      text: "Keep a reel, roll the rest"
     tune:
-      title: "Tune"
-      text: "Pin a tool, art style or view"
+      title: "Choose"
+      text: "Pick a genre pair, a tool or a look"
     pick:
       title: "Pick one"
-      text: "Star the roll you would build"
+      text: "Mark the roll you would build"
     copy:
       title: "Copy the prompt"
       text: "Paste it into your agent"
@@ -93,25 +93,27 @@ gate:
     planted: "# Gravity flips lost its needs"
 readme:
   pitch: |
-    *Pull the lever. Six reels spin and stop. You get a game idea you could build this weekend, with a prompt for your AI agent. Roll as often as you like.*
+    *Pull the lever. Six reels spin and stop, and a ticket prints with a game idea you could build this weekend and a prompt for your AI agent. Roll as often as you like.*
   intro: |
-    DEVCEPTION is a slot machine for game ideas, and the page is the machine. A lit marquee, six reels in two rows of three, a Hold key on top of each, a Roll key and a lever. Each roll deals five cards: a Verb, a Twist, a Pressure, a World and a Spice. The machine drops the combinations that cannot work and scores the rest.
+    DEVCEPTION is a slot machine for game ideas, and the page is the machine. A bone-white cabinet with a marquee, six reels in two rows of three, a Hold key on top of each, a Roll key and a lever. Each roll deals five cards: an Action, a Twist, a Difficulty, a World and a Flavor. The machine drops the combinations that cannot work and scores the rest.
 
     The sixth reel is the Art style. It spins with every roll, so you get a whole brief: what to make and how it should look. Each reel prints the card's name under its symbol, and the next cards peek in above and below. Made for a phone held upright, the Roll key sits under the reels where your thumb is.
 
-    You see a title and one sentence. Tap More for the rest of the pitch and the plan. Copy prompt gives you text to paste into Claude Code, Cursor, Codex or a chat window.
+    Under the six reels is a genre strip with two more. One is a Vibe (Horror, Cozy, Noir and 13 more). The other is a Mechanic (Idler, Platformer, Deckbuilder and 24 more). They roll with the rest, or you hold them, or you pick them from a list. They go into your prompt and never into the idea's description.
 
-    It is not a random name generator. Every idea it deals passes the same checks. The code on each idea (`DC-STTI-FLSN-MO`) always means the same five cards, on every page, picture and prompt. If an idea fits a known genre, the pitch shows that genre's real Steam odds, with the source.
+    While the reels turn you see nothing about the idea. When the last one stops, a ticket prints with a title and one sentence. Under them sit three gauges for the genre pair: how viable it is, how hard to build and how sellable. Each gauge says how I worked it out. Tap More for the rest of the pitch. Copy prompt gives you text to paste into Claude Code, Cursor, Codex or a chat window.
+
+    It is not a random name generator. Every idea it deals passes the same checks. The code on each idea (`DC-STTI-FLSN-MO`) always means the same five cards, on every page, picture and prompt.
 
     A rarer roll gets a bigger show: lights, a banner and a sound. Common stays quiet. Legendary gets the full jackpot.
 
-    Roll as often as you like. The five numbered keys under the reels hold your newest five rolls of the day. Star the one you want to build.
+    Roll as often as you like. The page keeps your newest five rolls of the day, and Pick marks the one you want to build.
   open: |
     **Open <https://devception.com>** and tap Roll. Nothing to install, no account, no cookies.
 
     <p align="center">
-      <img src="docs/screenshot-phone.png" alt="The machine on a phone: a lit marquee, six reels in two rows of three with the card names printed on them, a Hold key on top of each reel, and a Roll key with a lever" width="260">
-      <img src="docs/screenshot-desktop.png" alt="The machine on a desktop, with the idea Overdue Secret beside it and the Copy prompt key" width="560">
+      <img src="docs/screenshot-phone.png" alt="The machine on a phone: a bone-white cabinet with a marquee, six reels in two rows of three with the card names printed on them, a Hold key on top of each reel, a genre strip with a Vibe and a Mechanic, and a Roll key with a lever" width="260">
+      <img src="docs/screenshot-desktop.png" alt="The machine on a desktop, with the printed ticket beside it, the genre readout and the dock with the Copy prompt key" width="560">
     </p>
 
     Real screenshots of the page, taken in a headless browser. The symbols on the reels are emoji, so they look different on each device.
@@ -136,19 +138,27 @@ readme:
 
     The Art reel rolls the art list for you. Pick a style in Tune, or lock the Art reel, and Roll keeps it, even after you close the page. Unlock the reel and Roll picks for you once more. An art style you chose before the Art reel existed starts out locked. The tool and the view are plain settings: Roll never changes them.
 
-    The prompt tells your AI how to get the look from code, so your game needs no image files. Plain shapes and Any view add nothing to the prompt. Your art style goes into the link when you share an idea. A roll in your tray does not remember its art style. A ticket you open again shows its idea with the art style on the machine now.
+    The prompt tells your AI how to get the look from code, so your game needs no image files. Plain shapes and Any view add nothing to the prompt. Your art style goes into the link when you share an idea. A roll among your latest five does not remember its art style. A ticket you open again shows its idea with the art style on the machine now.
 
-    Tune also holds the **Cabinet** look (Claret, Night or Arcade) and the **Genre check**.
+    Tune also holds the **Cabinet** look: Bone (the default), Night or Arcade.
 
-    ## Genre check
+    ## The genre pair
 
-    Pick a genre, or two, to see what the sources say about it on Steam. The list also holds ready-made blends, such as Idler + Survival Horror. For one genre you get its band and how many times the Steam rate it reaches. You also get the share of its games that reached 1,000 reviews, a rough copies and revenue figure, and the source. For a blend, no source counts it, so you get both halves side by side.
+    The two reels under the six are a Vibe and a Mechanic, like Horror + Idler or Cozy + Platformer. Tap the list key on a reel to choose one yourself. The list explains each option and says whether a source has a figure for it. You can sort it by name or by Steam odds. A reel you choose stays held, and Roll turns the others.
 
-    No source counts sales by genre. These figures count games that reached 1,000 reviews, and the dollar figures are estimates from reviews. The Genre check does not change what the machine rolls.
+    The genre goes into the prompt as its own section. It never changes the idea's title or sentence, and it does not change the code.
+
+    The three gauges under the sentence say:
+
+    - **Viable.** Our rule over the other two gauges, one step lower when a source calls the mechanic crowded.
+    - **Hard to build.** Our rating of the mechanic for one person, plus a step for a vibe that needs a lot of art or sound.
+    - **Sellable.** The Steam figure for the genre: how many times the Steam rate it reaches. For a pair it is the midpoint of its halves' figures, and the page calls it our estimate.
+
+    No source counts sales by genre, and none counts pairs. The figures count games that reached 1,000 reviews. Of the 16 vibes, only Horror and Cozy have one. Most of the 27 mechanics do. When a half has no figure, the gauge says so and reads the other half alone. The gauges are a guide, not a promise.
 
     ## Keys
 
-    Space or Enter rolls. 1 to 5 hold a card and 6 holds the Art style. [ and ] step through today's rolls. P picks, C copies the prompt, S opens share and B bans the card under the pointer.
+    Space or Enter rolls. 1 to 8 hold the reels in reading order, and the Vibe and the Mechanic are 7 and 8. [ and ] step through today's rolls. P picks, C copies the prompt, S opens share and B bans the card under the pointer.
   rolls: |
     ## Real rolls
 
@@ -192,11 +202,15 @@ readme:
 
     **Is there a limit on rolls?** No. Roll as often as you like. A roll happens in your browser and sends nothing, so it costs nothing to run.
 
-    **What are the five numbered keys?** They hold your newest five rolls of the day. Tap one to look at it again. Tap the star to pick the one you want to build. You can change your pick until midnight UTC. Then the keys start empty again, and your picks stay in your saved list.
+    **Where are my earlier rolls?** The page keeps your newest five rolls of the day. [ and ] step through them, and the Saved key in the header lists them. Pick marks the one you want to build. You can change your pick until midnight UTC. Then the list starts empty again, and your picks stay in your saved list.
 
-    **What counts as a roll?** Anything that deals cards: the Roll key and a remix of the Twist. Locking a card does not.
+    **What counts as a roll?** Anything that deals cards: the Roll key and a remix of the Twist. Holding a card does not.
 
-    **What is the sixth reel?** The Art style, the same choice as in Tune. Roll spins it unless you locked it, and it stops before the Twist does. Lock all five cards and Roll turns only the Art style: the same idea in a new look, with no new ticket.
+    **What is the sixth reel?** The Art style, the same choice as in Tune. Roll spins it unless you held it, and it stops before the Twist does. Hold all five idea cards and Roll turns only the Art style and the genre pair. You get the same idea with a new look, and no new ticket.
+
+    **Why does the idea only show after the reels stop?** So you watch the machine and then read. Tap Roll again while they turn and it says Stop: the reels stop at once and the ticket prints. With reduced motion on, it shows at once.
+
+    **Can I choose the genre?** Yes. Use the list key on the Vibe or the Mechanic. Or leave them alone and Roll picks them at random.
 
     **Can I stop the reels early?** Yes. While they spin, the Roll key says Stop. Tap it and the result shows at once.
 
@@ -236,9 +250,9 @@ readme:
     - **Sounds, haptics and the lever's feel.** I never heard the sounds or felt the lever under a thumb. I never played them on the machine that built this. Tests only check which sound each rarity asks for. Tune them on your own phone.
     - **The preview picture and the share card.** Code draws them. I looked at the pictures in a browser, and I have not seen them in a chat app or on a phone.
     - **The emoji on the reels.** I saw them in one browser's emoji font only.
-    - **The six reels on a real phone.** I checked them in a browser at phone sizes from 320 to 430 px wide, in a tablet window and in a desktop window, not on a phone. The 75 symbols on the Art reel are emoji I picked by hand, and a few may look odd on your device. On the narrowest screens a long name such as Screen print poster takes three lines. On a phone under about 640 px tall, the Roll key sits partly below the first screen, so scroll a little.
-    - **The preview picture and the share card show five reels.** Code draws them, and I did not teach it the sixth. The machine on the page has six.
-    - **The Genre check.** No source counts sales by genre, so it shows review-based figures. Blends are two halves, because no source counts a blend. It does not steer the roll, since 16 of the 27 genres have no verb card.
+    - **The machine on a real phone.** I checked it in a browser at phone sizes from 320 to 430 px wide, in a tablet window and in a desktop window, not on a phone. The 75 symbols on the Art reel are emoji I picked by hand, and a few may look odd on your device. On the narrowest screens a long name such as Screen print poster takes two lines. The Roll key is on the first screen from 360 by 640 px up, and at 320 by 568 it sits partly below, so scroll a little. On a phone shorter than 840 px the Hold keys are 32 to 36 px tall, under the 44 px a thumb wants. Some key labels are 10 or 11 px. On a phone the first roll of a visit scrolls the ticket into view once.
+    - **The preview picture and the share card show five reels.** Code draws them, and I did not teach it the Art reel or the genre pair. The machine on the page has eight.
+    - **The genre gauges.** No source counts sales by genre or by pair, so Sellable is review-based and a pair's figure is my own estimate between its halves. Only Horror and Cozy among the vibes have a figure. Hard to build is my own rating, and nobody else has reviewed it. Viable is my own rule over the other two.
 
     - **The Reddit share link.** The Post it button opens Reddit's submit page with the title and link filled in, the way Reddit documents it. I built this logged out, so I could not test it. I do not know if Reddit still accepts that link.
     - **The tool and art lines.** I wrote them by hand and checked that each one reaches the prompt and reads cleanly. I did not build a game with every one of the 14 tools or in every one of the 74 looks, so some lines may need tuning.
