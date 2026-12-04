@@ -84,7 +84,7 @@ export function renderPitch(host: HTMLElement, store: Store, p: Pitch): void {
   host.replaceChildren(
     el('div', { class: 'pitch__head' }, stampEl(p.code),
       el('span', { class: 'pitch__tags' }, from ? el('span', { class: 'pitch__from' }, from) : null, el('span', { class: 'rarity-tag' }, p.rarity))),
-    el('h2', { class: 'pitch__title' }, p.title),
+    el('h2', { class: 'pitch__title', style: `--n:${Math.max(...p.title.split(/\s+/).map((w) => w.length))}` }, p.title),
     el('p', { class: 'pitch__lede' }, p.hook),
     fold,
   );

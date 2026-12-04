@@ -116,10 +116,12 @@ svg { display: block; }
 .pitch {
   background: var(--w-bg); color: var(--w-ink);
   border-radius: var(--r-cabinet);
-  padding: var(--s5) var(--s4) var(--s4);
+  --pad-x: var(--s4);
+  padding: var(--s5) var(--pad-x) var(--s4);
   display: grid; gap: var(--s4);
   transition: background-color var(--fade), color var(--fade);
   min-height: 12rem;
+  container-type: inline-size; /* the title sizes itself against this card */
 }
 .pitch__head { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); flex-wrap: wrap; }
 .stamp {
@@ -141,7 +143,12 @@ svg { display: block; }
 .pitch__who { font: var(--t-body); max-width: 60ch; text-wrap: pretty; }
 /* Everything after the hook sits behind this one fold. */
 .more__body { display: grid; gap: var(--s4); }
-.pitch__title { font: var(--t-display); letter-spacing: var(--track-display); text-transform: uppercase; text-wrap: balance; overflow-wrap: anywhere; }
+.pitch__title {
+  --title-max: 3.5rem;
+  font: var(--t-display); letter-spacing: var(--track-display); text-transform: uppercase; text-wrap: balance; overflow-wrap: anywhere;
+  /* As big as the card allows, but never so big that the longest word has to break: --n is that word's length, a capital is about 0.64 em wide. */
+  font-size: min(var(--title-max), max(1.75rem, calc((100cqi - 2 * var(--pad-x)) / (var(--n, 8) * 0.64))));
+}
 .pitch__lede { font: 500 1.125rem/1.5 var(--font-ui); max-width: 60ch; text-wrap: pretty; }
 .fact { display: grid; gap: var(--s1); max-width: 60ch; }
 .fact__k, .pitch summary { font: var(--t-label); letter-spacing: var(--track-label); text-transform: uppercase; opacity: 0.8; }
@@ -267,7 +274,8 @@ dialog.sheet::backdrop { background: color-mix(in oklab, #000 62%, transparent);
   .bar { max-width: 1120px; padding-left: var(--s6); padding-right: var(--s5); }
   .column { max-width: 1120px; padding: var(--s2) var(--s6) var(--s7); display: grid; grid-template-columns: minmax(440px, 560px) minmax(0, 1fr); gap: var(--s7); align-items: start; }
   .pitch-col { margin-top: 0; }
-  .pitch { padding: var(--s6); }
+  .pitch { --pad-x: var(--s6); padding: var(--s6); }
+  .pitch__title { --title-max: 4.5rem; }
   .dock { padding-bottom: var(--s4); }
   .toast { bottom: var(--s7); }
 }
