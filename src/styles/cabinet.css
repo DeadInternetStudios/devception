@@ -23,6 +23,7 @@
   --cell: clamp(var(--cell-min), calc(((100dvh - var(--reserve) - var(--chrome)) / 2 - 47px) / var(--rows)), 120px);
   position: relative;
   display: grid;
+  grid-template-columns: minmax(0, 1fr); /* a track of auto would grow with the widest word when the text is larger */
   gap: var(--s3);
   padding: var(--bezel);
   border-radius: var(--r-cabinet);
@@ -42,6 +43,7 @@
 .marquee {
   position: relative;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   place-items: center;
   gap: 4px;
   padding: 10px 8px 8px;
@@ -55,6 +57,7 @@
   letter-spacing: 0.1em;
   text-indent: 0.1em;
   text-align: center;
+  max-width: 100%; overflow-wrap: anywhere;
 }
 /* Once the reels have stopped the machine says the idea's name, so the title is on the first screen of a phone too. The ticket below has the same title for screen readers. */
 .marquee__idea {
@@ -103,6 +106,7 @@
   letter-spacing: 0.12em;
   text-indent: 0.12em;
   pointer-events: none;
+  max-width: 100%; overflow-wrap: anywhere;
   z-index: 1; /* above the flash light, which would wash the word out */
 }
 /* The plate flashes as well, but only its red: the word keeps its contrast (measured at the brightest moment). */
@@ -116,6 +120,7 @@
 .window {
   position: relative;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--s3);
   padding: var(--s2) var(--gap) var(--s2);
   border-radius: 10px;
@@ -124,7 +129,7 @@
 }
 .reels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s3) var(--gap); }
 .genre { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); padding-top: var(--s2); border-top: 2px dashed color-mix(in oklab, var(--reel) 28%, transparent); }
-.reel { container-type: inline-size; display: grid; gap: 5px; align-content: start; min-width: 0; }
+.reel { container-type: inline-size; display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px; align-content: start; min-width: 0; }
 .reel__head { display: flex; gap: 4px; min-width: 0; }
 .reel__head .hold { flex: 1; }
 
@@ -164,6 +169,7 @@
 
 .reel__strip { position: relative; z-index: 1; display: flex; flex-direction: column; will-change: transform; /* the middle cell sits on the payline, at any window height */ transform: translateY(calc(var(--cell) * ((var(--rows) - 1) / 2 - 1))); }
 .cell { flex: none; height: var(--cell); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 0 9px; text-align: center; }
+@media (max-height: 839px) { .cell { padding: 0 6px; } } /* a short phone: two lines of name must fit the width a long name needs */
 .tile {
   --tile: clamp(36px, min(calc(100cqw * 0.5), calc(var(--cell) - 48px)), 76px);
   flex: none; width: var(--tile); height: var(--tile);
@@ -181,7 +187,7 @@
   font: 800 clamp(0.6875rem, 12.4cqw, 1rem) / 1.1 var(--font-ui); color: var(--reel-ink);
 }
 /* A short screen has room for two lines of name under the symbol, and an ellipsis is kinder than a line cut in half. */
-@media (max-height: 839px) { .cell__name { -webkit-line-clamp: 2; line-clamp: 2; } }
+@media (max-height: 839px) { .cell__name { -webkit-line-clamp: 2; line-clamp: 2; } .cell__name[data-long] { font-size: 0.625rem; } }
 .cell--off .tile { background: transparent; border: 2px dashed var(--reel-ink); color: var(--reel-ink); font: 800 1.25rem / 1 var(--font-ui); }
 .cell--off .cell__name { color: color-mix(in oklab, var(--reel-ink) 62%, var(--reel)); }
 .reel__strip:not(.reel--blur) .cell:not(:nth-child(2)) .cell__name { visibility: hidden; } /* at rest only the card on the payline is read: its neighbours are a glimpse */
@@ -269,7 +275,7 @@
   box-shadow: 0 6px 0 var(--edge), inset 0 3px 0 color-mix(in oklab, var(--lamp-hi) 70%, transparent);
 }
 .deck .key--roll:active:not(:disabled) { transform: translateY(6px); box-shadow: 0 0 0 var(--edge), inset 0 3px 0 color-mix(in oklab, var(--lamp-hi) 60%, transparent); }
-.deck .key--roll:disabled { opacity: 1; background: var(--body-lo); color: var(--body-muted); --edge: var(--outline); font-size: 1rem; letter-spacing: 0.04em; text-indent: 0; }
+.deck .key--roll:disabled { opacity: 1; background: var(--body-lo); color: var(--body-ink); --edge: var(--outline); font-size: 1rem; letter-spacing: 0.04em; text-indent: 0; }
 
 .lever {
   --pull: 0;
@@ -313,13 +319,13 @@
 .panel { display: contents; } /* its children (the notice and the Roll deck) are the cabinet's own */
 @media (orientation: landscape) and (max-height: 520px) and (min-width: 640px) and (max-width: 999px) {
   main.column { --column: 880px; max-width: 880px; } /* main.column outranks the 560 px rule that app.css sets later */
-  .cabinet { --rows: 1.4; --cell: 72px; --gcell: 36px; grid-template-columns: minmax(0, 440px) minmax(256px, 1fr); grid-template-areas: "mq side" "win gen"; column-gap: var(--s4); align-items: start; }
+  .cabinet { --rows: 1.4; --cell: 72px; --gcell: 36px; grid-template-columns: minmax(0, 440px) minmax(200px, 1fr); grid-template-areas: "mq side" "win gen"; column-gap: var(--s4); align-items: start; }
   .marquee { grid-area: mq; padding: 10px 8px 8px; }
   /* The six reels stay on the left. The genre strip moves under the Roll key, where the screen would otherwise be empty, each in its own ink well. */
   .window { display: contents; }
   .reels, .genre { padding: var(--s2) var(--gap); border-radius: 10px; background: var(--well); border: var(--line-w) solid var(--outline); }
   .reels { grid-area: win; }
-  .genre { grid-area: gen; align-self: start; }
+  .genre { grid-area: gen; align-self: start; grid-template-columns: minmax(0, 1fr); } /* the two genre reels stack: 200 px is too narrow for two keys with a list key each */
   .cell__name { -webkit-line-clamp: 2; line-clamp: 2; font-size: clamp(0.6875rem, 9cqw, 0.8125rem); }
   .panel { display: grid; gap: var(--s3); grid-area: side; align-content: start; }
   /* No room for a second line here: once the reels stop, the idea's name takes the sign and the brand steps aside until the next roll. */

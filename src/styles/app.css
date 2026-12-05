@@ -246,7 +246,7 @@ svg { display: block; }
 .dock .key { --edge: var(--outline); border: var(--line-k) solid var(--outline); background: var(--body-hi); color: var(--body-ink); }
 .dock .key--primary { flex: 1; min-height: 52px; font-size: 0.875rem; font-weight: 800; background: var(--outline); color: var(--reel); --edge: #000; }
 .dock .key--secondary { min-height: 52px; min-width: 52px; }
-.dock .key:disabled { opacity: 1; background: var(--body-lo); color: var(--body-muted); border-style: dashed; --edge: transparent; box-shadow: none; transform: translateY(var(--key-travel)); }
+.dock .key:disabled { opacity: 1; background: var(--body-lo); color: var(--body-ink); border-style: dashed; --edge: transparent; box-shadow: none; transform: translateY(var(--key-travel)); }
 .dock .key[aria-pressed="true"] { background: var(--body-lo); }
 .dock :focus-visible { outline: 3px solid var(--body-ink); outline-offset: 2px; }
 .pick__label { display: none; }

@@ -1,0 +1,170 @@
+# made by 100x verify mutate
+# command: node --test test/genremix.test.ts
+# defect: src/core/genremix.ts:49 word: 'Horror' becomes 'horror'
+# exit: 1
+# digest: ff2e2b6945baa2df
+FAIL  pair-honest. a planted defect made the check fail at src/core/genremix.ts:49: word: 'Horror' becomes 'horror' (exit 1)
+✖ the lists: unique ids, one symbol each, and every niche they name is in the deck (68.523041ms)
+✖ the names, the niche behind each figure and our ratings are pinned (0.690833ms)
+✔ every pair reads: three labels from fixed lists, steps 1 to 4, a source on every figure (189.00775ms)
+✔ each figure is the deck's own number, printed with its two decimals (10.203583ms)
+✖ planted case, worked by hand: Horror + Idler is 1.29x and 1.33x, so about 1.31x, which is Fair (0.398709ms)
+✔ a second planted case across a band: Cozy 2.62x and Platformer 0.06x are about 0.40x, which is Very tough (0.079542ms)
+✔ a half with no figure is left out and the readout says so; no figure at all says "No figure" (0.125792ms)
+✔ a crowded mechanic reads one step lower than the same rule without the flag (11.172542ms)
+✔ a Vibe that needs more art and sound is one step harder to build, never past Brutal (148.7655ms)
+✖ half a pair reads what it can and asks for the other (0.408458ms)
+✔ with no Vibe and no Mechanic the prompt is the old prompt, for 300 seeded ideas (4575.515834ms)
+✔ the description is the same under every pair; only the prompt and the readout differ (712.4195ms)
+✖ the Genre section names what is set, and only that (0.304416ms)
+✔ no wording about money, bets or credits in the genre lists (0.270542ms)
+✔ a Roll deals a Vibe and a Mechanic, a pick holds one, and the ideas never move (369.851958ms)
+✔ 300 Rolls: the genre pair always differs from the one before and reaches every Vibe and every Mechanic (7389.430333ms)
+✖ a chosen genre is saved with its hold, survives a reload, and "Any" is a choice too (149.501667ms)
+✔ a save from before the genre reels, or with a genre id that does not exist, still loads (31.831ms)
+✔ the genre rides in the link, and an unknown id or Any is left out (9.031459ms)
+✔ Scope, Weirdness and Goal are fixed: a saved state or a link that carries others changes nothing (1447.529708ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 14
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 17776.918833
+
+✖ failing tests:
+
+test at test/genremix.test.ts:24:1
+✖ the lists: unique ids, one symbol each, and every niche they name is in the deck (68.523041ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  'horror' !== 'Horror'
+  
+      at TestContext.<anonymous> (file://<project>/test/genremix.test.ts:44:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.start (node:internal/test_runner/test:1307:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'horror',
+    expected: 'Horror',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/genremix.test.ts:69:1
+✖ the names, the niche behind each figure and our ratings are pinned (0.690833ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'horror|horror|psychological_horror+survival_horror|1',
+  -   'horror|Horror|psychological_horror+survival_horror|1',
+      'cozy|Cozy|cozy|0',
+      'fantasy|Fantasy||1',
+      'western|Western||0',
+      'apocalypse|Post-apocalypse||0',
+      'cyberpunk|Cyberpunk||1',
+  
+      at TestContext.<anonymous> (file://<project>/test/genremix.test.ts:70:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'horror|horror|psychological_horror+survival_horror|1', 'cozy|Cozy|cozy|0', 'fantasy|Fantasy||1', 'western|Western||0', 'apocalypse|Post-apocalypse||0', 'cyberpunk|Cyberpunk||1', 'noir|Noir||0', 'absurd|Absurd comedy||0', 'space|Space||0', 'ocean|Ocean||0', 'mystery|Mystery||0', 'folklore|Folklore||0', 'surreal|Surreal||0', 'war|War||1', 'pirate|Pirates||0', 'heist|Heist||0' ],
+    expected: [ 'horror|Horror|psychological_horror+survival_horror|1', 'cozy|Cozy|cozy|0', 'fantasy|Fantasy||1', 'western|Western||0', 'apocalypse|Post-apocalypse||0', 'cyberpunk|Cyberpunk||1', 'noir|Noir||0', 'absurd|Absurd comedy||0', 'space|Space||0', 'ocean|Ocean||0', 'mystery|Mystery||0', 'folklore|Folklore||0', 'surreal|Surreal||0', 'war|War||1', 'pirate|Pirates||0', 'heist|Heist||0' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at test/genremix.test.ts:122:1
+✖ planted case, worked by hand: Horror + Idler is 1.29x and 1.33x, so about 1.31x, which is Fair (0.398709ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^A few weeks for one person\. Horror adds art and sound work\.$/. Input:
+  
+  'A few weeks for one person. horror adds art and sound work.'
+  
+      at TestContext.<anonymous> (file://<project>/test/genremix.test.ts:137:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'A few weeks for one person. horror adds art and sound work.',
+    expected: /^A few weeks for one person\. Horror adds art and sound work\.$/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at test/genremix.test.ts:199:1
+✖ half a pair reads what it can and asks for the other (0.408458ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'horror and Idler'
+  - 'Horror and Idler'
+  
+      at TestContext.<anonymous> (file://<project>/test/genremix.test.ts:209:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'horror and Idler',
+    expected: 'Horror and Idler',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/genremix.test.ts:266:1
+✖ the Genre section names what is set, and only that (0.304416ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^- Vibe: Horror\. Dread over action/. Input:
+  
+  '- Vibe: horror. Dread over action: the player is hunted or watched, supplies are thin, and sound and pacing do the scaring.\n' +
+    '- Mechanic: Idler. Numbers grow on their own while the player is away; each visit is a choice about what to upgrade, and a reset restarts with a bonus.\n' +
+    '- Mix them into one game: the mechanic is the frame the verb and the twist live in, and the vibe sets the mood, the setting and the sound. Where they clash, the mechanic wins.\n' +
+    '- Start with this slice: One number that grows by itself, three upgrades, one reset.'
+  
+      at TestContext.<anonymous> (file://<project>/test/genremix.test.ts:269:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '- Vibe: horror. Dread over action: the player is hunted or watched, supplies are thin, and sound and pacing do the scaring.\n- Mechanic: Idler. Numbers grow on their own while the player is away; each visit is a choice about what to upgrade, and a reset restarts with a bonus.\n- Mix them into one game: the mechanic is the frame the verb and the twist live in, and the vibe sets the mood, the setting and the sound. Where they clash, the mechanic wins.\n- Start with this slice: One number that grows by itself, three upgrades, one reset.',
+    expected: /^- Vibe: Horror\. Dread over action/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at test/genremix.test.ts:337:1
+✖ a chosen genre is saved with its hold, survives a reload, and "Any" is a choice too (149.501667ms)
+  AssertionError [ERR_ASSERTION]: Any leaves the line out
+      at TestContext.<anonymous> (file://<project>/test/genremix.test.ts:356:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

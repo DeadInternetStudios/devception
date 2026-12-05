@@ -79,7 +79,7 @@ export function tuneSheet(store: Store, engine: Engine, changed: () => void): Sh
       });
       const focused = (document.activeElement as HTMLElement | null)?.dataset?.focus;
       body.replaceChildren(
-        seg('Input', [{ value: 'any', label: 'Any' }, { value: 'mouse', label: 'Mouse' }, { value: 'keys', label: 'Keyboard' }, { value: 'onebutton', label: 'One button' }, { value: 'touch', label: 'Touch' }], s.input, set('input'), 'The machine deals only verbs that can be played this way.'),
+        seg('Input', [{ value: 'any', label: 'Any' }, { value: 'mouse', label: 'Mouse' }, { value: 'keys', label: 'Keyboard' }, { value: 'onebutton', label: 'One button' }, { value: 'touch', label: 'Touch' }], s.input, set('input'), 'The machine deals only actions that can be played this way.'),
         pick('Build with', STACKS, s.stack, set('stack'), 'The prompt tells your AI how to make the game in this tool.'),
         pick('Art style', ART_STYLES, s.art, choose('art'), 'Adds a line to the prompt that says how to get this look from code. Roll picks one for you until you choose here or hold the Art reel. Plain shapes adds nothing.'),
         pick('View', VIEWS.map((v) => ({ ...v, group: '' })), s.view, set('view'), 'Where the camera is. Any view lets your AI choose what fits the game.'),

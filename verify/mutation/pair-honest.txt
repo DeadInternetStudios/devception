@@ -1,0 +1,60 @@
+$ node --test test/genremix.test.ts
+mutate pair-honest
+files src/core/genremix.ts
+planted 40 of 818 possible edits (sampled, seed 2, at most 40).
+killed    39. The check failed on a planted defect.
+survived  1. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     39 of 40 caught of the defects that ran, 97.5%.
+
+survivors. Each is a defect the check did not notice.
+  src/core/genremix.ts:262  condition: vibe becomes true
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  killed    src/core/genremix.ts:49  word: 'Horror' becomes 'horror'. exit 1
+  killed    src/core/genremix.ts:49  word: 'psychological_horror' becomes 'Cozy'. exit 1
+  killed    src/core/genremix.ts:51  word: 'fantasy' becomes 'psychological_horror'. exit 1
+  killed    src/core/genremix.ts:51  word: 'Fantasy' becomes 'cozy'. exit 1
+  killed    src/core/genremix.ts:54  word: 'cyberpunk' becomes 'survival_horror'. exit 1
+  killed    src/core/genremix.ts:54  word: 'cyberpunk' becomes 'cozy'. exit 1
+  killed    src/core/genremix.ts:54  word: 'Cyberpunk' becomes 'Horror'. exit 1
+  killed    src/core/genremix.ts:55  word: 'noir' becomes 'horror'. exit 1
+  killed    src/core/genremix.ts:55  word: 'Noir' becomes 'Horror'. exit 1
+  killed    src/core/genremix.ts:55  word: 'Noir' becomes 'cozy'. exit 1
+  killed    src/core/genremix.ts:57  word: 'Space' becomes 'horror'. exit 1
+  killed    src/core/genremix.ts:58  word: 'ocean' becomes 'any'. exit 1
+  killed    src/core/genremix.ts:59  word: 'Mystery' becomes 'psychological_horror'. exit 1
+  killed    src/core/genremix.ts:61  word: 'Surreal' becomes 'horror'. exit 1
+  killed    src/core/genremix.ts:62  word: 'war' becomes 'psychological_horror'. exit 1
+  killed    src/core/genremix.ts:64  word: 'heist' becomes 'Horror'. exit 1
+  killed    src/core/genremix.ts:68  word: 'Idler' becomes 'horror'. exit 1
+  killed    src/core/genremix.ts:70  word: 'bullet_heaven' becomes 'cozy'. exit 1
+  killed    src/core/genremix.ts:76  word: 'automation' becomes 'Horror'. exit 1
+  killed    src/core/genremix.ts:80  word: 'boomer' becomes 'horror'. exit 1
+  killed    src/core/genremix.ts:81  word: 'souls' becomes 'Horror'. exit 1
+  killed    src/core/genremix.ts:81  word: 'souls_like' becomes 'Horror'. exit 1
+  killed    src/core/genremix.ts:82  word: 'metroidvania' becomes 'cozy'. exit 1
+  killed    src/core/genremix.ts:82  word: 'metroidvania' becomes 'cozy'. exit 1
+  killed    src/core/genremix.ts:83  word: 'creature_collector' becomes 'psychological_horror'. exit 1
+  killed    src/core/genremix.ts:84  word: 'tactical_rpg' becomes 'Horror'. exit 1
+  killed    src/core/genremix.ts:84  word: 'tactical_rpg' becomes 'cozy'. exit 1
+  killed    src/core/genremix.ts:88  word: 'platformer' becomes 'psychological_horror'. exit 1
+  killed    src/core/genremix.ts:88  word: 'Platformer' becomes 'psychological_horror'. exit 1
+  killed    src/core/genremix.ts:89  word: 'puzzle' becomes 'horror'. exit 1
+  killed    src/core/genremix.ts:90  word: 'racing' becomes 'Horror'. exit 1
+  killed    src/core/genremix.ts:90  number: 3 becomes 4. exit 1
+  killed    src/core/genremix.ts:92  word: 'rhythm' becomes 'survival_horror'. exit 1
+  killed    src/core/genremix.ts:100  compare: !== becomes ===. exit 1
+  killed    src/core/genremix.ts:113  word: 'Risky' becomes 'any'. exit 1
+  killed    src/core/genremix.ts:163  word: 'Submarine' becomes 'cozy'. exit 1
+  killed    src/core/genremix.ts:163  logic: || becomes &&. exit 1
+  killed    src/core/genremix.ts:165  condition: g && g > 100 && m.niche becomes true. exit 1
+  killed    src/core/genremix.ts:261  condition: vibe && mechanic becomes false. exit 1
+  survived  src/core/genremix.ts:262  condition: vibe becomes true

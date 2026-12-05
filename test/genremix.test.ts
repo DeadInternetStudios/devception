@@ -48,6 +48,29 @@ test('the lists: unique ids, one symbol each, and every niche they name is in th
   assert.ok(isMechanicId('any') && isMechanicId('idler') && !isMechanicId('cozy'));
 });
 
+// The names, the deck niche each one reads its Steam figure from, and our ratings, pinned. A change to any of them moves a figure or a
+// rating the page shows, so it should fail here and be written down on purpose.
+const VIBE_TABLE = [
+  'horror|Horror|psychological_horror+survival_horror|1', 'cozy|Cozy|cozy|0', 'fantasy|Fantasy||1', 'western|Western||0',
+  'apocalypse|Post-apocalypse||0', 'cyberpunk|Cyberpunk||1', 'noir|Noir||0', 'absurd|Absurd comedy||0', 'space|Space||0', 'ocean|Ocean||0',
+  'mystery|Mystery||0', 'folklore|Folklore||0', 'surreal|Surreal||0', 'war|War||1', 'pirate|Pirates||0', 'heist|Heist||0',
+];
+const MECHANIC_TABLE = [
+  'idler|Idler|idler|-|1', 'shop|Shop keeper|shop_keeper|-|2', 'bullet|Bullet heaven|bullet_heaven|-|2', 'deck|Deckbuilder|roguelike_deckbuilder|-|3',
+  'action|Action roguelike|action_roguelike|-|3', 'survival|Survival craft|open_world_survival_craft|-|4', 'colony|Colony sim|colony_sim|-|4',
+  'city|City builder|city_builder|-|3', 'factory|Factory automation|automation|-|3', 'farming|Farming|farming_sim|-|2', 'cooking|Cooking|cooking|-|2',
+  'life|Life sim|life_sim|-|3', 'boomer|Boomer shooter|boomer_shooter|-|3', 'souls|Soulslike|souls_like|-|4', 'metroidvania|Metroidvania|metroidvania|-|4',
+  'collector|Creature collector|creature_collector|-|3', 'tactics|Tactical RPG|tactical_rpg|-|4', 'novel|Visual novel|visual_novel|-|1',
+  'td|Tower defense|tower_defense|-|2', 'precision|Precision platformer|precision_platformer|-|2', 'platformer|Platformer|platformer_2d|-|2',
+  'puzzle|Puzzle|puzzle|-|2', 'racing|Racing|racing|-|3', 'pointclick|Point and click|-|Point & Click|2', 'rhythm|Rhythm|-|-|2',
+  'twinstick|Twin-stick shooter|-|-|2', 'walking|Walking sim|-|-|1',
+];
+
+test('the names, the niche behind each figure and our ratings are pinned', () => {
+  assert.deepEqual(VIBES.map((v) => `${v.id}|${v.label}|${v.niches.join('+')}|${v.extra}`), VIBE_TABLE);
+  assert.deepEqual(MECHANICS.map((m) => `${m.id}|${m.label}|${m.niche ?? '-'}|${m.kind ?? '-'}|${m.effort}`), MECHANIC_TABLE);
+});
+
 test('every pair reads: three labels from fixed lists, steps 1 to 4, a source on every figure', () => {
   let n = 0;
   for (const [v, m] of allPairs()) {
@@ -249,8 +272,11 @@ test('the Genre section names what is set, and only that', () => {
   assert.match(both, /- Start with this slice: One number that grows by itself/);
   const vibeOnly = genreLines('cozy', ANY).join('\n');
   assert.ok(vibeOnly.includes('Vibe: Cozy') && !vibeOnly.includes('Mechanic:') && !vibeOnly.includes('slice'));
+  assert.match(vibeOnly, /Let this set the mood, the setting and the sound/);
   const mechOnly = genreLines(ANY, 'souls').join('\n');
   assert.ok(mechOnly.includes('Mechanic: Soulslike') && !mechOnly.includes('Vibe:'));
+  assert.match(mechOnly, /This is the frame the verb and the twist live in/);
+  assert.ok(!mechOnly.includes('Let this set the mood'));
   const idea = ideaFor(3);
   const prompt = makePitch(engine, idea, { ...DEFAULT_SETTINGS, vibe: 'horror', mechanic: 'idler' }).prompt;
   assert.ok(prompt.indexOf('## Core loop') < prompt.indexOf('## Genre') && prompt.indexOf('## Genre') < prompt.indexOf('## Look and feel'));

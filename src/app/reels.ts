@@ -84,6 +84,9 @@ function timeAtProgress(p: number): number {
 
 // ---- what a reel shows ---------------------------------------------------------------------------
 
+/** A name this long is set smaller on a short phone, where a reel holds two lines of it (cabinet.css). */
+const LONG_NAME = 20;
+
 /**
  * One cell of a strip: the card's symbol on a tile in the slot's hue, and its name under it. No card means a blank cell,
  * and Spice with no card is a dashed outline that says so.
@@ -92,7 +95,7 @@ export function cellEl(card: ReelCard | null, off = false): HTMLElement {
   if (!card && !off) return el('div', { class: 'cell' });
   return el('div', { class: `cell${off ? ' cell--off' : ''}` },
     el('span', { class: 'tile', 'aria-hidden': 'true' }, card ? card.emoji : '–'),
-    el('span', { class: 'cell__name' }, card ? card.name : NO_SPICE));
+    el('span', card && card.name.length > LONG_NAME ? { class: 'cell__name', 'data-long': '' } : { class: 'cell__name' }, card ? card.name : NO_SPICE));
 }
 
 export class Reels {

@@ -19,6 +19,8 @@ const AFF_WORDS: Record<Aff, string> = {
   economy: 'an economy', orders: 'orders', travel: 'travel', always_on: 'an always-on action',
 };
 const INPUT_WORDS = { mouse: 'a mouse', keys: 'a keyboard', touch: 'touch', onebutton: 'one button' } as const;
+/** What a player calls each slot (the reels say Action, Difficulty and Flavor); the deck and the code keep their own ids. */
+const SLOT_WORD: Record<SlotName, string> = { verb: 'action', twist: 'twist', pressure: 'difficulty', world: 'world', spice: 'flavor' };
 
 export const affWord = (a: Aff): string => AFF_WORDS[a] ?? a;
 
@@ -81,9 +83,9 @@ export function createEngine(deck: Deck) {
     if (bad.length) return `${card.name} can't be used with ${listWords(bad.map(affWord))}, and ${verb.name} has it.`;
     if (card.avoidIds?.includes(verb.id)) return `${card.name} never pairs with ${verb.name}.`;
     const tag = (card.avoidTags ?? []).find((t) => verb.tags?.includes(t));
-    if (tag) return `${card.name} does not suit ${tag} verbs like ${verb.name}.`;
+    if (tag) return `${card.name} does not suit ${tag} actions like ${verb.name}.`;
     const input = (card.needsInput ?? []).find((i) => !verb.inputs.includes(i));
-    if (input) return `${card.name} needs a verb you can play with ${INPUT_WORDS[input]}, and ${verb.name} can't.`;
+    if (input) return `${card.name} needs an action you can play with ${INPUT_WORDS[input]}, and ${verb.name} can't.`;
     return null;
   }
 
@@ -430,7 +432,7 @@ export function createEngine(deck: Deck) {
     }
     const lockCost = sum(locked.map((x) => (x.card as Card).cost ?? 0));
     if (lockCost > T.scopeBudget[settings.scope]) {
-      return { ok: false, kind: 'budget', message: `The locked cards add up to ${lockCost} points of work, more than ${settings.scope === 'hour' ? '1 hour' : settings.scope === 'weekend' ? 'a weekend' : 'a week'} holds. Pick a longer scope or unlock one.`, unlock: locked.map((x) => x.slot) };
+      return { ok: false, kind: 'budget', message: `The locked cards add up to ${lockCost} points of work, more than ${settings.scope === 'hour' ? '1 hour' : settings.scope === 'weekend' ? 'a weekend' : 'a week'} holds. Unlock one.`, unlock: locked.map((x) => x.slot) };
     }
     void opts;
     return { ok: false, kind: 'empty', message: 'Those locks leave no valid idea. Unlock one card and roll again.', unlock: locked.map((x) => x.slot) };
@@ -447,7 +449,7 @@ export function createEngine(deck: Deck) {
       if (fresh.length && fresh.length < base.length) verbs.push(...shuffle(base.filter((v) => !fresh.includes(v)), rng));
     }
     if (!verbs.length) {
-      return { ok: false, kind: 'input', message: 'No verb works with that input. Change it in Tune.', unlock: [] };
+      return { ok: false, kind: 'input', message: 'No action works with that input. Change it in Tune.', unlock: [] };
     }
     let cands: Cand[] = [];
     for (const verb of verbs) {
@@ -475,13 +477,13 @@ export function createEngine(deck: Deck) {
       if (s === slot) continue;
       (locks as Record<string, unknown>)[s] = idea[s];
     }
-    if (slot === 'spice' && !settings.spice) return { ok: false, kind: 'no_alternative', message: 'Spice is off.', unlock: [] };
+    if (slot === 'spice' && !settings.spice) return { ok: false, kind: 'no_alternative', message: 'Flavor is off.', unlock: [] };
     const cur = idea[slot];
     const exclude = new Set<string>(cur ? [`${slot}:${cur.id}`] : []);
     // For the spice slot, "no spice" is an answer too, but a reroll always tries to deal a card.
     const r = roll(settings, locks, recent, rng, { banned, exclude });
     if (r.ok) return r;
-    return { ok: false, kind: 'no_alternative', message: `No other ${slot} fits the rest. Unlock another card to open it up.`, unlock: SLOTS.filter((s) => s !== slot) };
+    return { ok: false, kind: 'no_alternative', message: `No other ${SLOT_WORD[slot]} fits the rest. Unlock another card to open it up.`, unlock: SLOTS.filter((s) => s !== slot) };
   }
 
   /** The three best other twists for this combo, scored without noise. */
