@@ -138,7 +138,7 @@ DIRECTION CONTRACT. Written from the reference desk (24 candidates over two sear
 6. Shape, own: one radius scale of 16, 8 and 4, a 3 px ink line on the machine and 2 px on a key. The ticket's torn edge is made with CSS gradients, no picture.
 7. First screen, own: marquee, six reels, the genre strip, Roll and the lever, the dock. The ticket is below and prints after the stop. On a phone the first roll of a visit scrolls it into view once.
 8. Readout, take from R12 (Patchbay, a scored comparison): each reading is a four-segment gauge with its word and the way it was measured in a bracketed note (`our rule`, `our rating`, `our estimate`, or the source's own figure with its link).
-9. Dock, own: a bone slab with an ink edge and a hard shadow, labelled keys, safe-area padding. On a wide screen it floats above the foot of the ticket column with a gap.
+9. Dock, own: an ink slab with a bone edge and a hard shadow, bone keys with labels, safe-area padding. The machine above it and the ticket beside it are both light, so a dark slab is the one surface neither can be mistaken for (14 to 16 to 1 against both); the bone edge keeps it off the dark plane where the page ends. On a wide screen it floats above the foot of the ticket column with a gap.
 10. Motion, own: the reels stop from 1.4 s, 0.32 s apart, the last at about 3.6 s. The ticket prints in 420 ms in 14 steps, a thermal feel without a spring, and Reduced motion makes it instant.
 11. Skins, own: Bone, Night and Arcade are three palettes of this one system behind the same Tune switch, so a taste fork is the owner's to flip.
 

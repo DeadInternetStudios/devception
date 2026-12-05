@@ -231,7 +231,8 @@ svg { display: block; }
 .foot { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s5); justify-content: center; font: var(--t-note); color: var(--ink-muted); padding: var(--s3) 0 var(--s2); margin-top: var(--s2); border-top: 1px solid var(--line); }
 .foot a { display: inline-flex; align-items: center; min-height: var(--touch); }
 
-/* ---- the dock: a bone slab with an ink edge, so it reads as part of the machine and never as the page ------------------------- */
+/* ---- the dock: an ink slab with a light edge. The machine above it and the ticket beside it are both light, so a dark slab is the one surface
+   that cannot be taken for either, and the light edge keeps it off the dark plane where the page ends. ------------------------------------- */
 
 .dock {
   position: sticky; bottom: 0; z-index: 20;
@@ -239,16 +240,16 @@ svg { display: block; }
   /* On a phone the slab runs edge to edge under the column's padding. */
   margin: var(--s4) calc(var(--s4) * -1) calc(var(--s5) * -1);
   padding: var(--s2) var(--s4) max(var(--s2), env(safe-area-inset-bottom));
-  background: var(--body); color: var(--body-ink);
-  border-top: var(--line-w) solid var(--outline);
-  box-shadow: 0 -6px 0 var(--body-lo), 0 -9px 0 var(--outline);
+  background: var(--outline); color: var(--reel);
+  border-top: var(--line-w) solid var(--reel);
+  box-shadow: 0 -6px 0 var(--outline);
 }
-.dock .key { --edge: var(--outline); border: var(--line-k) solid var(--outline); background: var(--body-hi); color: var(--body-ink); }
-.dock .key--primary { flex: 1; min-height: 52px; font-size: 0.875rem; font-weight: 800; background: var(--outline); color: var(--reel); --edge: #000; }
+.dock .key { --edge: var(--body-lo); border: var(--line-k) solid var(--outline); background: var(--reel); color: var(--reel-ink); }
+.dock .key--primary { flex: 1; min-height: 52px; font-size: 0.875rem; font-weight: 800; background: var(--reel); color: var(--reel-ink); --edge: var(--body-lo); }
 .dock .key--secondary { min-height: 52px; min-width: 52px; }
-.dock .key:disabled { opacity: 1; background: var(--body-lo); color: var(--body-ink); border-style: dashed; --edge: transparent; box-shadow: none; transform: translateY(var(--key-travel)); }
-.dock .key[aria-pressed="true"] { background: var(--body-lo); }
-.dock :focus-visible { outline: 3px solid var(--body-ink); outline-offset: 2px; }
+.dock .key:disabled { --dim: color-mix(in oklab, var(--reel) 60%, var(--outline)); opacity: 1; background: var(--outline); color: var(--dim); border-color: var(--dim); border-style: dashed; --edge: transparent; box-shadow: none; transform: translateY(var(--key-travel)); }
+.dock .key[aria-pressed="true"] { background: var(--body-lo); color: var(--body-ink); border-color: var(--reel); }
+.dock :focus-visible { outline: 3px solid var(--reel); outline-offset: 2px; }
 .pick__label { display: none; }
 /* On the narrowest phones the dock keys use pixels, so large text cannot make the three of them wider than the screen. */
 @media (max-width: 359px) {
@@ -346,7 +347,7 @@ dialog.sheet::backdrop { background: color-mix(in oklab, #000 62%, transparent);
   .ticket__paper { padding-block: var(--s5); }
   .pitch__title { --title-max: 4.5rem; }
   /* Beside the ticket the dock is a slab of its own, with the machine's corner and the machine's rise. */
-  .dock { bottom: calc(var(--s4) + var(--body-rise)); margin: 0; padding: var(--s3) var(--s4); border: var(--line-w) solid var(--outline); border-radius: var(--r-cabinet); box-shadow: 0 var(--body-rise) 0 var(--body-lo); }
+  .dock { bottom: calc(var(--s4) + var(--body-rise)); margin: 0; padding: var(--s3) var(--s4); border: var(--line-w) solid var(--reel); border-radius: var(--r-cabinet); box-shadow: 0 var(--body-rise) 0 var(--body-lo); }
   .toast { bottom: var(--s7); }
 }
 /* A big monitor gets a bigger machine: it grows with the window's height (a cabinet is about 1.43 times as tall as it is wide), up to 700 px,

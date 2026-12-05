@@ -199,7 +199,7 @@ Pages:
 | The collector code is the artifact: DM Mono, pairs tinted by slot, the same stamp on the machine, the pitch, the share card, the preview image and the Reddit title. | T2, own: one code is what makes the idea you see the idea you copy |
 | Each slot also has a pip shape (triangle, diamond, square, circle, spark, hexagon), so no meaning rests on colour alone. | own: contrast and colour-blind use |
 | Rarity is a show, never a new chrome colour: Common idle bulbs and a stop tick, Rare one flash and a chime, Epic two flashes, a glint and a chord, Legendary five flashes in the slot hues, sparks and a JACKPOT banner. One table, tested so a rarer roll is never weaker. | own: effect tiers |
-| Two primary keys: Roll is the cherry lamp and Copy prompt is ink on the bone dock. Each has a solid underside (6 px and 4 px), sinks by it when pressed and has an uppercase label. | T1 |
+| Two primary keys: Roll is the cherry lamp and Copy prompt is a bone key on the ink dock. Each has a solid underside (6 px and 4 px), sinks by it when pressed and has an uppercase label. | T1 |
 | Nothing about the idea is readable while a reel turns. After the last reel stops a ticket prints in 14 steps over 420 ms: a band in the world's own palette with the code and the title, then cream paper with one sentence and the readout. | own: the ticket, T2, T5 |
 | The genre pair is two reels in ink under the six, each with a Hold key and a list key. Its readout has three four-segment gauges and says how each was made. It goes into the prompt and never into the description. | T9, own: the pair |
 | Display is Bricolage 800 uppercase, leading 0.92, three lines at most, left aligned, for titles only. | T4, T8 |
