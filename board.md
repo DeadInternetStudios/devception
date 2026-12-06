@@ -187,7 +187,7 @@ Pages:
 - facet: charts
 - level: rule
 - took: each criterion is one short bar and a number, and a bracketed note says how that number was measured, so a table of ratings states its method.
-- ours: the readout under the ticket's sentence is three rows (Viable, Hard to build, Sellable), each a four-segment gauge with a word, and a line that says how it was made: `our rule`, `our rating`, `our estimate`, or a source's own figure with a link. A fold named How this was worked out gives the method for the pair.
+- ours: the readout under the ticket's sentence is three rows (Viable, Hard to build, Sellable), each a four-segment gauge with a word, and a line that says how it was made: `our rule`, `our rating`, `our estimate`, or a source's own figure with a link. A fold named How we worked it out gives the method for the pair.
 - changed: four named steps and not a 0 to 10 score, because no source counts pairs and a decimal would claim precision we do not have. It is an ink gauge on cream paper, with no rings or blue, and the sources are links that open in a new tab.
 
 ## Contract

@@ -178,7 +178,7 @@ export function readoutEl(r: Reading): HTMLElement {
     el('div', { class: 'gx__grid' }, gauge('Hard to build', r.build, BASIS.build), gauge('Sellable', r.sellable, sell)),
     el('p', { class: 'gx__line' }, r.viable.line),
     r.start ? el('p', { class: 'gx__line' }, el('b', {}, 'Start with: '), r.start) : null,
-    details('How this was worked out', el('div', { class: 'gx__how' },
+    details('How we worked it out', el('div', { class: 'gx__how' },
       el('ul', {},
         el('li', {}, r.build.line),
         el('li', {}, r.sellable.line),

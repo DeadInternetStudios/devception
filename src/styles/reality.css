@@ -70,7 +70,8 @@
   width: 100%; min-height: var(--touch); padding: 0 var(--s2); background: none; border: 0; border-radius: var(--r-key);
   text-align: left; color: var(--ink);
 }
-.niche:hover { background: var(--panel); }
+/* Gated, like every other hover in the product: a touch screen must not keep a row highlighted after a tap. */
+@media (hover: hover) and (pointer: fine) { .niche:hover:not([aria-pressed="true"]) { background: var(--panel); } }
 .niche[aria-pressed="true"] { background: var(--panel-up); box-shadow: var(--sh-inset); }
 .niche__name { font: var(--t-note); font-weight: 600; }
 .niche__fig { text-align: right; font: var(--t-note); }

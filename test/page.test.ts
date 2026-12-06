@@ -168,7 +168,7 @@ test('everything else sits in the one closed fold: a rendered ticket shows the s
           assert.ok(/^https:\/\//.test(a.attrs.get('href') ?? ''), 'every source is a real link');
           assert.deepEqual([a.attrs.get('rel'), a.attrs.get('target')], ['noopener', '_blank'], 'and opens in a new tab without handing it the page');
         }
-        assert.ok(gx.querySelector('details')!.elements[0].textContent === 'How this was worked out' && !gx.querySelector('details')!.open, 'how it was worked out is one closed fold');
+        assert.ok(gx.querySelector('details')!.elements[0].textContent === 'How we worked it out' && !gx.querySelector('details')!.open, 'how it was worked out is one closed fold');
       }
       assert.deepEqual(
         host.querySelectorAll('button').map((b) => [b.attrs.get('type'), b.attrs.get('data-remix'), b.attrs.get('aria-label')]),

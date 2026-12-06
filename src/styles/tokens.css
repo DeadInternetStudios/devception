@@ -174,11 +174,19 @@
   --sh-rim: 0 0 0 1px color-mix(in oklab, var(--reel) 22%, transparent); /* the pale halo that lifts a reel's ink frame off the well */
   --sh-payline: inset 0 2px 0 var(--lamp), inset 0 -2px 0 var(--lamp); /* the two lamps along the payline */
 
-  /* Motion roles: spin (reels), press (keys), reveal (rarity). */
+  /* Motion roles: spin (reels), press (keys), reveal (rarity), spring (the lever's ball, the only thing that overshoots). */
   --spin-ease: cubic-bezier(0.12, 0.7, 0.18, 1);
+  --spring-ease: cubic-bezier(0.3, 1.5, 0.5, 1);
+  --spring-ms: 180ms;
   --press-in: 80ms;
   --press-out: 120ms;
   --fade: 150ms;
+  --sheet-ms: 220ms; /* a sheet arriving over the page */
+  --light-ms: 260ms; /* the idea's name lighting up on the marquee */
+  --show-ms: 440ms; /* one flash of the plate, once per rarity step */
+  --payline-ms: 560ms; /* the light running along the payline as a reel lands */
+  --banner-ms: 1800ms; /* the JACKPOT banner: a moment, not a state change */
+  --pip-run: 1200ms; /* a Legendary's pips running after the roll, in two staggered steps */
 }
 
 /* Paper ledger (surface: reading). The Reality page, the README and the sheets share the same tokens with a cream plane. */

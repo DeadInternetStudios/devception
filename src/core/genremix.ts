@@ -186,7 +186,7 @@ function sellStep(market: Market, ratio: number): { step: Step; label: string } 
 
 const clamp = (n: number): Step => Math.max(1, Math.min(4, Math.round(n))) as Step;
 
-export const HOW = 'How this was worked out: Steam odds are the sources\' own figures for games that reached 1,000 reviews. No source counts pairs, so a pair is read between its halves and called our estimate. Hard to build is our rating. Viable is our rule over both, one step lower for a crowded mechanic.';
+export const HOW = 'How we worked it out: Steam odds are the sources\' own figures for games that reached 1,000 reviews. No source counts pairs, so a pair is read between its halves and called our estimate. Hard to build is our rating. Viable is our rule over both, one step lower for a crowded mechanic.';
 
 /** What the sources and our ratings say about this pair. Null when neither half is set. */
 export function readPair(market: Market, vibeId: string, mechanicId: string): Reading | null {

@@ -309,9 +309,12 @@ test('a reel holds its own height before the app fills it, so the Roll key does 
 
 test('a show never flashes more than three times a second, and no repeating animation in the cabinet runs faster than that', () => {
   const css = readFileSync('src/styles/cabinet.css', 'utf8');
-  const m = /\.cabinet\.is-show \.marquee::after \{ animation: flash (\d+)ms/.exec(css);
+  const tokens = readFileSync('src/styles/tokens.css', 'utf8');
+  // The flash reads a named duration, so the rate is checked against the token's own value.
+  const m = /\.cabinet\.is-show \.marquee::after \{ animation: flash (?:var\((--[a-z-]+)\)|(\d+)ms)/.exec(css);
   assert.ok(m, 'the marquee flash is declared in cabinet.css');
-  const flashMs = Number(m[1]);
+  const flashMs = m![1] ? Number(new RegExp(m![1] + ':\\s*(\\d+)ms').exec(tokens)![1]) : Number(m![2]);
+  assert.ok(flashMs > 0, 'the flash duration resolves to a number of milliseconds');
   assert.ok(1000 / flashMs <= 3, `${flashMs} ms a flash is ${(1000 / flashMs).toFixed(2)} a second`);
   const longest = Math.max(...Object.values(SHOW).map((s) => s.flashes));
   assert.ok(longest * flashMs <= 3000, 'the longest show of flashes ends within three seconds');
@@ -326,9 +329,14 @@ test('a show never flashes more than three times a second, and no repeating anim
       if (decl[1]) { for (const d of text.matchAll(/(\d*\.?\d+)(ms|s)\b/g)) periods.push(`${toMs(d[1], d[2])} ${line.trim().slice(0, 60)}`); continue; }
       for (const one of text.split(/,(?![^(]*\))/)) {
         if (!/infinite|--flashes/.test(one)) continue;
+        // A duration may be a literal or a named token; both resolve to a number of milliseconds.
         const d = /(\d*\.?\d+)(ms|s)\b/.exec(one);
-        assert.ok(d, `a repeating animation has a duration: ${one.trim()}`);
-        periods.push(`${toMs(d[1], d[2])} ${one.trim()}`);
+        const named = /var\((--[a-z-]+)\)/.exec(one);
+        if (d) { periods.push(`${toMs(d[1], d[2])} ${one.trim()}`); continue; }
+        assert.ok(named, `a repeating animation has a duration: ${one.trim()}`);
+        const fromToken = new RegExp(named![1] + ':\\s*(\\d+)ms').exec(tokens);
+        assert.ok(fromToken, `${named![1]} is a duration in tokens.css`);
+        periods.push(`${fromToken![1]} ${one.trim()}`);
       }
     }
   }
