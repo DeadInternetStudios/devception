@@ -5,12 +5,12 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { JAM_KEY, readJam } from '../src/app/jam.ts';
-import { FROM_TAG, promptBox, renderPitch } from '../src/app/views.ts';
+import { advance, fitTitle, FROM_TAG, promptBox, renderPitch } from '../src/app/views.ts';
 import type { Origin, Store } from '../src/core/state.ts';
 import { makePitch } from '../src/core/pitch.ts';
 import { rngFromString } from '../src/core/rng.ts';
 import { DEFAULT_SETTINGS, emptyRecent } from '../src/core/types.ts';
-import { engine } from './helpers.ts';
+import { deck, engine } from './helpers.ts';
 import { FakeEl, installFakeDocument } from './fake-dom.ts';
 
 const html = readFileSync('index.html', 'utf8');
@@ -191,6 +191,34 @@ test('everything else sits in the one closed fold: a rendered ticket shows the s
   } finally {
     restore();
   }
+});
+
+test('the ticket title never breaks inside a word: the width of the widest word sets the size, not its letter count', () => {
+  // A capital is not 0.64 em wide in Bricolage: M is 0.955 and W 1.001, so a letter count under-estimates a wide word and the
+  // browser breaks it (MYCOGULP set "MYCOGUL|P"). fitTitle measures the word instead. This holds it to every name in the deck.
+  const restore = installFakeDocument();
+  try {
+    const names = [deck.verbs, deck.twists, deck.worlds].flat().flatMap((c) => c.title ?? [c.name]);
+    for (const name of names) {
+      const h = new FakeEl('h2');
+      h.append(name);
+      const seed = Math.max(...name.split(/\s+/).map((w) => w.length));
+      h.style.setProperty('--n', String(seed));
+      fitTitle(h as unknown as HTMLElement);
+      const n = Number(h.styleProps.get('--n'));
+      assert.ok(Number.isFinite(n) && n >= seed, `${name} keeps a size at least as wide as its longest word`);
+      for (const word of name.split(/\s+/)) {
+        // The stylesheet gives the title (100cqi - 2 * pad) / (--n * 0.64) of type, so --n * 0.64 em is the width it may use.
+        assert.ok(advance(word) <= n * 0.64, `"${word}" of "${name}" fits the ${n * 0.64} em the title allows, so it cannot break`);
+      }
+    }
+    // The rule this replaced: a letter count. It is wrong for the deck's own wide words, which is why the measurement exists.
+    for (const word of ['MYCOGULP', 'Mushroom', 'Underwater', 'Laundromat']) {
+      assert.ok(advance(word) > word.length * 0.64, `"${word}" is wider than one letter count's worth of 0.64 em capitals`);
+    }
+    assert.ok(advance('W') > advance('I') * 3, 'W is three times the width of I, so length alone cannot size a word');
+    assert.ok(advance('controls') > advance('Shuffled'), 'both are 8 letters, and controls ("Shuffled controls") is the wider one: a letter count cannot see that');
+  } finally { restore(); }
 });
 
 test('the offline copy is asked for outside boot, which ends after the opening spin, and at once when the page has already loaded', () => {

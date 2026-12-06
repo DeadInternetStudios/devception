@@ -57,6 +57,44 @@ function details(title: string, body: HTMLElement, open = false): HTMLElement {
   return el('details', { open }, el('summary', {}, title), body);
 }
 
+/**
+ * The name on the ticket is set as big as the card allows, so one long word can shrink the whole title. A capital is not a fixed
+ * width, and the stylesheet's 0.64 em estimate is too wide for a wide word (MUSHROOM, UNDERWATER, LAUNDROMAT), which then breaks
+ * inside the word. This measures the longest word in the font that actually loaded and tightens `--n` when, and only when, the title
+ * would otherwise break. It reads no layout and returns the tree it was given.
+ */
+export function fitTitle(h: HTMLElement): HTMLElement {
+  const words = (h.textContent ?? '').split(/\s+/).filter(Boolean);
+  if (!words.length) return h;
+  // The count the stylesheet divides by has to cover the widest word, and the longest word is not always the widest one:
+  // "controls" and "Shuffled" are eight letters each, and controls is 0.19 em wider.
+  const longest = words.reduce((a, b) => (b.length > a.length ? b : a), '');
+  // 3% of headroom, because the sums are of letters set on their own and the browser also kerns and tracks the pair. Without it a
+  // word that lands exactly on the boundary ("PROOFTEETER" is 11.0 capitals wide) still breaks by one letter.
+  const n = words.reduce((need, w) => Math.max(need, Math.ceil((advance(w) * 1.03) / 0.64)), longest.length);
+  if (n > longest.length) h.style.setProperty('--n', String(n));
+  return h;
+}
+
+/**
+ * How wide a word is in the title's own font, in em, at weight 800 with the display tracking: the measured advance of each capital
+ * in Bricolage Grotesque, less 0.01 em of tracking per gap. Wide letters (M is 0.955 em, W 1.001) are why a letter count is not a width.
+ */
+export function advance(word: string): number {
+  const upper = word.toUpperCase();
+  let em = 0;
+  for (const c of upper) em += LETTER_EM.get(c) ?? 0.75;
+  return em - 0.01 * Math.max(0, upper.length - 1);
+}
+
+/** Measured in Bricolage Grotesque at weight 800, from the font the page loads. A capital the font has never seen counts 0.75. */
+const LETTER_EM = new Map<string, number>(Object.entries({
+  A: 0.712, B: 0.692, C: 0.685, D: 0.705, E: 0.632, F: 0.601, G: 0.729, H: 0.73, I: 0.303, J: 0.382, K: 0.697, L: 0.509, M: 0.955,
+  N: 0.79, O: 0.725, P: 0.654, Q: 0.726, R: 0.688, S: 0.658, T: 0.579, U: 0.733, V: 0.682, W: 1.001, X: 0.719, Y: 0.662, Z: 0.576,
+  0: 0.67, 1: 0.36, 2: 0.613, 3: 0.611, 4: 0.638, 5: 0.615, 6: 0.662, 7: 0.517, 8: 0.661, 9: 0.658,
+  '-': 0.359, "'": 0.187, '&': 0.754, '!': 0.303,
+}));
+
 /** Four segments, `step` of them filled. Null is all empty. Printed, flat, and never the only sign: the words sit beside it. */
 export function meterEl(step: number | null): HTMLElement {
   return el('span', { class: 'meter', 'aria-hidden': 'true' }, ...[1, 2, 3, 4].map((i) => el('i', { class: step !== null && i <= step ? 'on' : '' })));
@@ -102,7 +140,7 @@ export function renderPitch(host: HTMLElement, store: Store, p: Pitch, opts: { p
     el('div', { class: 'ticket__band' },
       el('div', { class: 'pitch__head' }, stampEl(p.code),
         el('span', { class: 'pitch__tags' }, from ? el('span', { class: 'pitch__from' }, from) : null, el('span', { class: 'rarity-tag' }, p.rarity))),
-      el('h2', { class: 'pitch__title', style: `--n:${Math.max(...p.title.split(/\s+/).map((w) => w.length))}` }, p.title)),
+      fitTitle(el('h2', { class: 'pitch__title', style: `--n:${Math.max(...p.title.split(/\s+/).map((w) => w.length))}` }, p.title))),
     el('div', { class: 'ticket__paper' },
       el('p', { class: 'pitch__lede' }, p.hook),
       p.pair ? readoutEl(p.pair) : null,
