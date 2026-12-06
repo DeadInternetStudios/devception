@@ -89,7 +89,7 @@ export async function drawShareCard(idea: Idea, pitch: Pitch): Promise<HTMLCanva
   if (pitch.rarity === 'Legendary') { g.strokeStyle = foil(g); g.lineWidth = 12; rr(g, inset - 6, inset - 6, W - (inset - 6) * 2, H - (inset - 6) * 2, 46); g.stroke(); }
 
   // The cabinet, in the colors the page is wearing: enamel in a darker rim, an ink well behind the reels, a pale lamp for the lit letters.
-  const [LACQ, BRASS, GLASS, REEL, RINK, BULB, LAMP] = ['body', 'body-lo', 'well', 'reel', 'reel-ink', 'body-hi', 'lamp'].map(tok);
+  const [LACQ, BRASS, GLASS, REEL, RINK, BULB, LAMP, INK, MUTED] = ['body', 'body-lo', 'well', 'reel', 'reel-ink', 'body-hi', 'lamp', 'body-ink', 'body-muted'].map(tok);
   const cabX = 72, cabY = 72, cabW = W - 144, cabH = H - 144;
   g.fillStyle = BRASS; rr(g, cabX, cabY, cabW, cabH, 48); g.fill();
   g.fillStyle = LACQ; rr(g, cabX + 8, cabY + 8, cabW - 16, cabH - 16, 42); g.fill();
@@ -191,7 +191,8 @@ export async function drawShareCard(idea: Idea, pitch: Pitch): Promise<HTMLCanva
   g.textAlign = 'left';
 
   // The hook: the one sentence of the idea, as big as it can be while still whole (the longest real one is 186 characters).
-  g.fillStyle = REEL;
+  // It sits on the enamel, so it takes the enamel's ink: REEL is the reels' cream and reads 1.10:1 on a bone cabinet.
+  g.fillStyle = INK;
   const hookTop = roY + roH + 28;
   const footerY = cabY + cabH - 40 - 34;
   const hookRoom = footerY - 24 - hookTop;
@@ -203,13 +204,14 @@ export async function drawShareCard(idea: Idea, pitch: Pitch): Promise<HTMLCanva
   }
   hl.forEach((l, i) => g.fillText(l, left, hookTop + hookSize + i * hookSize * 1.36));
 
-  // Footer: the link is the call to action.
-  g.fillStyle = BULB;
+  // Footer: the link is the call to action. Both lines sit on the enamel, so they take the enamel's own inks:
+  // BULB is the pale bulb cream (1.29:1 on a night cabinet) and BRASS the enamel's rim (1.42:1 on bone).
+  g.fillStyle = INK;
   g.font = `500 34px ${MONO}`;
   const url = `${ORIGIN.replace('https://', '')}${ideaPath(pitch.code)}`;
   g.fillText(url, left, footerY + 22);
   g.font = `700 24px ${DISPLAY}`;
-  g.fillStyle = BRASS;
+  g.fillStyle = MUTED;
   g.textAlign = 'right';
   g.fillText('ROLL YOUR OWN', left + inner, footerY + 22);
   g.textAlign = 'left';

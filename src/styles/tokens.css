@@ -114,6 +114,7 @@
   --t-sign-sm: 800 clamp(10.5px, 3.7vw, 16px) / 18px var(--font-ui); /* the idea's name: one line, sized so the longest title the deck makes fits a 280 px sign */
   --t-sign-flat: 800 clamp(18px, 6vw, 26px) / 1 var(--font-ui); /* the same brand on a short screen */
   --t-sign-side: 800 clamp(18px, 2.8vw, 24px) / 1.1 var(--font-ui); /* the idea's name on a phone held sideways */
+  --t-say: 800 clamp(9px, 2.6vw, 13px) / 1.2 var(--font-ui); /* what the page makes, set beside the brand on the sign: one row from 280 px up */
   --t-banner: 800 clamp(20px, 8.4vw, 38px) / 1 var(--font-ui); /* a rarity banner over the plate */
   --t-roll: 800 clamp(1.5rem, 7.4vw, 2rem) / 1 var(--font-ui); /* the word on the Roll key */
   --t-cell: 800 clamp(0.6875rem, 12.4cqw, 1rem) / 1.1 var(--font-ui); /* a card's name: 11 px on the narrowest reel */

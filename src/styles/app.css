@@ -422,5 +422,7 @@ dialog.sheet::backdrop { background: color-mix(in oklab, #000 62%, transparent);
 /* A short screen (a phone with its browser bars up): the header gives back what the Roll key needs to stay on the first screen. */
 @media (max-height: 699px) and (max-width: 999px) {
   .bar { padding-block: 0; }
-  .chip--daily { grid-auto-flow: column; align-items: center; column-gap: var(--s2); min-height: 40px; padding-block: var(--s1); }
+  /* The chip goes to the full touch size on a short screen: the bar is already 44 px tall for the brand and the icon keys, so
+     the extra 4 px of the chip costs the Roll key nothing. */
+  .chip--daily { grid-auto-flow: column; align-items: center; column-gap: var(--s2); min-height: var(--touch); padding-block: 0; }
 }
