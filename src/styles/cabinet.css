@@ -342,7 +342,7 @@
   .tile { --tile: clamp(26px, min(calc(100cqw * 0.5), calc(var(--cell) - 46px)), 76px); }
   .cell { gap: 2px; padding: 0 var(--s1); }
   .cell__name { -webkit-line-clamp: 3; line-clamp: 3; }
-  .hold { padding: 0; gap: 2px; letter-spacing: 0; font-size: 0.625rem; }
+  .hold { padding: 0; gap: 2px; letter-spacing: 0; font-size: 10px; } /* px for the same reason as --t-hold-size: a rem label doubled with the text and lost "Difficulty" */
   .hold__lock { width: 12px; height: 12px; }
   .lever { width: 56px; }
   .marquee { padding: var(--s2) var(--s1); }

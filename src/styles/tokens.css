@@ -127,8 +127,10 @@
   --t-tile-ratio: 0.58; /* an emoji fills this share of its tile */
   /* The one role that can fall under 12 px, and only on a phone. A reel at 320 px is 88 px wide and its key has to spell
      "Difficulty" beside a lock glyph, so the label tracks the reel's width instead of holding a floor it cannot afford.
-     On any reel wider than about 113 px the clamp hands it the full 12 px of a label. */
-  --t-hold-size: clamp(0.6875rem, 10.6cqw, 0.75rem);
+     On any reel wider than about 113 px the clamp hands it the full 12 px of a label. Both ends are px, not rem: at 200%
+     text the rem ends doubled the label and the key cut it to "Diffi…". A key's name is a sign like the marquee's, so it
+     keeps its size when the reading scale grows — the label sets the key's height, and the Roll key needs that height. */
+  --t-hold-size: clamp(11px, 10.6cqw, 12px);
   --t-hold: 800 var(--t-hold-size)/1 var(--font-ui);
 
   /* Shape. One scale: square-cut, with one soft step for the body. The ink line is 3 px on the machine and 2 px on a key. */

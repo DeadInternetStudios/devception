@@ -195,7 +195,9 @@ async function render(opts: RenderOpts): Promise<void> {
   cabinet.classList.remove('is-spinning');
   setPips([]);
   if (gated) renderPitch(pitchEl, store, pitch, { print: true });
-  if (gated && opts.roll && !pointedAtTicket) pointAtTicket();
+  // A roll that dealt something points at the ticket whether or not it was animated: with Reduced motion there is no gate, but the
+  // ticket still prints under the machine, and a visitor on a short phone would otherwise never be shown the idea they just asked for.
+  if (opts.roll && rolled && !pointedAtTicket) pointAtTicket();
   document.title = `${pitch.title} · DEVCEPTION`;
   sayTitle(pitch.title, spinIdeas);
   copyBtn.disabled = false;
@@ -218,7 +220,8 @@ let pointedAtTicket = false;
 function pointAtTicket(): void {
   pointedAtTicket = true;
   if (pitchEl.getBoundingClientRect().top < window.innerHeight * 0.8) return; // beside the machine, or already in view
-  pitchEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  // The move is smooth because a jump would lose the cabinet; a visitor who asked for less motion gets it at once.
+  pitchEl.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' });
 }
 
 // The show for a rarity (src/core/show.ts has the table): marquee flashes, a glint, a banner, a sound and a burst of sparks.
