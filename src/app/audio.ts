@@ -2,12 +2,21 @@
 // The context is created on the first tap (browsers require it) and mute is remembered by the store.
 
 let ctx: AudioContext | null = null;
-let muted = false;
+let muted = true;
 
 export const setMuted = (m: boolean): void => { muted = m; };
 
+/**
+ * Whether the visitor has done anything at all yet. Browsers hold a new context suspended until a gesture, so a sound
+ * scheduled before one is silently queued and then thrown away when the context resumes. Nothing is scheduled, and no
+ * context is built, until the first tap, key or click.
+ */
+function asked(): boolean {
+  try { return navigator.userActivation ? navigator.userActivation.hasBeenActive : true; } catch { return true; }
+}
+
 function context(): AudioContext | null {
-  if (muted) return null;
+  if (muted || !asked()) return null;
   try {
     ctx ??= new (window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)();
     if (ctx.state === 'suspended') void ctx.resume();

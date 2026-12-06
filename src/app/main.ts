@@ -44,6 +44,11 @@ try {
 const store = new Store(engine, { storage });
 setMuted(store.muted);
 
+// A visitor who turned sound on last time still hears nothing until they touch the page: that is what browsers allow,
+// and it keeps the opening spin quiet on a first visit. The first gesture is the permission.
+window.addEventListener('pointerdown', () => setMuted(store.muted), { once: true, capture: true });
+window.addEventListener('keydown', () => setMuted(store.muted), { once: true, capture: true });
+
 const pitchEl = $('#pitch');
 const cabinet = $('#cabinet');
 const noticeEl = $('#notice');

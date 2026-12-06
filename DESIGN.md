@@ -188,7 +188,7 @@ No stock or generated pictures, and no picture file. The cabinet is CSS and inli
 
 Five roles. Spin: the reels run down a cubic ease and stop in the order Action, Difficulty, World, Flavor, Art, Vibe, Mechanic and Twist, the first after about 1.4 s and the others 0.32 s apart, so a full roll takes about 3.6 s and the Twist always lands last. A tap on Roll while they spin stops them at once, and the ticket prints at once too. Lever: the ball follows the thumb; pulled down 62 percent of its travel it rolls once, a tap or Enter or Space on it rolls once, and it springs home. Press: a key sinks by the depth of its underside in 80 ms and returns in 120 ms. Print: the ticket prints in 14 steps over 420 ms after the last stop. Show: the pips run and the plate flashes by rarity. Idle, the page runs no script and no animation frame loop. On a device that has not seen it, the lever ball nudges once after 8 seconds of doing nothing, to say it can be pulled. Reduced motion removes the spin, the print, the flashes, the sparks and the nudge and leaves a 150 ms crossfade, with the same sounds if sound is on.
 
-Sound is on by default and starts only after a tap. The Hold keys click and the lever has its own sound. Rare, Epic and Legendary each have their own fanfare; Common has only the stop tick.
+Sound is off by default: the speaker key turns it on and the machine remembers, so a first visit is silent while the reels turn. Until the first pointer or key, nothing is scheduled and no audio context is built, which is also what browsers allow. Once it is on, the Hold keys click and the lever has its own sound. Rare, Epic and Legendary each have their own fanfare; Common has only the stop tick.
 
 ## Genre pair
 

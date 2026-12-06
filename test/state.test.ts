@@ -650,7 +650,7 @@ test('if reading a saved state throws for a reason nobody planned, the store sta
   const broken = { ...engine, decode: () => { throw new Error('boom'); } } as unknown as typeof engine;
   const s = new Store(broken, { storage, rng: rngFromString('s'), now: () => Date.UTC(2026, 11, 3, 12) });
   assert.deepEqual(s.seen, { hint: false, firstRun: false });
-  assert.equal(s.muted, false);
+  assert.equal(s.muted, true);
   assert.deepEqual(s.picks, []);
   assert.deepEqual(s.rolls, []);
   assert.equal(s.idea, null);
@@ -887,7 +887,7 @@ test('a fresh device has seen nothing; a damaged "seen" or "recent" in storage i
   const { storage, make } = setup('fresh');
   const fresh = make();
   assert.deepEqual(fresh.seen, { hint: false, firstRun: false });
-  assert.equal(fresh.muted, false);
+  assert.equal(fresh.muted, true, 'a fresh device is quiet until asked');
   for (const seen of [null, 'x', 7, [], { hint: 'yes' }]) {
     storage.data.set(STORE_KEY, JSON.stringify({ v: 2, seen, recent: null }));
     const s = make();
@@ -898,6 +898,27 @@ test('a fresh device has seen nothing; a damaged "seen" or "recent" in storage i
   }
   storage.data.set(STORE_KEY, JSON.stringify({ v: 2, seen: { hint: true } }));
   assert.deepEqual(make().seen, { hint: true, firstRun: false });
+});
+
+test('sound stays off until a save says it was turned on, so a first visit never starts talking', () => {
+  const { storage, make } = setup('quiet');
+  const raws = [
+    null,
+    {},
+    { v: 2 },
+    { v: 2, muted: undefined },
+    { v: 2, muted: 'yes' },
+    { v: 2, muted: null },
+    { v: 2, muted: 0 },
+  ];
+  for (const raw of raws) {
+    if (raw === null) storage.data.delete(STORE_KEY); else storage.data.set(STORE_KEY, JSON.stringify(raw));
+    assert.equal(make().muted, true, `${JSON.stringify(raw)} starts quiet`);
+  }
+  storage.data.set(STORE_KEY, JSON.stringify({ v: 2, muted: false }));
+  assert.equal(make().muted, false, 'a save that turned sound on is obeyed');
+  storage.data.set(STORE_KEY, JSON.stringify({ v: 2, muted: true }));
+  assert.equal(make().muted, true);
 });
 
 test('the first roll is a roll on screen, and an idea that is not one of today\'s rolls is not', () => {

@@ -104,7 +104,8 @@ export class Store {
   banned = new Set<string>();
   recent: Recent = emptyRecent();
   seen = { hint: false, firstRun: false };
-  muted = false;
+  // Sound is off until the visitor asks for it. A fresh device, or a save with no muted field, starts quiet.
+  muted = true;
   origin: Origin = { kind: 'roll' };
   notice: Notice | null = null;
   /** The slots that changed in the last action. Used by the reels to know what to spin. */
@@ -156,7 +157,7 @@ export class Store {
       this.banned = new Set();
       this.recent = emptyRecent();
       this.seen = { hint: false, firstRun: false };
-      this.muted = false;
+      this.muted = true;
       this.picks = [];
       this.rolls = [];
       this.pick = null;
@@ -178,7 +179,8 @@ export class Store {
     this.recent = recent;
     const seen = saved.seen && typeof saved.seen === 'object' ? saved.seen : { hint: false, firstRun: false };
     this.seen = { hint: !!seen.hint, firstRun: !!seen.firstRun };
-    this.muted = !!saved.muted;
+    // Only an explicit false turns sound on: a save written before this field existed must not become a noise on load.
+    this.muted = saved.muted !== false;
     this.picks = list(saved.picks)
       .filter((p): p is PickEntry => !!p && typeof (p as PickEntry).day === 'string' && this.decodable((p as PickEntry).code))
       .slice(0, PICKS_MAX);
