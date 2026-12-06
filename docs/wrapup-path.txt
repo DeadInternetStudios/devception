@@ -1,0 +1,10 @@
+roll settled ms: 3560
+ticket code: DC-POEC-STSK-CO
+title: Fleece Possess · DEVCEPTION
+ticket begins: DC-POEC-STSK-COCommonFleece PossessLeap into the bodies of storm crows and use whatever they can do, but a ghost of you 
+prompt chars: 3621
+prompt first line: You're building a small, complete, playable game from scratch in this folder. Work in small steps an
+prompt title line: # Fleece Possess
+genre section: ## Genre | - Vibe: Mystery. A puzzle about people: a secret to uncover, red herrings, and answers the player earns bit by bit. | - Mechanic: Racing. Fast 
+console errors: none
+PATH WORKS
