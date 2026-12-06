@@ -73,7 +73,7 @@
 
 /* One pip for each reel, in its slot's hue. They go dark when a roll starts and light one by one as the reels stop: the machine's own progress. */
 .marquee__pips { display: flex; justify-content: center; gap: var(--s2); height: var(--s3); }
-.marquee__pips i { display: block; width: 18px; height: 6px; margin-top: 2px; border-radius: 1px; background: var(--hue); transition: opacity 120ms ease-out; }
+.marquee__pips i { display: block; width: 18px; height: 6px; margin-top: 2px; border-radius: var(--r-mark); background: var(--hue); transition: opacity 120ms ease-out; }
 .marquee__pips i[data-slot="vibe"], .marquee__pips i[data-slot="mechanic"] { background: var(--reel); }
 .cabinet.is-spinning .marquee__pips i:not(.is-on) { opacity: 0.18; }
 

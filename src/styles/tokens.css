@@ -73,13 +73,12 @@
   --font-ui: "Bricolage Grotesque", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "DM Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 
-  /* Four pixel sizes carry every word a person reads, and one more for the machine's own keys. A role is one line
-     here: a stylesheet that needs a size that is not in this list adds a role, never a number. */
+  /* Four pixel sizes carry every word a person reads. A role is one line here: a stylesheet that needs a size that is
+     not in this list adds a role, never a number. The machine's signs are px roles further down, on purpose. */
   --size-caption: 0.75rem; /* 12 px, a label or a quiet note */
   --size-note: 0.875rem; /* 14 px, a sentence of detail */
   --size-body: 1rem; /* 16 px, the reading size */
   --size-lead: 1.25rem; /* 20 px, a headline or a one-line pitch */
-  --size-hold: 10px; /* the one under 12 px: a reel key on a 320 px phone, declared and measured in DESIGN.md */
 
   --t-label: 700 var(--size-caption)/1rem var(--font-ui); /* uppercase, tracking 0.06em */
   --t-caption: 600 var(--size-caption)/1rem var(--font-ui); /* a small value, not a key */
@@ -138,6 +137,7 @@
   --r-plate: 10px; /* the ink well, the tiles, a key's cap */
   --r-key: 8px;
   --r-chip: 4px;
+  --r-mark: 2px; /* a drawn mark, not a box: a gauge segment, a marquee pip */
   --line-w: 3px;
   --line-k: 2px;
 
@@ -178,8 +178,6 @@
   --spin-ease: cubic-bezier(0.12, 0.7, 0.18, 1);
   --press-in: 80ms;
   --press-out: 120ms;
-  --spin-total: 880ms;
-  --stop-gap: 120ms;
   --fade: 150ms;
 }
 
@@ -207,7 +205,5 @@
   :root {
     --press-in: 0ms;
     --press-out: 0ms;
-    --spin-total: 0ms;
-    --stop-gap: 0ms;
   }
 }

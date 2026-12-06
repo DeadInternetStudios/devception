@@ -200,7 +200,7 @@ svg { display: block; }
 .gx__how ul { display: grid; gap: var(--s2); font: var(--t-note); }
 .gx a { color: inherit; display: inline-flex; align-items: center; min-height: var(--touch); }
 .meter { display: inline-flex; gap: var(--s1); }
-.meter i { width: 14px; height: 10px; border-radius: 2px; border: 2px solid currentColor; }
+.meter i { width: 14px; height: 10px; border-radius: var(--r-mark); border: 2px solid currentColor; }
 .meter i.on { background: currentColor; }
 @media (max-width: 359px) { .gx__grid { grid-template-columns: minmax(0, 1fr); } }
 
