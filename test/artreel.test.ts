@@ -244,7 +244,11 @@ test('the reels are two rows of three, and every window shows the card on the pa
   for (const m of css.matchAll(/--rows:\s*([\d.]+)/g)) {
     if (m[1] === '1.4') continue;
     const header = css.slice(css.lastIndexOf('@media', m.index), m.index);
-    assert.ok(header.includes('orientation: landscape'), `--rows: ${m[1]} is set outside the sideways-phone query`);
+    // Two places trim the glimpse, each for a reason: a phone held sideways has no height to spare, and a short laptop window
+    // (600-699 px) would otherwise push the Roll key under the fold. Every other window keeps the full 1.4.
+    const sideways = header.includes('orientation: landscape');
+    const shortLaptop = header.includes('min-width: 1000px') && header.includes('max-height: 699px');
+    assert.ok(sideways || shortLaptop, `--rows: ${m[1]} is set outside the sideways-phone and short-laptop queries`);
   }
 });
 

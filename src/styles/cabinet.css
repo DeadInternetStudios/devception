@@ -38,6 +38,13 @@
 @media (min-width: 1000px) { .cabinet { --chrome: 440px; --cell: clamp(var(--cell-min), calc(((100dvh - var(--chrome)) / 2 - 47px) / var(--rows)), 150px); } } /* a monitor: the reels take the height the rest of the machine leaves over */
 /* A short screen (a phone with its browser bars up): the ticket under the machine says the idea's name, and the cards are as small as they can be and still hold a symbol and a name, so the Roll key stays on the first screen. */
 @media (max-height: 699px) { .cabinet { --chrome: 400px; --cell-min: 68px; --gcell: 36px; } }
+/* A short laptop window (600-699 px of height, a monitor's width): the phone budget is not enough there, because the desktop column
+   keeps its own 440 px of chrome and the Roll key ends up below the fold. The card keeps its floor; the machine trades the glimpse of the
+   neighbours, the channel, the marquee's padding and the genre strip's height for the room the Roll key needs. */
+@media (min-width: 1000px) and (max-height: 699px) {
+  .cabinet { --rows: 1.15; --chrome: 360px; --cell-min: 68px; --gcell: 30px; --grows: 1.1; gap: var(--s2); }
+  .marquee { padding: var(--s1) var(--s2); }
+}
 @media (max-width: 359px) { .cabinet { --gap: var(--s1); --bezel: var(--s1); } }
 /* The narrowest phone (a folded cover screen) gets a slightly taller card, so that a three-line name fits under a small symbol. */
 @media (max-width: 359px) { .cabinet { --cell-min: 76px; } }
