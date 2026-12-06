@@ -374,7 +374,8 @@ function openDaily(): void {
 /** The list behind a genre reel. It loads only now, so the first page does not pay for it. A choice is held, so Roll keeps it; Any hands the reel back to the machine. */
 function openGenreList(slot: 'vibe' | 'mechanic'): void {
   void import('./genresheet.ts').then((m) => {
-    m.genreSheet(slot, engine.deck.market, store.settings[slot], (id) => {
+    const [kind, other] = slot === 'vibe' ? ['vibe', store.settings.mechanic] as const : ['mechanic', store.settings.vibe] as const;
+    m.genreSheet(kind, engine.deck.market, store.settings[slot], other, (id) => {
       if (id === 'any') store.releaseLook(slot); else store.chooseLook(slot, id);
       blip();
       haptic(8);
