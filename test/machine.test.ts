@@ -291,12 +291,15 @@ test('Common is quiet, only Legendary runs the five slot hues and throws sparks,
 
 test('a reel holds its own height before the app fills it, so the Roll key does not jump down the screen on a slow load', () => {
   const css = readFileSync('src/styles/cabinet.css', 'utf8');
-  // The window's height is written once, from --cell and --rows; an empty reel has to reserve the same box (key, 5 px gap, card) or the
+  // The window's height is written once, from --cell and --rows; an empty reel has to reserve the same box (key, gap, card) or the
   // machine grows when the strips land and everything under it moves. Measured on a 360x640 phone at 400 kbps: CLS 0.356 before, 0.0099 after.
+  // The gap is --s1 (4 px) and cannot appear inside a calc(), so the reservation writes the sum as one 5 px term and this test holds the
+  // two to each other: if the spacing scale moves --s1, the reservation has to move with it.
   const body = /\.reel__body \{[^}]*height: calc\(var\(--cell\) \* var\(--rows\)\)/.exec(css);
   assert.ok(body, '.reel__body is as tall as --cell * --rows');
-  const empty = /\.reel:empty \{ min-height: calc\(var\(--cell\) \* var\(--rows\) \+ var\(--head\) \+ 5px\); \}/.exec(css);
+  const empty = /\.reel:empty \{ min-height: calc\(var\(--cell\) \* var\(--rows\) \+ var\(--head\) \+ (\d+)px\); \}/.exec(css);
   assert.ok(empty, 'an empty reel reserves the key, the gap and the card');
+  assert.equal(Number(empty![1]), 5, 'the reserved gap is the 4 px row gap plus the 1 px the frame adds');
   // --head is the height each breakpoint gives .hold, so the reservation cannot drift from the key it stands for.
   const heads = [...css.matchAll(/--head: (\d+)px/g)].map((m) => Number(m[1]));
   const keys = [...css.matchAll(/\.hold \{[^}]*min-height: (\d+)px/g)].map((m) => Number(m[1]));

@@ -73,18 +73,69 @@
   --font-ui: "Bricolage Grotesque", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "DM Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 
-  --t-label: 700 0.75rem/1rem var(--font-ui); /* 12 px, uppercase, tracking 0.06em */
-  --t-note: 500 0.875rem/1.25rem var(--font-ui); /* 14 px */
-  --t-body: 450 1rem/1.5rem var(--font-ui); /* 16 px */
-  --t-lead: 600 1.25rem/1.6rem var(--font-ui); /* 20 px */
-  --t-code: 500 0.875rem/1.25rem var(--font-mono); /* 14 px */
-  --t-display: 800 clamp(2.25rem, 11vw, 4.5rem) / 0.92 var(--font-ui); /* 36 to 72 px, uppercase */
+  /* Four pixel sizes carry every word a person reads, and one more for the machine's own keys. A role is one line
+     here: a stylesheet that needs a size that is not in this list adds a role, never a number. */
+  --size-caption: 0.75rem; /* 12 px, a label or a quiet note */
+  --size-note: 0.875rem; /* 14 px, a sentence of detail */
+  --size-body: 1rem; /* 16 px, the reading size */
+  --size-lead: 1.25rem; /* 20 px, a headline or a one-line pitch */
+  --size-hold: 10px; /* the one under 12 px: a reel key on a 320 px phone, declared and measured in DESIGN.md */
+
+  --t-label: 700 var(--size-caption)/1rem var(--font-ui); /* uppercase, tracking 0.06em */
+  --t-caption: 600 var(--size-caption)/1rem var(--font-ui); /* a small value, not a key */
+  --t-label-lg: 700 var(--size-note)/1.25rem var(--font-ui); /* an uppercase label that carries a value */
+  --t-note: 500 var(--size-note)/1.25rem var(--font-ui);
+  --t-body: 450 var(--size-body)/1.5rem var(--font-ui);
+  --t-strong: 800 var(--size-body)/1.2 var(--font-ui); /* a small headline inside the ticket */
+  --t-lede: 500 var(--size-lead)/1.55rem var(--font-ui); /* the one-sentence pitch */
+  --t-lead: 600 var(--size-lead)/1.6rem var(--font-ui);
+  --t-mark: 700 var(--size-lead)/1 var(--font-ui); /* a fold's plus and minus */
+  --t-heading: 800 var(--size-lead)/1.2 var(--font-ui); /* a sheet's title */
+  --t-figure: 800 var(--size-lead)/1.3 var(--font-ui); /* a number standing on its own: a name in the ledger, a fact's figure */
+  --t-item: 700 var(--size-body)/1.2 var(--font-ui); /* a row's name in a list */
+  --t-code: 500 var(--size-note)/1.25rem var(--font-mono);
+  --t-code-sm: 500 var(--size-caption)/1rem var(--font-mono); /* an identifier at note size */
+  --t-code-fit: 500 min(var(--size-note), 4.4vw)/1.25rem var(--font-mono); /* the code stamp: never wider than 4.4vw of a narrow screen */
+  --t-display: 800 clamp(2.25rem, 11vw, 4.5rem) / 0.92 var(--font-ui); /* the page's title, uppercase */
   --track-label: 0.06em;
+  --track-wide: 0.12em; /* a stamp or a rarity tag */
   --track-code: 0.08em;
   --track-display: -0.01em;
 
+  /* The ticket's title sizes itself from the card, not from the screen: --n is the widest word's width in capitals.
+     These three numbers are the whole rule, so the app and DESIGN.md cannot drift apart. */
+  --t-title-max: 3.5rem;
+  --t-title-floor: 1.75rem;
+  --t-title-em: 0.64;
+
+  /* The machine's own signs. They are set by the cabinet, not by the app's reading scale, so every one of them is
+     declared here as its own role rather than left as a number in cabinet.css. A sign is measured in px, not rem:
+     at 150% text size a rem floor made DEVCEPTION wider than a 280 px screen. */
+  --t-sign: 800 clamp(20px, 8vw, 36px) / 1 var(--font-ui); /* the brand on the marquee */
+  --t-sign-sm: 800 clamp(13px, 4.2vw, 18px) / 18px var(--font-ui); /* the idea's name under it, on a phone */
+  --t-sign-flat: 800 clamp(18px, 6vw, 26px) / 1 var(--font-ui); /* the same brand on a short screen */
+  --t-sign-side: 800 clamp(18px, 2.8vw, 24px) / 1.1 var(--font-ui); /* the idea's name on a phone held sideways */
+  --t-banner: 800 clamp(20px, 8.4vw, 38px) / 1 var(--font-ui); /* a rarity banner over the plate */
+  --t-roll: 800 clamp(1.5rem, 7.4vw, 2rem) / 1 var(--font-ui); /* the word on the Roll key */
+  --t-cell: 800 clamp(0.6875rem, 12.4cqw, 1rem) / 1.1 var(--font-ui); /* a card's name: 11 px on the narrowest reel */
+  --t-cell-tight: 800 10px/1.1 var(--font-ui); /* a long name on a short screen, with no room for a third line */
+  --t-cell-side: 800 clamp(0.6875rem, 9cqw, 0.8125rem) / 1.1 var(--font-ui); /* the same name, sideways */
+  --t-cell-genre: 800 clamp(0.75rem, 8.4cqw, 0.9375rem) / 1.1 var(--font-ui);
+  --t-gx: 800 clamp(1.5rem, 8cqw, 2rem) / 1.1 var(--font-ui); /* the genre readout's headline */
+  --t-glyph: 1.375rem/1 var(--font-ui); /* an emoji standing in for a card, in a list */
+  --t-glyph-sm: 18px/1 var(--font-ui); /* the same, in the genre strip's 30 px tile */
+  --t-glyph-side: 16px/1 var(--font-ui); /* the same, in the 26 px tile of a sideways phone */
+  --t-tile-ratio: 0.58; /* an emoji fills this share of its tile */
+  /* The one role that can fall under 12 px, and only on a phone. A reel at 320 px is 88 px wide and its key has to spell
+     "Difficulty" beside a lock glyph, so the label tracks the reel's width instead of holding a floor it cannot afford.
+     On any reel wider than about 113 px the clamp hands it the full 12 px of a label. */
+  --t-hold-size: clamp(0.6875rem, 10.6cqw, 0.75rem);
+  --t-hold: 800 var(--t-hold-size)/1 var(--font-ui);
+
   /* Shape. One scale: square-cut, with one soft step for the body. The ink line is 3 px on the machine and 2 px on a key. */
   --r-cabinet: 16px;
+  --r-deck: 14px; /* the Roll key and the lever, a shade tighter than the body they sit in */
+  --r-plate: 10px; /* the ink well, the tiles, a key's cap */
   --r-key: 8px;
   --r-chip: 4px;
   --line-w: 3px;
@@ -103,10 +154,25 @@
   --column-wide: 720px;
   --touch: 44px;
 
-  /* Depth: two kinds. Raised things (the body, a key, the dock) have a solid underside. Printed things (the ticket, a gauge) are flat. */
+  /* Depth: two kinds. Raised things (the body, a key, the dock) have a solid underside. Printed things (the ticket, a gauge) are flat.
+     Every shadow in the app is one of these named recipes; --edge, --lamp-lo, --ink and --reel are read where they are used. */
   --key-travel: 4px;
   --body-rise: 8px;
   --print-ms: 420ms;
+  --sh-raise: 0 var(--key-travel) 0 var(--edge); /* a key's solid underside */
+  --sh-pressed: 0 0 0 var(--edge); /* the same key, sunk */
+  --sh-body: 0 var(--body-rise) 0 var(--body-lo); /* the cabinet and the dock slab */
+  --sh-dock: 0 -6px 0 var(--outline);
+  --sh-roll: 0 6px 0 var(--edge), inset 0 3px 0 color-mix(in oklab, var(--lamp-hi) 70%, transparent); /* the Roll key, the one deep key */
+  --sh-roll-down: 0 0 0 var(--edge), inset 0 3px 0 color-mix(in oklab, var(--lamp-hi) 60%, transparent);
+  --sh-ring: inset 0 0 0 var(--line-k) var(--reel); /* a rarity ring around the marquee plate */
+  --sh-ring-3: inset 0 0 0 var(--line-w) var(--reel);
+  --sh-well: inset 0 1px 3px #000; /* a slot cut into the machine */
+  --sh-slot: inset 0 3px 0 #000;
+  --sh-ball: 0 3px 0 var(--lamp-lo); /* the lever's ball */
+  --sh-inset: inset 0 0 0 2px var(--ink); /* a pressed row on the paper page */
+  --sh-rim: 0 0 0 1px color-mix(in oklab, var(--reel) 22%, transparent); /* the pale halo that lifts a reel's ink frame off the well */
+  --sh-payline: inset 0 2px 0 var(--lamp), inset 0 -2px 0 var(--lamp); /* the two lamps along the payline */
 
   /* Motion roles: spin (reels), press (keys), reveal (rarity). */
   --spin-ease: cubic-bezier(0.12, 0.7, 0.18, 1);

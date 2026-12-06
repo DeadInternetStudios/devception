@@ -154,11 +154,17 @@ Contrast measured with the WCAG formula, by a script that shares no code with th
 
 ## Typography
 
-One display family, Bricolage Grotesque as one variable file at weights 200 to 800, and one mono weight, DM Mono 500. Display is uppercase, 800, leading 0.92, three lines at most, left aligned, and is for titles only. Labels are 12 px at 700, uppercase, tracking 0.06em, and the Hold keys on a phone under 400 px wide are 10 px so that "Difficulty" fits beside its lock. Body is 16 px at 450. Mono is for identifiers and numbers only: codes, the daily number, dates, odds, table figures. No other face and no italics.
+One display family, Bricolage Grotesque as one variable file at weights 200 to 800, and one mono weight, DM Mono 500. Display is uppercase, 800, leading 0.92, three lines at most, left aligned, and is for titles only. Body is 16 px at 450. Mono is for identifiers and numbers only: codes, the daily number, dates, odds, table figures. No other face and no italics.
+
+Five sizes carry the whole product, and every type role in `src/styles/tokens.css` reads one of them: 12 px (labels, captions, a code's second size), 14 px (notes, a code, a list's reason), 16 px (body, a list's name), 20 px (the pitch, a gauge's word, a sheet's title, a figure standing alone) and the display clamp from 36 to 72 px for a page title. Nothing outside the token file names a size; a role that needs a different one gets a name, not a number in a stylesheet.
+
+The machine's signs (the marquee brand, the idea's name on it, a rarity banner, the word on the Roll key) are declared as their own roles and measured in px rather than rem. That is deliberate: at 150% text a rem floor made the brand wider than a 280 px screen, and a sign is not body text. The five named reading sizes above still scale with the reader's setting.
+
+One size is under 12 px and it is one role only: the Hold key's label, 10 px under 400 px width and 11 px above it (`--t-hold`). A reel at 320 px is 88 px wide, and the key has to spell "Difficulty" beside its lock glyph. It is the key's name, not a sentence to read, and nothing is clipped at any width (measured: the label is 46 px at 320 and its box is 62 px). Every other label on the page is 12 px or more.
 
 ## Shape
 
-Three radii: 16 for the cabinet and cards, 8 for keys, inputs and the ticket, 4 for chips and code stamps. The Roll key is the one exception, at 14. Pips and the lever ball are the only full circles. The prompt block and the tables have no box.
+Three radii carry everything, with two named steps that sit between them: 16 for the cabinet, 14 for the Roll key and the lever (`--r-deck`), 10 for the ink well, a tile and a key's cap (`--r-plate`), 8 for keys, inputs and the ticket, 4 for chips and code stamps. A stylesheet writes a radius by token, never as a number. Pips and the lever ball are the only full circles. The prompt block and the tables have no box.
 
 ## Spacing
 
@@ -167,6 +173,8 @@ One scale on a 4 px base: 4, 8, 12, 16, 24, 32, 48, 64. One column of 480 px on 
 ## Depth
 
 Two kinds. Raised things (the body, a key, the dock) have a hard underside with no blur: 8 px on the body and the dock, 4 px on a key, 6 px on the Roll key. A pressed or held key has no underside and sits lower by that much. Printed things (the ticket, a gauge, a pip) are flat. There is no glow, blur or glass.
+
+Every shadow in the product is one of twelve named recipes in `src/styles/tokens.css` (`--sh-raise`, `--sh-pressed`, `--sh-body`, `--sh-dock`, `--sh-roll`, `--sh-roll-down`, `--sh-ring`, `--sh-ring-3`, `--sh-well`, `--sh-slot`, `--sh-ball`, `--sh-rim`) plus the paper page's `--sh-inset` and the payline's two lamps. No stylesheet writes a shadow of its own: a new elevation gets a token or it does not happen.
 
 ## Icons
 

@@ -58,13 +58,13 @@ svg { display: block; }
   border: 0; border-radius: var(--r-key);
   background: var(--panel-up); color: var(--ink);
   font: var(--t-label); letter-spacing: var(--track-label); text-transform: uppercase;
-  box-shadow: 0 var(--key-travel) 0 var(--edge);
+  box-shadow: var(--sh-raise);
   transition: transform var(--press-out) ease-out, box-shadow var(--press-out) ease-out, background-color var(--fade);
   touch-action: manipulation;
   user-select: none; -webkit-user-select: none;
 }
 .key svg { width: 24px; height: 24px; flex: none; }
-.key:active:not(:disabled), .key[aria-pressed="true"] { transform: translateY(var(--key-travel)); box-shadow: 0 0 0 var(--edge); transition-duration: var(--press-in); }
+.key:active:not(:disabled), .key[aria-pressed="true"] { transform: translateY(var(--key-travel)); box-shadow: var(--sh-pressed); transition-duration: var(--press-in); }
 .key[aria-pressed="true"] { --icon-fill: currentColor; }
 .key:disabled { opacity: 0.4; cursor: default; }
 .key--primary { background: var(--key); color: var(--on-key); --edge: var(--key-edge); }
@@ -100,20 +100,20 @@ svg { display: block; }
 /* ---- the Daily key in the header ---------------------------------------------------------------- */
 
 .chip {
-  display: grid; gap: 2px; justify-items: start; align-content: center;
+  display: grid; gap: var(--s1); justify-items: start; align-content: center;
   min-height: var(--touch); padding: var(--s2) var(--s3);
   background: var(--panel); border: var(--line-k) solid var(--ink-muted); border-radius: var(--r-key);
   text-align: left;
 }
 .chip:active { background: var(--panel-up); }
 .chip__k { font: var(--t-label); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--ink-muted); }
-.chip__v { font: var(--t-label); font-size: 0.875rem; letter-spacing: var(--track-label); text-transform: uppercase; }
+.chip__v { font: var(--t-label-lg); letter-spacing: var(--track-label); text-transform: uppercase; }
 
 .dare, .notice { font: var(--t-note); color: var(--ink-muted); }
 .dare { color: var(--ink); background: var(--panel); border-radius: var(--r-key); padding: var(--s3) var(--s4); border: 1px solid var(--line); }
 .notice { color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-key); padding: var(--s3) var(--s4); display: grid; gap: var(--s3); }
 .notice__fixes { display: flex; flex-wrap: wrap; gap: var(--s2); }
-.notice .key { min-height: var(--touch); font-size: 0.75rem; }
+.notice .key { min-height: var(--touch); font: var(--t-label); letter-spacing: var(--track-label); text-transform: uppercase; }
 
 /* ---- the ticket: printed when the reels stop, the rolled world colours its band ---------------------------------- */
 
@@ -124,7 +124,7 @@ svg { display: block; }
   border-radius: var(--r-key) var(--r-key) 0 0;
   min-height: 12rem;
   container-type: inline-size; /* the title sizes itself against this card */
-  margin-bottom: 8px; /* room for the torn edge */
+  margin-bottom: var(--s2); /* room for the torn edge */
   scroll-margin-top: var(--s3); /* where the first roll of a visit scrolls it to */
 }
 /* The torn edge: the hall's own colour bites half-circles out of the paper. */
@@ -151,30 +151,31 @@ svg { display: block; }
 .pitch__head { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); flex-wrap: wrap; }
 .stamp {
   display: inline-flex; align-items: center; gap: 0;
-  padding: 3px 8px; border-radius: var(--r-chip);
+  padding: var(--s1) var(--s2); border-radius: var(--r-chip);
   background: var(--plane); color: var(--ink);
-  font: var(--t-code); letter-spacing: var(--track-code); font-variant-numeric: tabular-nums;
-  font-size: min(0.875rem, 4.4vw); /* the code never wraps, so it must not outgrow a narrow screen at large text sizes */
+  /* the code never wraps, so its role caps the size at 4.4vw and it cannot outgrow a narrow screen at large text sizes */
+  font: var(--t-code-fit); letter-spacing: var(--track-code); font-variant-numeric: tabular-nums;
   white-space: nowrap; border: 1px solid color-mix(in oklab, var(--w-ink) 30%, transparent);
 }
 .stamp__dc { color: var(--ink-muted); }
-.stamp__sep { color: var(--ink-muted); padding: 0 1px; }
+.stamp__sep { color: var(--ink-muted); padding: 0 var(--s1); }
 .stamp [data-slot] { color: var(--hue); }
 .pitch__tags { display: inline-flex; align-items: center; gap: var(--s3); flex-wrap: wrap; justify-content: flex-end; }
-.pitch__from { font: var(--t-label); letter-spacing: 0.12em; text-transform: uppercase; padding: 2px 8px; border: 1px solid currentColor; border-radius: var(--r-chip); }
-.rarity-tag { font: var(--t-label); letter-spacing: 0.12em; text-transform: uppercase; display: inline-flex; align-items: center; gap: var(--s2); }
+.pitch__from { font: var(--t-label); letter-spacing: var(--track-wide); text-transform: uppercase; padding: var(--s1) var(--s2); border: 1px solid currentColor; border-radius: var(--r-chip); }
+.rarity-tag { font: var(--t-label); letter-spacing: var(--track-wide); text-transform: uppercase; display: inline-flex; align-items: center; gap: var(--s2); }
 .rarity-tag::before { content: ""; width: 12px; height: 12px; background: currentColor; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); }
-.pitch__meta { font: var(--t-code); font-size: 0.75rem; letter-spacing: var(--track-code); text-transform: uppercase; color: var(--ticket-muted); }
+.pitch__meta { font: var(--t-code-sm); letter-spacing: var(--track-code); text-transform: uppercase; color: var(--ticket-muted); }
 .pitch__who { font: var(--t-body); max-width: 60ch; text-wrap: pretty; }
 /* Everything after the hook and the genre readout sits behind this one fold. */
 .more__body { display: grid; gap: var(--s4); }
 .pitch__title {
   --title-max: 3.5rem;
   font: var(--t-display); letter-spacing: var(--track-display); text-transform: uppercase; text-wrap: balance; overflow-wrap: anywhere;
-  /* As big as the card allows, but never so big that the longest word has to break: --n is that word's length, a capital is about 0.64 em wide. */
-  font-size: min(var(--title-max), max(1.75rem, calc((100cqi - 2 * var(--pad-x)) / (var(--n, 8) * 0.64))));
+  /* As big as the card allows, but never so big that the longest word has to break: --n is that word's width in capitals,
+     and the em ratio is a token so this rule and DESIGN.md cannot drift (see --t-title-em). */
+  font-size: min(var(--title-max, var(--t-title-max)), max(var(--t-title-floor), calc((100cqi - 2 * var(--pad-x)) / (var(--n, 8) * var(--t-title-em)))));
 }
-.pitch__lede { font: 500 1.125rem/1.5 var(--font-ui); max-width: 60ch; text-wrap: pretty; }
+.pitch__lede { font: var(--t-lede); max-width: 60ch; text-wrap: pretty; }
 .fact { display: grid; gap: var(--s1); max-width: 60ch; }
 .fact__k, .pitch summary { font: var(--t-label); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--ticket-muted); }
 .fact__v { font: var(--t-body); text-wrap: pretty; }
@@ -182,23 +183,23 @@ svg { display: block; }
 /* The genre readout: a boxed block in ink on the paper. Viable is the headline, the other two read under it. */
 .gx { display: grid; gap: var(--s3); padding: var(--s3) var(--s4); border: var(--line-k) solid var(--ticket-ink); border-radius: var(--r-key); max-width: 60ch; }
 .gx__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s2); flex-wrap: wrap; }
-.gx__pair { font: 800 1rem/1.2 var(--font-ui); text-transform: uppercase; letter-spacing: 0.02em; }
+.gx__pair { font: var(--t-strong); text-transform: uppercase; letter-spacing: 0.02em; }
 .gx__note, .gauge__b { font: var(--t-label); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--ticket-muted); }
 .gx__main { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--s3); align-items: center; }
 .gx__k { grid-column: 1; font: var(--t-label); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--ticket-muted); }
-.gx__big { grid-column: 1; font: 800 clamp(1.5rem, 8cqw, 2rem) / 1.1 var(--font-ui); text-wrap: balance; }
+.gx__big { grid-column: 1; font: var(--t-gx); text-wrap: balance; }
 .gx__main .meter { grid-column: 2; grid-row: 1 / span 2; }
 .gx__main .meter i { width: 20px; height: 14px; }
 .gx__main .gauge__b { grid-column: 1 / -1; }
 .gx__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3); padding-top: var(--s3); border-top: var(--line-k) dashed var(--ticket-muted); }
-.gauge { display: grid; gap: 4px; align-content: start; justify-items: start; min-width: 0; }
+.gauge { display: grid; gap: var(--s1); align-content: start; justify-items: start; min-width: 0; }
 .gauge__k { font: var(--t-label); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--ticket-muted); }
-.gauge__v { font: 800 1.125rem/1.15 var(--font-ui); text-wrap: balance; }
+.gauge__v { font: var(--t-lead); text-wrap: balance; }
 .gx__line { font: var(--t-note); max-width: 60ch; text-wrap: pretty; }
 .gx__how { display: grid; gap: var(--s3); }
 .gx__how ul { display: grid; gap: var(--s2); font: var(--t-note); }
 .gx a { color: inherit; display: inline-flex; align-items: center; min-height: var(--touch); }
-.meter { display: inline-flex; gap: 3px; }
+.meter { display: inline-flex; gap: var(--s1); }
 .meter i { width: 14px; height: 10px; border-radius: 2px; border: 2px solid currentColor; }
 .meter i.on { background: currentColor; }
 @media (max-width: 359px) { .gx__grid { grid-template-columns: minmax(0, 1fr); } }
@@ -207,13 +208,13 @@ svg { display: block; }
 .pitch details { border-top: 1px solid color-mix(in oklab, var(--ticket-ink) 22%, transparent); }
 .pitch summary { list-style: none; display: flex; align-items: center; justify-content: space-between; min-height: var(--touch); cursor: pointer; }
 .pitch summary::-webkit-details-marker { display: none; }
-.pitch summary::after { content: "+"; font: 700 1.25rem/1 var(--font-ui); }
+.pitch summary::after { content: "+"; font: var(--t-mark); }
 .pitch details[open] summary::after { content: "\2013"; }
 .pitch details > :not(summary) { padding-bottom: var(--s3); }
 .pitch details ul, .pitch details ol { display: grid; gap: var(--s2); max-width: 60ch; font: var(--t-body); }
 .pitch details ol { counter-reset: step; }
 .pitch details ol li { counter-increment: step; padding-left: 2rem; position: relative; }
-.pitch details ol li::before { content: counter(step); position: absolute; left: 0; top: 0.1rem; width: 1.25rem; height: 1.25rem; display: grid; place-items: center; font: var(--t-code); font-size: 0.75rem; letter-spacing: 0; border: 1px solid currentColor; border-radius: var(--r-chip); }
+.pitch details ol li::before { content: counter(step); position: absolute; left: 0; top: 0; width: var(--s5); height: var(--s5); display: grid; place-items: center; font: var(--t-code-sm); letter-spacing: 0; border: 1px solid currentColor; border-radius: var(--r-chip); }
 .pitch details ul li { padding-left: 1rem; position: relative; }
 .pitch details ul li::before { content: ""; position: absolute; left: 0; top: 0.7em; width: 6px; height: 6px; background: currentColor; border-radius: 50%; }
 .pitch .gx details ul { font: var(--t-note); }
@@ -242,10 +243,10 @@ svg { display: block; }
   padding: var(--s2) var(--s4) max(var(--s2), env(safe-area-inset-bottom));
   background: var(--outline); color: var(--reel);
   border-top: var(--line-w) solid var(--reel);
-  box-shadow: 0 -6px 0 var(--outline);
+  box-shadow: var(--sh-dock);
 }
 .dock .key { --edge: var(--body-lo); border: var(--line-k) solid var(--outline); background: var(--reel); color: var(--reel-ink); }
-.dock .key--primary { flex: 1; min-height: 52px; font-size: 0.875rem; font-weight: 800; background: var(--reel); color: var(--reel-ink); --edge: var(--body-lo); }
+.dock .key--primary { flex: 1; min-height: 52px; font: 800 var(--size-note)/1 var(--font-ui); background: var(--reel); color: var(--reel-ink); --edge: var(--body-lo); }
 .dock .key--secondary { min-height: 52px; min-width: 52px; }
 .dock .key:disabled { --dim: color-mix(in oklab, var(--reel) 60%, var(--outline)); opacity: 1; background: var(--outline); color: var(--dim); border-color: var(--dim); border-style: dashed; --edge: transparent; box-shadow: none; transform: translateY(var(--key-travel)); }
 .dock .key[aria-pressed="true"] { background: var(--body-lo); color: var(--body-ink); border-color: var(--reel); }
@@ -253,9 +254,9 @@ svg { display: block; }
 .pick__label { display: none; }
 /* On the narrowest phones the dock keys use pixels, so large text cannot make the three of them wider than the screen. */
 @media (max-width: 359px) {
-  .dock { gap: 8px; margin-inline: calc(var(--s2) * -1); padding-inline: var(--s2); }
-  .dock .key--primary { font-size: 12px; letter-spacing: 0.04em; padding: 0 10px; gap: 6px; }
-  .dock .key--secondary { min-width: 48px; padding: 0 8px; }
+  .dock { gap: var(--s2); margin-inline: calc(var(--s2) * -1); padding-inline: var(--s2); }
+  .dock .key--primary { font-size: var(--size-caption); letter-spacing: 0.04em; padding: 0 var(--s2); gap: var(--s1); }
+  .dock .key--secondary { min-width: var(--touch); padding: 0 var(--s2); }
 }
 @media (min-width: 420px) { .key--pick { padding: 0 var(--s4); } .pick__label { display: inline; } }
 
@@ -264,14 +265,14 @@ svg { display: block; }
 .toast {
   position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 60;
   max-width: min(92vw, 420px); padding: var(--s3) var(--s4); border-radius: var(--r-key);
-  background: var(--ink); color: var(--on-key); font: 600 0.875rem/1.3 var(--font-ui); text-align: center;
+  background: var(--ink); color: var(--on-key); font: var(--t-note); font-weight: 600; text-align: center;
   animation: toast-in 150ms ease-out;
 }
 @keyframes toast-in { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
 /* The jam countdown sits in the header while a jam runs, in place of the logo mark (which only links to this page), so nothing is fixed over
    the machine. A long jam on a very narrow phone may not fit beside the keys; the header then wraps onto a second row. */
 .jam {
-  display: flex; align-items: center; gap: var(--s2); padding: 4px 4px 4px var(--s3); margin-right: auto;
+  display: flex; align-items: center; gap: var(--s2); padding: var(--s1) var(--s1) var(--s1) var(--s3); margin-right: auto;
   background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-key);
   font: var(--t-code); letter-spacing: 0; font-variant-numeric: tabular-nums;
 }
@@ -296,7 +297,7 @@ dialog.sheet::backdrop { background: color-mix(in oklab, #000 62%, transparent);
 @keyframes sheet-in { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
 .sheet__head { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: var(--s3); padding: var(--s3) var(--s3) var(--s3) var(--s5); background: var(--plane); border-bottom: var(--line-w) solid var(--outline); }
-.sheet__title { font: 800 1.25rem/1.2 var(--font-ui); text-transform: uppercase; letter-spacing: 0.01em; }
+.sheet__title { font: var(--t-heading); text-transform: uppercase; letter-spacing: var(--track-display); }
 .sheet__body { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s5); padding: var(--s5); padding-bottom: max(var(--s6), env(safe-area-inset-bottom)); }
 .field { display: grid; gap: var(--s2); }
 .field__k { font: var(--t-label); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--ink-muted); }
@@ -304,34 +305,35 @@ dialog.sheet::backdrop { background: color-mix(in oklab, #000 62%, transparent);
 .seg { display: flex; flex-wrap: wrap; gap: var(--s2); }
 .seg button { min-height: var(--touch); padding: 0 var(--s4); background: var(--panel-up); border: 1px solid var(--line); border-radius: var(--r-key); font: var(--t-label); letter-spacing: var(--track-label); text-transform: uppercase; }
 .seg button[aria-pressed="true"] { background: var(--key); color: var(--on-key); border-color: var(--key); }
-.pick { scroll-margin-top: 4.5rem; width: 100%; min-height: var(--touch); padding: 0 var(--s4); background: var(--panel-up); color: var(--ink); border: 1px solid var(--line); border-radius: var(--r-key); font: var(--t-body); }
+.pick { scroll-margin-top: calc(var(--s7) + var(--s2)); width: 100%; min-height: var(--touch); padding: 0 var(--s4); background: var(--panel-up); color: var(--ink); border: 1px solid var(--line); border-radius: var(--r-key); font: var(--t-body); }
 .list { display: grid; gap: var(--s2); }
 .list__item { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--s3); padding: var(--s3); min-height: var(--touch); background: var(--panel-up); border-radius: var(--r-key); text-align: left; border: 0; width: 100%; }
 .list__item[disabled] { opacity: 0.55; }
-.reel__tile { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 10px; background: var(--hue, var(--panel)); border: var(--line-k) solid var(--outline); font-size: 1.375rem; line-height: 1; font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; }
+.reel__tile { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: var(--r-plate); background: var(--hue, var(--panel)); border: var(--line-k) solid var(--outline); font: var(--t-glyph); font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; }
 
 /* A choice in a genre list: a tile, a name and what the sources and our ratings say about it. */
 .opts { gap: var(--s2); }
 .opt { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--s2) var(--s3); width: 100%; min-height: 56px; padding: var(--s3); text-align: left; background: var(--panel-up); color: var(--ink); border: var(--line-k) solid transparent; border-radius: var(--r-key); }
-.opt[aria-pressed="true"] { border-color: var(--outline); background: var(--panel); box-shadow: inset 0 0 0 1px var(--outline); }
-.opt__main { display: grid; gap: 2px; min-width: 0; }
-.opt__tags { display: flex; flex-wrap: wrap; gap: 4px; padding-top: 4px; }
-.opt__tag { padding: 1px 6px; border: 1px solid var(--ink-muted); border-radius: var(--r-chip); font: var(--t-label); letter-spacing: 0.02em; color: var(--ink-muted); }
+/* The pressed row is told by its border alone: the border is already --line-k of --outline, so it needs no second edge. */
+.opt[aria-pressed="true"] { border-color: var(--outline); background: var(--panel); }
+.opt__main { display: grid; gap: var(--s1); min-width: 0; }
+.opt__tags { display: flex; flex-wrap: wrap; gap: var(--s1); padding-top: var(--s1); }
+.opt__tag { padding: 0 var(--s1); border: 1px solid var(--ink-muted); border-radius: var(--r-chip); font: var(--t-label); letter-spacing: 0.02em; color: var(--ink-muted); }
 .opt__tag--warn { background: var(--outline); border-color: var(--outline); color: var(--reel); }
 .opt__meters { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s4); }
-.opt__m { display: inline-flex; align-items: center; gap: 6px; color: var(--ink); }
+.opt__m { display: inline-flex; align-items: center; gap: var(--s1); color: var(--ink); }
 .opt__mk { font: var(--t-label); letter-spacing: 0.02em; text-transform: uppercase; color: var(--ink-muted); }
-.opt__mv { font: 600 0.75rem/1rem var(--font-ui); }
+.opt__mv { font: var(--t-caption); }
 .opt__m--none .opt__mv { font-weight: 500; color: var(--ink-muted); }
 .sheet--genre .seg button { padding: 0 var(--s3); }
-.list__name { font: 700 1rem/1.2 var(--font-ui); }
+.list__name { font: var(--t-item); }
 .list__why { font: var(--t-note); color: var(--ink-muted); }
 .list__go { font: var(--t-label); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--ink-muted); }
 .empty { font: var(--t-note); color: var(--ink-muted); }
 .prompt-box { width: 100%; min-height: 12rem; padding: var(--s3); background: var(--panel-up); color: var(--ink); border: 1px solid var(--line); border-radius: var(--r-key); font: var(--t-note); resize: vertical; }
 
 .menu { display: grid; gap: var(--s2); }
-.menu .key { justify-content: flex-start; width: 100%; padding: 0 var(--s4); min-height: 52px; --edge: #000; }
+.menu .key { justify-content: flex-start; width: 100%; padding: 0 var(--s4); min-height: 52px; --edge: var(--outline); }
 .menu .key small { font: var(--t-note); text-transform: none; letter-spacing: 0; color: var(--ink-muted); font-weight: 500; margin-left: auto; }
 
 .noscript { padding-top: var(--s7); display: grid; gap: var(--s3); }
@@ -351,7 +353,7 @@ dialog.sheet::backdrop { background: color-mix(in oklab, #000 62%, transparent);
   .ticket__paper { padding-block: var(--s5); }
   .pitch__title { --title-max: 4.5rem; }
   /* Beside the ticket the dock is a slab of its own, with the machine's corner and the machine's rise. */
-  .dock { bottom: calc(var(--s4) + var(--body-rise)); margin: 0; padding: var(--s3) var(--s4); border: var(--line-w) solid var(--reel); border-radius: var(--r-cabinet); box-shadow: 0 var(--body-rise) 0 var(--body-lo); }
+  .dock { bottom: calc(var(--s4) + var(--body-rise)); margin: 0; padding: var(--s3) var(--s4); border: var(--line-w) solid var(--reel); border-radius: var(--r-cabinet); box-shadow: var(--sh-body); }
   .toast { bottom: var(--s7); }
 }
 /* A big monitor gets a bigger machine: it grows with the window's height (a cabinet is about 1.43 times as tall as it is wide), up to 700 px,
@@ -382,7 +384,7 @@ dialog.sheet::backdrop { background: color-mix(in oklab, #000 62%, transparent);
 
 /* ---- links that are keys, and the page for a path that is not here ------------------------------------------------- */
 
-.key--text { text-decoration: none; font-size: 0.75rem; }
+.key--text { text-decoration: none; font: var(--t-label); }
 .lost { display: grid; gap: var(--s4); padding-top: var(--s6); padding-bottom: var(--s7); justify-items: start; }
 .lost__code { font: var(--t-code); letter-spacing: var(--track-code); color: var(--ink-muted); }
 .lost__title { font: var(--t-display); letter-spacing: var(--track-display); text-transform: uppercase; text-wrap: balance; }
@@ -393,6 +395,6 @@ dialog.sheet::backdrop { background: color-mix(in oklab, #000 62%, transparent);
 
 /* A short screen (a phone with its browser bars up): the header gives back what the Roll key needs to stay on the first screen. */
 @media (max-height: 699px) and (max-width: 999px) {
-  .bar { padding-block: 2px 0; }
+  .bar { padding-block: 0; }
   .chip--daily { grid-auto-flow: column; align-items: center; column-gap: var(--s2); min-height: 40px; padding-block: var(--s1); }
 }
