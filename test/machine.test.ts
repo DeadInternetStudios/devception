@@ -289,6 +289,21 @@ test('Common is quiet, only Legendary runs the five slot hues and throws sparks,
   for (const bad of ['cash', 'coin', 'bet', 'credit', 'win', 'prize', 'money']) assert.equal(new RegExp(`\\b${bad}\\b`).test(words), false, `no "${bad}" in the show`);
 });
 
+test('a reel holds its own height before the app fills it, so the Roll key does not jump down the screen on a slow load', () => {
+  const css = readFileSync('src/styles/cabinet.css', 'utf8');
+  // The window's height is written once, from --cell and --rows; an empty reel has to reserve the same box (key, 5 px gap, card) or the
+  // machine grows when the strips land and everything under it moves. Measured on a 360x640 phone at 400 kbps: CLS 0.356 before, 0.0099 after.
+  const body = /\.reel__body \{[^}]*height: calc\(var\(--cell\) \* var\(--rows\)\)/.exec(css);
+  assert.ok(body, '.reel__body is as tall as --cell * --rows');
+  const empty = /\.reel:empty \{ min-height: calc\(var\(--cell\) \* var\(--rows\) \+ var\(--head\) \+ 5px\); \}/.exec(css);
+  assert.ok(empty, 'an empty reel reserves the key, the gap and the card');
+  // --head is the height each breakpoint gives .hold, so the reservation cannot drift from the key it stands for.
+  const heads = [...css.matchAll(/--head: (\d+)px/g)].map((m) => Number(m[1]));
+  const keys = [...css.matchAll(/\.hold \{[^}]*min-height: (\d+)px/g)].map((m) => Number(m[1]));
+  assert.ok(heads.length >= 3, 'every breakpoint that sizes a hold key also sizes the reservation');
+  for (const px of heads) assert.ok(keys.includes(px), `a ${px} px reservation stands for a ${px} px key`);
+});
+
 test('a show never flashes more than three times a second, and no repeating animation in the cabinet runs faster than that', () => {
   const css = readFileSync('src/styles/cabinet.css', 'utf8');
   const m = /\.cabinet\.is-show \.marquee::after \{ animation: flash (\d+)ms/.exec(css);

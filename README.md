@@ -16,10 +16,10 @@
   <source media="(prefers-reduced-motion: reduce) and (min-width: 760px)" srcset="assets/readme/en/proof.lg.still.svg">
   <source media="(prefers-reduced-motion: reduce)" srcset="assets/readme/en/proof.sm.still.svg">
   <source media="(min-width: 760px)" srcset="assets/readme/en/proof.lg.svg">
-  <img src="assets/readme/en/proof.sm.svg" alt="A small deck with a lot of games in it. possible ideas, before the filters take out the ones that cannot work 14,100,480, cards, in five slots 144, tools to build with, from Unity to plain HTML 14, and art styles to ask for, from pixel art to watercolor 74.">
+  <img src="assets/readme/en/proof.sm.svg" alt="A small deck with a lot of games in it. possible ideas, before the filters take out the ones that cannot work 14,100,480, cards, in five idea slots 144, tools to build with, from Unity to plain HTML 14, and art styles to ask for, from pixel art to watercolor 74.">
 </picture>
 
-DEVCEPTION is a slot machine for game ideas, and the page is the machine. A bone-white cabinet with a marquee, six reels in two rows of three, a Hold key on top of each, a Roll key and a lever. Each roll deals five cards: an Action, a Twist, a Difficulty, a World and a Flavor. The machine drops the combinations that cannot work and scores the rest.
+DEVCEPTION is a slot machine for game ideas, and the page is the machine. A bone-white cabinet with a marquee, six reels in two rows of three, a Hold key on top of each, a Roll key and a lever. Each roll deals six cards: an Action, a Twist, a Difficulty, a World, a Flavor and an Art style. Under them sits the genre pair, a Vibe and a Mechanic. The machine drops the combinations that cannot work and scores the rest.
 
 The sixth reel is the Art style. It spins with every roll, so you get a whole brief: what to make and how it should look. Each reel prints the card's name under its symbol, and the next cards peek in above and below. Made for a phone held upright, the Roll key sits under the reels where your thumb is.
 
@@ -27,7 +27,7 @@ Under the six reels is a genre strip with two more. One is a Vibe (Horror, Cozy,
 
 While the reels turn you see nothing about the idea. When the last one stops, a ticket prints with a title and one sentence. Under them sit three gauges for the genre pair: how viable it is, how hard to build and how sellable. Each gauge says how I worked it out. Tap More for the rest of the pitch. Copy prompt gives you text to paste into Claude Code, Cursor, Codex or a chat window.
 
-It is not a random name generator. Every idea it deals passes the same checks. The code on each idea (`DC-STTI-FLSN-MO`) always means the same five cards, on every page, picture and prompt.
+It is not a random name generator. Every idea it deals passes the same checks. The code on each idea (`DC-STTI-FLSN-MO`) always means the same five idea cards, on every page, picture and prompt. The Art style and the genre pair ride in the link beside it, because they are settings rather than part of the idea's identity.
 
 A rarer roll gets a bigger show: lights, a banner and a sound. Common stays quiet. Legendary gets the full jackpot.
 
@@ -62,7 +62,7 @@ Real screenshots of the page, taken in a headless browser. The symbols on the re
   <source media="(prefers-reduced-motion: reduce) and (min-width: 760px)" srcset="assets/readme/en/how.lg.still.svg">
   <source media="(prefers-reduced-motion: reduce)" srcset="assets/readme/en/how.sm.still.svg">
   <source media="(min-width: 760px)" srcset="assets/readme/en/how.lg.svg">
-  <img src="assets/readme/en/how.sm.svg" alt="Roll, hold, pick, copy. Every idea the machine deals passes the same checks. Its code means the same five cards everywhere.">
+  <img src="assets/readme/en/how.sm.svg" alt="Roll, hold, pick, copy. Every idea the machine deals passes the same checks. Its code means the same five idea cards everywhere.">
 </picture>
 
 <picture>
