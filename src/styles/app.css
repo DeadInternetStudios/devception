@@ -133,7 +133,13 @@ svg { display: block; }
   background: radial-gradient(circle at 7px 0, var(--plane) 0 5px, transparent 5.5px) 0 0 / 14px 8px repeat-x;
 }
 .pitch:empty { visibility: hidden; }
-.pitch[data-state="waiting"] { background: transparent; border: var(--line-w) dashed var(--line); border-radius: var(--r-key); color: var(--ink-muted); margin-bottom: 0; }
+/* The blank holds the height the printed ticket had (--hold, set in views.ts). A card that collapsed to one line would shorten
+   the page under someone already reading it, and the browser clamps the scroll: they would be dropped up the page, then thrown
+   back down when the idea printed. Same height, same scroll, no yank. */
+.pitch[data-state="waiting"] {
+  display: grid; align-items: center; min-height: var(--hold, 12rem);
+  background: transparent; border: var(--line-w) dashed var(--line); border-radius: var(--r-key); color: var(--ink-muted);
+}
 .pitch[data-state="waiting"]::after { display: none; }
 .pitch__wait { padding: var(--s6) var(--s4); font: var(--t-lead); text-align: center; text-wrap: balance; }
 /* The ticket comes out of the slot one line at a time: stepped, like a printer, not a fade. */

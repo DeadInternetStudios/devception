@@ -100,11 +100,20 @@ export function meterEl(step: number | null): HTMLElement {
   return el('span', { class: 'meter', 'aria-hidden': 'true' }, ...[1, 2, 3, 4].map((i) => el('i', { class: step !== null && i <= step ? 'on' : '' })));
 }
 
-/** The waiting ticket: what the page shows in place of the idea while the reels turn. */
+/**
+ * The waiting ticket: what the page shows in place of the idea while the reels turn.
+ *
+ * It keeps the height the printed ticket had. A ticket that collapsed to one line would shorten the page under a reader who was
+ * reading it, and the browser would clamp the scroll and drop them hundreds of pixels up the page, then throw them back down when
+ * the idea printed. `--hold` is that height; the stylesheet pins the waiting card to it.
+ */
 export function renderWaiting(host: HTMLElement, text: string): void {
   host.dataset.state = 'waiting';
   host.setAttribute('aria-busy', 'true');
   host.classList.remove('is-printing');
+  const held = Math.round(host.getBoundingClientRect().height);
+  if (held > 0) host.style.setProperty('--hold', `${held}px`);
+  else host.style.removeProperty('--hold');
   host.replaceChildren(el('p', { class: 'pitch__wait' }, text));
 }
 
@@ -119,6 +128,7 @@ export function renderPitch(host: HTMLElement, store: Store, p: Pitch, opts: { p
   host.dataset.rarity = p.rarity;
   host.dataset.state = 'ready';
   host.setAttribute('aria-busy', 'false');
+  host.style.removeProperty('--hold'); // the printed ticket sizes itself again
 
   const from = FROM_TAG[store.origin.kind];
   // Before the fold: the stamp, the rarity, the title, the hook and the genre readout. Everything else is behind one key.

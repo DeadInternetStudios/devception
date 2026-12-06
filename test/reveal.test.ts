@@ -55,15 +55,18 @@ test('the blank says nothing about the idea, and the ticket that replaces it is 
     const store = { idea: rolled.idea, settings: DEFAULT_SETTINGS, origin: { kind: 'roll' }, remixes: () => [] } as unknown as Store;
     const host = new FakeEl('div');
     host.classList.add('is-printing');
+    host.height = 640; // the ticket the visitor was reading, before the reels turned
     renderWaiting(host as unknown as HTMLElement, 'Your idea prints here when the reels stop.');
     assert.equal(host.dataset.state, 'waiting');
     assert.equal(host.getAttribute('aria-busy'), 'true', 'a screen reader is told the ticket is not ready');
     assert.equal(host.has('is-printing'), false);
     assert.deepEqual(host.elements.map((n) => `${n.tag}.${n.className}`), ['p.pitch__wait'], 'one line, nothing else');
     for (const part of [p.title, p.hook, p.code, p.tension]) assert.equal(host.textContent.includes(part), false, 'the blank leaks no part of the idea');
+    assert.equal(host.styleProps.get('--hold'), '640px', 'the blank keeps the height of the ticket it replaced, so the page does not shrink under a reader');
 
     renderPitch(host as unknown as HTMLElement, store, p, { print: true });
     assert.equal(host.dataset.state, 'ready');
+    assert.equal(host.styleProps.has('--hold'), false, 'and the printed ticket sizes itself again');
     assert.equal(host.getAttribute('aria-busy'), 'false');
     assert.equal(host.has('is-printing'), true, 'it prints when it fills after a blank');
     assert.ok(host.textContent.includes(p.title) && host.textContent.includes(p.hook));

@@ -22,7 +22,10 @@ export class FakeEl {
   className = '';
   readonly dataset: Record<string, string> = {};
   readonly styleProps = new Map<string, string>();
-  readonly style = { setProperty: (k: string, v: string): void => { this.styleProps.set(k, v); } };
+  readonly style = {
+    setProperty: (k: string, v: string): void => { this.styleProps.set(k, v); },
+    removeProperty: (k: string): void => { this.styleProps.delete(k); },
+  };
 
   readonly classList = {
     add: (c: string): void => { if (!this.has(c)) this.className = `${this.className} ${c}`.trim(); },
@@ -30,6 +33,12 @@ export class FakeEl {
   };
   /** Layout does not exist here; reading it only has to work. */
   readonly offsetWidth = 0;
+  /** Height on purpose: a test can say what it wants the recorded height to be, and nothing lays out. */
+  height: number | null = null;
+  getBoundingClientRect(): { top: number; left: number; right: number; bottom: number; width: number; height: number } {
+    const h = this.height ?? 0;
+    return { top: 0, left: 0, right: 0, bottom: h, width: 0, height: h };
+  }
 
   constructor(tag: string) { this.tag = tag; }
 
