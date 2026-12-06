@@ -39,6 +39,8 @@
 /* A short screen (a phone with its browser bars up): the ticket under the machine says the idea's name, and the cards are as small as they can be and still hold a symbol and a name, so the Roll key stays on the first screen. */
 @media (max-height: 699px) { .cabinet { --chrome: 400px; --cell-min: 68px; --gcell: 36px; } }
 @media (max-width: 359px) { .cabinet { --gap: var(--s1); --bezel: var(--s1); } }
+/* The narrowest phone (a folded cover screen) gets a slightly taller card, so that a three-line name fits under a small symbol. */
+@media (max-width: 359px) { .cabinet { --cell-min: 76px; } }
 
 /* ---- marquee and pips ------------------------------------------------------------------------- */
 
@@ -188,6 +190,9 @@
   min-width: 0; max-width: 100%; overflow: hidden; overflow-wrap: break-word; hyphens: auto; text-wrap: balance;
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3;
   font: var(--t-cell); color: var(--reel-ink);
+  /* A name never needs more room than the card has left beside its symbol, so a short wide screen shrinks the type a
+     little instead of cutting the second line in half. 44 px is the symbol's floor plus its gap. */
+  font-size: clamp(0.6875rem, min(12.4cqw, calc((var(--cell) - 44px) / 2.2)), 1rem);
 }
 /* A short screen has room for two lines of name under the symbol, and an ellipsis is kinder than a line cut in half. */
 /* A short screen has room for two lines of name. A narrow one also needs the tighter size: a desktop 800 px tall has a 170 px reel
@@ -314,9 +319,16 @@
 /* ---- small screens -------------------------------------------------------------------------------- */
 
 @media (max-width: 359px) {
+  /* The narrowest phone (a folded cover screen): a smaller symbol frees the room for a third line of name, and the hold key
+     drops to the one size where its longest label (Difficulty) fits beside its lock. These come after the rules they
+     override: a `font` shorthand set later in this file would otherwise win over a bare font-size here. */
+  .tile { --tile: clamp(26px, min(calc(100cqw * 0.5), calc(var(--cell) - 46px)), 76px); }
+  .cell { gap: 2px; padding: 0 var(--s1); }
+  .cell__name { -webkit-line-clamp: 3; line-clamp: 3; }
+  .hold { padding: 0; gap: 2px; letter-spacing: 0; font-size: 0.625rem; }
+  .hold__lock { width: 12px; height: 12px; }
   .lever { width: 56px; }
   .marquee { padding: var(--s2) var(--s1); }
-  .cell { padding: 0 var(--s1); }
   .reel--genre .cell { padding: 0 var(--s1) 0 var(--s2); gap: var(--s1); }
   .reel--genre .tile { --tile: 26px; font: var(--t-glyph-side); }
 }
