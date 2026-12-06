@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
-const source = readFileSync(new URL('../src/app/sw.template.js', import.meta.url), 'utf8').replace('__VERSION__', 'test').replace('__PRECACHE__', '["/","/reality/"]');
+const source = readFileSync(new URL('../src/app/sw.template.js', import.meta.url), 'utf8').replace('__VERSION__', 'test').replace('__PRECACHE__', '["/","/reality/","/assets/main.js"]');
 
 interface Page { body: string }
 const deferred = <T>() => {
@@ -96,21 +96,29 @@ test('with nothing saved and no network, the request fails and nothing is invent
 
 // ---- the rest of what the worker does: install, activate, and what it leaves alone ---------------------------------------
 
-interface Res { ok: boolean; body: string; clone: () => Res }
-const res = (body: string, ok = true): Res => ({ ok, body, clone: () => res(body, ok) });
+interface Res { ok: boolean; body: string; vary?: boolean; clone: () => Res }
+// `vary` marks a copy saved from a server that sent `Vary`, as vite preview does. The cache then only hands it back to a
+// request carrying the same header values, and a reload does not repeat them.
+const res = (body: string, ok = true, vary = false): Res => ({ ok, body, vary, clone: () => res(body, ok, vary) });
 
 function kit(fetchImpl: (url: string) => Promise<Res> = async (url) => res(`net ${url}`)) {
   const listeners: Record<string, (e: unknown) => void> = {};
   const caches = new Map<string, Map<string, Res>>();
+  // A cache holds whole URLs: a saved "/" is stored, and looked up, as it resolves against the worker's own origin.
+  const whole = (k: string | { url: string }) => (typeof k === 'string' ? new URL(k, 'https://x.test').href : k.url);
   const log = { claimed: 0, skipped: 0, fetched: [] as string[], deleted: [] as string[], order: [] as string[] };
   const cacheOf = (name: string) => {
     let m = caches.get(name);
     if (!m) { m = new Map(); caches.set(name, m); }
     const map = m;
     return {
-      match: async (k: string | { url: string }) => map.get(typeof k === 'string' ? k : k.url),
-      addAll: async (list: string[]) => { log.order.push('addAll'); for (const u of list) map.set(u, res(`saved ${u}`)); },
-      put: async (k: string | { url: string }, v: Res) => { map.set(typeof k === 'string' ? k : k.url, v); },
+      match: async (k: string | { url: string }, init?: { ignoreVary?: boolean }) => {
+        const hit = map.get(whole(k));
+        if (hit?.vary && !init?.ignoreVary) return undefined;
+        return hit;
+      },
+      addAll: async (list: string[]) => { log.order.push('addAll'); for (const u of list) map.set(whole(u), res(`saved ${u}`, true, true)); },
+      put: async (k: string | { url: string }, v: Res) => { map.set(whole(k), v); },
     };
   };
   const world = {
@@ -124,7 +132,14 @@ function kit(fetchImpl: (url: string) => Promise<Res> = async (url) => res(`net 
       open: async (n: string) => cacheOf(n),
       keys: async () => [...caches.keys()],
       delete: async (k: string) => { log.deleted.push(k); return caches.delete(k); },
-      match: async (req: { url: string }) => { for (const m of caches.values()) { const h = m.get(req.url); if (h) return h; } return undefined; },
+      match: async (req: { url: string }, init?: { ignoreVary?: boolean }) => {
+        for (const m of caches.values()) {
+          const h = m.get(whole(req));
+          if (h?.vary && !init?.ignoreVary) continue;
+          if (h) return h;
+        }
+        return undefined;
+      },
     },
     fetch: (req: { url: string }) => { log.fetched.push(req.url); return fetchImpl(req.url); },
     setTimeout: () => 0,
@@ -153,7 +168,7 @@ test('install saves the whole file list under this version before it takes over'
   const k = kit();
   await k.lifecycle('install');
   assert.deepEqual([...k.caches.keys()], ['dc-test']);
-  assert.deepEqual([...k.caches.get('dc-test')!.keys()].sort(), ['/', '/reality/']);
+  assert.deepEqual([...k.caches.get('dc-test')!.keys()].sort(), ['https://x.test/', 'https://x.test/assets/main.js', 'https://x.test/reality/']);
   assert.deepEqual(k.log.order, ['addAll', 'skipWaiting'], 'the new worker waits for the files, then takes over');
 });
 
@@ -182,6 +197,24 @@ test('what is not ours to answer is left to the network: other methods, other si
 test('a built file comes from the saved copy first, and a saved copy is not fetched again', async () => {
   const k = kit();
   k.caches.set('dc-test', new Map([['https://x.test/assets/a.js', res('saved a')]]));
+  const r = await k.request('/assets/a.js');
+  assert.equal(r!.body, 'saved a');
+  assert.deepEqual(k.log.fetched, []);
+});
+
+test('a saved file comes back offline even though the server that saved it sent Vary', async () => {
+  // vite preview sends Vary: Origin. A copy saved under it only matches a request with the same Origin, and a reload's
+  // script requests do not repeat it, so the worker asked for the file, missed, and the offline page came up bare.
+  const k = kit();
+  await k.lifecycle('install');
+  const r = await k.request('/assets/main.js');
+  assert.equal(r!.body, 'saved /assets/main.js', 'the saved shell brings its own scripts');
+  assert.deepEqual(k.log.fetched, [], 'and does not go to a network that is not there');
+});
+
+test('a file saved by a server that sent Vary is matched without the header', async () => {
+  const k = kit();
+  k.caches.set('dc-test', new Map([['https://x.test/assets/a.js', res('saved a', true, true)]]));
   const r = await k.request('/assets/a.js');
   assert.equal(r!.body, 'saved a');
   assert.deepEqual(k.log.fetched, []);

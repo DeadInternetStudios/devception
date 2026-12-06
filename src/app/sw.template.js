@@ -50,7 +50,7 @@ self.addEventListener('fetch', (event) => {
   }
 
   event.respondWith(
-    caches.match(req).then((hit) => hit || fetch(req).then((res) => {
+    caches.match(req, { ignoreVary: true }).then((hit) => hit || fetch(req).then((res) => {
       if (res.ok && url.pathname.startsWith('/assets/')) {
         const copy = res.clone();
         caches.open(CACHE).then((c) => c.put(req, copy));
