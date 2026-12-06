@@ -111,7 +111,7 @@
      declared here as its own role rather than left as a number in cabinet.css. A sign is measured in px, not rem:
      at 150% text size a rem floor made DEVCEPTION wider than a 280 px screen. */
   --t-sign: 800 clamp(20px, 8vw, 36px) / 1 var(--font-ui); /* the brand on the marquee */
-  --t-sign-sm: 800 clamp(13px, 4.2vw, 18px) / 18px var(--font-ui); /* the idea's name under it, on a phone */
+  --t-sign-sm: 800 clamp(10.5px, 3.7vw, 16px) / 18px var(--font-ui); /* the idea's name: one line, sized so the longest title the deck makes fits a 280 px sign */
   --t-sign-flat: 800 clamp(18px, 6vw, 26px) / 1 var(--font-ui); /* the same brand on a short screen */
   --t-sign-side: 800 clamp(18px, 2.8vw, 24px) / 1.1 var(--font-ui); /* the idea's name on a phone held sideways */
   --t-banner: 800 clamp(20px, 8.4vw, 38px) / 1 var(--font-ui); /* a rarity banner over the plate */
