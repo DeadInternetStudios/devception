@@ -33,21 +33,21 @@
   color: var(--body-ink);
   box-shadow: var(--sh-body);
 }
-@media (max-width: 999px) and (min-height: 840px) { .cabinet { --reserve: 84px; } } /* the dock is pinned there (app.css) */
+@media (max-width: 62.4375em) and (min-height: 840px) { .cabinet { --reserve: 84px; } } /* the dock is pinned there (app.css) */
 @media (max-height: 839px) { .cabinet { --cell-min: 68px; } }
-@media (min-width: 1000px) { .cabinet { --chrome: 440px; --cell: clamp(var(--cell-min), calc(((100dvh - var(--chrome)) / 2 - 47px) / var(--rows)), 150px); } } /* a monitor: the reels take the height the rest of the machine leaves over */
+@media (min-width: 62.5em) { .cabinet { --chrome: 440px; --cell: clamp(var(--cell-min), calc(((100dvh - var(--chrome)) / 2 - 47px) / var(--rows)), 150px); } } /* a monitor: the reels take the height the rest of the machine leaves over */
 /* A short screen (a phone with its browser bars up): the ticket under the machine says the idea's name, and the cards are as small as they can be and still hold a symbol and a name, so the Roll key stays on the first screen. */
 @media (max-height: 699px) { .cabinet { --chrome: 400px; --cell-min: 68px; --gcell: 36px; } }
 /* A short laptop window (600-699 px of height, a monitor's width): the phone budget is not enough there, because the desktop column
    keeps its own 440 px of chrome and the Roll key ends up below the fold. The card keeps its floor; the machine trades the glimpse of the
    neighbours, the channel, the marquee's padding and the genre strip's height for the room the Roll key needs. */
-@media (min-width: 1000px) and (max-height: 699px) {
+@media (min-width: 62.5em) and (max-height: 699px) {
   .cabinet { --rows: 1.15; --chrome: 360px; --cell-min: 68px; --gcell: 30px; --grows: 1.1; gap: var(--s2); }
   .marquee { padding: var(--s1) var(--s2); }
 }
-@media (max-width: 359px) { .cabinet { --gap: var(--s1); --bezel: var(--s1); } }
+@media (max-width: 22.4375em) { .cabinet { --gap: var(--s1); --bezel: var(--s1); } }
 /* The narrowest phone (a folded cover screen) gets a slightly taller card, so that a three-line name fits under a small symbol. */
-@media (max-width: 359px) { .cabinet { --cell-min: 76px; } }
+@media (max-width: 22.4375em) { .cabinet { --cell-min: 76px; } }
 
 /* ---- marquee and pips ------------------------------------------------------------------------- */
 
@@ -95,7 +95,7 @@
 /* A phone under 700 px of height: the ticket prints below the fold there, so the sign itself has to say what was rolled. The idea takes
    the sign's row in place of the brand, out of the grid so the sign keeps the height it had, and the pips stay where they are: they are
    the count of reels that have stopped, and the visitor needs them most while the roll is still running. */
-@media (max-width: 999px) and (max-height: 699px) {
+@media (max-width: 62.4375em) and (max-height: 699px) {
   .marquee__name, .marquee__idea { grid-area: 2 / 1; } /* the pips keep row one, the sign row swaps its words */
   .marquee__idea { display: block; visibility: hidden; }
   .marquee:has(.marquee__idea:not(:empty)) .marquee__name { visibility: hidden; }
@@ -202,10 +202,13 @@
 }
 
 .reel__strip { position: relative; z-index: 1; display: flex; flex-direction: column; will-change: transform; /* the middle cell sits on the payline, at any window height */ transform: translateY(calc(var(--cell) * ((var(--rows) - 1) / 2 - 1))); }
-.cell { flex: none; height: var(--cell); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s1); padding: 0 var(--s2); text-align: center; }
+.cell {
+  /* The symbol's size, declared here rather than on .tile so the name beside it can measure what the card has left over. */
+  --tile: clamp(36px, min(calc(100cqw * 0.5), calc(var(--cell) - 48px)), 76px);
+  flex: none; height: var(--cell); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s1); padding: 0 var(--s2); text-align: center;
+}
 @media (max-height: 839px) { .cell { padding: 0 var(--s1); } } /* a short phone: two lines of name must fit the width a long name needs */
 .tile {
-  --tile: clamp(36px, min(calc(100cqw * 0.5), calc(var(--cell) - 48px)), 76px);
   flex: none; width: var(--tile); height: var(--tile);
   display: grid; place-items: center;
   border-radius: var(--r-plate);
@@ -220,14 +223,17 @@
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3;
   font: var(--t-cell); color: var(--reel-ink);
   /* A name never needs more room than the card has left beside its symbol, so a short wide screen shrinks the type a
-     little instead of cutting the second line in half. 44 px is the symbol's floor plus its gap. */
-  font-size: clamp(0.6875rem, min(12.4cqw, calc((var(--cell) - 44px) / 2.2)), 1rem);
+     little instead of cutting the last line in half. 44 px is the symbol's floor plus its gap, and 3.3 is three lines at
+     the 1.1 line-height the token sets, so a card that holds three lines never sets type taller than they fit. Both ends
+     are px, not rem: the card is a sign, its height is pinned to the screen's height, and at 200% text the rem ends
+     doubled the name inside a box that could not grow, so the clamp cut it. */
+  font-size: clamp(11px, min(12.4cqw, calc((var(--cell) - var(--tile) - 8px) / 3.3)), 16px);
 }
 /* A short screen has room for two lines of name under the symbol, and an ellipsis is kinder than a line cut in half. */
 /* A short screen has room for two lines of name. A narrow one also needs the tighter size: a desktop 800 px tall has a 170 px reel
    and no such need, so this stays with the phone. */
 @media (max-height: 839px) { .cell__name { -webkit-line-clamp: 2; line-clamp: 2; } }
-@media (max-height: 839px) and (max-width: 999px) { .cell__name[data-long] { font: var(--t-cell-tight); } }
+@media (max-height: 839px) and (max-width: 62.4375em) { .cell__name[data-long] { font: var(--t-cell-tight); } }
 .cell--off .tile { background: transparent; border: var(--line-k) dashed var(--reel-ink); color: var(--reel-ink); font: var(--t-mark); }
 .cell--off .cell__name { color: color-mix(in oklab, var(--reel-ink) 62%, var(--reel)); }
 .reel__strip:not(.reel--blur) .cell:not(:nth-child(2)) .cell__name { visibility: hidden; } /* at rest only the card on the payline is read: its neighbours are a glimpse */
@@ -245,7 +251,8 @@
 .reel--genre .reel__body::before { background: color-mix(in oklab, var(--reel) 10%, transparent); }
 .reel--genre .reel__window::after { background: linear-gradient(180deg, color-mix(in oklab, #000 48%, transparent), transparent 26%, transparent 74%, color-mix(in oklab, #000 48%, transparent)); }
 .reel--genre .cell { flex-direction: row; justify-content: flex-start; gap: var(--s2); padding: 0 var(--s2) 0 var(--s3); text-align: left; }
-.reel--genre .tile { --tile: 30px; border-radius: var(--r-key); border-color: var(--reel); font: var(--t-glyph-sm); background: var(--body-lo); }
+.reel--genre .cell { --tile: 30px; } /* on the card, so the name beside it measures the same symbol */
+.reel--genre .tile { border-radius: var(--r-key); border-color: var(--reel); font: var(--t-glyph-sm); background: var(--body-lo); }
 .reel--genre .cell__name { color: var(--reel); font: var(--t-cell-genre); -webkit-line-clamp: 2; line-clamp: 2; text-align: left; }
 .reel--genre .cell--off .tile { border-color: var(--reel); color: var(--reel); }
 .reel--genre .cell--off .cell__name { color: color-mix(in oklab, var(--reel) 70%, var(--outline)); }
@@ -283,7 +290,7 @@
 /* The name is the sign of the slot, so the shape beside it only appears when there is room for both it and the lock. */
 @container (max-width: 119px) { .hold .pip { display: none; } }
 /* A narrow phone has about 90px for the longest name (Difficulty) and its lock: the lock shrinks and the type tightens before a name is cut. */
-@media (max-width: 399px) { .hold { padding: 0 var(--s1) 0 var(--s1); gap: 0; letter-spacing: 0.02em; } .hold__lock { width: 15px; height: 15px; } }
+@media (max-width: 24.9375em) { .hold { padding: 0 var(--s1) 0 var(--s1); gap: 0; letter-spacing: 0.02em; } .hold__lock { width: 15px; height: 15px; } }
 
 /* The genre reels have a second key that opens their list. */
 .choose {
@@ -298,7 +305,7 @@
 .choose svg { width: 20px; height: 20px; }
 .choose:active { transform: translateY(var(--key-travel)); box-shadow: var(--sh-pressed); transition-duration: var(--press-in); }
 /* A phone tall enough for it gets keys of the 44 px a thumb needs. A shorter one keeps the smaller keys, so that the Roll key stays on the first screen. */
-@media (max-width: 999px) and (min-height: 840px) { .hold { min-height: 44px; } .choose { width: 44px; min-height: 44px; } .cabinet { --chrome: 454px; --head: 44px; } }
+@media (max-width: 62.4375em) and (min-height: 840px) { .hold { min-height: 44px; } .choose { width: 44px; min-height: 44px; } .cabinet { --chrome: 454px; --head: 44px; } }
 
 .cabinet .notice { background: var(--well); color: var(--reel); border: var(--line-k) solid var(--outline); }
 
@@ -343,15 +350,15 @@
 
 /* The ticket slot: the ticket comes out of here. */
 .slot { position: absolute; left: 14%; right: 14%; bottom: -5px; display: block; height: 10px; border-radius: var(--r-chip); background: var(--outline); box-shadow: var(--sh-slot); }
-@media (min-width: 1000px) { .slot { display: none; } } /* the ticket sits beside the machine there, not under it */
+@media (min-width: 62.5em) { .slot { display: none; } } /* the ticket sits beside the machine there, not under it */
 
 /* ---- small screens -------------------------------------------------------------------------------- */
 
-@media (max-width: 359px) {
+@media (max-width: 22.4375em) {
   /* The narrowest phone (a folded cover screen): a smaller symbol frees the room for a third line of name, and the hold key
      drops to the one size where its longest label (Difficulty) fits beside its lock. These come after the rules they
      override: a `font` shorthand set later in this file would otherwise win over a bare font-size here. */
-  .tile { --tile: clamp(26px, min(calc(100cqw * 0.5), calc(var(--cell) - 46px)), 76px); }
+  .cell { --tile: clamp(26px, min(calc(100cqw * 0.5), calc(var(--cell) - 46px)), 76px); }
   .cell { gap: 2px; padding: 0 var(--s1); }
   .cell__name { -webkit-line-clamp: 3; line-clamp: 3; }
   .hold { padding: 0; gap: 2px; letter-spacing: 0; font-size: 10px; } /* px for the same reason as --t-hold-size: a rem label doubled with the text and lost "Difficulty" */
@@ -359,11 +366,15 @@
   .lever { width: 56px; }
   .marquee { padding: var(--s2) var(--s1); }
   .reel--genre .cell { padding: 0 var(--s1) 0 var(--s2); gap: var(--s1); }
-  .reel--genre .tile { --tile: 26px; font: var(--t-glyph-side); }
+  .reel--genre .cell { --tile: 26px; }
+  .reel--genre .tile { font: var(--t-glyph-side); }
 }
 
 /* A phone held sideways: the machine takes the left, the Roll key takes the right, and the cards are smaller. */
 .panel { display: contents; } /* its children (the notice and the Roll deck) are the cabinet's own */
+/* The widths here stay in px, like the heights: this is a shape query about a device held sideways, not a measure of how much room
+   the words need. In em it would stop matching on a sideways phone whose owner raised their text size, and the machine would stack
+   into the tall column with the Roll key 238 px below the fold. */
 @media (orientation: landscape) and (max-height: 520px) and (min-width: 640px) and (max-width: 999px) {
   main.column { --column: 880px; max-width: 880px; } /* main.column outranks the 560 px rule that app.css sets later */
   .cabinet { --rows: 1.4; --cell: 72px; --gcell: 36px; grid-template-columns: minmax(0, 440px) minmax(200px, 1fr); grid-template-areas: "mq side" "win gen"; column-gap: var(--s4); align-items: start; }
@@ -374,7 +385,8 @@
   .reels { grid-area: win; }
   .genre { grid-area: gen; align-self: start; grid-template-columns: minmax(0, 1fr); } /* the two genre reels stack: 200 px is too narrow for two keys with a list key each */
   .cell__name { -webkit-line-clamp: 2; line-clamp: 2; font: var(--t-cell-side); }
-  .panel { display: grid; gap: var(--s3); grid-area: side; align-content: start; }
+  .panel { display: grid; gap: var(--s3); grid-area: side; align-content: start; min-width: 0; }
+  .deck { min-width: 0; } /* the side column is 200 px: at a raised text size the Roll key yields to it instead of pushing the page sideways */
   /* No room for a second line here: once the reels stop, the idea's name takes the sign and the brand steps aside until the next roll. */
   .marquee__name, .marquee__idea { grid-area: 1 / 1; }
   .marquee__pips { grid-row: 2; }
@@ -383,7 +395,7 @@
   .marquee:has(.marquee__idea:not(:empty)) .marquee__idea { visibility: visible; }
 }
 
-@media (min-width: 1000px) { .marquee__idea { display: none; } } /* the ticket sits beside the machine there */
+@media (min-width: 62.5em) { .marquee__idea { display: none; } } /* the ticket sits beside the machine there */
 
 @media (prefers-reduced-motion: reduce) {
   .marquee__idea.is-lit { animation: none; }

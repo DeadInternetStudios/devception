@@ -247,7 +247,7 @@ test('the reels are two rows of three, and every window shows the card on the pa
     // Two places trim the glimpse, each for a reason: a phone held sideways has no height to spare, and a short laptop window
     // (600-699 px) would otherwise push the Roll key under the fold. Every other window keeps the full 1.4.
     const sideways = header.includes('orientation: landscape');
-    const shortLaptop = header.includes('min-width: 1000px') && header.includes('max-height: 699px');
+    const shortLaptop = header.includes('min-width: 62.5em') && header.includes('max-height: 699px');
     assert.ok(sideways || shortLaptop, `--rows: ${m[1]} is set outside the sideways-phone and short-laptop queries`);
   }
 });
@@ -256,7 +256,23 @@ test('the card size follows the height of the screen, so Roll stays in reach on 
   assert.match(css, /--cell: clamp\(var\(--cell-min\), calc\(\(\(100dvh - var\(--reserve\) - var\(--chrome\)\) \/ 2 - \d+px\) \/ var\(--rows\)\), \d+px\)/);
   assert.match(css, /--cell-min: 84px;/, 'a card is never smaller than a symbol and three lines of name');
   assert.match(css, /@media \(max-height: 839px\) \{ \.cabinet \{ --cell-min: 68px; \} \}/, 'a phone with its browser bars up gets the smallest card that still reads');
-  assert.match(css, /@media \(max-width: 999px\) and \(min-height: 840px\) \{ \.cabinet \{ --reserve: 84px; \} \}/, 'a phone that pins the dock leaves room for it');
+  assert.match(css, /@media \(max-width: 62.4375em\) and \(min-height: 840px\) \{ \.cabinet \{ --reserve: 84px; \} \}/, 'a phone that pins the dock leaves room for it');
   const app = readFileSync('src/styles/app.css', 'utf8');
-  assert.match(app, /@media \(max-width: 999px\) and \(min-height: 840px\) \{\s*\.pitch-col \{ display: contents; \}/, 'and the dock is pinned at the same height, not lower: below it a pinned dock would hide the Roll key');
+  assert.match(app, /@media \(max-width: 62.4375em\) and \(min-height: 840px\) \{\s*\.pitch-col \{ display: contents; \}/, 'and the dock is pinned at the same height, not lower: below it a pinned dock would hide the Roll key');
+});
+
+test('the width breakpoints are in rem, so raising the text size gives the layout the same amount of text needs', () => {
+  // A px width breakpoint asks the window how wide it is in pixels, which does not change when a visitor raises their text size: they then get
+  // the monitor's two-column layout in a window whose words no longer fit it. Every width query is measured in em instead, so 1024 px of
+  // window at 200% text takes the one-column layout it needs. 1000 px = 62.5em and 999 px = 62.4375em at the browser's 16 px default.
+  // Heights stay in px: a card's height budget is a count of pixels, and raising the text size must not turn a tall phone into a short one.
+  const app = readFileSync('src/styles/app.css', 'utf8');
+  for (const sheet of [css, app]) {
+    for (const m of sheet.matchAll(/@media([^{]+)\{/g)) {
+      // The sideways-phone query is a shape query like the height ones: it asks what the device is, not how much room its words need.
+      if (m[1].includes('orientation: landscape')) continue;
+      assert.ok(!/width:\s*\d+px/.test(m[1]), `a layout breakpoint is still in px: @media${m[1]}{`);
+    }
+  }
+  assert.match(app, /@media \(min-width: 62\.5em\) \{/, 'the two-column layout starts at 1000 px of window at the default text size');
 });

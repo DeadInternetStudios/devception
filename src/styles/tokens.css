@@ -117,10 +117,12 @@
   --t-say: 800 clamp(9px, 2.6vw, 13px) / 1.2 var(--font-ui); /* what the page makes, set beside the brand on the sign: one row from 280 px up */
   --t-banner: 800 clamp(20px, 8.4vw, 38px) / 1 var(--font-ui); /* a rarity banner over the plate */
   --t-roll: 800 clamp(1.5rem, 7.4vw, 2rem) / 1 var(--font-ui); /* the word on the Roll key */
-  --t-cell: 800 clamp(0.6875rem, 12.4cqw, 1rem) / 1.1 var(--font-ui); /* a card's name: 11 px on the narrowest reel */
+  /* A card's name. The ends are px, not rem: the card is a sign like the marquee's and keeps its size when the reading scale grows.
+     In rem those ends doubled at 200% text inside a box the card's height pin does not grow, so the name lost its lines to the clamp. */
+  --t-cell: 800 clamp(11px, 12.4cqw, 16px) / 1.1 var(--font-ui); /* a card's name: 11 px on the narrowest reel */
   --t-cell-tight: 800 10px/1.1 var(--font-ui); /* a long name on a short screen, with no room for a third line */
-  --t-cell-side: 800 clamp(0.6875rem, 9cqw, 0.8125rem) / 1.1 var(--font-ui); /* the same name, sideways */
-  --t-cell-genre: 800 clamp(0.75rem, 8.4cqw, 0.9375rem) / 1.1 var(--font-ui);
+  --t-cell-side: 800 clamp(11px, 9cqw, 13px) / 1.1 var(--font-ui); /* the same name, sideways, in px for the same reason */
+  --t-cell-genre: 800 clamp(12px, 8.4cqw, 15px) / 1.1 var(--font-ui); /* the genre strip's names, in px for the reason given at --t-cell */
   --t-gx: 800 clamp(1.5rem, 8cqw, 2rem) / 1.1 var(--font-ui); /* the genre readout's headline */
   --t-glyph: 1.375rem/1 var(--font-ui); /* an emoji standing in for a card, in a list */
   --t-glyph-sm: 18px/1 var(--font-ui); /* the same, in the genre strip's 30 px tile */
