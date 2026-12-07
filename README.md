@@ -245,7 +245,7 @@ Plates is a small local tool I have not published yet. It builds the README's pi
 
 ## What has not been verified
 
-I checked the rest against the live site on 2026-12-04. These parts I could not check, or did not:
+I checked the rest against the live site on 2026-12-07 (the six-reel build, deployed as version `b34a605d-4b16-41ac-a128-adc436b73fc7`). These parts I could not check, or did not:
 
 - **Sounds, haptics and the lever's feel.** I never heard the sounds or felt the lever under a thumb. I never played them on the machine that built this. Tests only check which sound each rarity asks for. Tune them on your own phone.
 - **The emoji on the reels.** I saw them in one browser's emoji font only.
