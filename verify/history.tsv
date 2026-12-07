@@ -410,3 +410,20 @@ ts	id	event	commit	hash	note	result
 2026-12-06T19:22:32Z	chrome-apart	sync	80738fe	85071aa20954e49e	Re-read src/styles/tokens.css, cabinet.css and skins.css after the pass-3 build: --t-hold-size is the only token that changed (both ends px now, 11px/12px), no reel hue, cabinet colour or skin moved, so the 25 CIELAB separation and the six 40-apart hues are the same numbers. node --test test/tokens.test.ts exits 0 at 2e31b1e.	holds
 2026-12-06T23:21:10Z	chrome-apart	run	1e37089	e18065d36cbf1f72	exit 0, 0.3 s	holds
 2026-12-06T23:21:11Z	chrome-apart	sync	1e37089	e18065d36cbf1f72	read src/app/main.ts and src/app/views.ts after the em breakpoint commit; the chrome and the machine still sit in separate elements with separate tokens	holds
+2026-12-07T00:34:29Z	idea-is-code	run	bdf1bf4	0bdeaf581b192779	exit 0, 0.3 s	holds
+2026-12-07T00:34:29Z	png-valid	run	bdf1bf4	c37b4c5f650e4d0f	exit 0, 0.5 s	holds
+2026-12-07T00:34:30Z	daily-agrees	run	bdf1bf4	8734e0f41754af8f	exit 0, 0.3 s	holds
+2026-12-07T00:34:30Z	worker-routes	run	bdf1bf4	857996565d9c7c0f	exit 0, 0.3 s	holds
+2026-12-07T00:34:30Z	preview-machine	run	bdf1bf4	1f08cc242b7ad190	exit 0, 1.1 s	holds
+2026-12-07T00:34:32Z	title-fits	run	bdf1bf4	1f08cc242b7ad190	exit 0, 0.2 s	holds
+2026-12-07T00:34:32Z	preview-pinned	run	bdf1bf4	d4abb3fd00e6b699	exit 0, 0.2 s	holds
+2026-12-07T00:34:40Z	idea-is-code	sync	bdf1bf4	0bdeaf581b192779	The redraw touched worker/card.ts, which builds the chips and the code from encode; the round-trip in test/golden.test.ts and test/share.test.ts still passes and the code still gives the same title, pitch and prompt.	holds
+2026-12-07T00:34:40Z	png-valid	sync	bdf1bf4	c37b4c5f650e4d0f	worker/og.ts changed: the PNGu encoder and the doubled-rows writer are untouched, and test/og.test.ts still decodes the new 1200x630 pictures to the logical pixels doubled.	holds
+2026-12-07T00:34:40Z	daily-agrees	sync	bdf1bf4	8734e0f41754af8f	worker/index.ts now hands metaFor the request's query string; the Daily and Weekly code pickers are untouched and test/worker.test.ts still agrees with the page.	holds
+2026-12-07T00:34:40Z	worker-routes	sync	bdf1bf4	857996565d9c7c0f	worker/index.ts and worker/meta.ts changed, so I re-read the route table: the same /e, /i/*, /daily, /weekly and /og/* routes answer, everything else still goes to the static files, and test/worker.test.ts plus test/page.test.ts pass.	holds
+2026-12-07T00:34:41Z	preview-machine	sync	bdf1bf4	1f08cc242b7ad190	worker/og.ts now draws six reel windows, Art's frame mark and the ink genre strip; test/og.test.ts was rewritten to the new geometry and passes.	holds
+2026-12-07T00:34:41Z	title-fits	sync	bdf1bf4	1f08cc242b7ad190	The marquee geometry did not move in the redraw: the title still steps 4 to 2 pixels and the two-line and centring tests still pass.	holds
+2026-12-07T00:34:41Z	preview-pinned	sync	bdf1bf4	d4abb3fd00e6b699	The drawing changed, so the pinned hashes were retaken from the new geometry and are now Common f2e86d85bf693ca5, Rare 10cc232ba70c84ba, Epic 5c068ed84247fbad, Legendary 8d67eb1affbcd08e, NoSpice c5b8e5367d8d3e39.	holds
+2026-12-07T00:35:01Z	preview-machine	amend	bdf1bf4	1f08cc242b7ad190	was {"property":"The link preview is the machine: five cream reels each with its hue band and slot tile (a dashed empty tile when Flavor is off), a payline, the five names in their hues, the stamp in pair colors and the title kept inside the marquee, on a bone cabinet, in 16 colors, under 40 KB and 8 ms","covers":"worker/og.ts","command":"node --test test/og.test.ts","level":"sampled"} evidence: The redraw draws the six reels and the genre strip the page now has, so the promise names them; PICTURE_VERSION moved to machine-2 and the pinned hashes were retaken.	unchecked
+2026-12-07T00:35:06Z	preview-machine	run	bdf1bf4	1f08cc242b7ad190	exit 0, 1.1 s	holds
+2026-12-07T00:35:07Z	preview-machine	sync	bdf1bf4	1f08cc242b7ad190	The wording now names six reels and the genre strip; test/og.test.ts checks the six windows, Art's frame mark, the ink strip and its three readings, and it passes.	holds
