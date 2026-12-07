@@ -240,42 +240,64 @@ test('rendering is fast enough for a free-plan Worker (CPU time, not wall time)'
 // ---- the machine in the preview -----------------------------------------------------------------------
 
 const px = (pixels: Uint8Array, x: number, y: number): number => pixels[y * W + x];
-const REEL_X0 = 38, REEL_STEP = 106;
+// Six reels of 85 px with a 6 px gap, starting 6 px inside the window; the genre pair has its own strip below.
+const REEL_X0 = 30, REEL_STEP = 91, REEL_W = 85;
 const count = (pixels: Uint8Array, x0: number, y0: number, w: number, h: number, v: number): number => {
   let n = 0;
   for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) if (px(pixels, x, y) === v) n++;
   return n;
 };
 
-test('the preview is the machine: five cream reels, each with its slot tile, a payline, the names and the stamp', () => {
+test('the preview is the machine: six cream reels, each with its mark on a tile, a payline, the names and the stamp', () => {
   const spec = know('STTI-FLSN-MO')!.spec;
   const { pixels, palette } = drawCard(spec);
   assert.equal(palette.length, 16, 'a 4-bit PNG holds sixteen colors');
   const REEL = palette.indexOf(0xf3eee4), LAMP = palette.indexOf(0xcf1f45), BULB = palette.indexOf(0xf8f3e6), GLASS = palette.indexOf(0x1d1a26);
+  const BRASS = palette.indexOf(0xcdbf9f);
   const HUE = palette.indexOf(0xff7a59);
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < 6; i++) {
     const x = REEL_X0 + i * REEL_STEP;
+    const band = i < 5 ? HUE + i : BRASS; // the sixth reel is Art, which wears brass: the palette has no seventh hue
+    // Art's tile is ink with a bone frame on it, so a look reads as a different kind of reel and not as a sixth card.
+    const tileColor = i < 5 ? band : palette.indexOf(0x17151c);
     assert.equal(px(pixels, x + 3, 100), REEL, `reel ${i} is cream`);
-    assert.equal(px(pixels, x + 24, 112), HUE + i, `reel ${i} has a tile in slot hue ${i}`);
-    assert.equal(px(pixels, x + 50, 88), HUE + i, `reel ${i} has its hue band`);
-    assert.ok(count(pixels, x, 202, 100, 30, HUE + i) > 20, `the readout names reel ${i} in its hue`);
+    // The tile is 44 px, centred in the 85 px window: its inner corner as seen past a 4 px edge.
+    assert.equal(px(pixels, x + 27, 107), tileColor, `reel ${i} has a tile in its own color`);
+    assert.equal(px(pixels, x + 50, 85), band, `reel ${i} has its band`);
+    assert.ok(count(pixels, x, 155, REEL_W, 8, palette.indexOf(0x17151c)) > 10, `the name under reel ${i} is in ink`);
   }
-  for (let i = 0; i < 4; i++) assert.equal(px(pixels, REEL_X0 + 100 + 3 + i * REEL_STEP, 137), LAMP, `the payline shows in the gap after reel ${i}`);
-  assert.equal(px(pixels, 30, 137), LAMP, 'and in the margin at the left');
+  // The payline runs behind the reels at the middle of their tiles, so it shows in the 6 px gaps between them.
+  for (let i = 0; i < 5; i++) assert.equal(px(pixels, REEL_X0 + REEL_W + 2 + i * REEL_STEP, 123), LAMP, `the payline shows in the gap after reel ${i}`);
+  assert.equal(px(pixels, 26, 123), LAMP, 'and in the margin at the left');
   assert.ok(count(pixels, 24, 30, 552, 34, BULB) > 100, 'the title is lit on the marquee');
-  assert.ok(count(pixels, 24, 246, 380, 38, HUE) > 20 && px(pixels, 30, 250) === GLASS, 'the stamp plate carries the code in pair colors');
+  assert.ok(count(pixels, 24, 244, 380, 38, HUE) > 20 && px(pixels, 30, 248) === GLASS, 'the stamp plate carries the code in pair colors');
 });
 
-test('with Spice off its reel is an empty dashed tile and the readout says so', () => {
+test('the genre pair has its own strip, ink paper with the pair in bone and the three readings in brass', () => {
+  const spec = know('STTI-FLSN-MO')!.spec;
+  const { pixels, palette } = drawCard(spec);
+  const BRASS = palette.indexOf(0xcdbf9f), BULB = palette.indexOf(0xf8f3e6), GLASS = palette.indexOf(0x1d1a26);
+  assert.equal(px(pixels, 30, 184), GLASS, 'the strip is ink paper');
+  assert.equal(px(pixels, 33, 192), BRASS, 'a brass rule marks each half');
+  assert.ok(count(pixels, 40, 186, 120, 8, BRASS) > 8, 'the first half is named');
+  assert.ok(count(pixels, 40, 196, 120, 8, BULB) > 8, 'and its card is in bone');
+  assert.ok(count(pixels, 330, 186, 160, 8, BRASS) > 8, 'the second half is named too');
+  assert.ok(count(pixels, 24, 212, 552, 18, BRASS) > 40, 'the three readings sit under the pair');
+  // With no pair in the link the strip still stands, and says the pair rides in the link.
+  const none = drawCard({ ...spec, genre: null });
+  assert.ok(count(none.pixels, 24, 212, 552, 18, palette.indexOf(0xcdbf9f)) > 40, 'the line says where the pair is');
+});
+
+test('with Spice off its reel is an empty dashed tile and the name under it says so', () => {
   const spec = know('STTI-FLSN-MO')!.spec;
   const off = { ...spec, chips: spec.chips.filter((c) => c.slot !== 'spice') };
   const { pixels, palette } = drawCard(off);
   const SPICE = palette.indexOf(0xb4e94a);
   const x = REEL_X0 + 4 * REEL_STEP;
-  assert.notEqual(px(pixels, x + 24, 112), SPICE, 'no filled tile');
-  assert.equal(px(pixels, x + 20, 108), SPICE, 'a dashed outline starts at the corner');
+  assert.notEqual(px(pixels, x + 43, 123), SPICE, 'no filled tile');
+  assert.equal(px(pixels, x + 22, 101), SPICE, 'a dashed outline starts at the corner of where the tile would be');
   const BRASS = palette.indexOf(0xcdbf9f);
-  assert.ok(count(pixels, x, 202, 100, 30, BRASS) > 20, 'the readout says NO FLAVOR');
+  assert.ok(count(pixels, x, 155, REEL_W, 8, BRASS) > 10, 'the name under the reel is OFF');
 });
 
 test('a long title wraps to two lines on the marquee and a huge one is cut, never spilling out of it', () => {
@@ -304,7 +326,7 @@ test('the preview pictures are pinned: one fixed card in each rarity, and one wi
       Legendary: hash({ ...base, rarity: 'Legendary' }),
       NoSpice: hash({ ...base, chips: base.chips.filter((c) => c.slot !== 'spice') }),
     },
-    { Common: '727fec7084cd669d', Rare: 'f1fc9c3f3138d86a', Epic: '7fe4bf0bc1a747c4', Legendary: 'cbed2c891b5d8d5c', NoSpice: '22455d02135bfcfe' },
+    { Common: 'f2e86d85bf693ca5', Rare: '10cc232ba70c84ba', Epic: '5c068ed84247fbad', Legendary: '8d67eb1affbcd08e', NoSpice: 'c5b8e5367d8d3e39' },
   );
 });
 

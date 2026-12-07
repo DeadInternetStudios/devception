@@ -1,12 +1,14 @@
 // The share card: a 1080 x 1350 PNG drawn on a canvas from the same tokens as the page. It is the slot machine: the title on
-// the marquee, five cream reels with the cards' symbols, the names on the readout, the code on its stamp and the one-sentence
-// hook. The rolled world's palette is the margin and the bulbs, and the rarity is the frame. It wears the cabinet skin the
-// visitor chose. It is made in the browser on demand, so serving it costs nothing.
+// the marquee, six cream reels (the five idea slots and the Art style), the names under them, the genre pair on its own strip
+// with the three readings, the code on its stamp and the one-sentence hook. The rolled world's palette is the margin and the
+// bulbs, and the rarity is the frame. It wears the cabinet skin the visitor chose. It is made in the browser on demand, so
+// serving it costs nothing.
 
-import type { Idea, SlotName } from '../core/types.ts';
-import { SLOTS } from '../core/types.ts';
+import type { Idea, Settings, SlotName } from '../core/types.ts';
 import type { Pitch } from '../core/pitch.ts';
+import { looksOf } from '../core/looks.ts';
 import { ORIGIN, ideaPath } from '../core/share.ts';
+import { SLOT_LABEL } from './reels.ts';
 
 const W = 1080;
 const H = 1350;
@@ -14,8 +16,11 @@ const EMOJI = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-seri
 const DISPLAY = '"Bricolage Grotesque", system-ui, sans-serif';
 const MONO = '"DM Mono", ui-monospace, Menlo, monospace';
 
+/** The reels in the order the page deals them: the five idea slots, then the Art style. */
+const REELS: readonly (SlotName | 'art')[] = ['verb', 'twist', 'pressure', 'world', 'spice', 'art'];
+
 const tok = (name: string): string => getComputedStyle(document.documentElement).getPropertyValue(`--${name}`).trim() || '#fff';
-const hue = (name: SlotName): string => tok(name);
+const hue = (slot: SlotName | 'art'): string => tok(slot);
 
 function wrap(g: CanvasRenderingContext2D, text: string, maxW: number): string[] {
   const words = text.split(/\s+/);
@@ -27,6 +32,14 @@ function wrap(g: CanvasRenderingContext2D, text: string, maxW: number): string[]
   }
   if (line) lines.push(line);
   return lines;
+}
+
+/** Largest size in `sizes` at which `text` fits `maxW`, so a long card name shrinks instead of running out of its window. */
+function fit(g: CanvasRenderingContext2D, text: string, maxW: number, sizes: number[], font: (size: number) => string): number {
+  for (const s of sizes) { g.font = font(s); if (g.measureText(text).width <= maxW) return s; }
+  const last = sizes[sizes.length - 1];
+  g.font = font(last);
+  return last;
 }
 
 function rr(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number): void {
@@ -41,24 +54,24 @@ function foil(g: CanvasRenderingContext2D): CanvasGradient {
   return grad;
 }
 
-function pipPath(g: CanvasRenderingContext2D, slot: SlotName, cx: number, cy: number, r: number): void {
+/** Art's mark: a picture frame with a hill and a sun, so a look is not read as a sixth card. */
+function frameMark(g: CanvasRenderingContext2D, cx: number, cy: number, r: number): void {
+  const w = r * 2, h = r * 1.6;
   g.beginPath();
-  switch (slot) {
-    case 'verb': g.moveTo(cx, cy - r); g.lineTo(cx + r, cy + r * 0.85); g.lineTo(cx - r, cy + r * 0.85); break;
-    case 'twist': g.moveTo(cx, cy - r); g.lineTo(cx + r, cy); g.lineTo(cx, cy + r); g.lineTo(cx - r, cy); break;
-    case 'pressure': g.rect(cx - r * 0.85, cy - r * 0.85, r * 1.7, r * 1.7); break;
-    case 'world': g.arc(cx, cy, r, 0, Math.PI * 2); break;
-    case 'spice': {
-      const k = 0.38;
-      g.moveTo(cx, cy - r); g.lineTo(cx + r * k, cy - r * k); g.lineTo(cx + r, cy); g.lineTo(cx + r * k, cy + r * k);
-      g.lineTo(cx, cy + r); g.lineTo(cx - r * k, cy + r * k); g.lineTo(cx - r, cy); g.lineTo(cx - r * k, cy - r * k);
-      break;
-    }
-  }
-  g.closePath();
+  g.rect(cx - w / 2, cy - h / 2, w, h);
+  g.rect(cx - w / 2 + 8, cy - h / 2 + 8, w - 16, h - 16);
+  g.arc(cx + w / 2 - 24, cy - h / 2 + 26, 9, 0, Math.PI * 2);
+  g.moveTo(cx - w / 2 + 10, cy + h / 2 - 10);
+  g.lineTo(cx - w / 2 + w * 0.42, cy - h * 0.06);
+  g.lineTo(cx + w / 2 - 10, cy + h / 2 - 10);
 }
 
-export async function drawShareCard(idea: Idea, pitch: Pitch): Promise<HTMLCanvasElement> {
+export async function drawShareCard(
+  idea: Idea,
+  pitch: Pitch,
+  look: Pick<Settings, 'art' | 'vibe' | 'mechanic'>,
+): Promise<HTMLCanvasElement> {
+  const looks = looksOf(look);
   await Promise.all([
     document.fonts.load(`800 120px ${DISPLAY}`), document.fonts.load(`600 40px ${DISPLAY}`), document.fonts.load(`700 34px ${DISPLAY}`),
     document.fonts.load(`500 30px ${MONO}`),
@@ -117,7 +130,7 @@ export async function drawShareCard(idea: Idea, pitch: Pitch): Promise<HTMLCanva
   g.textAlign = 'left';
 
   // Marquee: the idea's title in lit letters, with a chase of bulbs in the world's two accent colors.
-  const mqY = rowY + 64 + 28, mqH = 232;
+  const mqY = rowY + 64 + 22, mqH = 240;
   g.fillStyle = GLASS; rr(g, left, mqY, inner, mqH, 22); g.fill();
   for (let bx = left + 30, i = 0; bx < left + inner - 20; bx += 36, i++) {
     g.fillStyle = i % 2 ? t.a : t.b; g.beginPath(); g.arc(bx, mqY + 24, 7, 0, Math.PI * 2); g.fill();
@@ -141,59 +154,89 @@ export async function drawShareCard(idea: Idea, pitch: Pitch): Promise<HTMLCanva
   lines.forEach((l, i) => g.fillText(l, left + inner / 2, mqY + mqH / 2 - block / 2 + size * 0.8 + i * lead));
   g.textAlign = 'left';
 
-  // The reels: five cream windows behind glass, each with its hue band, its slot's name, the card's symbol on a tile and the slot's shape.
-  const rwY = mqY + mqH + 24, rwH = 316;
+  // The reels: six cream windows behind glass, each with its hue band, its slot's name, the card's symbol on a tile, and the
+  // card's name under it, so the whole idea reads off the reels without a second band.
+  const rwY = mqY + mqH + 22, rwH = 330;
   g.fillStyle = GLASS; rr(g, left, rwY, inner, rwH, 22); g.fill();
-  const gap = 16, reelW = Math.floor((inner - 40 - gap * 4) / 5);
+  const gap = 12, reelW = Math.floor((inner - 40 - gap * 5) / 6);
   const rx0 = left + 20;
-  const reelY = rwY + 18, reelH = rwH - 36;
-  const payY = reelY + 66 + 62;
+  const reelY = rwY + 16, reelH = rwH - 32;
+  const tile = reelW - 24, tileY = reelY + 66;
+  const payY = tileY + Math.round(tile / 2);
   g.fillStyle = LAMP; g.fillRect(left + 8, payY - 3, inner - 16, 6);
   for (const dir of [1, -1]) {
     const ax = dir === 1 ? left + 4 : left + inner - 4;
     g.beginPath(); g.moveTo(ax, payY - 14); g.lineTo(ax + dir * 16, payY); g.lineTo(ax, payY + 14); g.closePath(); g.fill();
   }
-  SLOTS.forEach((slot, i) => {
-    const card = idea[slot];
+  REELS.forEach((slot, i) => {
+    const card = slot === 'art' ? null : idea[slot];
     const rx = rx0 + i * (reelW + gap);
     g.fillStyle = REEL; rr(g, rx, reelY, reelW, reelH, 8); g.fill();
     g.fillStyle = hue(slot); g.fillRect(rx, reelY, reelW, 14);
-    g.fillStyle = RINK; g.font = `700 22px ${DISPLAY}`; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.fillText(slot.toUpperCase(), rx + reelW / 2, reelY + 40);
-    const tile = reelW - 24;
-    if (card) {
-      g.fillStyle = hue(slot); rr(g, rx + 12, reelY + 66, tile, tile, 18); g.fill();
-      g.font = `${Math.round(tile * 0.62)}px ${EMOJI}`;
-      g.fillStyle = '#000';
-      g.fillText(card.emoji, rx + reelW / 2, reelY + 66 + tile / 2 + 4);
+    const label = slot === 'art' ? 'Art' : SLOT_LABEL[slot as SlotName];
+    g.fillStyle = RINK; g.textAlign = 'center'; g.textBaseline = 'middle';
+    fit(g, label.toUpperCase(), reelW - 10, [22, 20, 18, 16], (s) => `700 ${s}px ${DISPLAY}`);
+    g.fillText(label.toUpperCase(), rx + reelW / 2, reelY + 44);
+    const art = slot === 'art' ? looks.art : null;
+    const shown: { name: string; emoji?: string } | null = art ?? card ?? null;
+    if (shown) {
+      g.fillStyle = hue(slot); rr(g, rx + 12, tileY, tile, tile, 18); g.fill();
+      if (art) {
+        g.strokeStyle = BULB; g.lineWidth = 5;
+        frameMark(g, rx + reelW / 2, tileY + tile / 2, tile * 0.42);
+        g.stroke();
+      } else {
+        g.font = `${Math.round(tile * 0.58)}px ${EMOJI}`;
+        g.fillStyle = '#000';
+        g.fillText(shown.emoji ?? '', rx + reelW / 2, tileY + tile / 2 + 4);
+      }
     } else {
-      g.strokeStyle = hue(slot); g.lineWidth = 4; g.setLineDash([14, 10]); rr(g, rx + 14, reelY + 68, tile - 4, tile - 4, 16); g.stroke(); g.setLineDash([]);
+      g.strokeStyle = hue(slot); g.lineWidth = 4; g.setLineDash([14, 10]); rr(g, rx + 14, tileY + 2, tile - 4, tile - 4, 16); g.stroke(); g.setLineDash([]);
     }
-    pipPath(g, slot, rx + reelW / 2, reelY + 66 + tile + 40, 18);
-    g.fillStyle = hue(slot); g.fill();
+    // The card's name under its window, whole where it fits and cut at three lines where it does not.
+    g.textBaseline = 'alphabetic';
+    const name = shown ? shown.name : 'Off';
+    const nameSize = fit(g, name, reelW - 10, [24, 22, 20, 18, 16, 15], (s) => `700 ${s}px ${DISPLAY}`);
+    const rows = wrap(g, name, reelW - 8).slice(0, 3);
+    g.fillStyle = shown ? RINK : BRASS;
+    const top = tileY + tile + 30;
+    rows.forEach((r, j) => g.fillText(r, rx + reelW / 2, top + j * Math.round(nameSize * 1.2)));
   });
   g.textAlign = 'left';
 
-  // The readout: the five names in their slot's hue, whole.
-  const roY = rwY + rwH + 20, roH = 130;
-  g.fillStyle = GLASS; rr(g, left, roY, inner, roH, 22); g.fill();
-  g.font = `700 27px ${DISPLAY}`;
-  g.textAlign = 'center'; g.textBaseline = 'alphabetic';
-  SLOTS.forEach((slot, i) => {
-    const card = idea[slot];
-    const cx = rx0 + i * (reelW + gap) + reelW / 2;
-    let rows = wrap(g, card?.name ?? 'No flavor', reelW + gap - 4).slice(0, 3);
-    if (rows.length === 3 && wrap(g, card?.name ?? '', reelW + gap - 4).length > 3) rows[2] = `${rows[2].slice(0, -1)}…`;
-    g.fillStyle = card ? hue(slot) : BRASS;
-    const top = roY + roH / 2 - (rows.length * 32) / 2 + 24;
-    rows.forEach((r, j) => g.fillText(r, cx, top + j * 32));
+  // The genre pair: ink paper, bone words, a brass rule on each half, and the three readings under them, the way the page's
+  // readout reads. It stands even when the link pins no pair, and then says where the pair comes from.
+  const gY = rwY + rwH + 18, gH = 150;
+  g.fillStyle = GLASS; rr(g, left, gY, inner, gH, 22); g.fill();
+  const pair = pitch.pair;
+  const halves: [string, string, string][] = [
+    ['VIBE', looks.vibe.name, looks.vibe.emoji],
+    ['MECHANIC', looks.mechanic.name, looks.mechanic.emoji],
+  ];
+  const cardW = Math.floor((inner - 24 - 12) / 2);
+  halves.forEach(([label, name, emoji], i) => {
+    const hx = left + 12 + i * (cardW + 12);
+    g.fillStyle = BRASS; g.fillRect(hx, gY + 20, 4, 30);
+    g.fillStyle = BRASS; g.font = `500 20px ${MONO}`; g.textBaseline = 'middle';
+    g.fillText(label, hx + 14, gY + 26);
+    g.fillStyle = BULB; g.font = `800 34px ${DISPLAY}`;
+    g.fillText(`${emoji ? `${emoji} ` : ''}${name}`, hx + 14, gY + 52);
   });
+  g.fillStyle = MUTED; g.font = `500 18px ${MONO}`; g.textAlign = 'right';
+  g.fillText('GOES IN THE PROMPT', left + inner - 16, gY + 26);
   g.textAlign = 'left';
+  const reading = pair
+    ? `VIABLE ${pair.viable.label.toUpperCase()}   HARD TO BUILD ${pair.build.label.toUpperCase()}   SELLABLE ${pair.sellable.label.toUpperCase()}`
+    : 'THE PAIR RIDES IN THE LINK';
+  g.font = `500 22px ${MONO}`; g.textBaseline = 'alphabetic';
+  const readRows = wrap(g, reading, inner - 32).slice(0, 2);
+  g.fillStyle = BRASS;
+  readRows.forEach((r, j) => g.fillText(r, left + 16, gY + 96 + j * 28));
 
   // The hook: the one sentence of the idea, as big as it can be while still whole (the longest real one is 186 characters).
   // It sits on the enamel, so it takes the enamel's ink: REEL is the reels' cream and reads 1.10:1 on a bone cabinet.
   g.fillStyle = INK;
-  const hookTop = roY + roH + 28;
+  const hookTop = gY + gH + 26;
   const footerY = cabY + cabH - 40 - 34;
   const hookRoom = footerY - 24 - hookTop;
   let hookSize = 42, hl: string[] = [];

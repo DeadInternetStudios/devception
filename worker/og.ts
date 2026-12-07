@@ -1,7 +1,9 @@
 // The preview image for a link: 1200 x 630, drawn in a 600 x 315 grid of 16 flat colors and shown at double size.
-// It is the machine from the page: the idea's title on the marquee, five cream reels with the slot's own shape on a tile in
-// its hue, the five card names on the readout, the code on a stamp and the rarity. There is no emoji here, the renderer only
-// has an 8 x 8 pixel font, so a reel shows its slot's shape (triangle, diamond, square, circle, star) and the name sits below.
+// It is the machine from the page: the idea's title on the marquee, six cream reels (the five idea cards and the Art style)
+// in their hues, the genre pair on its own dark strip, the names on the readout, the code on a stamp and the rarity. There
+// is no emoji here, the renderer only has an 8 x 8 pixel font, so a reel shows a mark (the slot's shape, or a picture frame
+// for Art) and the name sits below it. Sixteen colors is all a 4-bit PNG holds, so Art and the genre pair wear the machine's
+// own brass and bone rather than a seventh hue.
 
 import { GLYPHS } from './pixelfont.ts';
 import { encodeDoubled } from './png.ts';
@@ -9,12 +11,20 @@ import { encodeDoubled } from './png.ts';
 export const W = 600;
 export const H = 315;
 
+/** A reel on the picture: the five idea slots, the Art style, and the two halves of the genre pair. */
+export type ReelSlot = 'verb' | 'twist' | 'pressure' | 'world' | 'spice' | 'art' | 'vibe' | 'mechanic';
+
+/** The three readings under the pair, in the page's own words ('Worth a try', 'Hard', 'Fair'). */
+export interface GenreSpec { viable: string; hard: string; sellable: string }
+
 export interface CardSpec {
   title: string;
   logline: string;
   code: string; // without DC-
   rarity: 'Common' | 'Rare' | 'Epic' | 'Legendary';
-  chips: { slot: 'verb' | 'twist' | 'pressure' | 'world' | 'spice'; name: string }[];
+  chips: { slot: ReelSlot; name: string }[];
+  /** Null when the link pins no pair: the strip still stands, with the words for "any". */
+  genre?: GenreSpec | null;
   theme: { bg: string; ink: string; a: string; b: string };
 }
 
@@ -27,7 +37,11 @@ const REEL_C = 0xf3eee4;
 const REEL_INK_C = 0x17151c;
 const BULB_C = 0xf8f3e6;
 const LAMP_C = 0xcf1f45;
-const SLOT_ORDER = ['verb', 'twist', 'pressure', 'world', 'spice'] as const;
+/** The six reels that carry the idea, left to right. The genre pair has its own strip below. */
+const REEL_ORDER = ['verb', 'twist', 'pressure', 'world', 'spice', 'art'] as const;
+const SLOT_NAME: Record<ReelSlot, string> = {
+  verb: 'ACTION', twist: 'TWIST', pressure: 'DIFFICULTY', world: 'WORLD', spice: 'FLAVOR', art: 'ART', vibe: 'VIBE', mechanic: 'MECHANIC',
+};
 
 const rgb = (h: string): number => parseInt(h.replace('#', ''), 16);
 
@@ -110,6 +124,16 @@ function pip(c: Canvas, slot: number, cx: number, cy: number, r: number, color: 
   }
 }
 
+/** Art's mark: a picture frame with a hill in it, the one reel that is a look rather than a card. */
+function frameMark(c: Canvas, cx: number, cy: number, r: number, color: number): void {
+  const w = Math.round(r * 1.15), h = Math.round(r * 0.85);
+  const x0 = cx - w, y0 = cy - h, x1 = cx + w, y1 = cy + h;
+  c.rect(x0, y0, w * 2, 3, color); c.rect(x0, y1 - 3, w * 2, 3, color);
+  c.rect(x0, y0, 3, h * 2, color); c.rect(x1 - 3, y0, 3, h * 2, color);
+  c.poly([[x0 + 5, y1 - 4], [cx - w * 0.1, cy - 2], [x1 - 6, y1 - 4]], color);
+  c.disc(cx + Math.round(w * 0.34), cy - Math.round(h * 0.34), Math.max(2, Math.round(r * 0.16)), color);
+}
+
 /** Break `s` into lines of at most `chars` characters at spaces. A line that cannot fit is cut. */
 export function wrap(s: string, chars: number, maxLines: number): string[] {
   const lines: string[] = [];
@@ -143,6 +167,7 @@ export function drawCard(spec: CardSpec): { pixels: Uint8Array; palette: number[
     SLOT_HUE.verb, SLOT_HUE.twist, SLOT_HUE.pressure, SLOT_HUE.world, SLOT_HUE.spice, rgb(spec.theme.a), rgb(spec.theme.b),
   ];
   const BG = 0, INK = 1, LACQ = 2, BRASS = 3, GLASS = 4, REEL = 5, RINK = 6, BULB = 7, LAMP = 8, HUE = 9, A = 14, B = 15;
+  const nameOf = (slot: ReelSlot): string | undefined => spec.chips.find((k) => k.slot === slot)?.name;
 
   const c = new Canvas();
   c.fill(BG);
@@ -183,52 +208,77 @@ export function drawCard(spec: CardSpec): { pixels: Uint8Array; palette: number[
   let ty = 47 - Math.round((titleLines.length * lineH - 2) / 2);
   for (const line of titleLines) { c.text(line, mx + Math.round((mw - line.length * 8 * scale) / 2), ty, scale, BULB); ty += lineH; }
 
-  // The reels: five cream windows behind glass, each with a slot-hued band, its slot's name, and its shape on a tile.
-  c.plate(mx, 80, mw, 112, GLASS, 3);
-  const reelW = 100, step = 106, rx0 = mx + 14;
-  c.rect(mx + 4, 136, mw - 8, 2, LAMP); // the payline
-  c.poly([[mx + 2, 131], [mx + 11, 137], [mx + 2, 143]], LAMP);
-  c.poly([[mx + mw - 2, 131], [mx + mw - 11, 137], [mx + mw - 2, 143]], LAMP);
-  SLOT_ORDER.forEach((slot, i) => {
-    const x = rx0 + i * step;
-    c.plate(x, 86, reelW, 100, REEL, 2);
-    c.rect(x, 86, reelW, 4, HUE + i);
-    const label = slot.toUpperCase();
-    c.text(label, x + Math.round((reelW - label.length * 8) / 2), 94, 1, RINK);
-    const has = spec.chips.some((k) => k.slot === slot);
-    if (has) {
-      c.plate(x + 20, 108, 60, 60, HUE + i, 4);
-      pip(c, i, x + 50, 138, 18, RINK);
+  // The six reels: cream windows behind glass, each with its hue band, its name, its mark on a tile, and the card's own
+  // name under it. Art (the sixth) carries the picture frame instead of a hue: the palette has no color left for it.
+  c.plate(mx, 78, mw, 96, GLASS, 3);
+  const pad = 6, gap = 6;
+  const reelW = Math.floor((mw - pad * 2 - gap * 5) / 6);
+  const rx0 = mx + pad;
+  const tile = 44, tileY = 101;
+  c.rect(mx + 4, tileY + Math.round(tile / 2), mw - 8, 2, LAMP); // the payline, behind the tiles
+  c.poly([[mx + 2, tileY + Math.round(tile / 2) - 5], [mx + 11, tileY + Math.round(tile / 2) + 1], [mx + 2, tileY + Math.round(tile / 2) + 7]], LAMP);
+  c.poly([[mx + mw - 2, tileY + Math.round(tile / 2) - 5], [mx + mw - 11, tileY + Math.round(tile / 2) + 1], [mx + mw - 2, tileY + Math.round(tile / 2) + 7]], LAMP);
+  REEL_ORDER.forEach((slot, i) => {
+    const x = rx0 + i * (reelW + gap);
+    const band = slot === 'art' ? BRASS : HUE + i;
+    c.plate(x, 83, reelW, 89, REEL, 2);
+    c.rect(x, 83, reelW, 4, band);
+    const label = SLOT_NAME[slot];
+    c.text(label, x + Math.round((reelW - label.length * 8) / 2), 90, 1, RINK);
+    const name = nameOf(slot);
+    const tx = x + Math.round((reelW - tile) / 2);
+    if (name) {
+      c.plate(tx, tileY, tile, tile, slot === 'art' ? RINK : HUE + i, 4);
+      if (slot === 'art') frameMark(c, tx + Math.round(tile / 2), tileY + Math.round(tile / 2), Math.round(tile * 0.28), BULB);
+      else pip(c, i, tx + Math.round(tile / 2), tileY + Math.round(tile / 2), Math.round(tile * 0.32), RINK);
     } else {
-      // Spice off: an empty dashed tile, as on the page.
-      for (let d = 0; d < 60; d += 8) { c.rect(x + 20 + d, 108, 4, 2, HUE + i); c.rect(x + 20 + d, 166, 4, 2, HUE + i); c.rect(x + 20, 108 + d, 2, 4, HUE + i); c.rect(x + 78, 108 + d, 2, 4, HUE + i); }
+      // An empty window, dashed, as on the page when the slot is off.
+      for (let d = 0; d < tile; d += 8) {
+        c.rect(tx + d, tileY, 4, 2, band); c.rect(tx + d, tileY + tile - 2, 4, 2, band);
+        c.rect(tx, tileY + d, 2, 4, band); c.rect(tx + tile - 2, tileY + d, 2, 4, band);
+      }
     }
+    // The card's name under its window, at most two lines, in ink: the hue is on the band and the tile, so every name reads
+    // the same whatever color its reel is. An empty reel says OFF.
+    const lines = wrap(asciiFold(name ?? 'off').toUpperCase(), Math.floor(reelW / 8), 2);
+    lines.forEach((line, j) => c.text(line, x + Math.round((reelW - line.length * 8) / 2), 150 + j * 9, 1, name ? RINK : BRASS));
   });
 
-  // The readout: the five names in their slot's hue, whole.
-  c.plate(mx, 198, mw, 40, GLASS, 3);
-  const perLine = Math.floor(reelW / 8);
-  SLOT_ORDER.forEach((slot, i) => {
-    const x = rx0 + i * step;
-    const chip = spec.chips.find((k) => k.slot === slot);
-    const lines = chip ? wrap(asciiFold(chip.name), perLine, 2) : ['NO FLAVOR'];
-    lines.forEach((line, j) => c.text(line, x + Math.round((reelW - line.length * 8) / 2), 204 + j * 14 - (lines.length === 1 ? -7 : 0), 1, chip ? HUE + i : BRASS));
+  // The genre strip: the pair reads as tags on the brief, the way the page draws it (ink paper, bone words, a brass rule),
+  // with the one line of reading under it. It stands even when the link pins no pair, and then says so.
+  const gY = 180, gH = 58;
+  c.plate(mx, gY, mw, gH, GLASS, 3);
+  const cardW = Math.floor((mw - 16 - 10) / 2);
+  (['vibe', 'mechanic'] as const).forEach((slot, i) => {
+    const x = mx + 8 + i * (cardW + 10);
+    c.rect(x, gY + 7, 3, 24, BRASS);
+    c.text(SLOT_NAME[slot], x + 9, gY + 7, 1, BRASS);
+    const name = asciiFold(nameOf(slot) ?? 'any').toUpperCase().slice(0, Math.floor((cardW - 12) / 8));
+    c.text(name, x + 9, gY + 18, 1, BULB);
+  });
+  const g = spec.genre;
+  const reading = g
+    ? `VIABLE ${g.viable.toUpperCase()}   HARD TO BUILD ${g.hard.toUpperCase()}   SELLABLE ${g.sellable.toUpperCase()}`
+    : 'THE PAIR RIDES IN THE LINK';
+  const readChars = Math.floor((mw - 16) / 8);
+  (reading.length <= readChars ? [reading] : wrap(reading, readChars, 2)).forEach((line, j) => {
+    c.text(line, mx + 8, gY + 33 + j * 9, 1, BRASS);
   });
 
   // Footer: the code on its stamp, in the pair colors the page uses, and the rarity beside it. The code is the artifact.
   const stamp = `DC-${spec.code}`;
-  c.plate(mx, 246, stamp.length * 24 + 16, 38, GLASS, 3);
+  c.plate(mx, 244, stamp.length * 24 + 16, 38, GLASS, 3);
   let sx = mx + 8;
   const PAIR_SLOT = [0, 0, 1, 1, -1, 2, 2, 3, 3, -1, 4, 4]; // which slot each character of the code belongs to; -1 is a dash
   for (let k = 0; k < stamp.length; k++) {
     const slot = k < 3 ? -1 : (PAIR_SLOT[k - 3] ?? -1);
-    c.text(stamp[k], sx, 253, 3, slot < 0 ? BRASS : HUE + slot);
+    c.text(stamp[k], sx, 251, 3, slot < 0 ? BRASS : HUE + slot);
     sx += 24;
   }
   const tag = asciiFold(spec.rarity).toUpperCase();
   const tagX = W - 24 - tag.length * 16;
-  c.text(tag, tagX, 257, 2, RINK);
-  pip(c, 4, tagX - 14, 264, 7, RINK);
+  c.text(tag, tagX, 255, 2, RINK);
+  pip(c, 4, tagX - 14, 262, 7, RINK);
   c.text('DEVCEPTION.COM', mx + 4, 288, 1, RINK);
   return { pixels: c.px, palette };
 }

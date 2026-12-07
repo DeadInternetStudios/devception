@@ -18,7 +18,7 @@ export default {
     if (pathname.startsWith('/og/')) return ogImage(req, ctx);
     if (pathname.startsWith('/i/') || pathname === '/daily' || pathname.startsWith('/daily/') || pathname === '/weekly') {
       if (req.method !== 'GET' && req.method !== 'HEAD') return new Response('GET only', { status: 405, headers: { allow: 'GET, HEAD' } });
-      return previewShell(req, env, metaFor(pathname, Date.now()));
+      return previewShell(req, env, metaFor(pathname, Date.now(), new URL(req.url).search));
     }
     return env.ASSETS.fetch(req);
   },

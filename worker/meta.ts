@@ -3,7 +3,7 @@
 
 import daily from '../data/daily.json' with { type: 'json' };
 import { dailyCodeFor, dailyForLink, weeklyCodeFor } from '../src/core/daily.ts';
-import { ORIGIN, isoWeek, utcDate } from '../src/core/share.ts';
+import { ORIGIN, isoWeek, parseSettings, utcDate } from '../src/core/share.ts';
 import { engine, know } from './card.ts';
 import type { Known } from './card.ts';
 import type { Env } from './index.ts';
@@ -19,22 +19,26 @@ export function shorten(s: string, max = 200): string {
   return `${cut.slice(0, cut.lastIndexOf(' ') > 80 ? cut.lastIndexOf(' ') : cut.length)}...`;
 }
 
-function forKnown(k: Known, url: string, title: string, noindex: boolean): Meta {
+function forKnown(k: Known, url: string, title: string, noindex: boolean, imageQuery = ''): Meta {
   return {
     title,
     description: shorten(k.description),
-    image: `${ORIGIN}/og/${k.code}.png`,
-    alt: `The idea card for ${k.title}, code DC-${k.code}, with its five cards.`,
+    image: `${ORIGIN}/og/${k.code}.png${imageQuery ? `?${imageQuery}` : ''}`,
+    alt: `The idea card for ${k.title}, code DC-${k.code}: six reels of cards and the genre pair.`,
     url, noindex,
   };
 }
 
 /** The tags for a path the Worker draws a preview for, or null when the path has none (or the code is not one). */
-export function metaFor(pathname: string, now: number): Meta | null {
+export function metaFor(pathname: string, now: number = Date.now(), search: URLSearchParams | string = ''): Meta | null {
+  const q = typeof search === 'string' ? new URLSearchParams(search.replace(/^\?/, '')) : search;
+  const settings = parseSettings(q);
   const idea = /^\/i\/([A-Za-z0-9-]{1,24})\/?$/.exec(pathname);
   if (idea) {
-    const k = know(idea[1]);
-    return k ? forKnown(k, `${ORIGIN}/i/${k.code}`, `${k.title}: a game idea | DEVCEPTION`, true) : null;
+    const k = know(idea[1], settings);
+    // The image carries the link's own choices as a query, so a card shared with an Art style or a pair keeps them.
+    const art = q.toString();
+    return k ? forKnown(k, `${ORIGIN}/i/${k.code}${art ? `?${art}` : ''}`, `${k.title}: a game idea | DEVCEPTION`, true, art) : null;
   }
   const d = /^\/daily(?:\/(\d{1,5}))?\/?$/.exec(pathname);
   if (d) {

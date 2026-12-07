@@ -10,6 +10,7 @@ import {
   redditSearchUrl, redditSubmitUrl, redditTitle, scopeMinutes, scopeOfOrigin, shareText, utcDate, weeklySeed, dailySeed,
 } from '../src/core/share.ts';
 import { know } from '../worker/card.ts';
+import { looksOf } from '../src/core/looks.ts';
 import { ART_IDS, VIEW_IDS } from '../src/core/art.ts';
 import { STACK_IDS } from '../src/core/stacks.ts';
 
@@ -34,7 +35,13 @@ test('the page and the Worker describe one idea: same title, same logline, same 
       assert.equal(k.title, pitch.title);
       assert.equal(k.description, pitch.logline);
       assert.equal(k.spec.rarity, pitch.rarity);
-      assert.deepEqual(k.spec.chips, SLOTS.flatMap((s) => (idea[s] ? [{ slot: s, name: idea[s]!.name }] : [])));
+      // Five idea cards as they are rolled, then the look's Art card and the genre pair, which the page shows on every idea.
+      assert.deepEqual(k.spec.chips, [
+        ...SLOTS.flatMap((s) => (idea[s] ? [{ slot: s, name: idea[s]!.name }] : [])),
+        { slot: 'art', name: looksOf(DEFAULT_SETTINGS).art.name },
+        { slot: 'vibe', name: looksOf(DEFAULT_SETTINGS).vibe.name },
+        { slot: 'mechanic', name: looksOf(DEFAULT_SETTINGS).mechanic.name },
+      ]);
     }
   }
 });
