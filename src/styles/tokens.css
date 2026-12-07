@@ -26,6 +26,10 @@
   --panel: #1a1921;
   --panel-up: #23212c;
   --line: #34313f;
+  /* The dock's slab: the ink lifted toward the reel until it clears the plane behind it (2.04:1 in Bone, 1.80:1 in Night and
+     Arcade), where plain --outline sits at 1.06:1 and reads as a hole rather than a bar. The bone keys keep 8.2 to 9.5 to 1 on
+     it. `test/tokens.test.ts` measures both, because the plane stays put when a skin changes. */
+  --slab: color-mix(in oklab, var(--outline) 74%, var(--reel));
   --ink: #f3eee4;
   --ink-muted: #a8a3b3;
   --on-key: #17151c;

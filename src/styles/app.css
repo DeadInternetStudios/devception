@@ -249,7 +249,9 @@ svg { display: block; }
   /* On a phone the slab runs edge to edge under the column's padding. */
   margin: var(--s4) calc(var(--s4) * -1) calc(var(--s5) * -1);
   padding: var(--s2) var(--s4) max(var(--s2), env(safe-area-inset-bottom));
-  background: var(--outline); color: var(--reel);
+  /* A slate, not the ink line: at --outline the slab is 1.06:1 against the plane behind it, so it reads as a hole rather
+     than a bar. Mixed from the ink and the reel it keeps the ink's cool cast and clears the plane at 1.8 to 2.0 to 1. */
+  background: var(--slab); color: var(--reel);
   border-top: var(--line-w) solid var(--reel);
   box-shadow: var(--sh-dock);
 }
@@ -356,6 +358,10 @@ dialog.sheet::backdrop { background: color-mix(in oklab, #000 62%, transparent);
   .bar { max-width: 1120px; padding-left: var(--s6); padding-right: var(--s5); }
   .column { max-width: 1120px; padding: var(--s2) var(--s6) var(--s7); display: grid; grid-template-columns: minmax(440px, 560px) minmax(0, 1fr); gap: var(--s7); align-items: start; }
   .pitch-col { margin-top: 0; }
+  /* The pitch is the narrow track beside the machine, so its own blocks may not hold the track open: the ticket band's
+     widest word can be wider than the track when a browser enlarges text without moving the em breakpoints (safari's
+     page zoom does move them; a stylesheet that pins html's font size does not). */
+  .pitch-col, .pitch-col > *, .pitch { min-width: 0; }
   .pitch { --pad-x: var(--s6); }
   .ticket__band { padding-block: var(--s5); }
   .ticket__paper { padding-block: var(--s5); }

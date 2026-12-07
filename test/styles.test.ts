@@ -86,6 +86,23 @@ test('the icon sprite is one family: one box, one stroke weight, with the brand 
   assert.match(sprite, /<symbol id="mark"[^>]*viewBox="0 0 32 32"/, 'the mark is drawn on the 32 box it is worn at');
 });
 
+test('the pitch column can shrink inside its track, so larger text never pushes the page sideways', () => {
+  // The wide layout puts the machine and the pitch side by side. The pitch is the narrow track, and its band holds a long
+  // idea code; without a floor of zero the band's own minimum width becomes the page's minimum width, and a browser that
+  // grows the text without moving the em breakpoints gets a sideways scroll.
+  const text = css['src/styles/app.css'];
+  const start = text.indexOf('@media (min-width: 62.5em)');
+  assert.notEqual(start, -1, 'the wide layout is still the 62.5em block');
+  const block = text.slice(start, text.indexOf('@media (min-width: 62.5em) and (min-height: 960px)'));
+  const floor = /\{ min-width: 0; \}/.exec(block);
+  assert.ok(floor, 'the wide layout declares a min-width: 0 floor');
+  const selector = block.slice(block.lastIndexOf('}', floor.index) + 1, block.indexOf('{', floor.index));
+  for (const part of ['.pitch-col', '.pitch']) {
+    assert.ok(selector.includes(part), `${part} takes part in the floor: ${selector.trim()}`);
+  }
+  assert.match(selector, /\.pitch-col > \*/, 'the pitch column passes the floor on to its children');
+});
+
 test('the stylesheet layer reads the named motion roles, not a duration copied from them', () => {
   // A role that is declared but never read is drift in the other direction: each one is used somewhere.
   for (const name of ['--spring-ease', '--spring-ms', '--sheet-ms', '--light-ms', '--show-ms', '--payline-ms', '--banner-ms', '--pip-run']) {

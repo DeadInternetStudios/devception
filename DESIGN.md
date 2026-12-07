@@ -138,7 +138,7 @@ DIRECTION CONTRACT. Written from the reference desk (24 candidates over two sear
 6. Shape, own: one radius scale of 16, 8 and 4, a 3 px ink line on the machine and 2 px on a key. The ticket's torn edge is made with CSS gradients, no picture.
 7. First screen, own: marquee, six reels, the genre strip, Roll and the lever, the dock. The ticket is below and prints after the stop. On a phone the first roll of a visit scrolls it into view once.
 8. Readout, take from R12 (Patchbay, a scored comparison): each reading is a four-segment gauge with its word and the way it was measured in a bracketed note (`our rule`, `our rating`, `our estimate`, or the source's own figure with its link).
-9. Dock, own: an ink slab with a bone edge and a hard shadow, bone keys with labels, safe-area padding. The machine above it and the ticket beside it are both light, so a dark slab is the one surface neither can be mistaken for (14 to 16 to 1 against both); the bone edge keeps it off the dark plane where the page ends. On a wide screen it floats above the foot of the ticket column with a gap.
+9. Dock, own: an ink slab with a bone edge and a hard shadow, bone keys with labels, safe-area padding. The machine above it and the ticket beside it are both light, so a dark slab is the one surface neither can be mistaken for (14 to 16 to 1 against both); its own fill sits 1.8 to 2.0 to 1 against the dark plane the page ends on, so the bone edge is the strongest line and the slab still reads as a bar, not as a hole. On a wide screen it floats above the foot of the ticket column with a gap.
 10. Motion, own: the reels stop from 1.4 s, 0.32 s apart, the last at about 3.6 s. The ticket prints in 420 ms in 14 steps, a thermal feel without a spring, and Reduced motion makes it instant.
 11. Skins, own: Bone, Night and Arcade are three palettes of this one system behind the same Tune switch, so a taste fork is the owner's to flip.
 
@@ -172,7 +172,7 @@ One scale on a 4 px base: 4, 8, 12, 16, 24, 32, 48, 64. One column of 480 px on 
 
 ## Depth
 
-Two kinds. Raised things (the body, a key, the dock) have a hard underside with no blur: 8 px on the body and the dock, 4 px on a key, 6 px on the Roll key. A pressed or held key has no underside and sits lower by that much. Printed things (the ticket, a gauge, a pip) are flat. There is no glow, blur or glass.
+Two kinds. Raised things (the body, a key, the dock) have a hard underside with no blur: 8 px on the body, 6 px on the dock, 4 px on a key, 6 px on the Roll key. A pressed or held key has no underside and sits lower by that much. Printed things (the ticket, a gauge, a pip) are flat. There is no glow, blur or glass.
 
 Every shadow in the product is one of twelve named recipes in `src/styles/tokens.css` (`--sh-raise`, `--sh-pressed`, `--sh-body`, `--sh-dock`, `--sh-roll`, `--sh-roll-down`, `--sh-ring`, `--sh-ring-3`, `--sh-well`, `--sh-slot`, `--sh-ball`, `--sh-rim`) plus the paper page's `--sh-inset` and the payline's two lamps. No stylesheet writes a shadow of its own: a new elevation gets a token or it does not happen.
 
@@ -182,7 +182,7 @@ One family drawn for this page: 24 px box, 2 px stroke, round caps and joins, 2 
 
 ## Imagery
 
-No stock or generated pictures, and no picture file. The cabinet is CSS and inline SVG. The pictures are the cards. Each card's art is the deck's own emoji on a flat tile in the slot hue, at least 36 px tall on a 360 px phone. Emoji are drawn by each device's own emoji font, so the reels look different on an iPhone, an Android phone and a computer; this is declared and accepted. The preview image and the share card are drawn by code (the Worker for the preview, the browser for the card) from the same tokens: the five cream idea reels with their slot shapes, the payline, the five names, the code stamp and the rarity on a bone body. They do not draw the art reel or the genre pair. The share card wears the saved look; the preview always wears Bone.
+No stock or generated pictures, and no picture file. The cabinet is CSS and inline SVG. The pictures are the cards. Each card's art is the deck's own emoji on a flat tile in the slot hue, at least 36 px tall on a 360 px phone. Emoji are drawn by each device's own emoji font, so the reels look different on an iPhone, an Android phone and a computer; this is declared and accepted. The preview image and the share card are drawn by code (the Worker for the preview, the browser for the card) from the same tokens: the six cream reels with their slot shapes and their names (the Art style in its own electric blue, wearing a picture frame), the payline, the genre pair on its own ink strip, the code stamp and the rarity on a bone body. The share card wears the saved look; the preview always wears Bone.
 
 ## Motion
 

@@ -150,3 +150,28 @@ test('the flash peak of the JACKPOT banner plate stays 25 CIELAB units from the 
   }
   t.diagnostic(`\n${rows.join('\n')}`);
 });
+// ---- surfaces the app builds out of two tokens -------------------------------------------------------------
+
+test('the dock slab clears the plane behind it in every skin, and its keys stay readable on it', (t) => {
+  const slab = /--slab:\s*color-mix\(in oklab, var\(--([a-z-]+)\) (\d+)%, var\(--([a-z-]+)\)\)/.exec(root);
+  assert.ok(slab, '--slab is a color-mix of two tokens at a percentage');
+  const [, from, pct, to] = slab;
+  // The rule that keeps the two halves honest: the dock paints itself in the slab, not in some other colour.
+  const app = readFileSync('src/styles/app.css', 'utf8');
+  const dock = /\.dock \{([\s\S]*?)\n\}/.exec(app)?.[1] ?? '';
+  assert.match(dock, /background: var\(--slab\)/, '.dock paints itself in the slab');
+  const rows: string[] = [];
+  for (const b of [{ id: DEFAULT_SKIN, tokens: {} as Record<string, string> }, ...skinBlocks]) {
+    const w = (n: string): string => wear(b.tokens, n);
+    const fill = mixOklab(w(from), Number(pct) / 100, w(to));
+    // Ask 4: the slab has to be told apart from the plane the page ends on. WCAG has no rule for two surfaces, so the
+    // ask set the floor at 1.5:1 and the keys on the slab are held to the label rule at 7:1.
+    const off = contrast(fill, w('plane'));
+    const keys = contrast(w('reel'), fill);
+    rows.push(`${b.id.padEnd(7)} slab ${fill}  off the plane ${off.toFixed(2)}:1  bone keys ${keys.toFixed(2)}:1`);
+    assert.ok(off >= 1.5, `${b.id}: the dock slab is ${off.toFixed(2)}:1 against the plane, the ask is 1.5:1`);
+    assert.ok(keys >= 7, `${b.id}: the keys on the dock slab are ${keys.toFixed(2)}:1`);
+  }
+  t.diagnostic(`\n${rows.join('\n')}`);
+});
+
