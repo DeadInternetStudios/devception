@@ -46,6 +46,8 @@ export interface Verb extends Card {
   title: string[];
   m1: string;
   niches?: string[];
+  /** The genres this verb is honestly built on, as MECHANICS ids. rollLooks deals from these first. */
+  mechanics?: string[];
   juice: string[];
 }
 
@@ -84,6 +86,8 @@ export interface World extends Card {
   mood: string;
   juice: string;
   fits: string[];
+  /** The vibes this world already sounds like, as VIBES ids. rollLooks deals from these first. */
+  genres?: string[];
   audience?: ('horror' | 'cozy')[];
 }
 

@@ -9,6 +9,8 @@
 
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { createEngine } from '../src/core/engine.ts';
+import { MECHANICS, VIBES } from '../src/core/genremix.ts';
+import { TWIST_TASTE } from '../src/core/affinity.ts';
 
 const read = (p) => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'));
 const flag = (name) => { const i = process.argv.indexOf(name); return i > -1 ? process.argv[i + 1] : undefined; };
@@ -47,6 +49,35 @@ for (const [slot, key] of Object.entries(SLOT_KEYS)) {
     if (slot === 'verb' && words(c.phrase) > 12) warnings.push(`${at}: the phrase is ${words(c.phrase)} words, the spec's guideline is 12`);
   }
 }
+
+// ---- what a card sounds like -----------------------------------------------------------------------------------------
+// A world lists the vibes it already sounds like and a verb lists the mechics it is honestly built on. The reels deal
+// from those lists first, so a card with a typo in it stops steering the deal and the ticket goes back to contradicting
+// itself (a library of overdue books dealt Post-apocalypse + Soulslike). So both lists are checked against the real reels.
+
+const vibeIds = new Set(VIBES.map((v) => v.id));
+const mechanicIds = new Set(MECHANICS.map((m) => m.id));
+/** `what` is the reel the ids come from (a mechanic or a vibe); the card's own slot names it in the message. */
+const affinity = (card, field, valid, slot, what) => {
+  const at = `${slot}:${card.id}`;
+  const list = card[field];
+  if (!Array.isArray(list) || !list.length) { err(`${at}: ${field} must list at least one ${what} id`); return; }
+  for (const id of list) if (!valid.has(id)) err(`${at}: ${field} names \"${id}\", which is not a ${what} id`);
+  if (new Set(list).size !== list.length) err(`${at}: ${field} lists the same id twice`);
+};
+for (const v of deck.verbs) affinity(v, 'mechanics', mechanicIds, 'verb', 'mechanic');
+for (const w of deck.worlds) affinity(w, 'genres', vibeIds, 'world', 'vibe');
+
+// The twist narrows that deal: a beat clock deals Rhythm, a corpse you stand on deals a factory. Its taste map names tags,
+// so a tag the deck no longer carries, or a vibe id that does not exist, would quietly stop steering.
+const twistTags = new Set(deck.twists.flatMap((t) => t.tags ?? []));
+for (const [tag, taste] of Object.entries(TWIST_TASTE)) {
+  if (!twistTags.has(tag)) err(`affinity: tag "${tag}" is in the taste map but no twist carries it`);
+  for (const id of taste.vibe) if (!vibeIds.has(id)) err(`affinity: tag "${tag}" names "${id}", which is not a vibe id`);
+  for (const id of taste.mechanic) if (!mechanicIds.has(id)) err(`affinity: tag "${tag}" names "${id}", which is not a mechanic id`);
+  if (!taste.vibe.length && !taste.mechanic.length) err(`affinity: tag "${tag}" steers nothing, so it should not be in the map`);
+}
+for (const t of deck.twists) if (!t.tags?.length) err(`twist:${t.id}: tags must list at least one tag, or the twist never narrows the genre`);
 
 // ---- synergies and clashes -------------------------------------------------------------------------------------------
 

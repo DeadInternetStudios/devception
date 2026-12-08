@@ -84,13 +84,18 @@
     "Tower",
     "Pile"
    ],
-   "m1": "A box swings left and right above a platform. Pressing drops it; boxes land and stack with simple physics.",
+   "m1": "{Objects} sway above a pile and one click drops the next one; whatever lands, stays where it lands.",
    "juice": [
     "squash and stretch on every landing",
     "the camera rises with the tower"
    ],
    "niches": [
     "puzzle"
+   ],
+   "mechanics": [
+    "puzzle",
+    "precision",
+    "idler"
    ]
   },
   {
@@ -136,13 +141,18 @@
     "Fling",
     "Launch"
    ],
-   "m1": "A circle sits on an anchor. Drag-and-release launches it under gravity; touching another anchor sticks it there.",
+   "m1": "You're {hero}, slinging from one anchor to the next. Drag back to aim, release to fly, and stick where you land.",
    "juice": [
     "a rubber-band line while aiming",
     "0.2 s of slow motion at the top of each arc"
    ],
    "niches": [
     "precision_platformer"
+   ],
+   "mechanics": [
+    "precision",
+    "platformer",
+    "puzzle"
    ]
   },
   {
@@ -190,13 +200,19 @@
     "Blink",
     "Rush"
    ],
-   "m1": "A square moves with the arrow keys. Space makes it dash 120 px in 0.12 s with invincibility frames.",
+   "m1": "You move with the arrow keys and Space dashes a short, invincible burst. The gaps between the {foes} are the level.",
    "juice": [
     "an after-image trail on every dash",
     "a freeze-frame and flash on close calls"
    ],
    "niches": [
     "action_roguelike"
+   ],
+   "mechanics": [
+    "action",
+    "platformer",
+    "precision",
+    "bullet"
    ]
   },
   {
@@ -242,13 +258,18 @@
     "Leap",
     "Jump"
    ],
-   "m1": "A square runs and jumps on a few rectangles, with variable jump height and a little coyote time.",
+   "m1": "You run and jump across a few ledges above the {objects}, with variable jump height and a beat of coyote time.",
    "juice": [
     "dust puffs on jump and landing",
     "squash on landing"
    ],
    "niches": [
     "platformer_2d"
+   ],
+   "mechanics": [
+    "platformer",
+    "precision",
+    "metroidvania"
    ]
   },
   {
@@ -296,7 +317,7 @@
     "Shot",
     "Gun"
    ],
-   "m1": "A circle moves with WASD and fires toward the mouse. Red squares walk toward it and die in one hit.",
+   "m1": "You move with WASD and fire at whatever the crosshair is on. The {foes} walk at you and go down in one hit.",
    "juice": [
     "recoil and a muzzle flash",
     "a 30 ms freeze on every hit"
@@ -304,6 +325,13 @@
    "niches": [
     "bullet_heaven",
     "boomer_shooter"
+   ],
+   "mechanics": [
+    "bullet",
+    "boomer",
+    "twinstick",
+    "action",
+    "survival"
    ]
   },
   {
@@ -350,13 +378,18 @@
     "Rope",
     "Hook"
    ],
-   "m1": "While the button is held, a circle hangs from a rope (a distance constraint) to the nearest hook point. Letting go keeps its velocity.",
+   "m1": "Hold the button and a rope pulls you to the nearest hook. Let go and you keep the speed; the {foes} can't follow.",
    "juice": [
     "a rope that stretches and twangs",
     "wind lines at high speed"
    ],
    "niches": [
     "precision_platformer"
+   ],
+   "mechanics": [
+    "metroidvania",
+    "platformer",
+    "precision"
    ]
   },
   {
@@ -402,13 +435,19 @@
     "Flock",
     "Roundup"
    ],
-   "m1": "Twenty dots wander and flee from the player (simple separation plus flee). A rectangle pen counts the dots inside it.",
+   "m1": "The {critters} wander and flee from you, so you steer them by where you stand. The pen counts whoever is inside it.",
    "juice": [
     "panicked little hops when critters flee",
     "a pop and a counter tick per penned critter"
    ],
    "niches": [
     "cozy"
+   ],
+   "mechanics": [
+    "colony",
+    "farming",
+    "city",
+    "collector"
    ]
   },
   {
@@ -451,13 +490,20 @@
     "Line",
     "Sketch"
    ],
-   "m1": "Dragging the mouse draws a polyline that becomes a static physics body. Balls drop from a spawner and roll on it toward a goal.",
+   "m1": "Drag to draw a line and it turns solid. The {objects} fall from above and roll down whatever you drew.",
    "juice": [
     "ink that wobbles as it hardens",
     "chimes pitched by ball speed"
    ],
    "niches": [
     "puzzle"
+   ],
+   "mechanics": [
+    "puzzle",
+    "factory",
+    "precision",
+    "deck",
+    "platformer"
    ]
   },
   {
@@ -502,13 +548,19 @@
     "Fuse",
     "Blend"
    ],
-   "m1": "Circles in 5 sizes drop into a box with physics. Two touching circles of the same size merge into the next size.",
+   "m1": "Two of the same thing that touch become one bigger thing. Drop {objects} into the box and keep it from filling up.",
    "juice": [
     "a pop and burst on every merge",
     "bigger pieces make deeper sounds"
    ],
    "niches": [
     "puzzle"
+   ],
+   "mechanics": [
+    "puzzle",
+    "idler",
+    "factory",
+    "farming"
    ]
   },
   {
@@ -553,13 +605,19 @@
     "Tunnel",
     "Burrow"
    ],
-   "m1": "A grid of dirt tiles. The player tile moves with the arrow keys and clears the dirt it moves into; gravity drops it into empty cells.",
+   "m1": "A grid of dirt, one tile per move, with gravity dropping you into the holes. The {objects} are buried somewhere below.",
    "juice": [
     "dirt particles for every tile",
     "rare finds sparkle before you reach them"
    ],
    "niches": [
     "action_roguelike"
+   ],
+   "mechanics": [
+    "action",
+    "survival",
+    "colony",
+    "factory"
    ]
   },
   {
@@ -603,12 +661,18 @@
     "Grab",
     "Basket"
    ],
-   "m1": "A paddle follows the mouse along the bottom. Circles fall at random x; catching scores, missing loses a life.",
+   "m1": "You slide a catcher along the bottom and catch what falls. The {critters} are worth points, and a miss costs a life.",
    "juice": [
     "the basket squashes on each catch",
     "misses shatter on the floor"
    ],
-   "niches": []
+   "niches": [],
+   "mechanics": [
+    "collector",
+    "rhythm",
+    "bullet",
+    "action"
+   ]
   },
   {
    "id": "parry",
@@ -652,12 +716,17 @@
     "Riposte",
     "Deflect"
    ],
-   "m1": "Projectiles fly toward a stationary player. Pressing within 150 ms of impact reflects them; otherwise you lose a heart.",
+   "m1": "The {foes} come at you one hit at a time. Press just before impact to send it back; too early or too late and you take it.",
    "juice": [
     "a freeze-frame and white flash on every parry",
     "a clang that rises in pitch with your combo"
    ],
-   "niches": []
+   "niches": [],
+   "mechanics": [
+    "souls",
+    "action",
+    "precision"
+   ]
   },
   {
    "id": "defend",
@@ -701,13 +770,19 @@
     "Bastion",
     "Guard"
    ],
-   "m1": "Foes follow a fixed path of waypoints. Clicking a grid cell places a turret that shoots the nearest foe in range.",
+   "m1": "The {foes} walk a fixed path toward what you're guarding. Click a tile to drop a defense that fires on its own.",
    "juice": [
     "turrets recoil and turn smoothly",
     "coins fly up to the counter"
    ],
    "niches": [
     "tower_defense"
+   ],
+   "mechanics": [
+    "td",
+    "tactics",
+    "city",
+    "colony"
    ]
   },
   {
@@ -753,13 +828,18 @@
     "Steer",
     "Rally"
    ],
-   "m1": "A triangle moves forward at a constant speed. Left and right rotate it; touching a wall ends the run.",
+   "m1": "You move forward and never stop, and left and right are the only controls. Touch anything solid and the run ends.",
    "juice": [
     "skid marks that stay on the ground",
     "engine pitch that rises with speed"
    ],
    "niches": [
     "racing"
+   ],
+   "mechanics": [
+    "racing",
+    "action",
+    "precision"
    ]
   },
   {
@@ -804,12 +884,18 @@
     "Loop",
     "Halo"
    ],
-   "m1": "A dot circles a planet. Tapping releases it along the tangent; entering another planet's ring captures it into orbit.",
+   "m1": "You circle a planet until you tap, then fly off in a straight line. The next ring catches you and you're orbiting again.",
    "juice": [
     "glowing orbit trails",
     "a wobble when you're captured"
    ],
-   "niches": []
+   "niches": [],
+   "mechanics": [
+    "puzzle",
+    "precision",
+    "twinstick",
+    "action"
+   ]
   },
   {
    "id": "swap",
@@ -855,13 +941,19 @@
     "Switch",
     "Trade Places"
    ],
-   "m1": "Clicking throws a projectile. When it hits an object, the player and that object swap positions.",
+   "m1": "Click to throw a swap orb. Whatever it hits trades places with you, all at once.",
    "juice": [
     "both swap spots flash with a ring",
     "a brief time slow after each swap"
    ],
    "niches": [
     "action_roguelike"
+   ],
+   "mechanics": [
+    "puzzle",
+    "tactics",
+    "action",
+    "pointclick"
    ]
   },
   {
@@ -906,13 +998,18 @@
     "Push",
     "Nudge"
    ],
-   "m1": "A tile grid with walls, boxes and targets. Arrow keys move and push; Z undoes; covering every target clears the level.",
+   "m1": "You move one tile at a time and shove what's in front of you. Get every one of the {objects} onto a target; you can't pull.",
    "juice": [
     "boxes slide with an ease-out",
     "targets light up when covered"
    ],
    "niches": [
     "puzzle"
+   ],
+   "mechanics": [
+    "puzzle",
+    "tactics",
+    "factory"
    ]
   },
   {
@@ -958,12 +1055,18 @@
     "Turf",
     "Fence"
    ],
-   "m1": "On a grid, the player leaves a trail outside its territory. Reaching home again flood-fills the enclosed cells as owned.",
+   "m1": "You leave a trail behind you as you move. Get back to your own ground and everything you looped around is yours.",
    "juice": [
     "claimed land fills with a ripple",
     "a percent counter that rolls up"
    ],
-   "niches": []
+   "niches": [],
+   "mechanics": [
+    "puzzle",
+    "tactics",
+    "colony",
+    "city"
+   ]
   },
   {
    "id": "trade",
@@ -1003,13 +1106,20 @@
     "Market",
     "Barter"
    ],
-   "m1": "Three markets with randomly drifting prices for three goods. Travel takes a day; buy and sell buttons; a day counter runs to 30.",
+   "m1": "Three markets, three goods, prices that drift as the days go. Travel costs a day, and the {objects} have to be somewhere by day 30.",
    "juice": [
     "prices tick like a departures board",
     "coins burst on a profit"
    ],
    "niches": [
     "shop_keeper"
+   ],
+   "mechanics": [
+    "shop",
+    "life",
+    "city",
+    "pointclick",
+    "novel"
    ]
   },
   {
@@ -1057,13 +1167,18 @@
     "Order Up",
     "Shift"
    ],
-   "m1": "Three ingredient stations and a counter. Orders appear as icon pairs; clicking the right ingredients in order fills them.",
+   "m1": "Orders come in pairs and you click stations to fill them. The {critters} want it now, and they don't wait.",
    "juice": [
     "a bounce on every serve",
     "order tickets shake when running late"
    ],
    "niches": [
     "cooking"
+   ],
+   "mechanics": [
+    "cooking",
+    "shop",
+    "life"
    ]
   },
   {
@@ -1106,13 +1221,19 @@
     "Bin",
     "File"
    ],
-   "m1": "Shapes in two colors slide down a conveyor. Left or right sends the front one to that bin; the wrong bin costs a life.",
+   "m1": "The {objects} come down a belt one at a time. Left or right sends the front one to a bin, and a wrong bin costs a life.",
    "juice": [
     "items arc into their bins",
     "the belt visibly speeds up"
    ],
    "niches": [
     "simulation"
+   ],
+   "mechanics": [
+    "puzzle",
+    "idler",
+    "rhythm",
+    "factory"
    ]
   },
   {
@@ -1157,12 +1278,18 @@
     "Blob",
     "Grow"
    ],
-   "m1": "A circle follows the mouse. Smaller circles wander; touching one absorbs it and grows you. Touching a bigger one kills you.",
+   "m1": "You follow the pointer and eat anything smaller than you. The {foes} eat you instead, so your size is the whole game.",
    "juice": [
     "a wobbly blob outline",
     "the camera zooms out as you grow"
    ],
-   "niches": []
+   "niches": [],
+   "mechanics": [
+    "action",
+    "survival",
+    "bullet",
+    "life"
+   ]
   },
   {
    "id": "sneak",
@@ -1205,13 +1332,20 @@
     "Shadow",
     "Heist"
    ],
-   "m1": "Guards walk between waypoints with a triangle vision cone. Entering a cone (with a line-of-sight check against walls) is a fail.",
+   "m1": "The {foes} walk set routes with a cone of vision. Stay out of the cone, and hold Shift to move slow and silent.",
    "juice": [
     "cones flicker yellow when you're nearly seen",
     "a heartbeat that speeds up near a cone"
    ],
    "niches": [
     "psychological_horror"
+   ],
+   "mechanics": [
+    "action",
+    "survival",
+    "metroidvania",
+    "walking",
+    "novel"
    ]
   },
   {
@@ -1254,12 +1388,17 @@
     "Lob",
     "Tee"
    ],
-   "m1": "A ball you drag to shoot, with physics, bouncy walls, and a hole that ends the level.",
+   "m1": "Drag back from the ball to aim and set the power, then let go. The {objects} are behind walls that bounce everything.",
    "juice": [
     "a dotted aim line",
     "a crowd 'ooh' on near misses"
    ],
-   "niches": []
+   "niches": [],
+   "mechanics": [
+    "precision",
+    "puzzle",
+    "platformer"
+   ]
   },
   {
    "id": "balance",
@@ -1302,12 +1441,18 @@
     "Tilt",
     "Teeter"
    ],
-   "m1": "A player box with five physics boxes stacked on top. Walking accelerates the base; any box touching the ground ends the run.",
+   "m1": "The {objects} ride on your back and lean above you. Walk faster or stop and the top starts to go; anything touching the ground ends it.",
    "juice": [
     "creaks as the pile leans",
     "slow motion when something is about to fall"
    ],
-   "niches": []
+   "niches": [],
+   "mechanics": [
+    "puzzle",
+    "souls",
+    "precision",
+    "platformer"
+   ]
   },
   {
    "id": "connect",
@@ -1350,13 +1495,19 @@
     "Route",
     "Transit"
    ],
-   "m1": "Stops appear over time with shapes. Riders spawn at stops; dragging between stops creates a line with a shuttle that carries riders.",
+   "m1": "Drag from one stop to another to lay a line. The {critters} wait at the stops and ride wherever you connect them.",
    "juice": [
     "lines draw with an eased stroke",
     "stops pulse when overcrowded"
    ],
    "niches": [
     "automation"
+   ],
+   "mechanics": [
+    "factory",
+    "city",
+    "colony",
+    "puzzle"
    ]
   },
   {
@@ -1399,12 +1550,18 @@
     "Keepy-Up",
     "Toss"
    ],
-   "m1": "Balls fall with gravity. Clicking a ball gives it an upward kick; a ball touching the floor ends the run.",
+   "m1": "The {objects} fall and you tap one to kick it back up. Anything that touches the floor ends the run.",
    "juice": [
     "each tap boings a little higher in pitch",
     "a shadow under each object that grows as it falls"
    ],
-   "niches": []
+   "niches": [],
+   "mechanics": [
+    "rhythm",
+    "action",
+    "cooking",
+    "puzzle"
+   ]
   },
   {
    "id": "slice",
@@ -1446,12 +1603,18 @@
     "Swipe",
     "Cut"
    ],
-   "m1": "Objects are tossed up in arcs. Dragging fast draws a blade trail; any trail segment crossing an object splits it in two.",
+   "m1": "Drag across something fast enough and it splits in two. The {objects} come at you in arcs, so keep the blade moving.",
    "juice": [
     "halves fly apart spinning",
     "combo text pops on multi-slices"
    ],
-   "niches": []
+   "niches": [],
+   "mechanics": [
+    "action",
+    "bullet",
+    "rhythm",
+    "twinstick"
+   ]
   },
   {
    "id": "reel",
@@ -1493,13 +1656,20 @@
     "Hook",
     "Catch"
    ],
-   "m1": "A tension bar. The catch pulls at random; holding reels in and raises tension, releasing lowers it. Distance 0 means landed.",
+   "m1": "Hold to reel in and the line tightens; let go and it goes slack. Land the {critters} before the tension snaps the line.",
    "juice": [
     "the rod bends with tension",
     "the line vibrates near breaking"
    ],
    "niches": [
     "cozy"
+   ],
+   "mechanics": [
+    "survival",
+    "life",
+    "shop",
+    "walking",
+    "novel"
    ]
   },
   {
@@ -1546,13 +1716,21 @@
     "Express",
     "Drop"
    ],
-   "m1": "Items spawn at random spots. The player picks them up (they stack on their back) and drops them at a highlighted target for points.",
+   "m1": "The {objects} stack on your back as you walk over them. Carry them to the glowing spot before the round runs out.",
    "juice": [
     "items bob on your back",
     "a cha-ching and a confetti pop on each delivery"
    ],
    "niches": [
     "simulation"
+   ],
+   "mechanics": [
+    "life",
+    "city",
+    "survival",
+    "farming",
+    "racing",
+    "walking"
    ]
   },
   {
@@ -1598,12 +1776,18 @@
     "Soar",
     "Drift"
    ],
-   "m1": "A triangle drifts forward under gravity. Tapping gives an upward kick; tall blue zones push it up.",
+   "m1": "You drift forward under gravity and tap to flap. Updrafts lift you for free, and the {foes} are up here too.",
    "juice": [
     "feathers on every flap",
     "wind lines inside updrafts"
    ],
-   "niches": []
+   "niches": [],
+   "mechanics": [
+    "platformer",
+    "racing",
+    "precision",
+    "survival"
+   ]
   },
   {
    "id": "possess",
@@ -1648,12 +1832,19 @@
     "Possess",
     "Body"
    ],
-   "m1": "Three creature types with one ability each (fast, high jump, breaks walls). Clicking one in range moves control into it.",
+   "m1": "Click one of the {critters} in range and you're inside it, with its one ability instead of yours. Click another to move again.",
    "juice": [
     "a ghost streak when you change bodies",
     "a glowing outline on the body you're in"
    ],
-   "niches": []
+   "niches": [],
+   "mechanics": [
+    "puzzle",
+    "metroidvania",
+    "tactics",
+    "collector",
+    "pointclick"
+   ]
   }
  ],
  "twists": [
@@ -3368,6 +3559,10 @@
     "merge",
     "balance"
    ],
+   "genres": [
+    "cozy",
+    "absurd"
+   ],
    "juice": "flour puffs on every impact",
    "audience": [
     "cozy"
@@ -3406,6 +3601,10 @@
     "catch",
     "push"
    ],
+   "genres": [
+    "mystery",
+    "ocean"
+   ],
    "juice": "bubbles trailing every movement",
    "audience": []
   },
@@ -3440,6 +3639,10 @@
     "glide",
     "enclose",
     "catch"
+   ],
+   "genres": [
+    "cozy",
+    "fantasy"
    ],
    "juice": "a shaken-globe snow swirl whenever the screen shakes",
    "audience": [
@@ -3479,6 +3682,11 @@
     "parry",
     "possess"
    ],
+   "genres": [
+    "horror",
+    "absurd",
+    "cozy"
+   ],
    "juice": "a little static spark on everything you touch",
    "audience": [
     "horror"
@@ -3517,6 +3725,10 @@
     "swap",
     "trade"
    ],
+   "genres": [
+    "space",
+    "cyberpunk"
+   ],
    "juice": "debris that tumbles slowly forever",
    "audience": []
   },
@@ -3553,6 +3765,10 @@
     "enclose",
     "balance"
    ],
+   "genres": [
+    "absurd",
+    "cozy"
+   ],
    "juice": "tiny dust clouds at ant scale",
    "audience": []
   },
@@ -3587,6 +3803,11 @@
     "juggle",
     "balance",
     "herd"
+   ],
+   "genres": [
+    "cozy",
+    "fantasy",
+    "absurd"
    ],
    "juice": "steam bursts on every action",
    "audience": [
@@ -3626,6 +3847,10 @@
     "stack",
     "sneak"
    ],
+   "genres": [
+    "absurd",
+    "cozy"
+   ],
    "juice": "petals bursting from everything",
    "audience": []
   },
@@ -3660,6 +3885,10 @@
     "sneak",
     "dash",
     "grow"
+   ],
+   "genres": [
+    "horror",
+    "surreal"
    ],
    "juice": "glowing dust motes that drift",
    "audience": [
@@ -3698,6 +3927,10 @@
     "push",
     "deliver"
    ],
+   "genres": [
+    "mystery",
+    "horror"
+   ],
    "juice": "pages fluttering on impacts, and a SHHH on loud actions",
    "audience": []
   },
@@ -3732,6 +3965,10 @@
     "herd",
     "orbit",
     "reel"
+   ],
+   "genres": [
+    "cozy",
+    "folklore"
    ],
    "juice": "ripples wherever anything touches water",
    "audience": [
@@ -3771,6 +4008,11 @@
     "catch",
     "dash"
    ],
+   "genres": [
+    "cyberpunk",
+    "noir",
+    "cozy"
+   ],
    "juice": "neon flicker and rain streaks",
    "audience": []
   },
@@ -3807,6 +4049,10 @@
     "herd",
     "parry"
    ],
+   "genres": [
+    "war",
+    "fantasy"
+   ],
    "juice": "dust and rubble chunks on every hit",
    "audience": []
   },
@@ -3841,6 +4087,11 @@
     "trade",
     "dig",
     "sneak"
+   ],
+   "genres": [
+    "western",
+    "apocalypse",
+    "folklore"
    ],
    "juice": "heat shimmer and sand trails",
    "audience": []
@@ -3877,6 +4128,10 @@
     "swap",
     "possess"
    ],
+   "genres": [
+    "surreal",
+    "cyberpunk"
+   ],
    "juice": "everything wobbles like jelly",
    "audience": []
   },
@@ -3911,6 +4166,10 @@
     "herd",
     "sneak",
     "reel"
+   ],
+   "genres": [
+    "horror",
+    "mystery"
    ],
    "juice": "snow piling up on anything that stays still",
    "audience": []
@@ -3948,6 +4207,11 @@
     "jump",
     "parry"
    ],
+   "genres": [
+    "fantasy",
+    "cozy",
+    "absurd"
+   ],
    "juice": "a winding-key tick on every move",
    "audience": []
   },
@@ -3983,6 +4247,11 @@
     "catch",
     "possess",
     "connect"
+   ],
+   "genres": [
+    "horror",
+    "folklore",
+    "noir"
    ],
    "juice": "soft ghostly trails and echoing sounds",
    "audience": [
@@ -4022,6 +4291,11 @@
     "sort",
     "balance"
    ],
+   "genres": [
+    "absurd",
+    "noir",
+    "cozy"
+   ],
    "juice": "price tags popping off whatever you hit",
    "audience": []
   },
@@ -4056,6 +4330,10 @@
     "sling",
     "jump",
     "stack"
+   ],
+   "genres": [
+    "fantasy",
+    "cozy"
    ],
    "juice": "cloud puffs on every landing",
    "audience": [
@@ -4094,6 +4372,10 @@
     "connect",
     "glide"
    ],
+   "genres": [
+    "cozy",
+    "fantasy"
+   ],
    "juice": "honey drips on everything",
    "audience": [
     "cozy"
@@ -4131,6 +4413,11 @@
     "connect",
     "catch"
    ],
+   "genres": [
+    "space",
+    "apocalypse",
+    "cyberpunk"
+   ],
    "juice": "red dust hanging in the air",
    "audience": []
   },
@@ -4167,6 +4454,11 @@
     "enclose",
     "possess"
    ],
+   "genres": [
+    "cyberpunk",
+    "surreal",
+    "absurd"
+   ],
    "juice": "scanlines and color-split flashes on hits",
    "audience": []
   },
@@ -4202,6 +4494,11 @@
     "push",
     "swap"
    ],
+   "genres": [
+    "fantasy",
+    "folklore",
+    "heist"
+   ],
    "juice": "dust falling from the ceiling on big actions",
    "audience": []
   },
@@ -4236,6 +4533,10 @@
     "catch",
     "enclose",
     "reel"
+   ],
+   "genres": [
+    "cozy",
+    "folklore"
    ],
    "juice": "ink-wash brush strokes on impacts",
    "audience": [
@@ -4274,6 +4575,11 @@
     "connect",
     "lob"
    ],
+   "genres": [
+    "fantasy",
+    "absurd",
+    "folklore"
+   ],
    "juice": "a rubber-stamp thunk on everything",
    "audience": []
   },
@@ -4309,6 +4615,11 @@
     "orbit",
     "reel"
    ],
+   "genres": [
+    "absurd",
+    "pirate",
+    "cozy"
+   ],
    "juice": "bubbles popping off every collision",
    "audience": []
   },
@@ -4343,6 +4654,11 @@
     "herd",
     "grow",
     "connect"
+   ],
+   "genres": [
+    "fantasy",
+    "folklore",
+    "cozy"
    ],
    "juice": "spores that puff out and float",
    "audience": [
@@ -4382,6 +4698,11 @@
     "push",
     "possess"
    ],
+   "genres": [
+    "cyberpunk",
+    "absurd",
+    "noir"
+   ],
    "juice": "sparks on every impact",
    "audience": []
   },
@@ -4416,6 +4737,11 @@
     "catch",
     "deliver",
     "dash"
+   ],
+   "genres": [
+    "absurd",
+    "cyberpunk",
+    "noir"
    ],
    "juice": "paper flying everywhere",
    "audience": []
@@ -4452,6 +4778,10 @@
     "grapple",
     "catch"
    ],
+   "genres": [
+    "noir",
+    "cozy"
+   ],
    "juice": "raindrops splashing on every surface",
    "audience": []
   },
@@ -4486,6 +4816,11 @@
     "catch",
     "deliver",
     "possess"
+   ],
+   "genres": [
+    "horror",
+    "mystery",
+    "heist"
    ],
    "juice": "a flashlight cone that wobbles as you move",
    "audience": [

@@ -63,6 +63,21 @@ test('a verb phrase over 12 words is a warning that names its length, not a fail
   assert.doesNotMatch(exact.stdout + exact.stderr, /the phrase is 12 words/);
 });
 
+test('planted defect: a verb with no mechanics, or a world with no genres, fails the lint and names the card', () => {
+  const noMechanics = lintChanged((d) => { delete d.verbs[0].mechanics; });
+  assert.equal(noMechanics.status, 1);
+  assert.match(noMechanics.stdout, /verb:stack: mechanics must list at least one mechanic id/);
+  const noGenres = lintChanged((d) => { d.worlds[0].genres = []; });
+  assert.equal(noGenres.status, 1);
+  assert.match(noGenres.stdout, /world:night_bakery: genres must list at least one vibe id/);
+});
+
+test('planted defect: an affinity that names a reel id that does not exist fails the lint', () => {
+  const r = lintChanged((d) => { d.worlds[0].genres = ['cosy']; });
+  assert.equal(r.status, 1, 'a typo silently stops the reel steering, so it fails');
+  assert.match(r.stdout, /world:night_bakery: genres names \"cosy\", which is not a vibe id/);
+});
+
 test('planted defect: a pairing with no bonus fails the lint and names the pair', () => {
   const r = lintChanged((d) => { d.synergies[0].bonus = 0; });
   assert.equal(r.status, 1);

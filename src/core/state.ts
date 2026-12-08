@@ -15,6 +15,7 @@ import { ART_IDS, VIEW_IDS } from './art.ts';
 import { STACK_IDS } from './stacks.ts';
 import { isMechanicId, isVibeId } from './genremix.ts';
 import { LOOK_SLOTS, noLookHeld, pinsFromSettings, rollLooks } from './looks.ts';
+import { suitedLooks } from './affinity.ts';
 import type { LookHeld, LookSlot } from './looks.ts';
 
 export const STORE_KEY = 'dc:v2';
@@ -32,6 +33,8 @@ export type Origin =
   | { kind: 'earlier' };
 
 export type Held = Record<SlotName, boolean>;
+
+
 
 export interface Saved {
   v: 2;
@@ -309,12 +312,16 @@ export class Store {
     }
     const r = this.engine.roll(this.settings, this.locks(), this.recent, this.rng, { banned: this.banned });
     if (!r.ok) return this.conflict(r);
-    return this.deal(r.idea, this.shuffleLooks());
+    return this.deal(r.idea, this.shuffleLooks(r.idea));
   }
 
-  /** Give every look reel that is not held a new card. It is saved with the settings and sent nowhere. Returns the reels that moved. */
-  private shuffleLooks(): LookSlot[] {
-    const next = rollLooks(this.settings, this.lookHeld, this.lookRng);
+  /**
+   * Give every look reel that is not held a new card. It is saved with the settings and sent nowhere. Returns the reels that moved.
+   * When the idea is known, the free Vibe and Genre reels are dealt from the ones that suit it, so the ticket never says
+   * "Post-apocalypse + Soulslike" about a library. A held reel and a link's pair still win: only free reels are steered.
+   */
+  private shuffleLooks(idea: Idea | null = null): LookSlot[] {
+    const next = rollLooks(this.settings, this.lookHeld, this.lookRng, idea ? suitedLooks(idea) : undefined);
     const moved = LOOK_SLOTS.filter((k) => next[k] !== undefined);
     if (!moved.length) return [];
     this.settings = { ...this.settings, ...next };

@@ -324,7 +324,7 @@ interface Verb extends Card {
   greed: string;                 // what the player is tempted to do: "build higher than is wise"
   score: string; genre: string;  // genre is used for clone detection
   title: string[];               // title words: ["Stack","Tower","Pile"]
-  m1: string;                    // milestone 1: the verb in grey boxes
+  m1: string;                    // milestone 1: the verb in grey boxes, written with the world's own nouns
   niches?: string[];             // keys into market.niches, e.g. ["shop_keeper"]; empty = practice-only
   juice: string[];
 }
@@ -578,7 +578,7 @@ Every roll ends in one button: **Copy prompt for my AI.** The prompt is a comple
 {DONE_LINE}
 ```
 
-**The Genre section** (only when the roll dealt a Vibe or a Genre reel): it sits between the core loop and the look, and it spends what the two right-hand reels dealt. One line names the vibe and its register, one names the mechanic and the frame it puts the verb in, one says how the two mix, and one gives the slice to build first:
+**The Genre section** (only when the roll dealt a Vibe or a Genre reel): it sits between the core loop and the look, and it spends what the two right-hand reels dealt. The reels are dealt to suit the roll: a world lists the vibes it already sounds like and a verb lists the genres it is honestly built on, and the twist narrows both to what it does to the game (a beat clock deals Rhythm, a corpse you stand on deals a factory). The world and the verb are the floor, so a preference only ever narrows: the pair that lands always describes the same game as the ticket above it, and every Vibe and every Genre is still dealt across a session. One line names the vibe and its register, one names the mechanic and the frame it puts the verb in, one says how the two mix, and one gives the slice to build first:
 
 ```markdown
 ## Genre
@@ -633,7 +633,7 @@ You're a tiny ice skater inside a snow globe on a kid's shelf. Stack snowballs i
 - Sound: synthesize short sound effects in code; no audio files.
 
 ## Build order (each step must run before the next)
-1. The verb in grey boxes: A box swings left and right above a platform. Pressing drops it; boxes land and stack with simple physics.
+1. The verb in grey boxes: Snowballs sway above a pile and one click drops the next one; whatever lands, stays where it lands.
 2. The pressure: Add a water rectangle that rises from the bottom at 10 px/s, 2% faster every 10 s. Touching it ends the run.
 3. The twist: Add a global timeScale: 1 while the player is stacking (or for 0.75 s after each drop), 0.05 otherwise. Multiply every dt in the game by it.
 4. Feel and flow: squash and stretch on every landing, a shaken-globe snow swirl whenever the screen shakes, a title screen, game over with score and best score (saved locally), and instant restart with R or a tap.

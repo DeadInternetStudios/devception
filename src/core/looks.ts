@@ -71,11 +71,19 @@ export function looksOf(s: Pick<Settings, LookSlot>): Looks {
  * Roll the look reels that are not held. Each lands on a different card than the one it shows now, so a roll always
  * changes something. Returns the new ids for the reels that moved, and nothing for a held reel.
  */
-export function rollLooks(current: Pick<Settings, LookSlot>, held: Readonly<LookHeld>, rng: Rng): Partial<LookIds> {
+export function rollLooks(
+  current: Pick<Settings, LookSlot>,
+  held: Readonly<LookHeld>,
+  rng: Rng,
+  prefer?: Partial<Record<LookSlot, readonly string[]>>,
+): Partial<LookIds> {
   const out: Record<string, string> = {};
   for (const slot of LOOK_SLOTS) {
     if (held[slot]) continue;
-    out[slot] = pick(POOLS[slot].filter((c) => c.id !== current[slot]), rng).id; // the pool is built from the typed id list
+    const free = POOLS[slot].filter((c) => c.id !== current[slot]); // the pool is built from the typed id list
+    const wants = prefer?.[slot];
+    const suited = wants?.length ? free.filter((c) => wants.includes(c.id)) : [];
+    out[slot] = pick(suited.length ? suited : free, rng).id;
   }
   return out as Partial<LookIds>;
 }
