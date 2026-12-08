@@ -9,6 +9,8 @@ import { advance, fitTitle, FROM_TAG, promptBox, renderPitch } from '../src/app/
 import type { Origin, Store } from '../src/core/state.ts';
 import { makePitch } from '../src/core/pitch.ts';
 import { rngFromString } from '../src/core/rng.ts';
+import { ANY } from '../src/core/genremix.ts';
+import { looksOf } from '../src/core/looks.ts';
 import { DEFAULT_SETTINGS, emptyRecent } from '../src/core/types.ts';
 import { deck, engine } from './helpers.ts';
 import { FakeEl, installFakeDocument } from './fake-dom.ts';
@@ -69,7 +71,7 @@ test('everything else sits in the one closed fold: a rendered ticket shows the s
       assert.deepEqual(band.elements.map((n) => `${n.tag}.${n.className}`), ['div.pitch__head', 'h2.pitch__title'], 'the head and the title are in the band');
       const hasReadout = p.pair !== null;
       assert.equal(settings.vibe === 'any' && settings.mechanic === 'any', !hasReadout, 'a readout needs at least one half of the pair');
-      assert.deepEqual(paper.elements.map((n) => `${n.tag}.${n.className}`), ['p.pitch__lede', 'p.pitch__who', 'details.more'], 'the hook, first step, then the one fold');
+      assert.deepEqual(paper.elements.map((n) => `${n.tag}.${n.className}`), ['p.pitch__lede', 'p.pitch__genre', 'p.pitch__who', 'details.more'], 'the hook, the genre it was rolled with, the first step, then the one fold');
       const fold = paper.elements[paper.elements.length - 1];
       assert.equal(fold.open, false, 'the fold starts closed');
       assert.deepEqual(fold.elements.map((n) => `${n.tag}.${n.className}`), ['summary.', 'div.more__body']);
@@ -86,8 +88,15 @@ test('everything else sits in the one closed fold: a rendered ticket shows the s
       assert.equal(head.querySelector('.rarity-tag')?.textContent, p.rarity);
       assert.equal(head.querySelector('.pitch__from')?.textContent ?? null, FROM_TAG[origin.kind] ?? null, 'a Weekly or shared idea says so, and a plain roll does not');
 
+      const genreLine = paper.elements[1];
+      const { vibe, mechanic } = looksOf(settings);
+      const halves = [vibe.id === ANY ? null : vibe.name, mechanic.id === ANY ? null : mechanic.name].filter((n): n is string => n !== null);
+      assert.equal(genreLine.querySelector('.pitch__genre-v')?.textContent, halves.length ? halves.join(' + ') : 'Open: any vibe and any genre', 'the ticket says which vibe and genre the roll dealt, or that it dealt none');
+      assert.equal(genreLine.querySelector('.pitch__genre-k')?.textContent, 'Vibe + genre');
+      assert.ok(genreLine.querySelector('.pitch__genre-note')?.textContent, 'the line says whether it reaches the prompt');
+
       const firstStep = p.milestones[0].replace(/^The verb in grey boxes: /, '');
-      assert.equal(paper.elements[1].textContent, 'Start here: ' + firstStep);
+      assert.equal(paper.elements[2].textContent, 'Start here: ' + firstStep);
       const closed = [band, ...paper.elements.slice(0, -1)].map((n) => n.textContent).join(' ');
       const inner = fold.elements[1];
       const shown = readWords(host, (el) => el.has('more__body'));
@@ -137,7 +146,9 @@ test('everything else sits in the one closed fold: a rendered ticket shows the s
       renderPitch(host as unknown as HTMLElement, store, p);
       assert.equal(host.querySelector('details.more')!.open, false);
     }
-    assert.ok(longest <= 60, `the longest closed ticket is ${longest} words`);
+    // 60 was the budget before the ticket said which vibe and genre it dealt; that line is up to a dozen words of the whole
+    // point (the pair goes into the prompt), so the closed ticket is allowed a dozen more and still reads in one breath.
+    assert.ok(longest <= 76, `the longest closed ticket is ${longest} words`);
   } finally {
     restore();
   }

@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { deck, engine } from './helpers.ts';
 import { DECK_SOURCE, GROWTH, SOURCES } from '../src/reality/data.ts';
-import { buildPrompt } from '../src/core/prompt.ts';
+import { buildPrompt, NO_GENRE } from '../src/core/prompt.ts';
 import { makePitch } from '../src/core/pitch.ts';
 import { rngFromString } from '../src/core/rng.ts';
 import { DEFAULT_SETTINGS, emptyRecent } from '../src/core/types.ts';
@@ -227,7 +227,8 @@ test('with no Vibe and no Mechanic the prompt is the old prompt, for 300 seeded 
     assert.ok(!plain.prompt.includes('## Genre'), `seed-${n} has no Genre section`);
     assert.equal(plain.pair, null);
     const bare = buildPrompt(engine.deck, idea, { title: plain.title, logline: plain.logline, tension: plain.tension, clicks: plain.clicks, stack: 'html', promptType: 'agent', goal: 'practice' });
-    assert.equal(plain.prompt, bare, 'the same words as before the genre existed');
+    assert.equal(plain.prompt, bare, 'the same words as a prompt with no genre, and that prompt says the genre is the agent\'s to choose');
+    assert.ok(plain.prompt.includes(NO_GENRE), `seed-${n} says no genre was set, so the agent does not just get silence`);
   }
 });
 
@@ -247,7 +248,8 @@ test('the description is the same under every pair; only the prompt and the read
     const start = prompt.indexOf('\n## Genre\n');
     const end = prompt.indexOf('\n## Look and feel');
     assert.ok(start > 0 && end > start, `${v.id}+${m.id}: the Genre section sits between the core loop and the look`);
-    assert.equal(prompt.slice(0, start) + prompt.slice(end), basePrompt, `${v.id}+${m.id}: nothing else in the prompt moved`);
+    // The bare prompt also says "no genre was set"; that sentence is the only thing the pair replaces.
+    assert.equal(prompt.slice(0, start) + prompt.slice(end), basePrompt.replace(NO_GENRE, ''), `${v.id}+${m.id}: nothing else in the prompt moved`);
   }
   assert.equal(n, VIBES.length * MECHANICS.length);
   // Several ideas, one pair.

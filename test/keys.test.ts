@@ -18,7 +18,7 @@ test('Space and Enter roll, and a button answers its own Space and Enter', () =>
 
 test('a key that is held down is one press: 30 repeats after the first press roll once', () => {
   const run = (k: KeyPress): number => (keyAction(k)?.run ? 1 : 0);
-  for (const key of [' ', 'Enter', 'p', 'c', 's', 'b']) {
+  for (const key of [' ', 'Enter', 'p', 'c', 'v', 's', 'b']) {
     const total = run(press(key)) + Array.from({ length: 30 }, () => run(press(key, { repeat: true }))).reduce((a, b) => a + b, 0);
     assert.equal(total, 1, `${JSON.stringify(key)} held`);
   }
@@ -49,8 +49,8 @@ test('1 to 5 hold the five cards in order, 6 the Art reel, 7 the Vibe, 8 the Mec
   for (const n of [0, 9]) assert.equal(keyAction(digit(n)), null, `Digit${n}`);
 });
 
-test('P, C, S and B work in either case and nothing else is a command', () => {
-  const kinds = { p: 'save', c: 'copy', s: 'share', b: 'ban' } as const;
+test('P, C, V, S and B work in either case and nothing else is a command', () => {
+  const kinds = { p: 'save', c: 'copy', v: 'prompt', s: 'share', b: 'ban' } as const;
   for (const [key, kind] of Object.entries(kinds)) {
     assert.deepEqual(keyAction(press(key))?.action, { kind });
     assert.deepEqual(keyAction(press(key.toUpperCase()))?.action, { kind });

@@ -7,6 +7,7 @@ export type KeyAction =
   | { kind: 'step'; by: -1 | 1 }
   | { kind: 'save' }
   | { kind: 'copy' }
+  | { kind: 'prompt' }
   | { kind: 'share' }
   | { kind: 'ban' };
 
@@ -36,6 +37,7 @@ export function keyAction(k: KeyPress): KeyResult | null {
     case ']': case 'arrowright': return { action: { kind: 'step', by: 1 }, run: true, swallow: false };
     case 'p': return { action: { kind: 'save' }, run: !k.repeat, swallow: false };
     case 'c': return { action: { kind: 'copy' }, run: !k.repeat, swallow: false };
+    case 'v': return { action: { kind: 'prompt' }, run: !k.repeat, swallow: false };
     case 's': return { action: { kind: 'share' }, run: !k.repeat, swallow: false };
     case 'b': return { action: { kind: 'ban' }, run: !k.repeat, swallow: false };
     default: return null;

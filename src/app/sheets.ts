@@ -166,11 +166,18 @@ export function shareSheet(items: ShareItem[], code: string): Sheet {
 
 // ---- The prompt, to copy by hand ----------------------------------------------------------------------
 
-/** Opened when the browser refuses the clipboard: the prompt in a text box, selected, so the player can copy it themselves. */
-export function promptSheet(text: string): Sheet {
-  return openSheet('Copy the prompt', (body) => {
+/**
+ * The prompt itself: the build brief in a text box, read only and selected on focus, so the player can read it before the agent sees
+ * it or copy it by hand. The same sheet answers both the Show key and a browser that refused the clipboard, and the sentence above the
+ * box says which of the two happened.
+ */
+export function promptSheet(text: string, opts: { failed?: boolean } = {}): Sheet {
+  const help = opts.failed
+    ? 'Your browser would not copy it for you. Select all and copy.'
+    : 'What your agent gets, word for word. Select all and copy it by hand if you like.';
+  return openSheet('The build prompt', (body) => {
     const box = promptBox(text);
-    body.append(el('span', { class: 'field__help' }, 'Your browser would not copy it for you. Select all and copy.'), box);
+    body.append(el('span', { class: 'field__help' }, help), box);
     window.setTimeout(() => box.focus(), 0); // the sheet is not open until this function returns
   });
 }

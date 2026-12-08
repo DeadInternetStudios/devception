@@ -6,6 +6,8 @@ import { shortName } from '../core/genre.ts';
 import type { Link } from '../core/genre.ts';
 import type { Meter, Reading } from '../core/genremix.ts';
 import { artOf, viewOf } from '../core/art.ts';
+import { ANY } from '../core/genremix.ts';
+import { looksOf } from '../core/looks.ts';
 import { STACKS } from '../core/stacks.ts';
 import type { Pitch } from '../core/pitch.ts';
 import type { Notice, Origin, Store } from '../core/state.ts';
@@ -16,7 +18,13 @@ import { el } from './dom.ts';
 export function promptBox(text: string): HTMLTextAreaElement {
   const box = el('textarea', { class: 'prompt-box', readonly: true, rows: 10, 'aria-label': 'The prompt for your AI' });
   box.value = text;
-  box.addEventListener('focus', () => box.select());
+  // Selecting everything scrolls the box to its last line in Chrome, so the reader opens on "Done means" instead of the brief.
+  // Select first, then put the scroll back at the top: the whole prompt is still selected for a copy, and the first line is what
+  // a visitor sees.
+  box.addEventListener('focus', () => {
+    box.select();
+    box.scrollTop = 0;
+  });
   return box;
 }
 
@@ -116,6 +124,21 @@ export function renderWaiting(host: HTMLElement, text: string): void {
   host.replaceChildren(el('p', { class: 'pitch__wait' }, text));
 }
 
+/**
+ * The look this roll actually dealt: the vibe and the genre, named on the ticket. The reels spin them, the prompt spends them, and
+ * without this line the visitor has no way to see that either happened. Art is left to the prompt box: it is not a kind of game.
+ */
+function genreEl(s: Settings): HTMLElement {
+  const { vibe, mechanic } = looksOf(s);
+  const parts = [vibe.id === ANY ? null : vibe.name, mechanic.id === ANY ? null : mechanic.name].filter(Boolean) as string[];
+  const line = parts.length ? parts.join(' + ') : 'Open: any vibe and any genre';
+  const note = parts.length === 2 ? 'Both halves go in the prompt' : parts.length ? 'This half goes in the prompt' : 'Pick one to make it specific';
+  return el('p', { class: 'pitch__genre' },
+    el('span', { class: 'pitch__genre-k' }, 'Vibe + genre'),
+    el('span', { class: 'pitch__genre-v', 'aria-label': `Vibe and genre: ${line}` }, line),
+    el('span', { class: 'pitch__genre-note' }, note));
+}
+
 export function renderPitch(host: HTMLElement, store: Store, p: Pitch, opts: { print?: boolean } = {}): void {
   const idea = store.idea!;
   const s = store.settings;
@@ -130,6 +153,7 @@ export function renderPitch(host: HTMLElement, store: Store, p: Pitch, opts: { p
   host.style.removeProperty('--hold'); // the printed ticket sizes itself again
 
   const from = FROM_TAG[store.origin.kind];
+  const genre = genreEl(s);
   // Keep the hook and next step visible; put the full plan and genre ratings in More.
   const wasOpen = host.querySelector<HTMLDetailsElement>('details.more')?.open ?? false;
   const fold = el('details', { class: 'more', open: wasOpen },
@@ -153,6 +177,7 @@ export function renderPitch(host: HTMLElement, store: Store, p: Pitch, opts: { p
       fitTitle(el('h2', { class: 'pitch__title', style: `--n:${Math.max(...p.title.split(/\s+/).map((w) => w.length))}` }, p.title))),
     el('div', { class: 'ticket__paper' },
       el('p', { class: 'pitch__lede' }, p.hook),
+      genre,
       el('p', { class: 'pitch__who' }, el('strong', {}, 'Start here: '), p.milestones[0].replace(/^The verb in grey boxes: /, '')),
       fold),
   );

@@ -175,6 +175,11 @@ svg { display: block; }
 .rarity-tag { font: var(--t-label); letter-spacing: var(--track-wide); text-transform: uppercase; display: inline-flex; align-items: center; gap: var(--s2); }
 .rarity-tag::before { content: ""; width: 12px; height: 12px; background: currentColor; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); }
 .pitch__meta { font: var(--t-code-sm); letter-spacing: var(--track-code); text-transform: uppercase; color: var(--ticket-muted); }
+/* The look this roll dealt, said on the ticket itself. It is the one line that shows the vibe reels reaching the prompt. */
+.pitch__genre { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s1) var(--s3); }
+.pitch__genre-k { font: var(--t-label); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--ticket-muted); }
+.pitch__genre-v { font: var(--t-strong); letter-spacing: 0.01em; }
+.pitch__genre-note { font: var(--t-label); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--ticket-muted); }
 .pitch__who { font: var(--t-body); max-width: 60ch; text-wrap: pretty; }
 /* Everything after the hook and the genre readout sits behind this one fold. */
 .more__body { display: grid; gap: var(--s4); }
@@ -220,8 +225,17 @@ svg { display: block; }
 .pitch details { border-top: 1px solid color-mix(in oklab, var(--ticket-ink) 22%, transparent); }
 .pitch summary { list-style: none; display: flex; align-items: center; justify-content: space-between; min-height: var(--touch); cursor: pointer; }
 .pitch summary::-webkit-details-marker { display: none; }
-.pitch summary::after { content: "+"; font: var(--t-mark); }
-.pitch details[open] summary::after { content: "\2013"; }
+/* The fold's mark is an arrow, not a plus: shut, it points up at the word More; open, it turns over and points down into the
+   panel it just let out. Drawn in borders, so the summary is still one word and no icon and the fake DOM in the tests sees no
+   new node. */
+.pitch summary::after {
+  content: ""; flex: none; width: 9px; height: 9px; margin-inline: 2px 4px;
+  border-right: 2px solid currentColor; border-bottom: 2px solid currentColor;
+  transform: rotate(-135deg) translate(-2px, -2px);
+  transition: transform var(--fade) ease-out;
+}
+.pitch details[open] summary::after { content: ""; transform: rotate(45deg) translate(-2px, -2px); }
+@media (prefers-reduced-motion: reduce) { .pitch summary::after { transition: none; } }
 .pitch details > :not(summary) { padding-bottom: var(--s3); }
 .pitch details ul, .pitch details ol { display: grid; gap: var(--s2); max-width: 60ch; font: var(--t-body); }
 .pitch details ol { counter-reset: step; }
@@ -249,7 +263,9 @@ svg { display: block; }
 
 .dock {
   position: sticky; bottom: 0; z-index: 20;
-  display: flex; gap: var(--s3); align-items: stretch;
+  /* Two rows: the one key that always goes (Copy) gets the whole width, and the three that support it share the row below,
+     so "Show build prompt" and "Copy build prompt" are words instead of a squeezed three-line stack. */
+  display: flex; flex-wrap: wrap; gap: var(--s2) var(--s3); align-items: stretch;
   /* On a phone the slab runs edge to edge under the column's padding. */
   margin: var(--s4) calc(var(--s4) * -1) calc(var(--s5) * -1);
   padding: var(--s2) var(--s4) max(var(--s2), env(safe-area-inset-bottom));
@@ -260,12 +276,15 @@ svg { display: block; }
   box-shadow: var(--sh-dock);
 }
 .dock .key { --edge: var(--body-lo); border: var(--line-k) solid var(--outline); background: var(--reel); color: var(--reel-ink); }
-.dock .key--primary { flex: 1; min-height: 52px; font: 800 var(--size-note)/1 var(--font-ui); background: var(--reel); color: var(--reel-ink); --edge: var(--body-lo); }
-.dock .key--secondary { min-height: 52px; min-width: 52px; }
+.dock .key--primary { flex: 1 1 100%; order: -1; min-height: 52px; font: 800 var(--size-note)/1 var(--font-ui); background: var(--reel); color: var(--reel-ink); --edge: var(--body-lo); white-space: nowrap; }
+.dock .key--secondary { flex: 1 1 auto; min-height: 46px; min-width: 52px; }
 .dock .key:disabled { --dim: color-mix(in oklab, var(--reel) 60%, var(--outline)); opacity: 1; background: var(--outline); color: var(--dim); border-color: var(--dim); border-style: dashed; --edge: transparent; box-shadow: none; transform: translateY(var(--key-travel)); }
 .dock .key[aria-pressed="true"] { background: var(--body-lo); color: var(--body-ink); border-color: var(--reel); }
 .dock :focus-visible { outline: 3px solid var(--reel); outline-offset: 2px; }
-.pick__label { display: none; }
+.pick__label, .key__label { display: none; }
+/* The second row can carry three labels once there is room for them; on the narrowest phones the keys stay icons and their
+   aria-labels do the naming. */
+@media (min-width: 26.25em) { .key__label { display: inline; } }
 /* On the narrowest phones the dock keys use pixels, so large text cannot make the three of them wider than the screen. */
 @media (max-width: 22.4375em) {
   .dock { gap: var(--s2); margin-inline: calc(var(--s2) * -1); padding-inline: var(--s2); }

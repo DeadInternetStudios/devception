@@ -15,9 +15,9 @@ import { FakeEl, installFakeDocument } from './fake-dom.ts';
 const main = readFileSync('src/app/main.ts', 'utf8');
 const render = main.slice(main.indexOf('async function render('), main.indexOf('// The show for a rarity'));
 
-test('while a reel turns the ticket is a blank, Copy and Share wait, and the idea prints once the last reel has stopped', () => {
+test('while a reel turns the ticket is a blank, Copy and Show and Share wait, and the idea prints once the last reel has stopped', () => {
   assert.ok(/const gated = busy && !reducedMotion\(\);/.test(render), 'the gate is "a reel is turning, and the visitor has not asked for less motion"');
-  assert.ok(/copyBtn\.disabled = gated;\s*shareBtn\.disabled = gated;/.test(render), 'Copy and Share wait with the ticket');
+  assert.ok(/copyBtn\.disabled = gated;\s*promptBtn\.disabled = gated;\s*shareBtn\.disabled = gated;/.test(render), 'Copy, Show and Share wait with the ticket');
   assert.ok(/if \(gated\) renderWaiting\(pitchEl, WAITING\);\s*else renderPitch\(pitchEl, store, pitch, \{ print: printing \}\);/.test(render), 'a gated render shows the blank; any other render shows the idea at once');
   const gate = render.indexOf('if (gated) renderWaiting');
   const stop = render.indexOf('await reels.show(');

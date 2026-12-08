@@ -549,7 +549,7 @@ Every roll ends in one button: **Copy prompt for my AI.** The prompt is a comple
 ## Core loop
 - Verb (what the player does every few seconds): {verb.name}. {Verb.phrase}.
 - Controls: {verb.controls}{spice.needsInput ? " (adapt them to the constraint below)" : ""}
-- The twist (the most important rule; make it obvious and central): {twist.rule}
+- The twist (the most important rule; make it obvious and central): {twist.rule}{GENRE_ABSENT}
 - Pressure: {pressure.rule} The run ends when {pressure.lose}.
 - Goal: {pressure.goal} Score: {verb.score}
 - Why it's fun: {tension} {clicks}
@@ -577,6 +577,18 @@ Every roll ends in one button: **Copy prompt for my AI.** The prompt is a comple
 ## Done means
 {DONE_LINE}
 ```
+
+**The Genre section** (only when the roll dealt a Vibe or a Genre reel): it sits between the core loop and the look, and it spends what the two right-hand reels dealt. One line names the vibe and its register, one names the mechanic and the frame it puts the verb in, one says how the two mix, and one gives the slice to build first:
+
+```markdown
+## Genre
+- Vibe: Horror. Dread over action: the world is hostile, the player is small, and the game never lets them relax.
+- Mechanic: Idler. Numbers grow on their own; the player spends them on upgrades and resets for a bigger next run.
+- Mix them into one game: the mechanic is the frame the verb and the twist live in, and the vibe sets the mood, the setting and the sound. Where they clash, the mechanic wins.
+- Start with this slice: One number that grows by itself, three upgrades, one reset.
+```
+
+GENRE_ABSENT is the sentence that runs when neither reel dealt anything: " No genre was set for this one, so pick one that suits the verb and say which you picked." A prompt that says nothing about genre reads as an oversight, and the agent fills the gap with a generic default; the sentence makes the choice explicit and puts it where the agent will see it. The ticket above the fold says the same thing in four words ("Vibe + genre: Horror + Idler", or "Open: any vibe and any genre"), so the pair that went into the prompt is never invisible.
 
 **Agent versus chat** (a toggle in the Tune sheet; Agent is the default):
 
@@ -608,7 +620,7 @@ You're a tiny ice skater inside a snow globe on a kid's shelf. Stack snowballs i
 ## Core loop
 - Verb (what the player does every few seconds): Stack. Stack snowballs into a tower as tall as you dare.
 - Controls: A piece swings above the tower. Click, tap or press Space to drop it. (adapt them to the constraint below)
-- The twist (the most important rule; make it obvious and central): The world runs at full speed while the player is stacking and crawls at 5% speed otherwise. For a press-based action, 'while stacking' means the 0.75 s after each drop. Every timer, foe and physics step uses this time scale.
+- The twist (the most important rule; make it obvious and central): The world runs at full speed while the player is stacking and crawls at 5% speed otherwise. For a press-based action, 'while stacking' means the 0.75 s after each drop. Every timer, foe and physics step uses this time scale. No genre was set for this one, so pick one that suits the verb and say which you picked.
 - Pressure: Water rises from the bottom of the screen at a slowly increasing speed. The run ends when the water catches up.
 - Goal: Get as high as you can. Score: Height of the tower.
 - Why it's fun: You get all the time you want to plan, but every drop lets the danger move too. The tower you're building is also your only way out of the water.

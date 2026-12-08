@@ -32,6 +32,9 @@ const SHIP_PLAN = [
   "- Price for the genre's norm, and plan a launch discount.",
 ].join('\n');
 
+/** Said in the core loop when no Vibe or Mechanic was dealt, so the agent knows the missing section is a choice and not an oversight. */
+export const NO_GENRE = ' No genre was set for this one, so pick one that suits the verb and say which you picked.';
+
 export interface PromptInput {
   title: string;
   logline: string;
@@ -42,7 +45,10 @@ export interface PromptInput {
   /** Art style and view. Missing or the defaults leave the prompt as the spec shows it. */
   art?: string;
   view?: string;
-  /** The lines of the Genre section (src/core/genremix.ts). Missing or empty leaves the prompt as the spec shows it. */
+  /**
+   * The lines of the Genre section (src/core/genremix.ts). Missing or empty leaves the prompt as the spec shows it, and the core
+   * loop's twist line says the genre is the player's to choose.
+   */
   genre?: readonly string[];
   promptType: PromptType;
   goal: Goal;
@@ -64,7 +70,7 @@ export function buildPrompt(deck: Deck, idea: Idea, p: PromptInput): string {
     '## Core loop',
     `- Verb (what the player does every few seconds): ${verb.name}. ${cap(f(verb.phrase))}.`,
     `- Controls: ${verb.controls}${adapt}`,
-    `- The twist (the most important rule; make it obvious and central): ${f(twist.rule)}`,
+    `- The twist (the most important rule; make it obvious and central): ${f(twist.rule)}${p.genre?.length ? '' : NO_GENRE}`,
     `- Pressure: ${f(pressure.rule)} The run ends when ${f(pressure.lose)}.`,
     `- Goal: ${f(pressure.goal)} Score: ${verb.score}`,
     `- Why it's fun: ${why}`,

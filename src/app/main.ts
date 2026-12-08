@@ -54,6 +54,7 @@ const noticeEl = $('#notice');
 const toastEl = $('#toast');
 const rollBtn = $<HTMLButtonElement>('#btn-roll');
 const copyBtn = $<HTMLButtonElement>('#btn-copy');
+const promptBtn = $<HTMLButtonElement>('#btn-prompt');
 const shareBtn = $<HTMLButtonElement>('#btn-share');
 const saveBtn = $<HTMLButtonElement>('#btn-save');
 const pipsEl = $('#pips');
@@ -178,6 +179,7 @@ async function render(opts: RenderOpts): Promise<void> {
   // Reduced motion the reels do not turn, so the ticket is there at once.
   const gated = busy && !reducedMotion();
   copyBtn.disabled = gated;
+  promptBtn.disabled = gated;
   shareBtn.disabled = gated;
   const printing = pitchEl.dataset.state === 'waiting';
   if (gated) renderWaiting(pitchEl, WAITING);
@@ -202,6 +204,7 @@ async function render(opts: RenderOpts): Promise<void> {
   sayTitle(pitch.title, spinIdeas);
   copyBtn.disabled = false;
   shareBtn.disabled = false;
+  promptBtn.disabled = false;
   renderControls();
 
   cabinet.dataset.rarity = pitch.rarity;
@@ -297,7 +300,7 @@ async function copyPrompt(): Promise<void> {
   if (!current || busy) return;
   const ok = await copyText(current.prompt);
   toast(ok ? 'Build prompt copied.' : 'Could not copy. Select the prompt and copy it by hand.');
-  if (!ok) promptSheet(current.prompt);
+  if (!ok) promptSheet(current.prompt, { failed: true });
   if (ok) {
     blip();
     haptic(12);
@@ -307,6 +310,13 @@ async function copyPrompt(): Promise<void> {
     label.textContent = 'Copied';
     window.setTimeout(() => { label.textContent = before; }, 1600);
   }
+}
+
+/** Show the prompt: the build brief the Copy key puts on the clipboard, so a visitor can read it or take it by hand. */
+function showPrompt(): void {
+  if (!current || busy) return;
+  blip();
+  promptSheet(current.prompt);
 }
 
 function linkForIdea(): string {
@@ -433,6 +443,7 @@ for (const type of ['pointerdown', 'keydown'] as const) {
 }
 window.setTimeout(startNudge, NUDGE_AFTER_MS);
 copyBtn.addEventListener('click', () => void copyPrompt());
+promptBtn.addEventListener('click', showPrompt);
 shareBtn.addEventListener('click', openShare);
 saveBtn.addEventListener('click', () => {
   if (busy || !store.toggleBookmark()) return;
@@ -461,7 +472,7 @@ pitchEl.addEventListener('click', (e) => {
   void render({ animate: ok, celebrate: false, roll: true });
 });
 
-// Keys: Space or Enter roll, 1-5 lock a card, 6 locks the art style, 7 the vibe, 8 the mechanic, [ and ] step through recent rolls, P save, C copy, S share, B ban the card under the pointer.
+// Keys: Space or Enter roll, 1-5 lock a card, 6 locks the art style, 7 the vibe, 8 the mechanic, [ and ] step through recent rolls, P save, C copy, V show the prompt, S share, B ban the card under the pointer.
 // src/core/keys.ts says what each press means, and that a held key is one press.
 document.addEventListener('keydown', (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey || e.defaultPrevented) return;
@@ -482,6 +493,7 @@ document.addEventListener('keydown', (e) => {
     case 'step': if (store.view >= 0 && !busy && store.viewRoll(store.view + a.by)) void render({ animate: !reducedMotion() }); break;
     case 'save': saveBtn.click(); break;
     case 'copy': void copyPrompt(); break;
+    case 'prompt': showPrompt(); break;
     case 'share': openShare(); break;
     case 'ban': if (store.idea?.[focusSlot]) { toast(`Banned ${store.idea[focusSlot]!.name}. Allow it again in Tune.`); store.ban(focusSlot); } break;
   }
