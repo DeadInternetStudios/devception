@@ -326,7 +326,7 @@ test('the preview pictures are pinned: one fixed card in each rarity, and one wi
       Legendary: hash({ ...base, rarity: 'Legendary' }),
       NoSpice: hash({ ...base, chips: base.chips.filter((c) => c.slot !== 'spice') }),
     },
-    { Common: 'a7053caa47199daa', Rare: '46fb5606c293bfc6', Epic: '1cdde3aea64cc764', Legendary: 'b78eeb4586494c78', NoSpice: '1d6eb172a113e385' },
+    { Common: '86a2b59b89047a99', Rare: '4d37771b88417669', Epic: '92ce4556ae056678', Legendary: 'bee8bab7c2437d94', NoSpice: '73713999dc8624c7' },
   );
 });
 

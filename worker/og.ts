@@ -40,7 +40,7 @@ const LAMP_C = 0xcf1f45;
 /** The six reels that carry the idea, left to right. The genre pair has its own strip below. */
 const REEL_ORDER = ['verb', 'twist', 'pressure', 'world', 'spice', 'art'] as const;
 const SLOT_NAME: Record<ReelSlot, string> = {
-  verb: 'ACTION', twist: 'TWIST', pressure: 'DIFFICULTY', world: 'WORLD', spice: 'FLAVOR', art: 'ART', vibe: 'VIBE', mechanic: 'MECHANIC',
+  verb: 'ACTION', twist: 'TWIST', pressure: 'DIFFICULTY', world: 'WORLD', spice: 'FLAVOR', art: 'ART', vibe: 'VIBE', mechanic: 'GENRE',
 };
 
 const rgb = (h: string): number => parseInt(h.replace('#', ''), 16);

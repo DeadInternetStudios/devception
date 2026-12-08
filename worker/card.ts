@@ -60,7 +60,7 @@ export const DEFAULT_SPEC: CardSpec = {
   chips: [
     { slot: 'verb', name: 'Stack' }, { slot: 'twist', name: 'Time moves' }, { slot: 'pressure', name: 'Rising flood' },
     { slot: 'world', name: 'Snow Globe' }, { slot: 'spice', name: 'Mouse only' },
-    { slot: 'art', name: 'Plain shapes' }, { slot: 'vibe', name: 'Any vibe' }, { slot: 'mechanic', name: 'Any mechanic' },
+    { slot: 'art', name: 'Plain shapes' }, { slot: 'vibe', name: 'Any vibe' }, { slot: 'mechanic', name: 'Any genre' },
   ],
   genre: null,
   theme: { bg: '#0F0E13', ink: '#F3EEE4', a: '#FF7A59', b: '#B592FF' },

@@ -8,7 +8,7 @@ import { BASE_PATH, parseSettings } from '../src/core/share.ts';
 const PATH = /^\/og\/([A-Za-z0-9-]{1,24})\.png$/;
 
 /** Part of every cache key. Change it whenever the drawing changes (not only when the deck does), so the edge stops serving the old picture. */
-export const PICTURE_VERSION = 'machine-2';
+export const PICTURE_VERSION = 'machine-3';
 
 const plain = (status: number, text: string): Response =>
   new Response(text, { status, headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=300' } });

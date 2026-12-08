@@ -211,7 +211,7 @@ export async function drawShareCard(
   const pair = pitch.pair;
   const halves: [string, string, string][] = [
     ['VIBE', looks.vibe.name, looks.vibe.emoji],
-    ['MECHANIC', looks.mechanic.name, looks.mechanic.emoji],
+    ['GENRE', looks.mechanic.name, looks.mechanic.emoji],
   ];
   const cardW = Math.floor((inner - 24 - 12) / 2);
   halves.forEach(([label, name, emoji], i) => {
