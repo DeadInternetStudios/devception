@@ -3,7 +3,7 @@
 
 import { DEFAULT_SPEC, know } from './card.ts';
 import { renderCard } from './og.ts';
-import { parseSettings } from '../src/core/share.ts';
+import { BASE_PATH, parseSettings } from '../src/core/share.ts';
 
 const PATH = /^\/og\/([A-Za-z0-9-]{1,24})\.png$/;
 
@@ -13,10 +13,10 @@ export const PICTURE_VERSION = 'machine-2';
 const plain = (status: number, text: string): Response =>
   new Response(text, { status, headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=300' } });
 
-export async function ogImage(req: Request, ctx: ExecutionContext): Promise<Response> {
+export async function ogImage(req: Request, ctx: ExecutionContext, path: string): Promise<Response> {
   if (req.method !== 'GET' && req.method !== 'HEAD') return new Response('GET only', { status: 405, headers: { allow: 'GET, HEAD' } });
   const url = new URL(req.url);
-  const m = PATH.exec(url.pathname);
+  const m = PATH.exec(path);
   if (!m) return plain(404, 'not found');
   const wanted = m[1].toLowerCase();
   // The link's own choices (_?art, ?vibe, ?mech) are part of the picture, not just of the page.
@@ -26,7 +26,7 @@ export async function ogImage(req: Request, ctx: ExecutionContext): Promise<Resp
 
   // One cache entry per idea, drawing and choice, whatever spelling the link used. A link with no choices keeps the plain key.
   const chose = url.searchParams.toString().slice(0, 96);
-  const key = new Request(new URL(`/og/${known ? known.code : 'default'}.png?v=${PICTURE_VERSION}${chose ? `&s=${chose}` : ''}`, req.url).toString());
+  const key = new Request(new URL(`${BASE_PATH}/og/${known ? known.code : 'default'}.png?v=${PICTURE_VERSION}${chose ? `&s=${chose}` : ''}`, req.url).toString());
   const cache = caches.default;
   const hit = await cache.match(key);
   if (hit) return hit;

@@ -17,9 +17,8 @@ const memory = (): StorageLike & { data: Map<string, string> } => {
   const data = new Map<string, string>();
   return { data, getItem: (k) => data.get(k) ?? null, setItem: (k, v) => void data.set(k, v) };
 };
-const NOON = Date.UTC(2026, 11, 3, 12, 0, 0);
 const store = (seed = 'looks', opts: { storage?: StorageLike; lookSeed?: string } = {}): Store =>
-  new Store(engine, { storage: opts.storage ?? null, rng: rngFromString(seed), lookRng: rngFromString(opts.lookSeed ?? seed + '-look'), now: () => NOON });
+  new Store(engine, { storage: opts.storage ?? null, rng: rngFromString(seed), lookRng: rngFromString(opts.lookSeed ?? seed + '-look') });
 const ideaIds = (s: Store): string => SLOTS.map((k) => s.idea?.[k]?.id ?? 'none').join('|');
 
 test('every art style is a card on the Art reel, with a symbol that no other style has', () => {
@@ -41,7 +40,7 @@ test("an id this version does not know shows the reel's first card, and the card
   assert.equal(lookCard('art', 'mosaic').id, 'shapes');
   const any = { vibe: 'any', mechanic: 'any' };
   assert.equal(looksOf({ art: 'pixel', ...any }).art.id, 'pixel');
-  assert.deepEqual(LOOK_LABEL, { art: 'Art', vibe: 'Vibe', mechanic: 'Mechanic' });
+  assert.deepEqual(LOOK_LABEL, { art: 'Art', vibe: 'Vibe', mechanic: 'Genre' });
   assert.equal(lookCard('vibe', 'any').id, 'any', 'the genre reels can rest on Any');
   assert.equal(lookCard('vibe', 'nope').id, 'any', 'an unknown genre id is Any, so the prompt leaves it out');
   assert.ok(!lookPool('vibe').some((c) => c.id === 'any') && !lookPool('mechanic').some((c) => c.id === 'any'), 'a roll never deals Any');

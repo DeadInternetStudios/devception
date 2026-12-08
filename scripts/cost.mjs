@@ -5,7 +5,7 @@
 // The shape of the traffic is the design. The front page, the Reality page, fonts, scripts and icons are static files, and
 // requests to static files are free and unlimited. Rolling happens in the browser and sends nothing, so rolling is free too.
 // Only these run the Worker:
-//   /i/*  /daily*  /weekly  the front page with a preview in its tags, once per link someone opens
+//   /i/*  /weekly  the front page with a preview in its tags, once per link someone opens
 //   /og/* the preview picture, once per link unfurl (the edge cache holds it after the first draw)
 //   /e    up to 3 anonymous beacons per tab
 

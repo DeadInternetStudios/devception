@@ -21,14 +21,14 @@ interface Row {
   reading: Reading;
 }
 
-const TITLE: Record<Kind, string> = { vibe: 'Choose a vibe', mechanic: 'Choose a mechanic' };
+const TITLE: Record<Kind, string> = { vibe: 'Choose a vibe', mechanic: 'Choose a genre' };
 const HELP: Record<Kind, string> = {
   vibe: 'The mood and the setting. It goes into the prompt, and never changes the idea itself.',
   mechanic: 'How it plays. It goes into the prompt, and never changes the idea itself.',
 };
 const ANY_ROW: Record<Kind, { name: string; why: string }> = {
   vibe: { name: 'Any vibe', why: 'Roll picks a new one every time.' },
-  mechanic: { name: 'Any mechanic', why: 'Roll picks a new one every time.' },
+  mechanic: { name: 'Any genre', why: 'Roll picks a new one every time.' },
 };
 
 const gist = (v: Vibe): string => v.line.split(':')[0]!;
@@ -100,7 +100,7 @@ function tags(kind: Kind, r: Reading): HTMLElement {
 
 const helpFor = (kind: Kind, other: string): string => {
   const o = kind === 'vibe' ? mechanicOf(other) : vibeOf(other);
-  return o ? `${HELP[kind]} The three meters read it with your current ${kind === 'vibe' ? 'mechanic' : 'vibe'}, ${o.label}.` : HELP[kind];
+  return o ? `${HELP[kind]} The three meters read it with your current ${kind === 'vibe' ? 'genre' : 'vibe'}, ${o.label}.` : HELP[kind];
 };
 
 export function genreSheet(kind: Kind, market: Market, current: string, other: string, onPick: (id: string) => void): Sheet {

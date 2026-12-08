@@ -121,7 +121,7 @@ SURFACE. Play for the machine: a phone held in one hand, often at night, a few s
 
 TASK. A developer pulls the lever or taps Roll, watches the reels land one by one, and only then reads a printed ticket with a title, one sentence and an honest reading of the genre pair they rolled or chose. They hold what they like and roll the rest, as often as they want, then copy the build prompt in one tap. A person who opens a shared link sees the same idea at once and can build it or roll their own. A reader of the Reality page sees how rare a Steam hit is and can try their own net revenue against the 20x to 50x band.
 
-KEEP. One bone enamel cabinet with a marquee that reads DEVCEPTION. On a phone at least 700 px tall it says the idea's name once the reels have stopped, so the title is on the first screen; beside the ticket on a wide screen it does not. Six reels in two rows of three (Action, Twist, Difficulty, then World, Flavor, Art), each a window on one card with a glimpse of the next one above and below, the card's name printed under its symbol, a payline, and a Hold key on top of the reel. Under them a genre strip of two reels, Vibe and Mechanic, in ink, each with its own Hold key and a list key. One big Roll key with a lever right under them. A bone dock pinned to the bottom with Copy prompt, Share and Pick. A visible sound switch, a collector code on every idea, a Roll key that turns into Stop while the reels spin, and Roll on screen without scrolling on a 390 by 844 phone and on a 360 by 640 phone. Nothing about the idea is readable while a reel turns. The ticket outside its fold is a title, one sentence and the genre readout. Everything else about the idea sits in one closed fold called More.
+KEEP. One bone enamel cabinet with a marquee that reads DEVCEPTION. On a phone at least 700 px tall it says the idea's name once the reels have stopped, so the title is on the first screen; beside the ticket on a wide screen it does not. Six reels in two rows of three (Action, Twist, Difficulty, then World, Flavor, Art), each a window on one card with a glimpse of the next one above and below, the card's name printed under its symbol, a payline, and a Hold key on top of the reel. Under them a genre strip of two reels, Vibe and Mechanic, in ink, each with its own Hold key and a list key. One big Roll key with a lever right under them. A bone dock pinned to the bottom with Copy build prompt, Share and Save. A visible sound switch, a collector code on every idea, a Roll key that turns into Stop while the reels spin, and Roll on screen without scrolling on a 390 by 844 phone and on a 360 by 640 phone. Nothing about the idea is readable while a reel turns. The ticket outside its fold is a title, a hook and the first build step. Everything else about the idea sits in one closed fold called More.
 
 SIGNATURE.
 1. The ticket. After the last reel stops, a ticket prints in 14 steps over 420 ms: a band in the rolled world's colours with the stamp, the rarity and the title, then cream paper with the sentence and the readout, with a torn edge. Until then the ticket is a blank that says when it will print. It is the one place the idea is explained, and the payoff is an event.
@@ -154,7 +154,7 @@ Contrast measured with the WCAG formula, by a script that shares no code with th
 
 ## Typography
 
-One display family, Bricolage Grotesque as one variable file at weights 200 to 800, and one mono weight, DM Mono 500. Display is uppercase, 800, leading 0.92, three lines at most, left aligned, and is for titles only. Body is 16 px at 450. Mono is for identifiers and numbers only: codes, the daily number, dates, odds, table figures. No other face and no italics.
+One display family, Bricolage Grotesque as one variable file at weights 200 to 800, and one mono weight, DM Mono 500. Display is uppercase, 800, leading 0.92, three lines at most, left aligned, and is for titles only. Body is 16 px at 450. Mono is for identifiers and numbers only: codes, dates, odds, table figures. No other face and no italics.
 
 Five sizes carry the whole product, and every type role in `src/styles/tokens.css` reads one of them: 12 px (labels, captions, a code's second size), 14 px (notes, a code, a list's reason), 16 px (body, a list's name), 20 px (the pitch, a gauge's word, a sheet's title, a figure standing alone) and the display clamp from 36 to 72 px for a page title. Nothing outside the token file names a size; a role that needs a different one gets a name, not a number in a stylesheet.
 
@@ -178,7 +178,7 @@ Every shadow in the product is one of twelve named recipes in `src/styles/tokens
 
 ## Icons
 
-One family drawn for this page: 24 px box, 2 px stroke, round caps and joins, 2 px inset from the box. Lock, unlock, share, copy, star, tune, dice, chevron, ban, sound, mute, close, timer, undo, redo, daily, search, check, link, image, cards and out.
+One family drawn for this page: 24 px box, 2 px stroke, round caps and joins, 2 px inset from the box. Lock, unlock, share, copy, star, tune, dice, chevron, ban, sound, mute, close, timer, undo, redo, search, check, link, image, cards and out.
 
 ## Imagery
 

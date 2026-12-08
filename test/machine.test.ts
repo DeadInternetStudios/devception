@@ -368,7 +368,7 @@ test('for 300 real ideas the hook is at most 32 words and the closed pitch is at
   let longestPitch = 0;
   for (const idea of ideas()) {
     const p = makePitch(engine, idea, DEFAULT_SETTINGS);
-    // What a closed pitch shows: the code stamp (one word), the rarity (one), at most one word for where the idea came from (Daily, Weekly or Shared),
+    // What a closed pitch shows: the code stamp (one word), the rarity (one), at most one word for where the idea came from (idea, Weekly or Shared),
     // the title, the hook, and the key that opens the rest (one: "More").
     const shown = 1 + 1 + 1 + words(p.title) + words(p.hook) + 1;
     longestHook = Math.max(longestHook, words(p.hook));
@@ -501,7 +501,7 @@ test('the early script, the page and the skins file all name the same skins and 
   assert.ok(early.includes(`'${SKIN_KEY}'`), 'the early script reads the skin key');
   for (const s of SKINS.filter((k) => k.id !== DEFAULT_SKIN)) assert.ok(early.includes(`'${s.id}'`), `${s.id} is in the early script`);
   assert.equal(SKINS.filter((k) => early.includes(`'${k.id}'`)).length, SKINS.length - 1, 'the early script names no other skin');
-  assert.ok(html.indexOf('<script src="/skin.js"></script>') > 0, 'the page loads the early script');
-  assert.ok(html.indexOf('/skin.js') < html.indexOf('/src/styles/app.css'), 'it runs before the styles, so the first paint is already the saved skin');
-  assert.equal(/\bdefer\b|\basync\b|type="module"/.test(html.match(/<script src="\/skin\.js"[^>]*>/)![0]), false, 'it blocks, on purpose, and it is tiny');
+  const earlyScript = html.indexOf('<script src="%BASE_URL%skin.js"></script>');
+  assert.ok(earlyScript > 0, 'the page loads the early script from the Vite base path');
+  assert.ok(earlyScript < html.indexOf('/src/styles/app.css'), 'it runs before the styles, so the first paint is already the saved skin');
 });

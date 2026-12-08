@@ -10,7 +10,7 @@ I read the prices from Cloudflare's docs on 2026-12-03. They change, so the cons
 | --- | --- | --- |
 | `/`, `/reality/`, `/404`, scripts, styles, fonts, icons | No | Static files. Requests for static assets are free and unlimited. |
 | A roll | No | It happens in the browser. The deck is a static file and the random numbers come from the page. |
-| `/i/<code>`, `/daily`, `/daily/<n>`, `/weekly` | Yes, once per opened link | The page's tags have to name the idea so a chat app can show it. The Worker rewrites a handful of tags in the static page. About 1 ms of CPU. |
+| `/i/<code>`, `/weekly` | Yes, once per opened link | The page's tags have to name the idea so a chat app can show it. The Worker rewrites a handful of tags in the static page. About 1 ms of CPU. |
 | `/og/<code>.png` | Yes, once per code per data center per month | Draws the preview picture in plain JavaScript and caches it at the edge for a month. |
 | `/e` | Yes, at most 3 a visit | Anonymous counters for copy, share and post. |
 
@@ -53,7 +53,7 @@ A fresh preview picture is the one place the free plan's 10 ms CPU limit could m
 
 ## Ways it stays cheap by design
 
-- The deck, the Daily table, the Reality data and the fonts are static files cached for a year (`/assets/*` is `immutable`). Pages revalidate with an ETag.
+- The deck, the Reality data and the fonts are static files cached for a year (`/vibe-coding-game-ideas/assets/*` is `immutable`). Pages revalidate with an ETag.
 - The service worker keeps the app and the deck offline, so a returning visitor makes no request at all, even to roll.
 - Nothing on Cloudflare keeps state, so there is nothing to bill by the row or by the day.
 - Workers Analytics Engine has a free allowance, and Cloudflare does not bill for it yet. If a deploy ever refuses the binding, delete the `analytics_engine_datasets` line: the Worker checks for it and runs without.

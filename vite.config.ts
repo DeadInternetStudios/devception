@@ -1,8 +1,9 @@
 import { defineConfig } from 'vite';
 import type { Plugin } from 'vite';
 import { createHash } from 'node:crypto';
-import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { readdirSync, readFileSync, renameSync, mkdirSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
+import { BASE_PATH } from './src/core/share.ts';
 import deck from './data/deck.json' with { type: 'json' };
 import { renderReality } from './src/reality/render.ts';
 import type { Market } from './src/reality/render.ts';
@@ -27,7 +28,7 @@ const realityPage = (): Plugin => ({
   name: 'devception-reality',
   transformIndexHtml: {
     order: 'pre',
-    handler: (html, ctx) => (ctx.path.startsWith('/reality') ? html.replace('<!--reality-->', renderReality((deck as unknown as { market: Market }).market)) : html),
+    handler: (html, ctx) => (ctx.path.replace(BASE_PATH, '').startsWith('/reality') ? html.replace('<!--reality-->', renderReality((deck as unknown as { market: Market }).market)) : html),
   },
 });
 
@@ -42,21 +43,30 @@ const walk = (dir: string): string[] =>
  * list's hash is the cache version. Nothing here is metered: a service worker file is a static asset.
  */
 const serviceWorker = (): Plugin => ({
-  name: 'devception-sw',
+  name: 'devception-mount',
   apply: 'build',
   closeBundle() {
     const dist = new URL('./dist', import.meta.url).pathname;
     const skip = new Set(['sw.js', '_headers', '_redirects']);
     const files = walk(dist).map((p) => `/${relative(dist, p)}`).filter((p) => !skip.has(p.slice(1)) && !p.endsWith('.map') && !p.startsWith('/og/'));
-    const pages = ['/', '/reality/'];
+    const pages = [BASE_PATH, `${BASE_PATH}/reality/`];
     const assets = files.filter((f) => !/\.html$/.test(f));
     const version = createHash('sha256').update(files.map((f) => `${f}:${statSync(join(dist, f)).size}`).join('\n')).digest('hex').slice(0, 10);
     const template = readFileSync(new URL('./src/app/sw.template.js', import.meta.url), 'utf8');
-    writeFileSync(join(dist, 'sw.js'), template.replace('__VERSION__', version).replace('__PRECACHE__', JSON.stringify([...pages, ...assets])));
+    writeFileSync(join(dist, 'sw.js'), template.replace('__VERSION__', version).replace('__BASE_PATH__', BASE_PATH).replace('__PRECACHE__', JSON.stringify([...pages, ...assets.map((p) => BASE_PATH + p)])));
+
+    const mount = join(dist, BASE_PATH.slice(1));
+    const entries = readdirSync(dist);
+    mkdirSync(mount);
+    for (const entry of entries) if (!entry.startsWith('_')) renameSync(join(dist, entry), join(mount, entry));
+    const headersFile = join(dist, '_headers');
+    const headers = readFileSync(headersFile, 'utf8');
+    writeFileSync(headersFile, headers.replace(/^\//gm, BASE_PATH + '/'));
   },
 });
 
 export default defineConfig({
+  base: `${BASE_PATH}/`,
   plugins: [inlineSprite(), marketModule(), realityPage(), serviceWorker()],
   build: {
     target: 'es2022',

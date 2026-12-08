@@ -4,7 +4,7 @@
   <source media="(prefers-reduced-motion: reduce) and (min-width: 760px)" srcset="assets/readme/en/hero.lg.still.svg">
   <source media="(prefers-reduced-motion: reduce)" srcset="assets/readme/en/hero.sm.still.svg">
   <source media="(min-width: 760px)" srcset="assets/readme/en/hero.lg.svg">
-  <img src="assets/readme/en/hero.sm.svg" alt="DEVCEPTION. Six reels, one idea. Then a prompt your AI agent can build. https://devception.com">
+  <img src="assets/readme/en/hero.sm.svg" alt="DEVCEPTION. Six reels, one idea. Then a prompt your AI agent can build. https://deadinternet.com/vibe-coding-game-ideas">
 </picture>
 
 *Pull the lever. Six reels spin and stop, and a ticket prints with a game idea you could build this weekend and a prompt for your AI agent. Roll as often as you like.*
@@ -31,10 +31,10 @@ It is not a random name generator. Every idea it deals passes the same checks. T
 
 A rarer roll gets a bigger show: lights, a banner and a sound. Common stays quiet. Legendary gets the full jackpot.
 
-Roll as often as you like. The page keeps your newest five rolls of the day, and Pick marks the one you want to build.
+Roll as often as you like. Devception keeps your last five rolls. Use Save to bookmark any idea.
 
 
-**Open <https://devception.com>** and tap Roll. Nothing to install, no account, no cookies.
+**Open <https://deadinternet.com/vibe-coding-game-ideas>** and tap Roll. Nothing to install, no account, no cookies.
 
 <p align="center">
   <img src="docs/screenshot-phone.png" alt="The machine on a phone: a bone-white cabinet with a marquee, six reels in two rows of three with the card names printed on them, a Hold key on top of each reel, a genre strip with a Vibe and a Mechanic, and a Roll key with a lever" width="260">
@@ -62,14 +62,14 @@ Real screenshots of the page, taken in a headless browser. The symbols on the re
   <source media="(prefers-reduced-motion: reduce) and (min-width: 760px)" srcset="assets/readme/en/how.lg.still.svg">
   <source media="(prefers-reduced-motion: reduce)" srcset="assets/readme/en/how.sm.still.svg">
   <source media="(min-width: 760px)" srcset="assets/readme/en/how.lg.svg">
-  <img src="assets/readme/en/how.sm.svg" alt="Roll, hold, pick, copy. Every idea the machine deals passes the same checks. Its code means the same five idea cards everywhere.">
+  <img src="assets/readme/en/how.sm.svg" alt="Roll, hold, save, copy. Every idea the machine deals passes the same checks. Its code means the same five idea cards everywhere.">
 </picture>
 
 <picture>
   <source media="(prefers-reduced-motion: reduce) and (min-width: 760px)" srcset="assets/readme/en/flow.lg.still.svg">
   <source media="(prefers-reduced-motion: reduce)" srcset="assets/readme/en/flow.sm.still.svg">
   <source media="(min-width: 760px)" srcset="assets/readme/en/flow.lg.svg">
-  <img src="assets/readme/en/flow.sm.svg" alt="1. Roll: The reels stop, then a ticket prints, 2. Hold: Keep a reel, roll the rest, 3. Choose: Pick a genre pair, a tool or a look, 4. Pick one: Mark the roll you would build, and 5. Copy the prompt: Paste it into your agent.">
+  <img src="assets/readme/en/flow.sm.svg" alt="1. Roll: The reels stop, then a ticket prints, 2. Hold: Keep a reel, roll the rest, 3. Choose: Pick a genre pair, a tool or a look, 4. Save an idea: Bookmark the roll you would build, and 5. Copy the prompt: Paste it into your agent.">
 </picture>
 
 ## Build it your way
@@ -112,27 +112,27 @@ No source counts sales by genre, and none counts pairs. The figures count games 
 
 ## Keys
 
-Space or Enter rolls. 1 to 8 hold the reels in reading order, and the Vibe and the Mechanic are 7 and 8. [ and ] step through today's rolls. P picks, C copies the prompt, S opens share and B bans the card under the pointer.
+Space or Enter rolls. 1 to 8 hold the reels in reading order, and the Vibe and the Mechanic are 7 and 8. [ and ] step through recent rolls. P saves, C copies the prompt, S opens share and B bans the card under the pointer.
 
 
 ## Real rolls
 
-A script picked these first Dailies. Each day it makes 60 seeded rolls and keeps the best one by score and a text check. The picture below is the preview a chat app shows for a link.
+These examples come from the same deck you roll. The picture below is the preview a chat app shows for a link.
 
-| Daily | Idea | Code |
-| --- | --- | --- |
-| 2 | **Overdue Secret.** A librarian who is secretly a ghost sorts incoming stacks of overdue books into the right bins, but nobody tells you what scores points. | [`DC-SOHI-COLI-MA`](https://devception.com/i/SOHI-COLI-MA) |
-| 3 | **Buzzfence.** A worker bee on her first day claims ground by running loops out of her territory and getting home safe, but time only moves while you are looping. | [`DC-ENTI-SRBE-NO`](https://devception.com/i/ENTI-SRBE-NO) |
-| 4 | **Fleece Rewind.** A sky shepherd jumps from platform to platform and can rewind three seconds, and every rewind leaves a frozen copy behind. | [`DC-JURE-FLSK-SI`](https://devception.com/i/JURE-FLSK-SI) |
-| 5 | **Idolheist.** A treasure hunter with a bad knee sneaks past stone guardians, but every ten seconds you and the guardians swap roles. | [`DC-SNHU-DYJU-FA`](https://devception.com/i/SNHU-DYJU-FA) |
-| 7 | **Crumbbasket.** A sleep-deprived baker catches falling wedding cakes, but every point makes you heavier and slower. | [`DC-CASC-STNI-OL`](https://devception.com/i/CASC-STNI-OL) |
+| Idea | Code |
+| --- | --- |
+| **Overdue Secret.** A librarian who is secretly a ghost sorts incoming stacks of overdue books into the right bins, but nobody tells you what scores points. | [`DC-SOHI-COLI-MA`](https://deadinternet.com/vibe-coding-game-ideas/i/SOHI-COLI-MA) |
+| **Buzzfence.** A worker bee on her first day claims ground by running loops out of her territory and getting home safe, but time only moves while you are looping. | [`DC-ENTI-SRBE-NO`](https://deadinternet.com/vibe-coding-game-ideas/i/ENTI-SRBE-NO) |
+| **Fleece Rewind.** A sky shepherd jumps from platform to platform and can rewind three seconds, and every rewind leaves a frozen copy behind. | [`DC-JURE-FLSK-SI`](https://deadinternet.com/vibe-coding-game-ideas/i/JURE-FLSK-SI) |
+| **Idolheist.** A treasure hunter with a bad knee sneaks past stone guardians, but every ten seconds you and the guardians swap roles. | [`DC-SNHU-DYJU-FA`](https://deadinternet.com/vibe-coding-game-ideas/i/SNHU-DYJU-FA) |
+| **Crumbbasket.** A sleep-deprived baker catches falling wedding cakes, but every point makes you heavier and slower. | [`DC-CASC-STNI-OL`](https://deadinternet.com/vibe-coding-game-ideas/i/CASC-STNI-OL) |
 
-![The preview picture of the idea Overdue Secret](https://devception.com/og/SOHI-COLI-MA.png)
+![The preview picture of the idea Overdue Secret](https://deadinternet.com/vibe-coding-game-ideas/og/SOHI-COLI-MA.png)
 
 
 ## The Reality page
 
-[devception.com/reality](https://devception.com/reality/) is a plain reading page about how games sell on Steam. It covers the money power law, the flood of releases, the odds for 27 niches, a gross-to-net calculator and the myths that sound true. It works with JavaScript off. Every figure names its source and is a third-party estimate.
+[The Reality page](https://deadinternet.com/vibe-coding-game-ideas/reality/) is a plain reading page about how games sell on Steam. It covers the money power law, the flood of releases, the odds for 27 niches, a gross-to-net calculator and the myths that sound true. It works with JavaScript off. Every figure names its source and is a third-party estimate.
 
 
 <picture>
@@ -195,7 +195,7 @@ npm run deploy     # npm run build && wrangler deploy
 
 **Is there a limit on rolls?** No. Roll as often as you like. A roll happens in your browser and sends nothing, so it costs nothing to run.
 
-**Where are my earlier rolls?** The page keeps your newest five rolls of the day. [ and ] step through them, and the Saved key in the header lists them. Pick marks the one you want to build. You can change your pick until midnight UTC. Then the list starts empty again, and your picks stay in your saved list.
+**Where are my earlier rolls?** Use the Saved ideas button in the header to find your bookmarks and five most recent rolls. You can also use [ and ] to step through recent rolls.
 
 **What counts as a roll?** Anything that deals cards: the Roll key and a remix of the Twist. Holding a card does not.
 
@@ -211,7 +211,7 @@ npm run deploy     # npm run build && wrangler deploy
 
 **Is this gambling?** No. There is no money, no bet and no loss. The lights and the JACKPOT banner are only a show for a rare idea.
 
-**Does it work offline?** Yes, after one visit. Rolling, the deck, your picks and the Reality page all work offline. Link previews and the anonymous counters need a connection.
+**Does it work offline?** Yes, after one visit. Rolling, the deck, saved ideas and the Reality page all work offline. Link previews and the anonymous counters need a connection.
 
 **Is the idea mine?** Yes. The cards are short descriptions of game mechanics, the deck is in `data/deck.json`, and the code is MIT.
 
@@ -258,9 +258,8 @@ I checked the rest against the live site on 2026-12-07 (the six-reel build, depl
 - **The tool and art lines.** I wrote them by hand and checked that each one reaches the prompt and reads cleanly. I did not build a game with every one of the 14 tools or in every one of the 74 looks, so some lines may need tuning.
 - **Link previews on the free Cloudflare plan.** A fresh preview picture took up to 51 ms of server time, and the free plan allows 10 ms. All of them worked on this account. It is probably not on the free plan, but I cannot see that from here ([docs/cost.md](docs/cost.md)).
 - **The bill.** The cost numbers come from published prices and guessed habits. No real traffic has hit the site yet. I have not set a spending limit or a rate limit on the account.
-- **The plain http address.** `http://devception.com` shows the site and does not send you to https. The fix is the "Always Use HTTPS" switch for the domain in the Cloudflare dashboard. I did not turn it on, because it changes the account's settings. On https the site sends a rule that makes a browser use https from then on, so only a first visit typed without https is open.
 - **Market figures.** Every number on the Reality page and in the pitches is a third-party estimate copied from the spec's sources, not recomputed here. Two source links (SSRN and Game Oracle) refused an automated check, so I could not confirm that they load.
-- **Whether the ideas are good.** The machine filters and scores rolls with hand-tuned rules, and a script picks the Daily. Nobody has played a hundred of them. The card-health script (`scripts/card-health.mjs`) needs real traffic. The site does not count rolls, so the script can only rank cards by how often people copied their ideas. It cannot give a rate.
+- **Whether the ideas are good.** The machine filters and scores rolls with hand-tuned rules. Nobody has played a hundred of them. The card-health script (`scripts/card-health.mjs`) needs real traffic. The site does not count rolls, so the script can only rank cards by how often people copied their ideas. It cannot give a rate.
 - **Dropped on purpose:** the Open in ChatGPT and Claude buttons. I could not check their prefill links.
 - **Two long verb phrases.** The deck is the owner's. Two verb phrases (`enclose` and `connect`) run one word over the spec's 12-word guideline. The lint flags them. I did not edit them.
 - **Built by one model.** No second model or person reviewed this code. The judging was the same model checking itself.

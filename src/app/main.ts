@@ -10,7 +10,7 @@ import { STORE_KEY, Store } from '../core/state.ts';
 import { makePitch } from '../core/pitch.ts';
 import type { Pitch } from '../core/pitch.ts';
 import {
-  ORIGIN, absolute, ideaPath, parseDare, parseSettings, redditSearchUrl, redditSubmitUrl, scopeMinutes, scopeOfOrigin, shareText, utcDate,
+  BASE_PATH, absolute, ideaPath, parseDare, parseSettings, redditSearchUrl, redditSubmitUrl, scopeMinutes, scopeOfOrigin, shareText, utcDate,
 } from '../core/share.ts';
 import { $, el, icon, reducedMotion, setIcon } from './dom.ts';
 import { Reels, isGenreSlot, isIdeaSlot } from './reels.ts';
@@ -26,7 +26,6 @@ import { renderNotice, renderPitch, renderWaiting } from './views.ts';
 import { blip, chord, chime, fanfare, haptic, holdClick, leverPull, setMuted } from './audio.ts';
 import { confetti } from './confetti.ts';
 import { Jam } from './jam.ts';
-import { dailyForLink } from '../core/daily.ts';
 import { beacon } from './analytics.ts';
 import { drawShareCard, toBlob } from './sharecard.ts';
 import { cardSheet, promptSheet, savedSheet, shareSheet, tuneSheet } from './sheets.ts';
@@ -45,7 +44,7 @@ const store = new Store(engine, { storage });
 setMuted(store.muted);
 
 // A visitor who turned sound on last time still hears nothing until they touch the page: that is what browsers allow,
-// and it keeps the opening spin quiet on a first visit. The first gesture is the permission.
+// and it keeps the first visit quiet. The first gesture gives permission.
 window.addEventListener('pointerdown', () => setMuted(store.muted), { once: true, capture: true });
 window.addEventListener('keydown', () => setMuted(store.muted), { once: true, capture: true });
 
@@ -56,7 +55,7 @@ const toastEl = $('#toast');
 const rollBtn = $<HTMLButtonElement>('#btn-roll');
 const copyBtn = $<HTMLButtonElement>('#btn-copy');
 const shareBtn = $<HTMLButtonElement>('#btn-share');
-const pickBtn = $<HTMLButtonElement>('#btn-pick');
+const saveBtn = $<HTMLButtonElement>('#btn-save');
 const pipsEl = $('#pips');
 const bannerEl = $('#banner');
 const heardEl = $('#heard');
@@ -76,7 +75,7 @@ let focusSlot: SlotName = 'verb';
 let current: Pitch | null = null;
 let seq = 0;
 let busy = false;
-/** True while the spin on screen is a roll. The opening spin and a tray ticket's spin are not, and Roll skips them and rolls. */
+/** True while the spin on screen is a roll. A tray ticket's spin is not, and Roll skips them and rolls. */
 let rollSpin = false;
 
 /** The Spice reel is dim when Spice is off, or when the idea has no spice card. */
@@ -136,14 +135,15 @@ async function copyText(text: string): Promise<boolean> {
   }
 }
 
-const isDaily = (): boolean => store.origin.kind === 'daily';
 const beaconBase = (t: 'copy' | 'share' | 'post') => ({
-  t, c: store.code ?? '', s: store.settings.scope, w: store.settings.weirdness, g: store.settings.goal, st: store.settings.stack, d: (isDaily() ? 1 : 0) as 0 | 1,
+  t, c: store.code ?? '', s: store.settings.scope, w: store.settings.weirdness, g: store.settings.goal, st: store.settings.stack,
 });
 
 /** After the player rolls anything, the address goes back to `/`, so a reload does not bring back the shared idea. */
 function leaveSharedUrl(): void {
-  if (location.pathname !== '/') { try { history.replaceState(null, '', '/'); } catch { /* ignore */ } }
+  if (location.pathname !== BASE_PATH && location.pathname !== `${BASE_PATH}/`) {
+    try { history.replaceState(null, '', BASE_PATH); } catch { /* ignore */ }
+  }
 }
 
 // ---- rendering --------------------------------------------------------------------------------------------
@@ -162,11 +162,11 @@ async function render(opts: RenderOpts): Promise<void> {
   const held: Record<ReelSlot, boolean> = { ...store.held, ...store.lookHeld };
   const cards: Record<ReelSlot, ReelCard | null | undefined> = { ...(idea ?? NO_CARDS), ...looks };
   reels.syncHeld(held, cards, reelOff);
+  syncSave();
   if (!idea) return;
 
   const pitch = makePitch(engine, idea, s);
   current = pitch;
-  syncPick();
 
   const token = ++seq;
   const spinIdeas = !!opts.animate && store.changed.length > 0;
@@ -259,18 +259,16 @@ function playShow(rarity: Rarity): void {
 function renderControls(): void {
   const n = store.unlockedCount + store.lookUnlockedCount;
   const shared = store.origin.kind === 'shared';
-  const label = busy ? 'Stop' : n === 0 ? 'Unlock a card' : shared ? 'Roll your own' : 'Roll';
+  const label = busy ? 'Stop' : n === 0 ? 'Unlock a card' : shared ? 'Roll your own' : 'Roll idea';
   $('#roll-label').textContent = label;
   rollBtn.disabled = n === 0 && !busy;
   leverEl.disabled = rollBtn.disabled;
   rollBtn.setAttribute('aria-label', busy ? 'Stop the reels now.' : n === 0 ? 'Every card is locked. Unlock one to roll.' : `Roll ${n} unlocked card${n === 1 ? '' : 's'}.`);
 }
 
-function syncPick(): void {
-  const can = store.isRoll;
-  pickBtn.disabled = !can;
-  pickBtn.setAttribute('aria-pressed', String(store.isPicked));
-  pickBtn.setAttribute('aria-label', store.isPicked ? "Picked as today's idea. Tap to take the pick back." : can ? 'Pick this roll as the idea you will build today' : 'Roll first, then pick');
+function syncSave(): void {
+  saveBtn.disabled = !store.code;
+  saveBtn.setAttribute('aria-pressed', String(store.isBookmarked));
 }
 
 function syncSound(): void {
@@ -282,8 +280,8 @@ function syncSound(): void {
 // ---- actions ------------------------------------------------------------------------------------------------
 
 function doRoll(): void {
-  // While a roll spins, the Roll key is a Stop key: it shows the result now and deals nothing new. Any other spin (the
-  // opening one, or a ticket you looked at again) is only finished, and the roll goes ahead.
+  // While a roll spins, the Roll key is a Stop key: it shows the result now and deals nothing new. Any other spin (a
+  // ticket you looked at again) is only finished, and the roll goes ahead.
   if (busy && rollSpin) { reels.stop(); return; }
   if (busy) reels.settle();
   const ok = store.rollAll();
@@ -298,7 +296,7 @@ function openCardSheet(slot: SlotName): void {
 async function copyPrompt(): Promise<void> {
   if (!current || busy) return;
   const ok = await copyText(current.prompt);
-  toast(ok ? 'Copied. Paste it into Claude Code, Cursor or your chat AI.' : 'Could not copy. Select the prompt and copy it by hand.');
+  toast(ok ? 'Build prompt copied.' : 'Could not copy. Select the prompt and copy it by hand.');
   if (!ok) promptSheet(current.prompt);
   if (ok) {
     blip();
@@ -312,7 +310,6 @@ async function copyPrompt(): Promise<void> {
 }
 
 function linkForIdea(): string {
-  if (store.origin.kind === 'daily') return `${ORIGIN}/daily/${store.origin.n}`;
   const { stack, art, view, promptType, vibe, mechanic } = store.settings;
   return absolute(ideaPath(store.code ?? '', { stack, art, view, promptType, vibe, mechanic }));
 }
@@ -322,7 +319,7 @@ function openShare(): void {
   if (!idea || !current) return;
   const p = current;
   const code = p.code;
-  const text = shareText(engine, idea, p.rarity, { daily: store.origin.kind === 'daily' ? store.origin.n : undefined, settings: store.settings });
+  const text = shareText(engine, idea, p.rarity, { settings: store.settings });
   const items: ShareItem[] = [
     {
       icon: 'image', label: 'Share card image', hint: '1080 x 1350',
@@ -360,23 +357,6 @@ function openShare(): void {
   const mins = scopeMinutes(jamScope);
   items.push({ icon: 'timer', label: `Start a ${jamScope === 'hour' ? '1-hour' : jamScope} jam`, hint: mins === 60 ? '1 hour' : mins === 2880 ? '48 hours' : '7 days', run: () => { jam.start(mins, code); toast('Jam started. The timer is at the top.'); } });
   shareSheet(items, code);
-}
-
-/** Today's Daily. It follows the clock but never goes below #1, so a device with a wrong date still gets a real Daily. */
-const todayDaily = (): { n: number; date: string } => dailyForLink(null, Date.now());
-/** The Daily key's number. A tab left open past midnight UTC asks again when it is shown. */
-const syncDailyLabel = (): void => { $('#daily-n').textContent = `#${todayDaily().n}`; };
-
-function openDaily(): void {
-  leaveSharedUrl();
-  void import('../../data/daily.json').then((m) => {
-    store.setDailyTable((m.default ?? m) as Record<string, string>);
-    store.openDaily(todayDaily().date);
-    void render({ animate: true, celebrate: true });
-  }).catch(() => {
-    // A tab left open across a new version asks for a file that no longer exists. Say so instead of doing nothing.
-    toast('Could not load the Daily. Reload the page.');
-  });
 }
 
 /** The list behind a genre reel. It loads only now, so the first page does not pay for it. A choice is held, so Roll keeps it; Any hands the reel back to the machine. */
@@ -454,21 +434,20 @@ for (const type of ['pointerdown', 'keydown'] as const) {
 window.setTimeout(startNudge, NUDGE_AFTER_MS);
 copyBtn.addEventListener('click', () => void copyPrompt());
 shareBtn.addEventListener('click', openShare);
-pickBtn.addEventListener('click', () => {
-  if (!store.togglePick()) return;
+saveBtn.addEventListener('click', () => {
+  if (busy || !store.toggleBookmark()) return;
   blip();
   haptic(12);
-  toast(store.isPicked ? `Picked roll ${store.view + 1} as today's idea.` : 'Pick taken back.');
-  void render({ animate: false });
+  toast(store.isBookmarked ? 'Idea saved.' : 'Idea removed from saved.');
+  syncSave();
 });
-$('#btn-daily').addEventListener('click', openDaily);
 function openTune(): void {
   tuneSheet(store, engine, () => void render({ animate: store.changed.length > 0 && store.changed.length < 5 }));
 }
 $('#btn-tune').addEventListener('click', openTune);
 $('#btn-saved').addEventListener('click', () => savedSheet(store, engine, {
   roll: (i) => { if (store.viewRoll(i)) void render({ animate: true }); },
-  pick: (code) => { store.loadCode(code, { kind: 'earlier' }); void render({ animate: true }); },
+  bookmark: (code) => { store.loadCode(code, { kind: 'earlier' }); void render({ animate: true }); },
 }));
 soundBtn.addEventListener('click', () => { store.setMuted(!store.muted); setMuted(store.muted); syncSound(); blip(); });
 
@@ -482,7 +461,7 @@ pitchEl.addEventListener('click', (e) => {
   void render({ animate: ok, celebrate: false, roll: true });
 });
 
-// Keys: Space or Enter roll, 1-5 lock a card, 6 locks the art style, 7 the vibe, 8 the mechanic, [ and ] step through today's rolls, P pick, C copy, S share, B ban the card under the pointer.
+// Keys: Space or Enter roll, 1-5 lock a card, 6 locks the art style, 7 the vibe, 8 the mechanic, [ and ] step through recent rolls, P save, C copy, S share, B ban the card under the pointer.
 // src/core/keys.ts says what each press means, and that a held key is one press.
 document.addEventListener('keydown', (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey || e.defaultPrevented) return;
@@ -501,14 +480,14 @@ document.addEventListener('keydown', (e) => {
       void render({ animate: false });
       break;
     case 'step': if (store.view >= 0 && !busy && store.viewRoll(store.view + a.by)) void render({ animate: !reducedMotion() }); break;
-    case 'pick': pickBtn.click(); break;
+    case 'save': saveBtn.click(); break;
     case 'copy': void copyPrompt(); break;
     case 'share': openShare(); break;
     case 'ban': if (store.idea?.[focusSlot]) { toast(`Banned ${store.idea[focusSlot]!.name}. Allow it again in Tune.`); store.ban(focusSlot); } break;
   }
 });
 
-// Another tab saved. Take in its bans, picks and settings, so this tab's next save does not write them away.
+// Another tab saved. Take in its bans, bookmarks and settings, so this tab's next save does not write them away.
 window.addEventListener('storage', (e) => {
   if (e.storageArea !== storage || (e.key !== null && e.key !== STORE_KEY)) return;
   if (!store.syncFromStorage()) return;
@@ -527,55 +506,31 @@ function showDare(minutes: number, code: string): void {
   );
 }
 
-async function loadDailyTable(): Promise<void> {
-  const m = await import('../../data/daily.json');
-  store.setDailyTable((m.default ?? m) as Record<string, string>);
-}
-
 async function boot(): Promise<void> {
   const q = new URLSearchParams(location.search);
-  const path = location.pathname.replace(/\/+$/, '') || '/';
+  const pathname = location.pathname.replace(/\/+$/, '');
+  const path = pathname.startsWith(`${BASE_PATH}/`) ? pathname.slice(BASE_PATH.length) : '/';
   const idMatch = /^\/i\/([A-Za-z0-9-]+)$/.exec(path);
-  const dailyMatch = /^\/daily(?:\/(\d+))?$/.exec(path);
-  let fromLink = false;
-
-  syncDailyLabel();
-  store.refreshDay();
-
-  // None of these spends a roll. The Daily, a shared idea and the Weekly are the same for everyone.
   if (idMatch) {
     // The link's settings shape this visit's rolls. They are not saved: the visitor's own settings stay as they were.
-    store.applyLink(parseSettings(q));
-    const err = store.loadCode(idMatch[1]);
-    if (err) { toast(err); await loadDailyTable(); store.openDaily(todayDaily().date); } else {
-      fromLink = true;
+    const decoded = engine.decode(idMatch[1]);
+    if (!decoded.ok) toast(decoded.error);
+    else {
+      store.applyLink(parseSettings(q));
+      store.loadCode(idMatch[1]);
       const dare = parseDare(q);
       if (dare && store.code) showDare(dare === '1h' ? 60 : 48 * 60, store.code);
     }
-  } else if (dailyMatch) {
-    await loadDailyTable();
-    const asked = dailyMatch[1] ? Number(dailyMatch[1]) : null;
-    const link = dailyForLink(asked, Date.now());
-    store.openDaily(link.date);
-    fromLink = asked === null || asked === link.n;
   } else if (path === '/weekly') {
     store.openWeekly(utcDate());
-    fromLink = true;
-  } else if (!store.idea) {
-    // A first visit today: the machine opens on the Daily, so there is an idea on the first screen before the first roll.
-    await loadDailyTable();
-    store.openDaily(todayDaily().date);
-    store.openingLooks(); // the looks that nobody holds open with a new card too, so the first screen is not Plain shapes
   }
-
-  if (!fromLink && store.idea) { store.changed = [...SLOTS]; store.lookChanged = [...LOOK_SLOTS]; }
-  await render({ animate: !fromLink && !reducedMotion(), celebrate: false });
+  if (!store.idea) store.rollAll();
+  await render({ animate: false });
 }
 
-// The offline copy. It is asked for once the page has loaded and never waits for the opening spin: the spin ends long after
-// the load event, so a listener added after it would never run and the machine would not work offline.
+// Register the offline copy once the page has loaded.
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
-  const register = (): void => { navigator.serviceWorker.register('/sw.js').catch(() => undefined); };
+  const register = (): void => { navigator.serviceWorker.register(`${BASE_PATH}/sw.js`).catch(() => undefined); };
   if (document.readyState === 'complete') register(); else window.addEventListener('load', register, { once: true });
 }
 
@@ -584,10 +539,6 @@ boot().catch((err) => {
   toast('The deck did not load. Reload the page.');
 });
 
-// Midnight UTC starts a new tray. A tab left open past midnight notices when it is shown again.
 document.addEventListener('visibilitychange', () => {
   document.documentElement.classList.toggle('is-hidden', document.hidden); // the bulbs stop while nobody is looking
-  if (document.hidden) return;
-  syncDailyLabel();
-  if (store.refreshDay()) void render({ animate: false });
 });

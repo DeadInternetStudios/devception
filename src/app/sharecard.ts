@@ -7,7 +7,7 @@
 import type { Idea, Settings, SlotName } from '../core/types.ts';
 import type { Pitch } from '../core/pitch.ts';
 import { looksOf } from '../core/looks.ts';
-import { ORIGIN, ideaPath } from '../core/share.ts';
+import { absolute, ideaPath } from '../core/share.ts';
 import { SLOT_LABEL } from './reels.ts';
 
 const W = 1080;
@@ -251,7 +251,7 @@ export async function drawShareCard(
   // BULB is the pale bulb cream (1.29:1 on a night cabinet) and BRASS the enamel's rim (1.42:1 on bone).
   g.fillStyle = INK;
   g.font = `500 34px ${MONO}`;
-  const url = `${ORIGIN.replace('https://', '')}${ideaPath(pitch.code)}`;
+  const url = absolute(ideaPath(pitch.code)).replace('https://', '');
   g.fillText(url, left, footerY + 22);
   g.font = `700 24px ${DISPLAY}`;
   g.fillStyle = MUTED;

@@ -1,11 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CODE_RE, TRAY_SIZE, addToTray, utcDay } from '../src/core/rolls.ts';
+import { CODE_RE, TRAY_SIZE, addToTray } from '../src/core/rolls.ts';
 import { engine } from './helpers.ts';
 import { rngFromString } from '../src/core/rng.ts';
 import { DEFAULT_SETTINGS, emptyRecent } from '../src/core/types.ts';
-
-const noon = Date.UTC(2026, 11, 3, 12, 0, 0);
 
 test('the tray holds the newest five, oldest first, and a new roll goes last', () => {
   let tray: string[] = [];
@@ -24,34 +22,17 @@ test('a roll you get twice moves to the end and is not kept twice', () => {
   assert.deepEqual(addToTray(['A', 'B', 'C', 'D', 'E'], 'C'), ['A', 'B', 'D', 'E', 'C']);
 });
 
-test('the picked roll is never the one that goes', () => {
-  const full = ['A', 'B', 'C', 'D', 'E'];
-  assert.deepEqual(addToTray(full, 'F', 'A'), ['A', 'C', 'D', 'E', 'F'], 'A is oldest and stays, B goes');
-  assert.deepEqual(addToTray(full, 'F', 'E'), ['B', 'C', 'D', 'E', 'F']);
-  assert.deepEqual(addToTray(full, 'F', null), ['B', 'C', 'D', 'E', 'F']);
-  assert.deepEqual(addToTray(full, 'A', 'A'), ['B', 'C', 'D', 'E', 'A'], 'rolling the picked idea again keeps it once');
-});
-
-test('any run of rolls leaves at most five, newest last, with the picked roll still in', () => {
+test('any run of rolls leaves at most five, newest last', () => {
   const rng = rngFromString('tray-run');
   let tray: string[] = [];
-  let keep: string | null = null;
   for (let i = 0; i < 500; i++) {
     const code = `C${Math.floor(rng() * 12)}`;
-    const next = addToTray(tray, code, keep);
+    const next = addToTray(tray, code);
     assert.ok(next.length <= TRAY_SIZE);
     assert.equal(next[next.length - 1], code);
     assert.equal(new Set(next).size, next.length, 'no code twice');
-    if (keep !== null) assert.ok(next.includes(keep));
-    if (i % 7 === 0) keep = next[Math.floor(rng() * next.length)];
     tray = next;
   }
-});
-
-test('the day is the UTC date', () => {
-  assert.equal(utcDay(noon), '2026-12-03');
-  assert.equal(utcDay(Date.UTC(2026, 11, 3, 23, 59, 59, 999)), '2026-12-03');
-  assert.equal(utcDay(Date.UTC(2026, 11, 4, 0, 0, 0, 0)), '2026-12-04');
 });
 
 test('every code the deck deals has the shape the beacon route accepts', () => {

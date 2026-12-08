@@ -1,4 +1,4 @@
-// Bottom sheets: Tune, a card's own sheet (ban), your picks, share and the prompt to copy by hand. They are native <dialog>s,
+// Bottom sheets: Tune, a card's own sheet (ban), saved ideas, share and the prompt to copy by hand. They are native <dialog>s,
 // so focus is trapped, Escape closes them and the page behind is inert without any script of ours.
 
 import type { Engine } from '../core/engine.ts';
@@ -96,9 +96,9 @@ export function tuneSheet(store: Store, engine: Engine, changed: () => void): Sh
             : el('span', { class: 'empty' }, 'None. Long-press a card to ban it.')),
         el('div', { class: 'field' },
           el('span', { class: 'field__k' }, 'On this device'),
-          el('span', { class: 'field__help' }, 'Your latest rolls, picks, bans and settings live in this browser and nowhere else.'),
+          el('span', { class: 'field__help' }, 'Your recent rolls, saved ideas, bans and settings live in this browser and nowhere else.'),
           el('div', { class: 'seg' }, el('button', { type: 'button', onclick: () => {
-            if (!confirm('Forget your latest rolls, picks, bans and settings on this device?')) return;
+            if (!confirm('Forget your recent rolls, saved ideas, bans and settings on this device?')) return;
             try { localStorage.removeItem(STORE_KEY); localStorage.removeItem(JAM_KEY); sessionStorage.clear(); } catch { /* ignore */ }
             location.href = '/';
           } }, 'Forget everything'))),
@@ -127,10 +127,10 @@ export function cardSheet(store: Store, slot: SlotName, onBanned: () => void): S
   });
 }
 
-// ---- Picks --------------------------------------------------------------------------------------
+// ---- Saved ideas --------------------------------------------------------------------------------------
 
-export function savedSheet(store: Store, engine: Engine, open: { roll: (i: number) => void; pick: (code: string) => void }): Sheet {
-  return openSheet('Your picks', (body, sheet) => {
+export function savedSheet(store: Store, engine: Engine, open: { roll: (i: number) => void; bookmark: (code: string) => void }): Sheet {
+  return openSheet('Saved ideas', (body, sheet) => {
     const row = (code: string, right: string, go: () => void): HTMLElement => {
       const d = engine.decode(code);
       if (!d.ok) return el('span');
@@ -138,16 +138,14 @@ export function savedSheet(store: Store, engine: Engine, open: { roll: (i: numbe
         el('span', {}, el('span', { class: 'list__name' }, titleFor(d.idea, code)), el('br'), stampEl(code)),
         el('span', { class: 'list__go' }, right));
     };
-    const past = store.picks.filter((p) => p.day !== store.day);
     body.append(
-      el('div', { class: 'field' }, el('span', { class: 'field__k' }, 'Your latest rolls today'),
+      store.bookmarks.length
+        ? el('div', { class: 'list' }, ...store.bookmarks.map((code) => row(code, 'Open', () => open.bookmark(code))))
+        : el('p', { class: 'empty' }, 'Use Save on any idea to keep it here.'),
+      el('div', { class: 'field' }, el('span', { class: 'field__k' }, 'Recent rolls'),
         store.rolls.length
-          ? el('div', { class: 'list' }, ...store.rolls.map((c, i) => row(c, i === store.pick ? 'Picked' : `Roll ${i + 1}`, () => open.roll(i))))
-          : el('span', { class: 'empty' }, 'Nothing rolled yet today.')),
-      el('div', { class: 'field' }, el('span', { class: 'field__k' }, 'Past picks'),
-        past.length
-          ? el('div', { class: 'list' }, ...past.map((p) => row(p.code, p.day, () => open.pick(p.code))))
-          : el('span', { class: 'empty' }, "Each day's pick moves here when the day ends.")),
+          ? el('div', { class: 'list' }, ...store.rolls.map((code, i) => row(code, store.bookmarks.includes(code) ? 'Saved' : 'Open', () => open.roll(i))).reverse())
+          : el('span', { class: 'empty' }, 'No recent rolls.')),
     );
   });
 }

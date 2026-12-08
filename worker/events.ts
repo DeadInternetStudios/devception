@@ -19,12 +19,13 @@ export async function handleBeacon(req: Request, env: Env): Promise<Response> {
   if (origin && origin !== new URL(req.url).origin) return new Response(null, { status: 403 });
   const length = Number(req.headers.get('content-length') ?? '');
   if (!Number.isFinite(length) || length < 2 || length > 512) return new Response(null, { status: 413 });
-  let b: Record<string, unknown>;
-  try { b = JSON.parse(await req.text()) as Record<string, unknown>; } catch { return new Response(null, { status: 400 }); }
+  let b: unknown;
+  try { b = JSON.parse(await req.text()); } catch { return new Response(null, { status: 400 }); }
+  if (!b || typeof b !== 'object' || !('t' in b)) return new Response(null, { status: 400 });
   const t = b.t;
   if (typeof t !== 'string' || !KINDS.has(t)) return new Response(null, { status: 400 });
   const word = (v: unknown): string => (typeof v === 'string' && SHORT.test(v) ? v : '');
-  const c = typeof b.c === 'string' && CODE_RE.test(b.c) ? b.c : '';
-  record(env, t, [c, word(b.s), word(b.w), word(b.g), word(b.st)], [b.d === 1 ? 1 : 0]);
+  const c = 'c' in b && typeof b.c === 'string' && CODE_RE.test(b.c) ? b.c : '';
+  record(env, t, [c, word('s' in b ? b.s : null), word('w' in b ? b.w : null), word('g' in b ? b.g : null), word('st' in b ? b.st : null)]);
   return new Response(null, { status: 204, headers: { 'cache-control': 'no-store' } });
 }

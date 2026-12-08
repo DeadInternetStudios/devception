@@ -5,7 +5,7 @@ export type KeyAction =
   /** 0 to 4 are the five idea reels, 5 is the Art reel, 6 and 7 are the Vibe and the Mechanic. */
   | { kind: 'hold'; slot: number }
   | { kind: 'step'; by: -1 | 1 }
-  | { kind: 'pick' }
+  | { kind: 'save' }
   | { kind: 'copy' }
   | { kind: 'share' }
   | { kind: 'ban' };
@@ -34,7 +34,7 @@ export function keyAction(k: KeyPress): KeyResult | null {
     case ' ': case 'enter': return k.onButton ? null : { action: { kind: 'roll' }, run: !k.repeat, swallow: true };
     case '[': case 'arrowleft': return { action: { kind: 'step', by: -1 }, run: true, swallow: false };
     case ']': case 'arrowright': return { action: { kind: 'step', by: 1 }, run: true, swallow: false };
-    case 'p': return { action: { kind: 'pick' }, run: !k.repeat, swallow: false };
+    case 'p': return { action: { kind: 'save' }, run: !k.repeat, swallow: false };
     case 'c': return { action: { kind: 'copy' }, run: !k.repeat, swallow: false };
     case 's': return { action: { kind: 'share' }, run: !k.repeat, swallow: false };
     case 'b': return { action: { kind: 'ban' }, run: !k.repeat, swallow: false };

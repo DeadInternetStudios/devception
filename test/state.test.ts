@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { engine } from './helpers.ts';
-import { PICKS_MAX, STORE_KEY, Store } from '../src/core/state.ts';
+import { STORE_KEY, Store } from '../src/core/state.ts';
 import type { StorageLike } from '../src/core/state.ts';
 import { TRAY_SIZE } from '../src/core/rolls.ts';
 import { rngFromString } from '../src/core/rng.ts';
@@ -22,13 +22,11 @@ const memory = (): StorageLike & { data: Map<string, string> } => {
   return { data, getItem: (k) => data.get(k) ?? null, setItem: (k, v) => void data.set(k, v) };
 };
 
-const DAY = 86_400_000;
 const setup = (seed = 's') => {
-  const clock = { t: Date.UTC(2026, 11, 3, 12, 0, 0) };
   const storage = memory();
   const make = (s = seed, opts: { storage?: StorageLike | null } = {}) =>
-    new Store(engine, { storage: opts.storage === undefined ? storage : opts.storage, rng: rngFromString(s), now: () => clock.t });
-  return { clock, storage, make, store: make() };
+    new Store(engine, { storage: opts.storage === undefined ? storage : opts.storage, rng: rngFromString(s) });
+  return { storage, make, store: make() };
 };
 const ids = (s: Store) => SLOTS.map((k) => s.idea?.[k]?.id ?? 'none').join('|');
 const rollN = (s: Store, n: number) => { for (let i = 0; i < n; i++) assert.equal(s.rollAll(), true); };
@@ -73,82 +71,6 @@ test('a roll never touches the network: the store has nothing to call', () => {
   } finally { globalThis.fetch = real; }
 });
 
-test('midnight UTC empties the tray, keeps the picks, and the next roll starts a new tray', () => {
-  const { clock, store: s } = setup('midnight');
-  rollN(s, TRAY_SIZE);
-  s.viewRoll(2);
-  s.togglePick();
-  const picked = s.rolls[2];
-  clock.t = Date.UTC(2026, 11, 4, 0, 0, 1);
-  assert.equal(s.refreshDay(), true);
-  assert.equal(s.refreshDay(), false);
-  assert.deepEqual(s.rolls, []);
-  assert.equal(s.pick, null);
-  assert.equal(s.isRoll, false);
-  assert.deepEqual(s.picks, [{ day: '2026-12-03', code: picked }]);
-  assert.equal(s.rollAll(), true);
-  assert.equal(s.rolls.length, 1);
-});
-
-test('a page left open across midnight starts the new day on the next roll', () => {
-  const { clock, store: s } = setup('open-tab');
-  rollN(s, TRAY_SIZE);
-  clock.t += DAY;
-  assert.equal(s.rollAll(), true, 'the roll itself refreshes the day');
-  assert.equal(s.day, '2026-12-04');
-  assert.equal(s.rolls.length, 1);
-});
-
-test('looking at your rolls deals nothing, and the pick is one a day that you can change', () => {
-  const { store: s } = setup('pick');
-  rollN(s, 3);
-  const seen = s.recent.codes.length;
-  assert.equal(s.togglePick(), true);
-  assert.equal(s.pick, 2);
-  assert.ok(s.isPicked);
-  assert.ok(s.viewRoll(0));
-  assert.equal(s.isPicked, false);
-  assert.equal(s.togglePick(), true);
-  assert.equal(s.pick, 0, 'choosing another roll moves the pick');
-  assert.equal(s.picks.length, 1, 'still one pick for the day');
-  assert.equal(s.pickedCode, s.rolls[0]);
-  assert.equal(s.togglePick(), true);
-  assert.equal(s.pick, null);
-  assert.equal(s.picks.length, 0);
-  assert.equal(s.viewRoll(7), false);
-  assert.equal(s.recent.codes.length, seen, 'nothing new was dealt');
-});
-
-test('the picked roll stays in the tray and keeps its star while newer rolls come in', () => {
-  const { store: s } = setup('pick-stays');
-  rollN(s, 3);
-  s.viewRoll(0);
-  s.togglePick();
-  const picked = s.rolls[0];
-  rollN(s, 40);
-  assert.equal(s.rolls.length, TRAY_SIZE);
-  assert.ok(s.rolls.includes(picked), 'the oldest roll is the picked one, and it did not drop out');
-  assert.equal(s.pickedCode, picked);
-  assert.equal(s.pick, 0);
-  assert.equal(s.picks.length, 1);
-  assert.equal(s.view, TRAY_SIZE - 1, 'the newest roll is on screen');
-});
-
-test('the Daily, a shared link and the Weekly are not rolls and cannot be picked', () => {
-  const { store: s } = setup('free');
-  s.openDaily('2026-12-03');
-  assert.deepEqual(s.origin, { kind: 'daily', date: '2026-12-03', n: 1 });
-  assert.equal(s.isRoll, false);
-  assert.equal(s.togglePick(), false);
-  s.openWeekly('2026-12-03');
-  assert.deepEqual(s.origin, { kind: 'weekly', week: '2026-W49' });
-  assert.equal(s.isRoll, false);
-  assert.equal(s.loadCode('DC-STTI-FLSN-MO'), null);
-  assert.equal(s.origin.kind, 'shared');
-  assert.equal(s.togglePick(), false);
-  assert.equal(s.rolls.length, 0);
-});
-
 test('a shared link to one of your own rolls is that roll', () => {
   const { store: s } = setup('own');
   rollN(s, 2);
@@ -158,7 +80,7 @@ test('a shared link to one of your own rolls is that roll', () => {
   assert.equal(s.loadCode(mine), null);
   assert.equal(s.view, 0);
   assert.deepEqual(s.origin, { kind: 'roll' });
-  assert.equal(s.togglePick(), true);
+  assert.equal(s.toggleBookmark(), true);
 });
 
 test('held cards stay through every roll', () => {
@@ -231,7 +153,7 @@ test('a hand-written code that breaks a deck rule loads with a notice', () => {
   assert.equal(s.notice?.kind, 'code');
 });
 
-test('storage round trip restores the tray, the view, the pick, settings, bans and mute', () => {
+test('storage round trip restores the tray, the view, bookmarks, settings, bans and mute', () => {
   const { make, store: a, storage } = setup('persist');
   a.set('promptType', 'chat');
   a.set('stack', 'godot');
@@ -241,7 +163,7 @@ test('storage round trip restores the tray, the view, the pick, settings, bans a
   a.set('view', 'top');
   rollN(a, 4);
   a.viewRoll(1);
-  a.togglePick();
+  a.toggleBookmark();
   a.ban('twist');
   a.setMuted(true);
   const b = make('other', { storage });
@@ -253,9 +175,8 @@ test('storage round trip restores the tray, the view, the pick, settings, bans a
   assert.deepEqual([b.settings.vibe, b.settings.mechanic], ['horror', 'idler']);
   assert.deepEqual(b.rolls, a.rolls);
   assert.equal(b.view, 1);
-  assert.equal(b.pick, 1);
   assert.equal(ids(b), ids(a));
-  assert.deepEqual(b.picks, a.picks);
+  assert.deepEqual(b.bookmarks, a.bookmarks);
   assert.deepEqual([...b.banned], [...a.banned]);
   assert.equal(b.muted, true);
 });
@@ -403,18 +324,6 @@ test('every tool, style and view can be chosen, saved and loaded again', () => {
   for (const view of VIEW_IDS) { a.set('view', view); assert.equal(make('r', { storage }).settings.view, view); }
 });
 
-test("yesterday's tray is gone after a reload, but the pick is kept", () => {
-  const { clock, make, store: a, storage } = setup('yesterday');
-  rollN(a, 3);
-  a.togglePick();
-  clock.t += DAY;
-  const b = make('next', { storage });
-  assert.deepEqual(b.rolls, []);
-  assert.equal(b.idea, null);
-  assert.equal(b.picks.length, 1);
-  assert.equal(b.picks[0].day, '2026-12-03');
-});
-
 test('broken storage is ignored', () => {
   for (const raw of ['{', 'null', '{"v":1}', '{"v":2,"rolls":["ZZZZ-ZZZZ-ZZ"],"day":"2026-12-03","view":9,"pick":7}', '[]']) {
     const storage = memory();
@@ -424,17 +333,15 @@ test('broken storage is ignored', () => {
     assert.ok(s.rollAll());
     assert.ok(s.idea);
     assert.equal(s.rolls.length, 1);
-    assert.equal(s.pick, null);
   }
 });
 
 test('banned cards are never dealt', () => {
-  const { clock, store: s } = setup('ban');
+  const { store: s } = setup('ban');
   s.rollAll();
   const banned = [`twist:${s.idea!.twist.id}`, `world:${s.idea!.world.id}`, `verb:${s.idea!.verb.id}`];
   s.ban('twist'); s.ban('world'); s.ban('verb');
   for (let day = 0; day < 40; day++) {
-    clock.t += DAY;
     for (let i = 0; i < TRAY_SIZE; i++) {
       assert.ok(s.rollAll());
       assert.ok(![`twist:${s.idea!.twist.id}`, `world:${s.idea!.world.id}`, `verb:${s.idea!.verb.id}`].some((k) => banned.includes(k)));
@@ -459,23 +366,9 @@ test('turning spice off or on changes the next roll, not the idea on screen', ()
   assert.ok(s.idea!.spice, 'a spice comes with the next roll');
 });
 
-test('the Daily is the same for everyone, and the curated pick wins over the roll', () => {
-  const a = setup('a').store;
-  const b = setup('b').store;
-  assert.equal(a.dailyCode('2026-12-03'), b.dailyCode('2026-12-03'));
-  assert.notEqual(a.dailyCode('2026-12-03'), a.dailyCode('2026-12-04'));
-  const curated = new Store(engine, { rng: rngFromString('c'), daily: { '2026-12-03': 'STTI-FLSN-MO' } });
-  curated.openDaily('2026-12-03');
-  assert.equal(curated.code, 'STTI-FLSN-MO');
-  assert.deepEqual(curated.origin, { kind: 'daily', date: '2026-12-03', n: 1 });
-  const weekly = setup('w').store;
-  assert.equal(weekly.weeklyCode('2026-12-03'), weekly.weeklyCode('2026-12-01'), 'same ISO week, same idea');
-});
-
 test('every roll is an idea the deck would deal, and the tray never holds more than five', () => {
-  const { clock, store: s } = setup('valid');
+  const { store: s } = setup('valid');
   for (let day = 0; day < 20; day++) {
-    clock.t += DAY;
     for (let i = 0; i < TRAY_SIZE + 2; i++) s.rollAll();
     assert.equal(s.rolls.length, TRAY_SIZE);
     for (const c of s.rolls) {
@@ -486,25 +379,14 @@ test('every roll is an idea the deck would deal, and the tray never holds more t
   }
 });
 
-test('a pick on the first roll survives a reload', () => {
-  const { make, store: a, storage } = setup('pick-zero');
+test('a bookmark on the first roll survives a reload', () => {
+  const { make, store: a, storage } = setup('bookmark-first');
   rollN(a, 2);
   a.viewRoll(0);
-  assert.equal(a.togglePick(), true);
-  assert.equal(a.pick, 0);
+  assert.equal(a.toggleBookmark(), true);
   const b = make('other', { storage });
-  assert.equal(b.pick, 0);
-  assert.equal(b.pickedCode, a.rolls[0]);
-});
-
-test('after midnight the idea still on screen is called an earlier one, and no roll is selected', () => {
-  const { clock, store: s } = setup('earlier');
-  rollN(s, 2);
-  assert.deepEqual(s.origin, { kind: 'roll' });
-  clock.t += DAY;
-  assert.equal(s.refreshDay(), true);
-  assert.deepEqual(s.origin, { kind: 'earlier' });
-  assert.equal(s.view, -1);
+  assert.deepEqual(b.bookmarks, [a.rolls[0]]);
+  assert.equal(b.isBookmarked, true);
 });
 
 test('a saved view that points past the tray falls back to the newest roll', () => {
@@ -547,32 +429,11 @@ test('letting go of a held card makes it rollable again, and letting go of a fre
   assert.equal(JSON.stringify([s.held, s.notice]), before);
 });
 
-test('a clock that jumps back two days breaks nothing, empties the tray and keeps the pick', () => {
-  const { clock, make, store: a, storage } = setup('clock-back');
-  rollN(a, 2);
-  a.togglePick();
-  clock.t -= 2 * DAY;
-  const b = make('back', { storage });
-  assert.deepEqual(b.rolls, []);
-  assert.equal(b.picks.length, 1);
-  assert.equal(b.rollAll(), true);
-});
-
 test('a browser store that throws on every read and every write never stops a roll', () => {
   const blocked: StorageLike = { getItem: () => { throw new Error('blocked'); }, setItem: () => { throw new Error('full'); } };
   const s = setup('blocked').make('x', { storage: blocked });
   rollN(s, 30);
   assert.equal(s.rolls.length, TRAY_SIZE);
-});
-
-test('a saved state with ten thousand picks and ten thousand tray codes is cut down to its limits', () => {
-  const { make, store: a, storage } = setup('huge');
-  rollN(a, 1);
-  const code = a.code!;
-  storage.data.set(STORE_KEY, JSON.stringify({ v: 2, day: '2026-12-03', rolls: Array(10_000).fill(code), view: 0, pick: 0, picks: Array(10_000).fill({ day: '2026-01-01', code }) }));
-  const s = make('x', { storage });
-  assert.equal(s.rolls.length, TRAY_SIZE);
-  assert.equal(s.picks.length, PICKS_MAX);
 });
 
 test('two tabs on one store load each other\'s rolls and both keep rolling', () => {
@@ -610,16 +471,16 @@ test('a saved state of the right version and a wrong shape never stops the store
   }
 });
 
-test('the pick and the view still point at the same roll when a damaged code before them is dropped', () => {
+test('the bookmark and view still point at the same roll when a damaged code before them is dropped', () => {
   const { make, store: a, storage } = setup('drop');
   rollN(a, 2);
   const [first, second] = a.rolls;
-  storage.data.set(STORE_KEY, JSON.stringify({ v: 2, day: '2026-12-03', rolls: ['NOPE-NOPE-NO', first, second], view: 2, pick: 2 }));
+  storage.data.set(STORE_KEY, JSON.stringify({ v: 2, day: '2026-12-03', rolls: ['NOPE-NOPE-NO', first, second], view: 2, bookmarks: [second] }));
   const s = make('x', { storage });
   assert.deepEqual(s.rolls, [first, second]);
-  assert.equal(s.pick, 1, 'the pick is the second roll, now at index 1');
   assert.equal(s.view, 1);
   assert.equal(s.code, second);
+  assert.deepEqual(s.bookmarks, [second]);
 });
 
 test('what the visitor has seen and chosen comes back after a reload: intro, sound, bans and recent cards, minus anything that is not text', () => {
@@ -648,10 +509,10 @@ test('if reading a saved state throws for a reason nobody planned, the store sta
   const { storage } = setup('boom');
   storage.data.set(STORE_KEY, JSON.stringify({ v: 2, seen: { hint: true, firstRun: true }, muted: true, picks: [{ day: '2026-01-01', code: 'x' }] }));
   const broken = { ...engine, decode: () => { throw new Error('boom'); } } as unknown as typeof engine;
-  const s = new Store(broken, { storage, rng: rngFromString('s'), now: () => Date.UTC(2026, 11, 3, 12) });
+  const s = new Store(broken, { storage, rng: rngFromString('s') });
   assert.deepEqual(s.seen, { hint: false, firstRun: false });
   assert.equal(s.muted, true);
-  assert.deepEqual(s.picks, []);
+  assert.deepEqual(s.bookmarks, []);
   assert.deepEqual(s.rolls, []);
   assert.equal(s.idea, null);
 });
@@ -679,11 +540,11 @@ test('a ban made in one tab is still there after the other tab saves something e
 
 test('a pick made in one tab survives the other tab rolling', () => {
   const { make, a, b } = tabs();
-  a.togglePick();
+  a.toggleBookmark();
   b.syncFromStorage();
-  assert.deepEqual(b.picks, a.picks);
+  assert.deepEqual(b.bookmarks, a.bookmarks);
   b.rollAll();
-  assert.deepEqual(make('third').picks, a.picks, 'the pick is still saved after the second tab rolled');
+  assert.deepEqual(make('third').bookmarks, a.bookmarks, 'the pick is still saved after the second tab rolled');
 });
 
 test('taking a ban back in one tab is not undone by the other tab saving', () => {
@@ -697,17 +558,14 @@ test('taking a ban back in one tab is not undone by the other tab saving', () =>
   assert.equal(make('third').banned.size, 0, 'the ban stays gone');
 });
 
-test('the pick follows today\'s saved pick into this tab\'s tray, and goes when the other tab takes it back', () => {
+test('a bookmark appears and disappears across tabs', () => {
   const { a, b } = tabs();
-  assert.equal(b.pick, null);
-  a.togglePick();
+  a.toggleBookmark();
   b.syncFromStorage();
-  assert.equal(b.pick, 0);
-  assert.equal(b.isPicked, true);
-  a.togglePick();
+  assert.equal(b.isBookmarked, true);
+  a.toggleBookmark();
   b.syncFromStorage();
-  assert.equal(b.pick, null);
-  assert.equal(b.isPicked, false);
+  assert.equal(b.isBookmarked, false);
 });
 
 test('syncing keeps what this tab is showing: its tray, its view and its idea', () => {
@@ -750,75 +608,56 @@ test('a tab that follows a shared link keeps the link\'s settings and still pass
 
 test('a stored state that is not ours, or damaged, changes nothing', () => {
   const { storage, b } = tabs();
-  const before = JSON.stringify({ s: b.settings, r: b.rolls, v: b.view, bn: [...b.banned], p: b.picks });
+  const before = JSON.stringify({ s: b.settings, r: b.rolls, v: b.view, bn: [...b.banned], p: b.bookmarks });
   for (const junk of ['not json{', 'null', '[]', '{"v":3,"banned":["verb:x"]}', '"str"']) {
     storage.data.set(STORE_KEY, junk);
     assert.equal(b.syncFromStorage(), false, junk);
   }
-  assert.equal(JSON.stringify({ s: b.settings, r: b.rolls, v: b.view, bn: [...b.banned], p: b.picks }), before);
+  assert.equal(JSON.stringify({ s: b.settings, r: b.rolls, v: b.view, bn: [...b.banned], p: b.bookmarks }), before);
 });
 
 test('when the other tab forgot everything, the shared things are empty here too and the tray stays', () => {
   const { storage, a, b } = tabs();
   a.ban('verb');
-  a.togglePick();
+  a.toggleBookmark();
   a.set('goal', 'ship');
   b.syncFromStorage();
-  assert.ok(b.banned.size && b.picks.length);
+  assert.ok(b.banned.size && b.bookmarks.length);
   storage.data.delete(STORE_KEY);
   assert.equal(b.syncFromStorage(), true);
   assert.equal(b.banned.size, 0);
-  assert.equal(b.picks.length, 0);
+  assert.equal(b.bookmarks.length, 0);
   assert.equal(b.settings.goal, DEFAULT_SETTINGS.goal);
   assert.equal(b.rolls.length, 1, 'what this tab shows is its own');
-  assert.equal(b.pick, null);
 });
 
 // ---- laws the ledger row did not state before round 1 (the property attack) ---------------------------------
 
 const snapshot = (s: Store) => JSON.stringify({
-  rolls: s.rolls, pick: s.pick, view: s.view, code: s.code, day: s.day, banned: [...s.banned].sort(), picks: s.picks,
+  rolls: s.rolls, view: s.view, code: s.code, banned: [...s.banned].sort(), picks: s.bookmarks,
   settings: s.settings, muted: s.muted, seen: s.seen, held: s.held,
 });
 
 test('law: what a store saved is what a new store reads back, after any run of actions', () => {
   for (const seed of ['r1', 'r2', 'r3', 'r4']) {
-    const { clock, storage, make } = setup(seed);
+    const { storage, make } = setup(seed);
     const rng = rngFromString(`walk-${seed}`);
     const s = make(seed);
     const slots = SLOTS as readonly SlotName[];
     for (let i = 0; i < 120; i++) {
       const n = Math.floor(rng() * 8);
-      if (n === 0) clock.t += DAY * (1 + Math.floor(rng() * 2));
-      else if (n === 1) s.ban(slots[Math.floor(rng() * slots.length)]!);
-      else if (n === 2) s.togglePick();
+      if (n === 1) s.ban(slots[Math.floor(rng() * slots.length)]!);
+      else if (n === 2) s.toggleBookmark();
       else if (n === 3) s.toggleHold(slots[Math.floor(rng() * slots.length)]!);
       else if (n === 4) s.viewRoll(Math.floor(rng() * 5));
       else if (n === 5) s.setMuted(rng() < 0.5);
       else s.rollAll();
-      if (n === 0) s.refreshDay();
       const back = make(`again-${i}`);
-      const shown = (x: Store) => JSON.stringify({ r: x.rolls, k: x.pick, v: x.view, c: x.view >= 0 ? x.code : null, p: x.picks, b: [...x.banned].sort(), s: x.settings, m: x.muted, d: x.day });
+      const shown = (x: Store) => JSON.stringify({ r: x.rolls, v: x.view, c: x.view >= 0 ? x.code : null, p: x.bookmarks, b: [...x.banned].sort(), s: x.settings, m: x.muted });
       assert.equal(shown(back), shown(s), `${seed} step ${i}`);
     }
     assert.ok(storage.data.get(STORE_KEY), 'something was saved');
   }
-});
-
-test('law: the day turning over twice is the day turning over once', () => {
-  const { clock, store: s } = setup('midnight');
-  rollN(s, 3);
-  s.togglePick();
-  clock.t += DAY;
-  assert.equal(s.refreshDay(), true);
-  const once = snapshot(s);
-  assert.equal(s.refreshDay(), false);
-  assert.equal(snapshot(s), once);
-  clock.t += DAY * 40;
-  s.refreshDay();
-  const later = snapshot(s);
-  s.refreshDay();
-  assert.equal(snapshot(s), later);
 });
 
 test('law: syncing twice is syncing once, and neither writes', () => {
@@ -827,7 +666,7 @@ test('law: syncing twice is syncing once, and neither writes', () => {
   const storage = { getItem: (k: string) => data.get(k) ?? null, setItem: (k: string, v: string) => { sets.push(k); data.set(k, v); } };
   const a = new Store(engine, { storage, rng: rngFromString('a') });
   const b = new Store(engine, { storage, rng: rngFromString('b') });
-  a.rollAll(); a.ban('verb'); a.togglePick(); a.setMuted(true); a.set('goal', 'ship');
+  a.rollAll(); a.ban('verb'); a.toggleBookmark(); a.setMuted(true); a.set('goal', 'ship');
   const written = sets.length;
   b.syncFromStorage();
   const once = snapshot(b);
@@ -851,12 +690,12 @@ test('law: two tabs that hear each other\'s saves end with the same bans, picks 
       if (n === 0) me.rollAll();
       else if (n === 1) me.ban(slots[Math.floor(rng() * slots.length)]!);
       else if (n === 2) { const k = [...me.banned][0]; if (k) me.unban(k); }
-      else if (n === 3) me.togglePick();
+      else if (n === 3) me.toggleBookmark();
       else me.setMuted(!me.muted);
       other.syncFromStorage();
       assert.deepEqual([...a.banned].sort(), [...b.banned].sort(), `${seed} step ${i} bans`);
       assert.equal(a.muted, b.muted, `${seed} step ${i} mute`);
-      assert.equal(JSON.stringify(a.picks), JSON.stringify(b.picks), `${seed} step ${i} picks`);
+      assert.equal(JSON.stringify(a.bookmarks), JSON.stringify(b.bookmarks), `${seed} step ${i} picks`);
     }
     assert.ok(storage.data.get(STORE_KEY));
   }
@@ -865,10 +704,10 @@ test('law: two tabs that hear each other\'s saves end with the same bans, picks 
 test('law: a roll in either tab never undoes a ban or a pick made in the other', () => {
   const { a, b } = tabs();
   a.ban('verb');
-  a.togglePick();
+  a.toggleBookmark();
   b.syncFromStorage();
   const bans = [...b.banned].sort();
-  const picks = JSON.stringify(b.picks);
+  const picks = JSON.stringify(b.bookmarks);
   for (let i = 0; i < 20; i++) {
     b.rollAll();
     a.syncFromStorage();
@@ -877,8 +716,8 @@ test('law: a roll in either tab never undoes a ban or a pick made in the other',
   }
   assert.deepEqual([...a.banned].sort(), bans);
   assert.deepEqual([...b.banned].sort(), bans);
-  assert.equal(JSON.stringify(a.picks), picks);
-  assert.equal(JSON.stringify(b.picks), picks);
+  assert.equal(JSON.stringify(a.bookmarks), picks);
+  assert.equal(JSON.stringify(b.bookmarks), picks);
 });
 
 // ---- gaps the planted defects found in the sync and restore lines ------------------------------------------
@@ -921,36 +760,6 @@ test('sound stays off until a save says it was turned on, so a first visit never
   assert.equal(make().muted, true);
 });
 
-test('the first roll is a roll on screen, and an idea that is not one of today\'s rolls is not', () => {
-  const { store: s } = setup('isroll');
-  assert.equal(s.isRoll, false);
-  s.rollAll();
-  assert.equal(s.view, 0);
-  assert.equal(s.isRoll, true);
-  assert.equal(s.isPicked, false);
-  s.togglePick();
-  assert.equal(s.pick, 0);
-  assert.equal(s.isPicked, true);
-});
-
-test('a pick on the first roll of the day, and the roll on screen, survive a reload and a sync', () => {
-  const { storage, make, store: a } = setup('first-pick');
-  a.rollAll();
-  a.togglePick();
-  const b = make('again');
-  assert.equal(b.pick, 0);
-  assert.equal(b.view, 0);
-  assert.equal(b.code, a.code);
-  const c = make('tab');
-  c.rollAll();
-  a.syncFromStorage();
-  assert.equal(a.pick, 0, 'the same roll is still the pick in the other tab');
-  c.togglePick();
-  a.syncFromStorage();
-  assert.equal(a.pick, null, 'the other tab picked a roll that is not in this tray');
-  assert.ok(storage.data.get(STORE_KEY));
-});
-
 test('a storage that throws when read changes nothing in a sync', () => {
   const { storage, make } = setup('throws');
   const s = make();
@@ -962,4 +771,32 @@ test('a storage that throws when read changes nothing in a sync', () => {
   assert.equal(t.syncFromStorage(), false);
   assert.equal(snapshot(s), before);
   assert.ok(storage.data.size);
+});
+
+test('bookmarks survive recent-roll eviction and can be reopened and removed', () => {
+  const { make, store: a } = setup('bookmarks');
+  rollN(a, 1);
+  const first = a.code!;
+  assert.equal(a.toggleBookmark(), true);
+  rollN(a, 20);
+  assert.equal(a.rolls.includes(first), false);
+  const second = a.code!;
+  a.toggleBookmark();
+  const b = make('reload');
+  assert.deepEqual(b.bookmarks, [second, first]);
+  assert.equal(b.loadCode(first), null);
+  assert.equal(b.isBookmarked, true);
+  assert.equal(b.toggleBookmark(), true);
+  assert.deepEqual(b.bookmarks, [second]);
+});
+
+test('legacy saved picks are deduplicated and kept regardless of date', () => {
+  const { make, store: a, storage } = setup('legacy-bookmarks');
+  rollN(a, 2);
+  const [first, second] = a.rolls;
+  storage.data.set(STORE_KEY, JSON.stringify({ v: 2, day: '2021-12-03', rolls: a.rolls, view: 1,
+    picks: [{ day: '2021-12-03', code: second }, { day: '2021-12-02', code: first }, { code: 'DC-' + first.toLowerCase() }, { code: 'bad' }] }));
+  const b = make();
+  assert.deepEqual(b.rolls, [first, second]);
+  assert.deepEqual(b.bookmarks, [second, first]);
 });

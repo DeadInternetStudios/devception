@@ -1,16 +1,16 @@
-// The app's state: settings, locks, today's latest rolls, the one pick per day, bans and the recent list.
+// The app's state: settings, locks, recent rolls, saved ideas, and bans.
 // It holds no DOM. Storage, random numbers and the clock come in as arguments, so tests drive it directly.
 //
 // Rolling has no limit and sends nothing anywhere. A roll is anything that deals cards: Roll and the remix chips.
-// Opening the Daily or a shared link is not a roll. The tray keeps the newest five rolls of the day (src/core/rolls.ts).
+// Opening a shared link is not a roll. The tray keeps the newest five rolls.
 
 import type { Engine } from './engine.ts';
 import type { Conflict, Idea, Locks, Recent, Rng, RolledIdea, Settings, SlotName, Twist } from './types.ts';
 import { DEFAULT_SETTINGS, SLOTS, emptyRecent } from './types.ts';
 import { randomSeed, rngFromString } from './rng.ts';
-import { dailyCodeFor, weeklyCodeFor } from './daily.ts';
-import { dailyNumber, weeklySeed } from './share.ts';
-import { TRAY_SIZE, addToTray, utcDay } from './rolls.ts';
+import { weeklyCodeFor } from './weekly.ts';
+import { weeklySeed } from './share.ts';
+import { TRAY_SIZE, addToTray } from './rolls.ts';
 import { ART_IDS, VIEW_IDS } from './art.ts';
 import { STACK_IDS } from './stacks.ts';
 import { isMechanicId, isVibeId } from './genremix.ts';
@@ -20,31 +20,25 @@ import type { LookHeld, LookSlot } from './looks.ts';
 export const STORE_KEY = 'dc:v2';
 const RECENT_MAX = 30;
 const CODES_MAX = 50;
-export const PICKS_MAX = 60;
+export const BOOKMARKS_MAX = 60;
 
 export interface StorageLike { getItem(k: string): string | null; setItem(k: string, v: string): void }
 
 /** What the idea on screen came from, for the meta line above the title. */
 export type Origin =
   | { kind: 'roll' }
-  | { kind: 'daily'; date: string; n: number }
   | { kind: 'weekly'; week: string }
   | { kind: 'shared' }
   | { kind: 'earlier' };
 
 export type Held = Record<SlotName, boolean>;
 
-/** The idea a player chose to build on a given day. */
-export interface PickEntry { day: string; code: string }
-
 export interface Saved {
   v: 2;
   settings: Settings;
-  day: string;
   rolls: string[];
   view: number;
-  pick: number | null;
-  picks: PickEntry[];
+  bookmarks: string[];
   banned: string[];
   recent: Recent;
   seen: { hint: boolean; firstRun: boolean };
@@ -52,6 +46,8 @@ export interface Saved {
   /** Whether the Art reel is held. Missing in what an older page saved: a style that is not the default counts as held. */
   pins?: Partial<Record<LookSlot, boolean>>;
 }
+
+type StoredState = Partial<Saved> & { picks?: unknown };
 
 export interface Notice { kind: 'conflict' | 'invalid' | 'code'; message: string; unlock: SlotName[] }
 
@@ -91,16 +87,12 @@ export class Store {
   held: Held = noHeld();
   /** The look reels that keep their card on a Roll. Unlike `held`, this is saved: an art style you chose is a choice you keep. */
   lookHeld: LookHeld = noLookHeld();
-  /** The UTC day the rolls below belong to. */
-  day: string;
-  /** Today's latest rolls, oldest first, at most five. Codes, not ideas. */
+  /** Recent rolls, oldest first, at most five. */
   rolls: string[] = [];
-  /** Which of today's rolls is on screen, or -1 when the idea on screen is a Daily, a shared idea or an earlier day's. */
+  /** The selected recent roll, or -1 for an idea opened outside the tray. */
   view = -1;
-  /** The roll the player chose to build today, an index into `rolls`. */
-  pick: number | null = null;
-  /** One pick per past or present day, newest first. This is the saved list. */
-  picks: PickEntry[] = [];
+  /** Saved idea codes, newest first. */
+  bookmarks: string[] = [];
   banned = new Set<string>();
   recent: Recent = emptyRecent();
   seen = { hint: false, firstRun: false };
@@ -119,21 +111,12 @@ export class Store {
   private rng: Rng;
   /** Its own stream, so rolling looks never moves the stream the ideas are dealt from. */
   private lookRng: Rng;
-  private now: () => number;
   private listeners = new Set<Listener>();
-  private dailyTable: Record<string, string>;
-
-  /** The curated Daily file loads on demand, so the first page does not pay for it. */
-  setDailyTable(table: Record<string, string>): void { this.dailyTable = table; }
-
-  constructor(engine: Engine, opts: { storage?: StorageLike | null; rng?: Rng; lookRng?: Rng; daily?: Record<string, string>; now?: () => number } = {}) {
+  constructor(engine: Engine, opts: { storage?: StorageLike | null; rng?: Rng; lookRng?: Rng } = {}) {
     this.engine = engine;
     this.storage = opts.storage ?? null;
     this.rng = opts.rng ?? rngFromString(randomSeed());
     this.lookRng = opts.lookRng ?? rngFromString(randomSeed());
-    this.dailyTable = opts.daily ?? {};
-    this.now = opts.now ?? Date.now;
-    this.day = utcDay(this.now());
     this.load();
   }
 
@@ -142,10 +125,10 @@ export class Store {
   private decodable = (c: unknown): c is string => typeof c === 'string' && this.engine.decode(c).ok;
 
   private load(): void {
-    let saved: Partial<Saved> | null = null;
+    let saved: StoredState | null = null;
     try {
       const raw = this.storage?.getItem(STORE_KEY);
-      if (raw) saved = JSON.parse(raw) as Partial<Saved>;
+      if (raw) saved = JSON.parse(raw) as StoredState;
     } catch { saved = null; }
     if (!saved || typeof saved !== 'object' || saved.v !== 2) return;
     try {
@@ -158,19 +141,18 @@ export class Store {
       this.recent = emptyRecent();
       this.seen = { hint: false, firstRun: false };
       this.muted = true;
-      this.picks = [];
+      this.bookmarks = [];
       this.rolls = [];
-      this.pick = null;
       this.view = -1;
       this.idea = null;
     }
   }
 
   /**
-   * Read what every tab on this device shares: the settings, bans, recent cards, flags, sound and the saved picks. Only what has
+   * Read what every tab on this device shares: the settings, bans, recent cards, flags, sound and saved ideas. Only what has
    * the right shape is kept. The settings come back so the caller can tell a shared link's settings from the visitor's own.
    */
-  private readShared(saved: Partial<Saved>): Settings {
+  private readShared(saved: StoredState): Settings {
     const list = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
     this.banned = new Set(list(saved.banned).filter((x): x is string => typeof x === 'string'));
     const recent = emptyRecent();
@@ -181,9 +163,10 @@ export class Store {
     this.seen = { hint: !!seen.hint, firstRun: !!seen.firstRun };
     // Only an explicit false turns sound on: a save written before this field existed must not become a noise on load.
     this.muted = saved.muted !== false;
-    this.picks = list(saved.picks)
-      .filter((p): p is PickEntry => !!p && typeof (p as PickEntry).day === 'string' && this.decodable((p as PickEntry).code))
-      .slice(0, PICKS_MAX);
+    // Migrate old saved ideas by idea code, without their per-day restriction.
+    const bookmarks = Array.isArray(saved.bookmarks) ? saved.bookmarks : list(saved.picks).map((p) =>
+      p && typeof p === 'object' && 'code' in p ? p.code : null);
+    this.bookmarks = [...new Set(bookmarks.filter(this.decodable).map((code) => code.trim().toUpperCase().replace(/^DC-/, '')))].slice(0, BOOKMARKS_MAX);
     const settings = sanitize({ ...DEFAULT_SETTINGS, ...(saved.settings && typeof saved.settings === 'object' ? saved.settings : {}) });
     const pins = saved.pins && typeof saved.pins === 'object' && !Array.isArray(saved.pins) ? saved.pins : null;
     const legacy = pinsFromSettings(settings, DEFAULT_SETTINGS);
@@ -192,40 +175,34 @@ export class Store {
   }
 
   /** Read every field of a saved state, keeping only what has the right shape. */
-  private restore(saved: Partial<Saved>): void {
+  private restore(saved: StoredState): void {
     const list = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
     this.settings = this.readShared(saved);
-    if (saved.day !== this.day) return; // a new day: the old rolls are gone, the picks stay
     const raw = list(saved.rolls);
     this.rolls = raw.filter(this.decodable).slice(0, TRAY_SIZE);
-    // `pick` and `view` count into the saved list. Find the same roll again, in case the filter dropped one before it.
-    const indexOf = (i: unknown): number => (typeof i === 'number' && Number.isInteger(i) && i >= 0 ? this.rolls.indexOf(raw[i] as string) : -1);
-    const pick = indexOf(saved.pick);
-    this.pick = pick >= 0 ? pick : null;
-    const view = indexOf(saved.view);
+    // The stored view indexes the unfiltered list.
+    const selected = typeof saved.view === 'number' ? raw[saved.view] : undefined;
+    const view = typeof selected === 'string' ? this.rolls.indexOf(selected) : -1;
     const v = view >= 0 ? view : this.rolls.length - 1;
     if (v >= 0 && this.show(this.rolls[v])) this.view = v;
   }
 
   /**
    * Another tab saved. Take in what the tabs share and keep what this tab is showing: its tray, its view and its idea. Every
-   * save writes the whole state, so a tab that never heard about a ban or a pick would write it away on its next save.
+   * save writes the whole state, so a tab that never heard about a ban or a saved idea would write it away on its next save.
    * Nothing is written here, so two tabs cannot answer each other for ever. Returns false when what is stored is not ours.
    * When nothing is stored the other tab forgot everything on this device, and the shared things are empty here too.
    */
   syncFromStorage(): boolean {
     let raw: string | null = null;
     try { raw = this.storage?.getItem(STORE_KEY) ?? null; } catch { return false; }
-    let saved: Partial<Saved> = {};
+    let saved: StoredState = {};
     if (raw) {
-      try { saved = JSON.parse(raw) as Partial<Saved>; } catch { return false; }
+      try { saved = JSON.parse(raw) as StoredState; } catch { return false; }
       if (!saved || typeof saved !== 'object' || saved.v !== 2) return false;
     }
     const settings = this.readShared(saved);
     if (this.own) this.own = settings; else this.settings = settings;
-    const today = this.picks.find((p) => p.day === this.day);
-    const at = today ? this.rolls.indexOf(today.code) : -1;
-    this.pick = at >= 0 ? at : null;
     this.notice = null;
     this.changed = [];
     this.lookChanged = [];
@@ -236,7 +213,7 @@ export class Store {
   save(): void {
     if (!this.storage) return;
     const s: Saved = {
-      v: 2, settings: this.own ?? this.settings, day: this.day, rolls: this.rolls, view: this.view, pick: this.pick, picks: this.picks,
+      v: 2, settings: this.own ?? this.settings, rolls: this.rolls, view: this.view, bookmarks: this.bookmarks,
       banned: [...this.banned], recent: this.recent, seen: this.seen, muted: this.muted, pins: this.lookHeld,
     };
     try { this.storage.setItem(STORE_KEY, JSON.stringify(s)); } catch { /* storage full or blocked: the app keeps working */ }
@@ -259,9 +236,10 @@ export class Store {
   // ---- reading -------------------------------------------------------------------------------
 
   get code(): string | null { return this.idea ? this.engine.encode(this.idea) : null; }
-  get isRoll(): boolean { return this.view >= 0; }
-  get isPicked(): boolean { return this.pick !== null && this.pick === this.view; }
-  get pickedCode(): string | null { return this.pick !== null ? (this.rolls[this.pick] ?? null) : null; }
+  get isBookmarked(): boolean {
+    const code = this.code;
+    return code !== null && this.bookmarks.includes(code);
+  }
   get unlockedCount(): number {
     return SLOTS.filter((s) => (s !== 'spice' || this.settings.spice) && !this.held[s]).length;
   }
@@ -286,22 +264,6 @@ export class Store {
     return true;
   }
 
-  /** Midnight UTC passed while the page was open: the tray starts again. Returns true when something changed. */
-  refreshDay(): boolean {
-    const today = utcDay(this.now());
-    if (today === this.day) return false;
-    this.startDay(today);
-    this.emit();
-    return true;
-  }
-
-  private startDay(day: string): void {
-    this.day = day;
-    this.rolls = [];
-    this.pick = null;
-    if (this.view >= 0) { this.view = -1; this.origin = { kind: 'earlier' }; }
-  }
-
   // ---- dealing -------------------------------------------------------------------------------
 
   private remember(idea: Idea): void {
@@ -315,16 +277,10 @@ export class Store {
     this.recent.codes.length = Math.min(this.recent.codes.length, CODES_MAX);
   }
 
-  /**
-   * Show `next` as a new roll. It goes last in the tray, the oldest roll drops off when there are more than five, and the
-   * picked roll never drops off. Nothing is sent anywhere.
-   */
+  /** Put a new roll at the end of the tray and drop any beyond the limit. */
   private deal(next: Idea, lookMoved: LookSlot[] = []): boolean {
-    this.refreshDay();
     const code = this.engine.encode(next);
-    const picked = this.pick !== null ? (this.rolls[this.pick] ?? null) : null;
-    this.rolls = addToTray(this.rolls, code, picked);
-    this.pick = picked !== null ? this.rolls.indexOf(picked) : null;
+    this.rolls = addToTray(this.rolls, code);
     const prev = this.idea;
     this.show(code);
     this.view = this.rolls.lastIndexOf(code);
@@ -343,7 +299,6 @@ export class Store {
    * reel, and deals no new ticket: it is the same idea in a new look.
    */
   rollAll(): boolean {
-    this.refreshDay();
     if (this.unlockedCount === 0) {
       if (this.lookUnlockedCount === 0) return false;
       this.shuffleLooks();
@@ -408,7 +363,6 @@ export class Store {
   /** Swap the twist for one of the remix chips. It is a new roll. */
   remix(twist: Twist): boolean {
     if (!this.idea) return false;
-    this.refreshDay();
     const next = { ...this.idea, twist } as Idea;
     const why = this.engine.whyInvalid(next, this.settings);
     if (why) {
@@ -423,7 +377,7 @@ export class Store {
     return this.idea ? this.engine.remixes(this.idea, this.settings, this.recent, this.banned) : [];
   }
 
-  // ---- locks, the tray and the pick (none of these deal a new roll) --------------------------
+  // ---- locks, the tray and bookmarks (none of these deal a new roll) --------------------------
 
   toggleHold(slot: SlotName): void {
     if (!this.idea) return;
@@ -444,7 +398,7 @@ export class Store {
     this.emit();
   }
 
-  /** Look at one of today's rolls again. */
+  /** Look at a recent roll again. */
   viewRoll(i: number): boolean {
     if (i < 0 || i >= this.rolls.length) return false;
     const prev = this.idea;
@@ -458,17 +412,13 @@ export class Store {
     return true;
   }
 
-  /** Choose the roll on screen as today's pick, or take the pick back. One pick a day, changeable until the day ends. */
-  togglePick(): boolean {
-    if (this.view < 0) return false;
-    const code = this.rolls[this.view];
-    if (this.pick === this.view) {
-      this.pick = null;
-      this.picks = this.picks.filter((p) => p.day !== this.day);
-    } else {
-      this.pick = this.view;
-      this.picks = [{ day: this.day, code }, ...this.picks.filter((p) => p.day !== this.day)].slice(0, PICKS_MAX);
-    }
+  /** Save or remove the current idea, regardless of how it was opened. */
+  toggleBookmark(): boolean {
+    const code = this.code;
+    if (!code) return false;
+    this.bookmarks = this.bookmarks.includes(code)
+      ? this.bookmarks.filter((saved) => saved !== code)
+      : [code, ...this.bookmarks].slice(0, BOOKMARKS_MAX);
     this.emit();
     return true;
   }
@@ -486,7 +436,7 @@ export class Store {
     return null;
   }
 
-  /** Put an idea on screen without dealing a roll. If it is one of today's rolls, it is shown as that roll. */
+  /** Put an idea on screen without dealing a roll. If it is a recent roll, it is shown as that roll. */
   private open(idea: Idea, origin: Origin): void {
     const code = this.engine.encode(idea);
     const prev = this.idea;
@@ -501,17 +451,7 @@ export class Store {
     this.notice = null;
   }
 
-  /** The Daily for a UTC date: the curated pick when there is one, otherwise the seeded roll. */
-  dailyCode(date: string): string { return dailyCodeFor(this.engine, this.dailyTable, date); }
-
   weeklyCode(date: string): string { return weeklyCodeFor(this.engine, date); }
-
-  openDaily(date: string): void {
-    const d = this.engine.decode(this.dailyCode(date));
-    if (!d.ok) return;
-    this.open(d.idea, { kind: 'daily', date, n: dailyNumber(date) });
-    this.emit();
-  }
 
   openWeekly(date: string): void {
     const d = this.engine.decode(this.weeklyCode(date));

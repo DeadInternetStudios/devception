@@ -2,17 +2,17 @@
 
 The spec is in [`spec.md`](spec.md). Each row is a place the build does something else, and why. Rolling is free and has no limit, as the spec says. The rows below came from the owner's early messages ("in the end you choose out of these 5") and my own calls.
 
-## The tray and the pick
+## Recent rolls and saved ideas
 
 | The spec | Here | Why |
 | --- | --- | --- |
-| Favorites | You pick one of today's newest five rolls with the Pick key. You can change the pick until the day ends. The Saved sheet lists the five rolls and your past picks | The owner: "in the end you choose out of these 5". |
+| Saved ideas | Save or unsave any idea. The header opens separate lists for bookmarks and the five most recent rolls. | Bookmarks have no time limit. |
 | Undo and redo | None. The page keeps your newest five rolls of the day, `[` and `]` step through them, and the Saved sheet opens any of them | One short list does the job of undo, and it is easier to see. |
 | Tap a card to reroll one slot | A tap locks the card, and Roll deals the rest | Two taps reach the same result, and one rule is easier to learn. Say if you want the spec's way back. |
 | A card picker | None | Nobody asked for it, and the machine is about being surprised. |
 | Rolls are kept | Only the newest five of the day. Older ones are dropped, except the one you picked | A short list is easier to choose from. |
 
-The Daily, `/i/<code>` links and the weekly idea show a fixed idea. They are not rolls and are not kept with the five.
+Shared links and the weekly idea do not add to recent rolls. You can bookmark them.
 
 The five numbered keys that used to sit under the machine are gone. The five rolls are still kept (`dc:v2` has them), and the owner's later message, "we dont need the 1-5 buttons anymore", only took away the keys.
 
@@ -51,7 +51,7 @@ The owner asked for "a big slot machine", fewer words and more fun. The first ve
 | The jam timer is a pill in the corner | It sits in the header in place of the logo mark while a jam runs, and the header wraps if a long jam does not fit | A pill fixed over the machine hid its face. |
 | The share card and the preview are the old look | Both are redrawn as the machine. The share card wears the saved look and drops the settings line; the preview always wears Bone | The shared picture is what other people see first. |
 | A key held down repeats | Space, Enter and the card keys act once when held. Only the bracket and arrow keys step on repeat | One long press of Space rolled 16 times. |
-| One tab at a time | A tab takes in the bans, picks and settings another tab saved, and never writes them away | Two tabs lost each other's bans. |
+| One tab at a time | A tab takes in the bans, bookmarks and settings another tab saved, and never writes them away | Two tabs lost each other's bans. |
 | The service worker serves the network first | It waits 4 seconds for the network, then serves the saved page. It is now registered after the first spin | It never registered before, and a hanging connection held the page. |
 | A refused clipboard gets a toast | It opens a sheet with the whole prompt in a read-only box | The prompt is the product's output. |
 | No sales numbers, no money wording | The genre readout shows review-based figures only, with no dollars. The dollar figures live on the Reality page. See the second revamp below | The owner: "give them data about steam sales". No source counts sales by genre. |
@@ -81,8 +81,7 @@ The hold-key sizes, the Roll key and the first-screen rule are in `DESIGN.md` un
 ## My calls
 
 - **Rarity belongs to the idea, not to the viewer.** The spec scores an idea at the viewer's weirdness setting, so the same code could be Rare on one phone and Common on another. The machine computes rarity once, at Fresh, so one code has one rarity in the page, the share card and the preview picture. The split is in `npm run audit`.
-- **The Daily table has 400 days, not to the end of 2028.** `data/daily.json` runs from 2026-12-03 to 2028-01-06. After that the Daily is the seeded roll for the date, which the spec also allows. A script picks the best of 60 seeded rolls a day (score, spark, a lint on the text). It stands in for a hand pick, and the owner can overwrite any day.
-- **A smaller set of analytics events.** The spec lists nine events. A beacon per tap is a request per tap, so the app collects only prompt copy, share and post. A roll is never sent: it happens in the browser. It sends at most three per visit, with no cookie and no id. It does not collect rolls, fast rerolls, locks, slot rerolls or Daily views. With no roll counts there is nothing to divide copies by, so `scripts/card-health.mjs` cannot give the spec's copy rate: it ranks cards by how often their ideas were copied, and says it is a count. Say if you want roll counts back (a roll beacon per visit would add a Worker request for every visitor) and what it would cost.
+- **A smaller set of analytics events.** The spec lists nine events. A beacon per tap is a request per tap, so the app collects only prompt copy, share and post. A roll is never sent: it happens in the browser. It sends at most three per visit, with no cookie and no id. It does not collect rolls, fast rerolls, locks, or slot rerolls. With no roll counts there is nothing to divide copies by, so `scripts/card-health.mjs` cannot give the spec's copy rate: it ranks cards by how often their ideas were copied, and says it is a count. Say if you want roll counts back (a roll beacon per visit would add a Worker request for every visitor) and what it would cost.
 - **The deck wins over the spec's wording.** The spec calls two verbs Serve and Route. The deck file has them as `cook` and `connect`, and the generator reads the deck as it is. Two verb phrases run one word over the 12-word guideline. The lint flags them and does not edit them.
 - **The preview picture uses a small pixel font.** The Worker draws the 1200 x 630 picture for a shared link in plain JavaScript. It starts from a 600 x 315 canvas of 16 colors, doubles it in both directions, and sets text in an 8 x 8 font made from Press Start 2P. It needs no WebAssembly and no browser, and costs a few milliseconds. The share card you download from the app is different: the browser draws it with the real fonts.
 - **The Reality page is plain HTML first.** The build writes its text and tables as real HTML, so it reads with JavaScript off. A 3 KB script adds the explorer and the calculator.

@@ -7,7 +7,7 @@ import { engine } from './helpers.ts';
 import { rngFromString } from '../src/core/rng.ts';
 import { DEFAULT_SETTINGS, emptyRecent } from '../src/core/types.ts';
 import type { RolledIdea, Settings } from '../src/core/types.ts';
-import { GOALS, SCOPES, WEIRDS, dailyNumber, dateOfDaily, ideaPath, isoWeek, parseSettings, redditSubmitUrl, redditTitle } from '../src/core/share.ts';
+import { GOALS, SCOPES, WEIRDS, ideaPath, isoWeek, parseSettings, redditSubmitUrl, redditTitle } from '../src/core/share.ts';
 import { STACK_IDS } from '../src/core/stacks.ts';
 import { ART_IDS, DEFAULT_ART, DEFAULT_VIEW, VIEW_IDS } from '../src/core/art.ts';
 import { makePitch } from '../src/core/pitch.ts';
@@ -78,7 +78,7 @@ test('no pitch, plan or prompt carries a placeholder, whatever tool, art style, 
   });
 });
 
-test('the Weekly label changes only on a Monday and never repeats, across every year end for twelve years, and a Daily number maps back to its date', () => {
+test('the Weekly label changes only on a Monday and never repeats, across every year end for twelve years', () => {
   const start = Date.UTC(2020, 0, 1);
   let previous = '';
   const seen = new Set<string>();
@@ -93,7 +93,6 @@ test('the Weekly label changes only on a Monday and never repeats, across every 
     if (previous && week === previous) assert.notEqual(at.getUTCDay(), 1, `Monday ${date} kept ${week}`);
     seen.add(week);
     previous = week;
-    assert.equal(dateOfDaily(dailyNumber(date)), date);
   }
   assert.equal(isoWeek('2026-12-28'), '2026-W53');
   assert.equal(isoWeek('2027-01-03'), '2026-W53');

@@ -9,13 +9,11 @@
 
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { createEngine } from '../src/core/engine.ts';
-import { DAILY_ONE } from '../src/core/share.ts';
 
 const read = (p) => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'));
 const flag = (name) => { const i = process.argv.indexOf(name); return i > -1 ? process.argv[i + 1] : undefined; };
 const deckFile = flag('--deck');
 const deck = deckFile ? JSON.parse(readFileSync(deckFile, 'utf8')) : read('../data/deck.json');
-const daily = read('../data/daily.json');
 const lockUrl = new URL('../data/codes.lock.json', import.meta.url);
 const update = process.argv.includes('--update');
 const updatePairs = process.argv.includes('--update-pairs');
@@ -141,23 +139,9 @@ if (updatePairs && !deckFile && !errors.length) {
   console.log('wrote data/pairs.lock.json (first run)');
 }
 
-// ---- the curated Daily -----------------------------------------------------------------------------------------------
-
-const engine = engineForPairs;
-let prev = '';
-for (const [date, code] of Object.entries(daily)) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) err(`daily ${date}: not a date`);
-  if (date < DAILY_ONE) err(`daily ${date}: before Daily #1 (${DAILY_ONE})`);
-  if (prev && date <= prev) err(`daily ${date}: not in order after ${prev}`);
-  prev = date;
-  const d = engine.decode(code);
-  if (!d.ok) err(`daily ${date}: ${code} does not decode (${d.message})`);
-}
-const days = Object.keys(daily).length;
-
 for (const w of warnings) console.log(`warn  ${w}`);
 for (const e of errors) console.log(`FAIL  ${e}`);
 const cards = Object.values(SLOT_KEYS).reduce((n, k) => n + deck[k].length, 0);
-console.log(`  ${Object.entries(SLOT_KEYS).map(([s, k]) => `${deck[k].length} ${s}s`).join(', ')}; ${deck.synergies.length} synergies, ${deck.clashes.length} clashes; ${days} curated Dailies`);
+console.log(`  ${Object.entries(SLOT_KEYS).map(([s, k]) => `${deck[k].length} ${s}s`).join(', ')}; ${deck.synergies.length} synergies, ${deck.clashes.length} clashes`);
 console.log(`${errors.length ? 'FAILED' : 'ok'}: ${cards} cards; ${errors.length} errors, ${warnings.length} warnings`);
 process.exit(errors.length ? 1 : 0);

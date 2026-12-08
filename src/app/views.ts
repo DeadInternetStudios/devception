@@ -33,7 +33,6 @@ export function stampEl(code: string): HTMLElement {
 
 export function metaLine(origin: Origin): string {
   switch (origin.kind) {
-    case 'daily': return `Daily #${origin.n} · ${origin.date} · 1 hour`;
     case 'weekly': return `Weekly ${origin.week} · Weekend`;
     case 'shared': return 'Shared idea';
     case 'earlier': return 'An earlier idea';
@@ -50,8 +49,8 @@ export function lookLine(s: Settings): string {
   return parts.join(' · ');
 }
 
-/** One word on the pitch for an idea that came from somewhere: today's Daily, the Weekly, or a link. A plain roll and an earlier roll have none. */
-export const FROM_TAG: Partial<Record<Origin['kind'], string>> = { daily: 'Daily', weekly: 'Weekly', shared: 'Shared' };
+/** A source label for ideas opened from the Weekly or a shared link. */
+export const FROM_TAG: Partial<Record<Origin['kind'], string>> = { weekly: 'Weekly', shared: 'Shared' };
 
 function details(title: string, body: HTMLElement, open = false): HTMLElement {
   return el('details', { open }, el('summary', {}, title), body);
@@ -131,11 +130,12 @@ export function renderPitch(host: HTMLElement, store: Store, p: Pitch, opts: { p
   host.style.removeProperty('--hold'); // the printed ticket sizes itself again
 
   const from = FROM_TAG[store.origin.kind];
-  // Before the fold: the stamp, the rarity, the title, the hook and the genre readout. Everything else is behind one key.
+  // Keep the hook and next step visible; put the full plan and genre ratings in More.
   const wasOpen = host.querySelector<HTMLDetailsElement>('details.more')?.open ?? false;
   const fold = el('details', { class: 'more', open: wasOpen },
     el('summary', {}, 'More'),
     el('div', { class: 'more__body' },
+      p.pair ? readoutEl(p.pair) : null,
       el('p', { class: 'pitch__meta' }, [metaLine(store.origin), lookLine(s)].filter(Boolean).join(' · ')),
       el('p', { class: 'pitch__who' }, `${who(idea)} ${pressureLine(idea)}`),
       el('div', { class: 'fact' }, el('span', { class: 'fact__k' }, 'The tension'), el('p', { class: 'fact__v' }, p.tension)),
@@ -153,7 +153,7 @@ export function renderPitch(host: HTMLElement, store: Store, p: Pitch, opts: { p
       fitTitle(el('h2', { class: 'pitch__title', style: `--n:${Math.max(...p.title.split(/\s+/).map((w) => w.length))}` }, p.title))),
     el('div', { class: 'ticket__paper' },
       el('p', { class: 'pitch__lede' }, p.hook),
-      p.pair ? readoutEl(p.pair) : null,
+      el('p', { class: 'pitch__who' }, el('strong', {}, 'Start here: '), p.milestones[0].replace(/^The verb in grey boxes: /, '')),
       fold),
   );
   host.classList.remove('is-printing');
@@ -207,7 +207,7 @@ function remixBlock(store: Store): HTMLElement | Node {
   );
 }
 
-/** A conflict or a refused pick, in plain words, with one-tap fixes for held cards. */
+/** A conflict or a refused roll, in plain words, with one-tap fixes for held cards. */
 export function renderNotice(host: HTMLElement, n: Notice | null, store: Store, onFix: (slot: SlotName) => void, onDismiss: () => void): void {
   if (!n) { host.hidden = true; host.replaceChildren(); return; }
   const idea = store.idea;

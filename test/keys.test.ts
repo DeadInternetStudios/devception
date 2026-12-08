@@ -50,7 +50,7 @@ test('1 to 5 hold the five cards in order, 6 the Art reel, 7 the Vibe, 8 the Mec
 });
 
 test('P, C, S and B work in either case and nothing else is a command', () => {
-  const kinds = { p: 'pick', c: 'copy', s: 'share', b: 'ban' } as const;
+  const kinds = { p: 'save', c: 'copy', s: 'share', b: 'ban' } as const;
   for (const [key, kind] of Object.entries(kinds)) {
     assert.deepEqual(keyAction(press(key))?.action, { kind });
     assert.deepEqual(keyAction(press(key.toUpperCase()))?.action, { kind });

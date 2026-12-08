@@ -1,5 +1,5 @@
 // Small seeded random numbers: xmur3 turns a string into four 32-bit seeds, sfc32 turns them into a stream.
-// The same string always gives the same stream on every device, which is what makes codes, titles and the Daily stable.
+// The same string always gives the same stream on every device, which is what makes codes and titles stable.
 
 import type { Rng } from './types.ts';
 

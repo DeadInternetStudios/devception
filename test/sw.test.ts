@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
-const source = readFileSync(new URL('../src/app/sw.template.js', import.meta.url), 'utf8').replace('__VERSION__', 'test').replace('__PRECACHE__', '["/","/reality/","/assets/main.js"]');
+const source = readFileSync(new URL('../src/app/sw.template.js', import.meta.url), 'utf8').replace('__BASE_PATH__', '/vibe-coding-game-ideas').replace('__VERSION__', 'test').replace('__PRECACHE__', '["/vibe-coding-game-ideas","/vibe-coding-game-ideas/reality/","/vibe-coding-game-ideas/assets/main.js"]');
 
 interface Page { body: string }
 const deferred = <T>() => {
@@ -38,30 +38,30 @@ function worker(saved: Record<string, string>) {
 }
 
 test('a page the network answers is the network\'s page', async () => {
-  const w = worker({ '/': 'shell' });
-  const p = w.navigate('/i/STTI-FLSN-MO');
+  const w = worker({ '/vibe-coding-game-ideas': 'shell' });
+  const p = w.navigate('/vibe-coding-game-ideas/i/STTI-FLSN-MO');
   w.net.resolve({ body: 'fresh' });
   assert.equal((await p).body, 'fresh');
 });
 
 test('a network that fails shows the saved app shell, and /reality/ shows its own saved page', async () => {
-  const a = worker({ '/': 'shell', '/reality/': 'reality' });
-  const p = a.navigate('/i/STTI-FLSN-MO');
+  const a = worker({ '/vibe-coding-game-ideas': 'shell', '/vibe-coding-game-ideas/reality/': 'reality' });
+  const p = a.navigate('/vibe-coding-game-ideas/i/STTI-FLSN-MO');
   a.net.reject(new Error('offline'));
   assert.equal((await p).body, 'shell');
-  const b = worker({ '/': 'shell', '/reality/': 'reality' });
-  const q = b.navigate('/reality/');
+  const b = worker({ '/vibe-coding-game-ideas': 'shell', '/vibe-coding-game-ideas/reality/': 'reality' });
+  const q = b.navigate('/vibe-coding-game-ideas/reality/');
   b.net.reject(new Error('offline'));
   assert.equal((await q).body, 'reality');
-  const c = worker({ '/': 'shell' });
-  const r = c.navigate('/reality/');
+  const c = worker({ '/vibe-coding-game-ideas': 'shell' });
+  const r = c.navigate('/vibe-coding-game-ideas/reality/');
   c.net.reject(new Error('offline'));
   assert.equal((await r).body, 'shell', 'with no saved Reality page the shell stands in');
 });
 
 test('a network that never answers is given four seconds, then the saved shell is shown', async () => {
-  const w = worker({ '/': 'shell' });
-  const p = w.navigate('/');
+  const w = worker({ '/vibe-coding-game-ideas': 'shell' });
+  const p = w.navigate('/vibe-coding-game-ideas/');
   assert.equal(w.timers.length, 1);
   assert.equal(w.timers[0].ms, 4000);
   w.timers[0].fn();
@@ -71,8 +71,8 @@ test('a network that never answers is given four seconds, then the saved shell i
 });
 
 test('a page that comes before the four seconds are up is shown, not the saved shell', async () => {
-  const w = worker({ '/': 'shell' });
-  const p = w.navigate('/');
+  const w = worker({ '/vibe-coding-game-ideas': 'shell' });
+  const p = w.navigate('/vibe-coding-game-ideas/');
   w.net.resolve({ body: 'fresh' });
   assert.equal((await p).body, 'fresh');
   w.timers[0].fn();
@@ -81,7 +81,7 @@ test('a page that comes before the four seconds are up is shown, not the saved s
 
 test('with nothing saved yet, a slow network is waited for', async () => {
   const w = worker({});
-  const p = w.navigate('/');
+  const p = w.navigate('/vibe-coding-game-ideas/');
   w.timers[0].fn();
   w.net.resolve({ body: 'slow but here' });
   assert.equal((await p).body, 'slow but here');
@@ -89,7 +89,7 @@ test('with nothing saved yet, a slow network is waited for', async () => {
 
 test('with nothing saved and no network, the request fails and nothing is invented', async () => {
   const w = worker({});
-  const p = w.navigate('/');
+  const p = w.navigate('/vibe-coding-game-ideas/');
   w.net.reject(new Error('offline'));
   assert.equal((await p).body, 'error');
 });
@@ -167,37 +167,39 @@ function kit(fetchImpl: (url: string) => Promise<Res> = async (url) => res(`net 
 test('install saves the whole file list under this version before it takes over', async () => {
   const k = kit();
   await k.lifecycle('install');
-  assert.deepEqual([...k.caches.keys()], ['dc-test']);
-  assert.deepEqual([...k.caches.get('dc-test')!.keys()].sort(), ['https://x.test/', 'https://x.test/assets/main.js', 'https://x.test/reality/']);
+  assert.deepEqual([...k.caches.keys()], ['devception-app-test']);
+  assert.deepEqual([...k.caches.get('devception-app-test')!.keys()].sort(), ['https://x.test/vibe-coding-game-ideas', 'https://x.test/vibe-coding-game-ideas/assets/main.js', 'https://x.test/vibe-coding-game-ideas/reality/']);
   assert.deepEqual(k.log.order, ['addAll', 'skipWaiting'], 'the new worker waits for the files, then takes over');
 });
 
 test('activate drops every older version of our cache, keeps this one and anyone else\'s, then claims the open pages', async () => {
   const k = kit();
-  for (const name of ['dc-old', 'dc-older', 'dc-test', 'other-app', 'dcx']) k.caches.set(name, new Map());
+  for (const name of ['devception-app-old', 'devception-app-older', 'devception-app-test', 'other-app', 'dcx']) k.caches.set(name, new Map());
   await k.lifecycle('activate');
-  assert.deepEqual(k.log.deleted.sort(), ['dc-old', 'dc-older']);
-  assert.deepEqual([...k.caches.keys()].sort(), ['dc-test', 'dcx', 'other-app']);
+  assert.deepEqual(k.log.deleted.sort(), ['devception-app-old', 'devception-app-older']);
+  assert.deepEqual([...k.caches.keys()].sort(), ['dcx', 'devception-app-test', 'other-app']);
   assert.equal(k.log.claimed, 1);
 });
 
 test('what is not ours to answer is left to the network: other methods, other sites, the beacon and the preview pictures', async () => {
   const k = kit();
-  assert.equal(k.request('/assets/a.js', { method: 'POST' }), undefined, 'POST');
-  assert.equal(k.request('/assets/a.js', { method: 'HEAD' }), undefined, 'HEAD');
-  assert.equal(k.request('/assets/a.js', { origin: 'https://cdn.example' }), undefined, 'another origin');
-  assert.equal(k.request('/e'), undefined, 'the beacon');
-  assert.equal(k.request('/og/ABC.png'), undefined, 'a preview picture');
-  assert.equal(k.request('/og/'), undefined, 'the preview folder');
-  assert.notEqual(k.request('/assets/a.js'), undefined, 'a built file is ours');
-  assert.notEqual(k.request('/e2'), undefined, 'only /e itself is the beacon');
+  assert.equal(k.request('/vibe-coding-game-ideas/assets/a.js', { method: 'POST' }), undefined, 'POST');
+  assert.equal(k.request('/vibe-coding-game-ideas/assets/a.js', { method: 'HEAD' }), undefined, 'HEAD');
+  assert.equal(k.request('/vibe-coding-game-ideas/assets/a.js', { origin: 'https://cdn.example' }), undefined, 'another origin');
+  assert.equal(k.request('/'), undefined, 'origin root');
+  assert.equal(k.request('/vibe-coding-game-ideas-lookalike'), undefined, 'lookalike path');
+  assert.equal(k.request('/vibe-coding-game-ideas/e'), undefined, 'the beacon');
+  assert.equal(k.request('/vibe-coding-game-ideas/og/ABC.png'), undefined, 'a preview picture');
+  assert.equal(k.request('/vibe-coding-game-ideas/og/'), undefined, 'the preview folder');
+  assert.notEqual(k.request('/vibe-coding-game-ideas/assets/a.js'), undefined, 'a built file is ours');
+  assert.notEqual(k.request('/vibe-coding-game-ideas/e2'), undefined, 'only /e itself is the beacon');
   await k.settle();
 });
 
 test('a built file comes from the saved copy first, and a saved copy is not fetched again', async () => {
   const k = kit();
-  k.caches.set('dc-test', new Map([['https://x.test/assets/a.js', res('saved a')]]));
-  const r = await k.request('/assets/a.js');
+  k.caches.set('devception-app-test', new Map([['https://x.test/vibe-coding-game-ideas/assets/a.js', res('saved a')]]));
+  const r = await k.request('/vibe-coding-game-ideas/assets/a.js');
   assert.equal(r!.body, 'saved a');
   assert.deepEqual(k.log.fetched, []);
 });
@@ -207,28 +209,28 @@ test('a saved file comes back offline even though the server that saved it sent 
   // script requests do not repeat it, so the worker asked for the file, missed, and the offline page came up bare.
   const k = kit();
   await k.lifecycle('install');
-  const r = await k.request('/assets/main.js');
-  assert.equal(r!.body, 'saved /assets/main.js', 'the saved shell brings its own scripts');
+  const r = await k.request('/vibe-coding-game-ideas/assets/main.js');
+  assert.equal(r!.body, 'saved /vibe-coding-game-ideas/assets/main.js', 'the saved shell brings its own scripts');
   assert.deepEqual(k.log.fetched, [], 'and does not go to a network that is not there');
 });
 
 test('a file saved by a server that sent Vary is matched without the header', async () => {
   const k = kit();
-  k.caches.set('dc-test', new Map([['https://x.test/assets/a.js', res('saved a', true, true)]]));
-  const r = await k.request('/assets/a.js');
+  k.caches.set('devception-app-test', new Map([['https://x.test/vibe-coding-game-ideas/assets/a.js', res('saved a', true, true)]]));
+  const r = await k.request('/vibe-coding-game-ideas/assets/a.js');
   assert.equal(r!.body, 'saved a');
   assert.deepEqual(k.log.fetched, []);
 });
 
 test('a built file that arrives whole is saved for next time; a failed one, or a file outside /assets/, is not', async () => {
   const k = kit(async (url) => (url.endsWith('/gone.js') ? res('missing', false) : res(`net ${url}`)));
-  const ok = await k.request('/assets/new.js');
-  assert.equal(ok!.body, 'net https://x.test/assets/new.js');
-  const gone = await k.request('/assets/gone.js');
+  const ok = await k.request('/vibe-coding-game-ideas/assets/new.js');
+  assert.equal(ok!.body, 'net https://x.test/vibe-coding-game-ideas/assets/new.js');
+  const gone = await k.request('/vibe-coding-game-ideas/assets/gone.js');
   assert.equal(gone!.ok, false, 'the failure is shown as it is');
-  const other = await k.request('/data/deck.json');
+  const other = await k.request('/vibe-coding-game-ideas/data/deck.json');
   assert.equal(other!.ok, true);
   await k.settle();
-  const saved = [...(k.caches.get('dc-test')?.keys() ?? [])];
-  assert.deepEqual(saved, ['https://x.test/assets/new.js']);
+  const saved = [...(k.caches.get('devception-app-test')?.keys() ?? [])];
+  assert.deepEqual(saved, ['https://x.test/vibe-coding-game-ideas/assets/new.js']);
 });

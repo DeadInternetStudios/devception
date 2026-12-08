@@ -13,7 +13,7 @@ export const LOOK_SLOTS = ['art', 'vibe', 'mechanic'] as const;
 export type LookSlot = (typeof LOOK_SLOTS)[number];
 
 /** The word above the reel. Tune calls the same choice "Art style". */
-export const LOOK_LABEL: Record<LookSlot, string> = { art: 'Art', vibe: 'Vibe', mechanic: 'Mechanic' };
+export const LOOK_LABEL: Record<LookSlot, string> = { art: 'Art', vibe: 'Vibe', mechanic: 'Genre' };
 
 /** A card on a look reel: a symbol and the name that goes in the prompt and in Tune. */
 export interface LookCard { slot: LookSlot; id: string; name: string; emoji: string }
@@ -49,7 +49,7 @@ const POOLS: Record<LookSlot, readonly LookCard[]> = {
 /** The genre reels can also rest on "Any": no vibe, or no mechanic, and then the prompt leaves it out. A roll never deals it. */
 const ANY_CARDS: Partial<Record<LookSlot, LookCard>> = {
   vibe: { slot: 'vibe', id: ANY, name: 'Any vibe', emoji: '🔀' },
-  mechanic: { slot: 'mechanic', id: ANY, name: 'Any mechanic', emoji: '🔀' },
+  mechanic: { slot: 'mechanic', id: ANY, name: 'Any genre', emoji: '🔀' },
 };
 
 export const lookPool = (slot: LookSlot): readonly LookCard[] => POOLS[slot];

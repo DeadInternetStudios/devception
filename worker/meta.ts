@@ -1,16 +1,13 @@
-// Link previews. `/i/CODE`, `/daily/N` and `/weekly` are the app's own pages, so the Worker hands out the front page's HTML with
+// Link previews. `/i/CODE` and `/weekly` are the app's own pages, so the Worker hands out the front page's HTML with
 // the title, description and image of the idea in it. The page then draws the same idea in the browser.
 
-import daily from '../data/daily.json' with { type: 'json' };
-import { dailyCodeFor, dailyForLink, weeklyCodeFor } from '../src/core/daily.ts';
-import { ORIGIN, isoWeek, parseSettings, utcDate } from '../src/core/share.ts';
+import { weeklyCodeFor } from '../src/core/weekly.ts';
+import { BASE_PATH, absolute, isoWeek, parseSettings, utcDate } from '../src/core/share.ts';
 import { engine, know } from './card.ts';
 import type { Known } from './card.ts';
 import type { Env } from './index.ts';
 
 export interface Meta { title: string; description: string; image: string; alt: string; url: string; noindex: boolean }
-
-const table = daily as Record<string, string>;
 
 /** At most `max` characters, cut at a word. Previews show about two hundred. */
 export function shorten(s: string, max = 200): string {
@@ -23,7 +20,7 @@ function forKnown(k: Known, url: string, title: string, noindex: boolean, imageQ
   return {
     title,
     description: shorten(k.description),
-    image: `${ORIGIN}/og/${k.code}.png${imageQuery ? `?${imageQuery}` : ''}`,
+    image: absolute(`/og/${k.code}.png${imageQuery ? `?${imageQuery}` : ''}`),
     alt: `The idea card for ${k.title}, code DC-${k.code}: six reels of cards and the genre pair.`,
     url, noindex,
   };
@@ -38,20 +35,13 @@ export function metaFor(pathname: string, now: number = Date.now(), search: URLS
     const k = know(idea[1], settings);
     // The image carries the link's own choices as a query, so a card shared with an Art style or a pair keeps them.
     const art = q.toString();
-    return k ? forKnown(k, `${ORIGIN}/i/${k.code}${art ? `?${art}` : ''}`, `${k.title}: a game idea | DEVCEPTION`, true, art) : null;
-  }
-  const d = /^\/daily(?:\/(\d{1,5}))?\/?$/.exec(pathname);
-  if (d) {
-    const link = dailyForLink(d[1] ? Number(d[1]) : null, now);
-    const k = know(dailyCodeFor(engine, table, link.date));
-    if (!k) return null;
-    return forKnown(k, `${ORIGIN}/daily/${link.n}`, `Daily #${link.n}, ${k.title}: a game idea | DEVCEPTION`, false);
+    return k ? forKnown(k, absolute(`/i/${k.code}${art ? `?${art}` : ''}`), `${k.title}: a game idea | DEVCEPTION`, true, art) : null;
   }
   // The Weekly is this ISO week's idea, so the same link shows a new idea each week. A Weekend jam, for a Friday thread.
   if (/^\/weekly\/?$/.test(pathname)) {
     const date = utcDate(now);
     const k = know(weeklyCodeFor(engine, date));
-    return k ? forKnown(k, `${ORIGIN}/weekly`, `Weekly ${isoWeek(date)}, ${k.title}: a game idea | DEVCEPTION`, false) : null;
+    return k ? forKnown(k, absolute('/weekly'), `Weekly ${isoWeek(date)}, ${k.title}: a game idea | DEVCEPTION`, false) : null;
   }
   return null;
 }
@@ -61,7 +51,7 @@ const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/"/g, '&quot
 /** The front page's HTML with this idea's tags. Cheap: the HTML is a static file, only a few tags change. */
 export async function previewShell(req: Request, env: Env, meta: Meta | null): Promise<Response> {
   const url = new URL(req.url);
-  url.pathname = '/';
+  url.pathname = `${BASE_PATH}/`;
   url.search = '';
   // No headers on purpose: a browser's If-None-Match would get a 304 with no body to rewrite.
   const page = await env.ASSETS.fetch(new Request(url, { method: 'GET' }));

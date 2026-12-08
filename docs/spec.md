@@ -16,7 +16,7 @@ Why it beats the generators that already exist:
 - **Ends in a prompt for your AI agent.** Every roll ends in a ready-to-paste prompt for Claude Code, Cursor, Codex or a chat AI. The agent builds the game in four playable steps, so the user goes from idea to running game in one paste.
 - **Honest about the odds.** Every roll shows how its kind of game actually does on Steam, from real market data, and a Ship mode teaches what it takes to sell.
 - **Zero typing.** Tap to roll, tap to lock, tap to copy. Every setting is a tap.
-- **Built to spread.** A daily idea everyone shares, readable idea codes, share-card images, and rarity tiers that make good rolls screenshot-worthy.
+- **Built to spread.** Readable idea codes, share-card images, and rarity tiers that make good rolls screenshot-worthy.
 
 The name is DEVCEPTION, at devception.com: dev plus inception, an idea planted in your head that your agent then builds. Keep "roll" and "reroll" as the verbs inside the product ("I rolled this").
 
@@ -229,7 +229,7 @@ The whole app is one screen that works with a thumb: a slot machine on top, the 
 
 ```
 +------------------------------------------+
-| DEVCEPTION    [Roll] [Daily #37]   (s) (h)|   s = sound, h = saved
+| DEVCEPTION    [Roll idea]         (s) (h)|   s = sound, h = saved
 | Scope: [1 hour|Weekend|Week]   Weird: [G|F|U] |
 |                                  [Tune]  |   input + build-with live here
 +------------------------------------------+
@@ -260,7 +260,7 @@ The whole app is one screen that works with a thumb: a slot machine on top, the 
 | Reroll every unlocked slot | Big REROLL button, or pull the lever on desktop | Space or Enter |
 | Reroll one slot only | Tap the slot body | Shift + 1 to 5 |
 | Lock or unlock a slot | Tap the lock | 1 to 5 |
-| Pick a specific card | Long-press a slot: a sheet shows every card, incompatible ones greyed out with the reason | P |
+| Pick a specific card | Long-press a slot: a sheet shows every card, incompatible ones greyed out with the reason | Long-press |
 | Undo / redo a roll | Undo button, or swipe the slot stack right | Z / X, or arrow keys |
 | Swap the twist for a remix | Tap a remix chip | R |
 | Copy prompt | Sticky button | C |
@@ -476,7 +476,7 @@ function softPick(items, top, temp, rng) {
 - **Remix chips:** with the other four cards fixed, score every compatible twist, show the top three that aren't the current one.
 - **Card picker:** list every card for the slot; grey out the ones where `valid()` fails and show which rule failed.
 - **explainConflict:** test each pair of locked cards (and each against the settings) with `fits` and `CLASHES`, and report the first failing pair with a plain reason.
-- **Seeded RNG:** use a small seeded generator (sfc32 or mulberry32 seeded from a string hash). Normal rolls use a random seed; the daily uses `"daily-" + date`.
+- **Seeded RNG:** use a small seeded generator (sfc32 or mulberry32 seeded from a string hash). Normal rolls use a random seed.
 
 **What the prototype measured** (1,200 rolls at Weekend / Fresh, before any per-user history):
 
@@ -635,25 +635,19 @@ You're a tiny ice skater inside a snow globe on a kid's shelf. Stack snowballs i
 Run the game, fix any console errors, and play the first 30 seconds yourself if you can. Then tell me how to run it and the 3 CONFIG values most worth tweaking to make it more fun.
 ```
 
-## Daily seed, idea codes and sharing
+## Idea codes and sharing
 
-The growth loop is: one shared daily idea, people build it, they post it with the idea code, others click through and roll their own. Everything below works without a backend except the link previews.
+The growth loop is: people build an idea, post it with the idea code, and others click through and roll their own. Everything below works without a backend except the link previews.
 
 **Idea codes.** Every card has a permanent 2-character code, so an idea is five codes: `DC-STTI-FLSN-MO` is Stack, Time moves, Rising flood, Snow Globe, Mouse only (`00` means no spice). Codes are short enough for a Reddit title and survive deck updates, because codes are never reused.
 
 **Share URLs.** devception.com`/i/STTI-FLSN-MO?scope=hour&stack=html` opens that exact idea with those settings. Visitors land on the pitch card with a big "Roll your own" button.
 
-**The Daily.** One idea per day, the same for everyone, numbered like Wordle ("Daily #37").
-
-- Seed: `"daily-" + YYYY-MM-DD` in UTC, with fixed settings: 1 hour, Fresh, spice on. A countdown shows the next one.
-- Curate it. Offline, generate 60 candidates per day, pick the best one by hand, and ship them as `daily.json` (date to idea code). The seeded roll is only the fallback. This is the one idea everyone sees, so it must never be a dud.
-- A weekly variant uses the ISO week as seed and Weekend scope, for a Friday jam thread and a Monday showcase.
-
 **Sharing, in order of impact:**
 
 1. **Share card image.** A 1080 x 1350 PNG drawn on a canvas in the world's palette: title, logline, the five card chips, rarity frame, idea code and URL. On phones use the Web Share API with the file; on desktop, download it. An image post lets people see the whole idea without leaving Reddit.
-2. **Link previews.** An edge function renders the same card at 1200 x 630 as the og:image for `/i/{code}` and `/daily/{n}`, so a pasted link unfurls as the idea itself on Reddit, Discord and X.
-3. **Wordle-style share text.** Plain text that pastes anywhere: `DEVCEPTION Daily #37`, then one line per card as `{emoji} {name}`, the rarity, and the link.
+2. **Link previews.** An edge function renders the same card at 1200 x 630 as the og:image for `/i/{code}`, so a pasted link unfurls as the idea itself on Reddit, Discord and X.
+3. **Share text.** Plain text that pastes anywhere: the idea title, then one line per card as `{emoji} {name}`, the rarity, and the link.
 4. **Post it.** After copying the prompt, a "Built it? Post it" button opens Reddit's submit page prefilled with a title like `[DC-STTI-FLSN-MO] Frost Still: stacking in frozen time` and the idea URL. Check that Reddit's submit URL still accepts the title and url parameters before launch.
 5. **See who built this.** A link to a Reddit search for the idea code. Because posts carry the code, this is a zero-backend gallery of builds.
 6. **Jam timer.** "Start jam" runs a 1-hour (or weekend) countdown in the corner. When it ends, it offers the Post it button. This also makes "I dare you to build this in an hour" links work: `/i/{code}?dare=1h`.

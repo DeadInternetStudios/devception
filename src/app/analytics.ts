@@ -2,6 +2,8 @@
 // and is skipped when the browser says Do Not Track. The Worker writes one data point per beacon and nothing else.
 // Rolls are never sent anywhere: a roll happens in the browser and leaves no trace on the server.
 
+import { BASE_PATH } from '../core/share.ts';
+
 const MAX = 3;
 let sent = 0;
 const seen = new Set<string>();
@@ -12,8 +14,6 @@ export type Beacon = {
   c: string;
   /** scope, weirdness, goal and stack at the time. */
   s: string; w: string; g: string; st: string;
-  /** 1 when the idea was the Daily. */
-  d: 0 | 1;
 };
 
 export function beacon(b: Beacon): void {
@@ -24,6 +24,7 @@ export function beacon(b: Beacon): void {
   sent++;
   try {
     const body = new Blob([JSON.stringify(b)], { type: 'text/plain' });
-    if (!navigator.sendBeacon?.('/e', body)) void fetch('/e', { method: 'POST', body, keepalive: true }).catch(() => undefined);
+    const path = `${BASE_PATH}/e`;
+    if (!navigator.sendBeacon?.(path, body)) void fetch(path, { method: 'POST', body, keepalive: true }).catch(() => undefined);
   } catch { /* analytics never break the app */ }
 }

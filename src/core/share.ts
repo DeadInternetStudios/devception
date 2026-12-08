@@ -1,4 +1,4 @@
-// Codes, links, the Daily and share text. No browser APIs here, so the Worker and the tests use the same file.
+// Codes, links and share text. No browser APIs here, so the Worker and the tests use the same file.
 
 import type { Engine } from './engine.ts';
 import type { Goal, Idea, Rarity, Scope, Settings, Weirdness } from './types.ts';
@@ -8,8 +8,9 @@ import { STACK_IDS } from './stacks.ts';
 import { ANY, isMechanicId, isVibeId } from './genremix.ts';
 import { titleFor } from './text.ts';
 
-export const ORIGIN = 'https://devception.com';
-export const DAILY_ONE = '2026-12-03';
+export const ORIGIN = 'https://deadinternet.com';
+export const BASE_PATH = '/vibe-coding-game-ideas';
+export const APP_URL = `${ORIGIN}${BASE_PATH}`;
 
 export const fullCode = (code: string): string => `DC-${code}`;
 
@@ -18,12 +19,6 @@ export const fullCode = (code: string): string => `DC-${code}`;
 export const utcDate = (now: Date | number = Date.now()): string => new Date(now).toISOString().slice(0, 10);
 
 const dayMs = 86_400_000;
-const dayIndex = (date: string): number => Math.floor(Date.parse(`${date}T00:00:00Z`) / dayMs);
-
-/** Daily number, like Wordle: the build day is #1. */
-export const dailyNumber = (date: string): number => dayIndex(date) - dayIndex(DAILY_ONE) + 1;
-export const dateOfDaily = (n: number): string => new Date((dayIndex(DAILY_ONE) + n - 1) * dayMs).toISOString().slice(0, 10);
-export const dailySeed = (date: string): string => `daily-${date}`;
 
 /** ISO 8601 week as `2026-W49`. */
 export function isoWeek(date: string): string {
@@ -36,14 +31,10 @@ export function isoWeek(date: string): string {
 }
 export const weeklySeed = (date: string): string => `weekly-${isoWeek(date)}`;
 
-export const msUntilNextDaily = (now: number = Date.now()): number => (Math.floor(now / dayMs) + 1) * dayMs - now;
-
-/** The Daily is rolled with fixed settings, whatever the visitor has chosen. */
-export const DAILY_SETTINGS: Settings = { ...DEFAULT_SETTINGS, scope: 'hour', weirdness: 'fresh', goal: 'practice', input: 'any', spice: true };
 export const WEEKLY_SETTINGS: Settings = { ...DEFAULT_SETTINGS, scope: 'weekend', weirdness: 'fresh', goal: 'practice', input: 'any', spice: true };
 
-/** The time box of the idea on screen. The Daily is always one hour and the Weekly a weekend; any other idea follows the Scope chip. */
-export const scopeOfOrigin = (kind: string, chip: Scope): Scope => (kind === 'daily' ? DAILY_SETTINGS.scope : kind === 'weekly' ? WEEKLY_SETTINGS.scope : chip);
+/** The time box of the idea on screen. The Weekly is always a weekend; any other idea follows the Scope chip. */
+export const scopeOfOrigin = (kind: string, chip: Scope): Scope => (kind === 'weekly' ? WEEKLY_SETTINGS.scope : chip);
 
 /** The length of a jam in minutes. */
 export const scopeMinutes = (scope: Scope): number => (scope === 'hour' ? 60 : scope === 'weekend' ? 48 * 60 : 7 * 24 * 60);
@@ -103,15 +94,15 @@ export const parseDare = (q: URLSearchParams): LinkState['dare'] => {
   return d === '1h' || d === 'weekend' ? d : null;
 };
 
-export const absolute = (path: string): string => `${ORIGIN}${path}`;
+export const absolute = (path: string): string => path === '/' ? APP_URL : `${APP_URL}${path}`;
 
 // ---- share text ----------------------------------------------------------------------------------
 
-export function shareText(engine: Engine, idea: Idea, rarity: Rarity, opts: { daily?: number; settings?: Partial<Settings> } = {}): string {
+export function shareText(engine: Engine, idea: Idea, rarity: Rarity, opts: { settings?: Partial<Settings> } = {}): string {
   const code = engine.encode(idea);
-  const head = opts.daily ? `DEVCEPTION Daily #${opts.daily}` : `DEVCEPTION ${titleFor(idea, code)}`;
+  const head = `DEVCEPTION ${titleFor(idea, code)}`;
   const cards = [idea.verb, idea.twist, idea.pressure, idea.world, idea.spice].filter(Boolean).map((c) => `${c!.emoji} ${c!.name}`);
-  const link = opts.daily ? `${ORIGIN}/daily/${opts.daily}` : absolute(ideaPath(code, opts.settings));
+  const link = absolute(ideaPath(code, opts.settings));
   return [head, ...cards, `${rarity} · ${fullCode(code)}`, link].join('\n');
 }
 

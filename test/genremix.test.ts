@@ -293,9 +293,8 @@ const memory = (): StorageLike & { data: Map<string, string> } => {
   const data = new Map<string, string>();
   return { data, getItem: (k) => data.get(k) ?? null, setItem: (k, v) => void data.set(k, v) };
 };
-const NOON = Date.UTC(2026, 11, 3, 12, 0, 0);
 const makeStore = (seed: string, storage: StorageLike | null = null): Store =>
-  new Store(engine, { storage, rng: rngFromString(seed), lookRng: rngFromString(`${seed}-look`), now: () => NOON });
+  new Store(engine, { storage, rng: rngFromString(seed), lookRng: rngFromString(`${seed}-look`) });
 
 test('a Roll deals a Vibe and a Mechanic, a pick holds one, and the ideas never move', () => {
   const a = makeStore('genre-same');
