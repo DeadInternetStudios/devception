@@ -224,16 +224,16 @@ svg { display: block; }
 .pitch details { border-top: 1px solid color-mix(in oklab, var(--ticket-ink) 22%, transparent); }
 .pitch summary { list-style: none; display: flex; align-items: center; justify-content: space-between; min-height: var(--touch); cursor: pointer; }
 .pitch summary::-webkit-details-marker { display: none; }
-/* The fold's mark is an arrow, not a plus: shut, it points up at the word More; open, it turns over and points down into the
-   panel it just let out. Drawn in borders, so the summary is still one word and no icon and the fake DOM in the tests sees no
-   new node. */
+/* The fold's mark is an arrow, not a plus: shut, it points down into the panel it is hiding; open, it turns over and points
+   back up at the word More that closed it. Drawn in borders, so the summary is still one word and no icon and the fake DOM in
+   the tests sees no new node. */
 .pitch summary::after {
   content: ""; flex: none; width: 9px; height: 9px; margin-inline: 2px 4px;
   border-right: 2px solid currentColor; border-bottom: 2px solid currentColor;
-  transform: rotate(-135deg) translate(-2px, -2px);
+  transform: rotate(45deg) translate(-2px, -2px);
   transition: transform var(--fade) ease-out;
 }
-.pitch details[open] summary::after { content: ""; transform: rotate(45deg) translate(-2px, -2px); }
+.pitch details[open] summary::after { content: ""; transform: rotate(-135deg) translate(-2px, -2px); }
 @media (prefers-reduced-motion: reduce) { .pitch summary::after { transition: none; } }
 .pitch details > :not(summary) { padding-bottom: var(--s3); }
 .pitch details ul, .pitch details ol { display: grid; gap: var(--s2); max-width: 60ch; font: var(--t-body); }
