@@ -1,4 +1,4 @@
-# Board: DEVCEPTION, a one-tap slot machine for game ideas
+# Board: Games You Will Never Finish Building, a one-tap slot machine for game ideas
 
 - Product: a web toy for indie developers and jam players: tap once, six reels land (Action, Twist, Difficulty, World, Flavor, Art), a genre pair of two more (a Vibe and a Mechanic) sits under them, and a ticket prints after the last reel stops with a title, one sentence and an honest reading of the pair, plus a copy-paste build prompt for an AI agent. Surface: play for the machine, reading for the Reality page.
 - Date: 2026-12-04
@@ -212,7 +212,7 @@ Pages:
 
 ## Distance
 
-Measured on the live page (`https://devception.com/`, phone size, against the pool) with `unslop-design distance`, 2026-12-03. The first five lines below are that first run and stand as written. The revamp was measured again on 2026-12-04 against the local build (`http://localhost:5191/`, phone size), and its lines come last.
+Measured on the live page (`https://deadinternet.com/vibe-coding-game-ideas`, phone size, against the pool) with `unslop-design distance`, 2026-12-03. The first five lines below are that first run and stand as written. The revamp was measured again on 2026-12-04 against the local build (`http://localhost:5191/`, phone size), and its lines come last.
 
 - R47: distinct. Palette, type (Bricolage Grotesque against Duolingo Sans), shape and buttons all read distinct; the buttons share radius and weight only.
 - R49: shares one thing. Palette is close: our gold `#ffc53d` against their `#fbcd51`. Type is distinct. Shape and buttons were not read, because a main button was not found in both pages. Kept: the gold is the Pressure hue and the Legendary frame here, so it has a job, and it sits beside a violet, a cyan and a lime that theirs does not.

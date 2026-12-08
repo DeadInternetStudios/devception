@@ -62,12 +62,12 @@
   background: var(--outline);
   color: var(--reel);
 }
-/* The brand and what the page makes, on one line, the way a shop sign carries the trade under the name: "DEVCEPTION · GAME IDEAS".
+/* What the page makes, set on the cabinet sign: "GAME IDEA MACHINE". The publication name lives in the header bar, not here.
    The promise is part of the sign rather than a line of body copy, because a line of copy above the machine costs 16 to 32 px and
    the Roll key lives on that line. The brand sets its own size; the promise tracks the screen, so the two fit one row from 280 px up. */
 .marquee__name {
   display: flex; align-items: baseline; justify-content: center; gap: var(--s2);
-  font: var(--t-sign); /* a sign: in px, because a rem floor at 150% text made DEVCEPTION wider than a 280 px screen */
+  font: var(--t-sign); /* a sign: in px, because a rem floor at 150% text made the sign wider than a 280 px screen */
   letter-spacing: 0.1em;
   text-indent: 0.1em;
   text-align: center;

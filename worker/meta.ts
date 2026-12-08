@@ -35,13 +35,13 @@ export function metaFor(pathname: string, now: number = Date.now(), search: URLS
     const k = know(idea[1], settings);
     // The image carries the link's own choices as a query, so a card shared with an Art style or a pair keeps them.
     const art = q.toString();
-    return k ? forKnown(k, absolute(`/i/${k.code}${art ? `?${art}` : ''}`), `${k.title}: a game idea | DEVCEPTION`, true, art) : null;
+    return k ? forKnown(k, absolute(`/i/${k.code}${art ? `?${art}` : ''}`), `${k.title}: a game idea | Games You Will Never Finish Building`, true, art) : null;
   }
   // The Weekly is this ISO week's idea, so the same link shows a new idea each week. A Weekend jam, for a Friday thread.
   if (/^\/weekly\/?$/.test(pathname)) {
     const date = utcDate(now);
     const k = know(weeklyCodeFor(engine, date));
-    return k ? forKnown(k, absolute('/weekly'), `Weekly ${isoWeek(date)}, ${k.title}: a game idea | DEVCEPTION`, false) : null;
+    return k ? forKnown(k, absolute('/weekly'), `Weekly ${isoWeek(date)}, ${k.title}: a game idea | Games You Will Never Finish Building`, false) : null;
   }
   return null;
 }

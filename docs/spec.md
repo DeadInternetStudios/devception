@@ -1,10 +1,10 @@
-# DEVCEPTION: game idea generator spec
+# Games You Will Never Finish Building: game idea generator spec
 
 Dec 3, 2026 · @David
 
 ## TL;DR
 
-DEVCEPTION (devception.com) is a one-tap slot machine for game ideas that are small enough to build this weekend and strange enough to be worth building. Each roll deals five cards (Verb, Twist, Pressure, World, Spice), checks that they fit, scores the combo, and turns it into a pitch plus a copy-paste build prompt.
+A Complete and Utterly Unnecessary Catalogue of Games You Will Never Finish Building (deadinternet.com/vibe-coding-game-ideas) is a one-tap slot machine for game ideas that are small enough to build this weekend and strange enough to be worth building. Each roll deals five cards (Verb, Twist, Pressure, World, Spice), checks that they fit, scores the combo, and turns it into a pitch plus a copy-paste build prompt.
 
 The user loop: **roll, lock what you like, reroll the rest, copy the prompt, build, post it with the idea code.**
 
@@ -18,11 +18,11 @@ Why it beats the generators that already exist:
 - **Zero typing.** Tap to roll, tap to lock, tap to copy. Every setting is a tap.
 - **Built to spread.** Readable idea codes, share-card images, and rarity tiers that make good rolls screenshot-worthy.
 
-The name is DEVCEPTION, at devception.com: dev plus inception, an idea planted in your head that your agent then builds. Keep "roll" and "reroll" as the verbs inside the product ("I rolled this").
+The name is *A Complete and Utterly Unnecessary Catalogue of Games You Will Never Finish Building*, a bureaucratic title in the Adams style: it says what the thing is, a catalogue of game ideas, and then insults you for never finishing them. Page titles and meta use the short form, *Games You Will Never Finish Building*, at deadinternet.com/vibe-coding-game-ideas. Keep "roll" and "reroll" as the verbs inside the product ("I rolled this").
 
 ## What makes a game idea not suck
 
-A good small game is one repeated action, bent by one rule that makes the player hesitate. Everything in DEVCEPTION is built to produce exactly that, and to refuse everything else.
+A good small game is one repeated action, bent by one rule that makes the player hesitate. Everything in the catalogue is built to produce exactly that, and to refuse everything else.
 
 **Seven principles** (the deck and the heuristic both follow them):
 
@@ -36,7 +36,7 @@ A good small game is one repeated action, bent by one rule that makes the player
 
 **The quality tests.** These are written into the data and the scoring, not left to luck:
 
-| Test | The question | How DEVCEPTION enforces it |
+| Test | The question | How the catalogue enforces it |
 | --- | --- | --- |
 | Hesitation | Does the twist make the player pause before acting? | Every twist card must declare a tension type. A twist that can't name one doesn't go in the deck. |
 | Fit | Do the parts work together mechanically? | Affordance tags: a twist that needs "gravity" never lands on a top-down shooter. |
@@ -48,7 +48,7 @@ A good small game is one repeated action, bent by one rule that makes the player
 
 ## Steam reality check: what happens when you ship
 
-Half of all paid games on Steam have earned less than about $3,349 in their whole lifetime, before Valve's cut. The odds are not fixed, though: genre choice and marketing move them by several times, and that is what DEVCEPTION should teach.
+Half of all paid games on Steam have earned less than about $3,349 in their whole lifetime, before Valve's cut. The odds are not fixed, though: genre choice and marketing move them by several times, and that is what the catalogue should teach.
 
 &#91;embedded content: The Steam Revenue Report (WeLoveIt.io), Dec 3, 2026 · review-based estimates at 35x, gross before Valve's cut\]
 
@@ -97,7 +97,7 @@ Marketing is the second lever. Games with 700+ followers had already done the wo
 | Diver | Slow decline, dominated by big franchises | Driving, Grand Strategy, Turn-Based Strategy |
 | Submarine | Crowded, low-earning, getting worse | Side Scroller, Puzzle, 2D Platformer, Visual Novel, Point & Click |
 
-The same study found the typical top-quartile game's revenue fell from about $300,000 in 2013 to about $130,000 in 2023 as genres filled up. Its design finding matters for DEVCEPTION: genres last when they mix familiar mechanics into moderate complexity, which is the Verb + Twist approach.
+The same study found the typical top-quartile game's revenue fell from about $300,000 in 2013 to about $130,000 in 2023 as genres filled up. Its design finding matters for the catalogue: genres last when they mix familiar mechanics into moderate complexity, which is the Verb + Twist approach.
 
 **Myths versus data:**
 
@@ -117,7 +117,7 @@ The odds are bad on average and much better for developers who make a few delibe
 | --- | --- | --- |
 | **Pick the genre before anything else** | Genre decides most of your marketing before you write a line of code. Players on Steam reward some genres far more than others. | Open World Survival Craft games reached 1,000 reviews at 6.7x the Steam rate; Precision Platformers at 0.3x ([Niche Index](https://www.steampageanalyzer.com/niches)). |
 | **Avoid the "Submarine" genres for a commercial game** | Some genres are crowded, low-revenue and shrinking: side scrollers, puzzle, 2D platformers, visual novels, point-and-click. | In 2024, 0.25% of 2D platformers and 0.36% of puzzle games reached 1,000 reviews ([HTMAG 2024](https://howtomarketagame.com/2025/01/15/what-the-hell-happened-in-2024/)); Ma (2024) classes them as low-revenue "red ocean" types ([SSRN](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=5038079)). |
-| **Make it familiar, then add one twist** | Blends and mechanical twists put a game where nothing directly competes with it. This is exactly what DEVCEPTION's Verb + Twist model produces. | Low-saturation indie winners are mostly genre blends; SUPERHOT VR, built on "time moves when you move", sold an estimated 508,000 units with a saturation score of 0 ([Game Oracle](https://www.game-oracle.com/blog/surprising-undersaturated-steam-categories)). |
+| **Make it familiar, then add one twist** | Blends and mechanical twists put a game where nothing directly competes with it. This is exactly what the catalogue's Verb + Twist model produces. | Low-saturation indie winners are mostly genre blends; SUPERHOT VR, built on "time moves when you move", sold an estimated 508,000 units with a saturation score of 0 ([Game Oracle](https://www.game-oracle.com/blog/surprising-undersaturated-steam-categories)). |
 | **Don't chase micro-trends; join stable audiences** | The genres that sell barely change year to year, so you can plan a year-long project around them. | 9 of the top 10 hit genres in 2025 were also top 10 in 2024 ([HTMAG 2025](https://howtomarketagame.com/2026/01/27/what-the-hell-happened-in-2025/)). |
 | **Market before launch: wishlists, demo, Next Fest, streamers** | Steam's algorithm reacts to wishlists and sales, and it buries games with no marketing at all. | Among 2024 games with 700+ followers (roughly 7,000 wishlists), hit rates jump: Farming 52.6%, Survival Craft 40.4%, Horror 12.3% ([HTMAG 2024](https://howtomarketagame.com/2025/01/15/what-the-hell-happened-in-2024/)). |
 | **Clear the 10-review floor first** | Below about 10 reviews a game gets almost no visibility. A marketed game can reach around 150 reviews through developer effort alone; 1,000 needs players to love it. | HTMAG's [2023](https://howtomarketagame.com/2024/01/25/what-are-the-top-selling-indie-games-of-2023/) and [2025](https://howtomarketagame.com/2026/01/27/what-the-hell-happened-in-2025/) reviews. |
@@ -126,9 +126,9 @@ The odds are bad on average and much better for developers who make a few delibe
 | **Pivot toward heat when you have it** | Abandoned audiences and hot genres are open doors. Small forks of an existing project can catch them. | Soulstone Survivors and the Forager-likes ([HTMAG 2023](https://howtomarketagame.com/2023/01/23/pay-attention-to-these-secretly-popular-sub-genres/)). |
 | **Budget in net, not gross** | Every public revenue number is gross. Valve's 30%, taxes, refunds and regional pricing come off before anything reaches you. | [Steam Revenue Report](https://weloveit.io/developers/steam-revenue-report/). |
 
-**The honest frame for DEVCEPTION users:** a 1-hour roll is practice, and that's valuable. Ten finished small games teach more than one unfinished big one. When an idea survives a playtest, then it's worth checking the genre odds and planning a real launch. The product should say this plainly, which the next section covers.
+**The honest frame for the catalogue's users:** a 1-hour roll is practice, and that's valuable. Ten finished small games teach more than one unfinished big one. When an idea survives a playtest, then it's worth checking the genre odds and planning a real launch. The product should say this plainly, which the next section covers.
 
-## How DEVCEPTION teaches this
+## How the catalogue teaches this
 
 Education is built into the product, not bolted on as a blog link: every roll says honestly what it's for and what the market looks like for that kind of game. Four features do the work.
 
@@ -173,7 +173,7 @@ s += MARKET_WEIGHT[settings.goal] * signal
 
 In Ship mode the World slot can add a lift too: worlds tagged `horror` or `cozy` nudge toward those audiences, which are among Steam's most stable.
 
-**4. The Reality page** (`devception.com/reality`), linked from every Ship-mode pitch and from the footer. It's the reality check above as an interactive page, plus two zero-typing tools:
+**4. The Reality page** (`https://deadinternet.com/vibe-coding-game-ideas/reality`), linked from every Ship-mode pitch and from the footer. It's the reality check above as an interactive page, plus two zero-typing tools:
 
 - **Gross-to-net slider.** Drag price and review count; it shows estimated gross (reviews x 35 x price, with a 20x to 50x range band) and a rough net after Valve's 30% and taxes and refunds. Labeled clearly as an estimate.
 - **Odds explorer.** Tap a niche to see its hit rate, growth and unreleased-page count, with the source link.
@@ -229,7 +229,7 @@ The whole app is one screen that works with a thumb: a slot machine on top, the 
 
 ```
 +------------------------------------------+
-| DEVCEPTION    [Roll idea]         (s) (h)|   s = sound, h = saved
+| GAME IDEA MACHINE [Roll idea]     (s) (h)|   s = sound, h = saved
 | Scope: [1 hour|Weekend|Week]   Weird: [G|F|U] |
 |                                  [Tune]  |   input + build-with live here
 +------------------------------------------+
@@ -271,7 +271,7 @@ The whole app is one screen that works with a thumb: a slot machine on top, the 
 **Settings, each a tap:**
 
 - **Scope:** 1 hour, Weekend, Week. Sets the complexity budget.
-- **Weirdness:** Grounded, Fresh (default), Unhinged. Sets the weirdness target and how much world fit matters. Next to it, Goal: Practice (default), Prototype or Ship, which controls market weighting and the Reality panel (see How DEVCEPTION teaches this).
+- **Weirdness:** Grounded, Fresh (default), Unhinged. Sets the weirdness target and how much world fit matters. Next to it, Goal: Practice (default), Prototype or Ship, which controls market weighting and the Reality panel (see How the catalogue teaches this).
 - **Tune sheet** (changes rarely): Input (Any, Mouse, Keyboard, One button, Touch), Build with (HTML canvas, Phaser, Three.js, Godot, Pygame), Prompt type (Agent or Chat), Spice on or off.
 
 **Motion and sound:**
@@ -455,7 +455,7 @@ function score(idea, settings, history, rng) {
   s -= (BUDGET[settings.scope] - sum(costs(idea)) >= 4) ? 0.5 : 0   // week rolls shouldn't be 1-hour toys
   s -= 1.0 * countSeenRecently(idea, history, 15)                  // freshness
   s += rng() * 0.5                                                  // tie-break noise
-  s += MARKET_WEIGHT[settings.goal] * marketSignal(idea)            // 0 in Practice mode; see How DEVCEPTION teaches this
+  s += MARKET_WEIGHT[settings.goal] * marketSignal(idea)            // 0 in Practice mode; see How the catalogue teaches this
 
   spark = syn + (fit ? 1 : 0) + (off <= 1 ? 1 : 0) - (clone ? 2 : 0)   // noise-free quality
   return { score: s, spark, reasons: sortByBonus(matched).map(m => m.reason) }
@@ -641,7 +641,7 @@ The growth loop is: people build an idea, post it with the idea code, and others
 
 **Idea codes.** Every card has a permanent 2-character code, so an idea is five codes: `DC-STTI-FLSN-MO` is Stack, Time moves, Rising flood, Snow Globe, Mouse only (`00` means no spice). Codes are short enough for a Reddit title and survive deck updates, because codes are never reused.
 
-**Share URLs.** devception.com`/i/STTI-FLSN-MO?scope=hour&stack=html` opens that exact idea with those settings. Visitors land on the pitch card with a big "Roll your own" button.
+**Share URLs.** `https://deadinternet.com/vibe-coding-game-ideas/i/STTI-FLSN-MO?scope=hour&stack=html` opens that exact idea with those settings. Visitors land on the pitch card with a big "Roll your own" button.
 
 **Sharing, in order of impact:**
 
@@ -770,7 +770,7 @@ Ship v1 as a static site with the deck, the generator, the prompt and the Daily.
 
 **Open questions for you:**
 
-- Branding for DEVCEPTION: logo, palette, and whether idea codes keep the DC- prefix.
+- Branding for the catalogue: logo, palette, and whether idea codes keep the DC- prefix.
 - Whether "Build with" should also offer Unity, or stay with stacks an agent can finish in one file.
 - Whether to add an "Open in" button for any chat AI that supports a prefilled prompt.
 

@@ -1,4 +1,4 @@
-// DEVCEPTION service worker. Built into dist/sw.js with the file list and a version (see vite.config.ts).
+// Vibe coding game ideas service worker. Built into dist/sw.js with the file list and a version (see vite.config.ts).
 // Cache first for built files, network first for pages. The saved app shell stands in for a page when there is no connection,
 // or when the network has not answered in four seconds, so a shared /i/CODE link still opens an idea after the first visit.
 

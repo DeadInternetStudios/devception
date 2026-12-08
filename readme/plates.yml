@@ -7,7 +7,7 @@ langs: [en]
 plates:
   hero:
     type: hero
-    data: { command: "https://devception.com" }
+    data: { command: "https://deadinternet.com/vibe-coding-game-ideas" }
   proof:
     type: stats
     data:

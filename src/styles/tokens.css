@@ -1,5 +1,5 @@
 /*
-  DEVCEPTION tokens. The spec is in DESIGN.md and every value in the app reads from here.
+  Vibe coding game ideas tokens. The spec is in DESIGN.md and every value in the app reads from here.
   Never type a colour, radius or size inline in another stylesheet.
 */
 
@@ -113,7 +113,7 @@
 
   /* The machine's own signs. They are set by the cabinet, not by the app's reading scale, so every one of them is
      declared here as its own role rather than left as a number in cabinet.css. A sign is measured in px, not rem:
-     at 150% text size a rem floor made DEVCEPTION wider than a 280 px screen. */
+     at 150% text size a rem floor made the sign wider than a 280 px screen. */
   --t-sign: 800 clamp(20px, 8vw, 36px) / 1 var(--font-ui); /* the brand on the marquee */
   --t-sign-sm: 800 clamp(10.5px, 3.7vw, 16px) / 18px var(--font-ui); /* the idea's name: one line, sized so the longest title the deck makes fits a 280 px sign */
   --t-sign-flat: 800 clamp(18px, 6vw, 26px) / 1 var(--font-ui); /* the same brand on a short screen */

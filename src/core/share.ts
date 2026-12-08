@@ -100,7 +100,7 @@ export const absolute = (path: string): string => path === '/' ? APP_URL : `${AP
 
 export function shareText(engine: Engine, idea: Idea, rarity: Rarity, opts: { settings?: Partial<Settings> } = {}): string {
   const code = engine.encode(idea);
-  const head = `DEVCEPTION ${titleFor(idea, code)}`;
+  const head = `Games You Will Never Finish Building ${titleFor(idea, code)}`;
   const cards = [idea.verb, idea.twist, idea.pressure, idea.world, idea.spice].filter(Boolean).map((c) => `${c!.emoji} ${c!.name}`);
   const link = absolute(ideaPath(code, opts.settings));
   return [head, ...cards, `${rarity} · ${fullCode(code)}`, link].join('\n');

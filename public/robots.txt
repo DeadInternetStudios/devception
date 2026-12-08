@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://devception.com/sitemap.xml
+Sitemap: https://deadinternet.com/vibe-coding-game-ideas/sitemap.xml

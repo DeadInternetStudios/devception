@@ -54,7 +54,7 @@ export function know(input: string, settings: Partial<Settings> = {}): Known | n
 /** The shown-when-nothing-else-fits card: used for `/og/default.png` and for codes that do not decode. */
 export const DEFAULT_SPEC: CardSpec = {
   title: 'Roll a game idea',
-  logline: 'DEVCEPTION is a one-tap slot machine for game ideas. Six reels, a genre pair, one pitch, a prompt for your AI agent. Roll as much as you like.',
+  logline: 'A one-tap slot machine for game ideas. Six reels, a genre pair, one pitch, a prompt for your AI agent. Roll as much as you like.',
   code: 'STTI-FLSN-MO',
   rarity: 'Rare',
   chips: [

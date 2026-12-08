@@ -279,7 +279,7 @@ export function drawCard(spec: CardSpec): { pixels: Uint8Array; palette: number[
   const tagX = W - 24 - tag.length * 16;
   c.text(tag, tagX, 255, 2, RINK);
   pip(c, 4, tagX - 14, 262, 7, RINK);
-  c.text('DEVCEPTION.COM', mx + 4, 288, 1, RINK);
+  c.text('DEADINTERNET.COM', mx + 4, 288, 1, RINK);
   return { pixels: c.px, palette };
 }
 

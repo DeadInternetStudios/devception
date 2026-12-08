@@ -1,4 +1,4 @@
-# Contributing to DEVCEPTION
+# Contributing to Games You Will Never Finish Building
 
 Fixes, new cards, clearer text and better checks are welcome. You do not need to ask before sending a small fix.
 

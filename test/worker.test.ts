@@ -19,7 +19,7 @@ test('a shared idea gets its own title, description and image, and is not indexe
   assert.ok(m);
   assert.equal(m.url, 'https://deadinternet.com/vibe-coding-game-ideas/i/STTI-FLSN-MO');
   assert.equal(m.image, 'https://deadinternet.com/vibe-coding-game-ideas/og/STTI-FLSN-MO.png');
-  assert.ok(m.title.endsWith('| DEVCEPTION'));
+  assert.ok(m.title.endsWith('| Games You Will Never Finish Building'));
   assert.ok(m.description.length > 40 && m.description.length <= 200);
   assert.equal(m.noindex, true);
   assert.equal(metaFor('/i/DC-STTI-FLSN-MO/', 0)!.url, m.url, 'DC- prefix and trailing slash are the same idea');
@@ -39,7 +39,7 @@ test('the Weekly preview names the ISO week and shows the idea the app shows for
   const next = metaFor('/weekly', noon('2026-12-14'))!;
   assert.ok(mon && sun && next);
   assert.equal(mon.url, 'https://deadinternet.com/vibe-coding-game-ideas/weekly');
-  assert.match(mon.title, /^Weekly 2026-W50, .+: a game idea \| DEVCEPTION$/);
+  assert.match(mon.title, /^Weekly 2026-W50, .+: a game idea \| Games You Will Never Finish Building$/);
   assert.equal(mon.image, sun.image, 'one idea for the whole week');
   assert.match(next.title, /^Weekly 2026-W51, /);
   assert.notEqual(next.image, mon.image, 'the next week is another idea');

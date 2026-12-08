@@ -5,7 +5,7 @@
   "type": "module",
   "description": "A one-tap slot machine for game ideas small enough to build this weekend and strange enough to be worth building.",
   "license": "MIT",
-  "homepage": "https://devception.com",
+  "homepage": "https://deadinternet.com/vibe-coding-game-ideas",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/DeadInternetStudios/devception.git"

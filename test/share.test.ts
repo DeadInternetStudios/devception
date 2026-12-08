@@ -108,7 +108,7 @@ test('the share text is the title, the five cards, the rarity with the full code
   const code = engine.encode(idea);
   const rarity = engine.analyze(idea).rarity;
   const lines = shareText(engine, idea, rarity).split('\n');
-  assert.match(lines[0], /^DEVCEPTION .+/);
+  assert.match(lines[0], /^Games You Will Never Finish Building .+/);
   assert.equal(lines.length, 1 + 5 + 2);
   assert.equal(lines[lines.length - 2], `${rarity} · DC-${code}`);
   assert.equal(lines[lines.length - 1], `${APP_URL}/i/${code}`);

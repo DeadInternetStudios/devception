@@ -26,7 +26,7 @@ test('while a reel turns the ticket is a blank, Copy and Share wait, and the ide
   assert.ok(gate > 0 && gate < stop && stop < stale && stale < print, 'the blank goes up first, the reels turn, a newer roll cancels this one, and only then does the idea print');
   assert.ok(/copyBtn\.disabled = false;\s*shareBtn\.disabled = false;/.test(render.slice(print)), 'Copy and Share wake when the idea prints');
   assert.ok(/sayTitle\(spinIdeas \? '' : gated \? '' : pitch\.title, false\)/.test(render), 'the marquee does not name the idea while it turns');
-  assert.ok(/document\.title = gated \? 'Rolling · DEVCEPTION'/.test(render), 'nor does the tab title');
+  assert.ok(/document\.title = gated \? 'Rolling · Games You Will Never Finish Building'/.test(render), 'nor does the tab title');
 });
 
 test('Reduced motion and a plain visit never wait: with no reel turning the ticket is the idea', () => {

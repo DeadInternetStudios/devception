@@ -4,7 +4,7 @@
   <source media="(prefers-reduced-motion: reduce) and (min-width: 760px)" srcset="assets/readme/en/hero.lg.still.svg">
   <source media="(prefers-reduced-motion: reduce)" srcset="assets/readme/en/hero.sm.still.svg">
   <source media="(min-width: 760px)" srcset="assets/readme/en/hero.lg.svg">
-  <img src="assets/readme/en/hero.sm.svg" alt="DEVCEPTION. Six reels, one idea. Then a prompt your AI agent can build. https://deadinternet.com/vibe-coding-game-ideas">
+  <img src="assets/readme/en/hero.sm.svg" alt="A Complete and Utterly Unnecessary Catalogue of Games You Will Never Finish Building. Six reels, one idea. Then a prompt your AI agent can build. https://deadinternet.com/vibe-coding-game-ideas">
 </picture>
 
 *Pull the lever. Six reels spin and stop, and a ticket prints with a game idea you could build this weekend and a prompt for your AI agent. Roll as often as you like.*
@@ -19,7 +19,7 @@
   <img src="assets/readme/en/proof.sm.svg" alt="A small deck with a lot of games in it. possible ideas, before the filters take out the ones that cannot work 14,100,480, cards, in five idea slots 144, tools to build with, from Unity to plain HTML 14, and art styles to ask for, from pixel art to watercolor 74.">
 </picture>
 
-DEVCEPTION is a slot machine for game ideas, and the page is the machine. A bone-white cabinet with a marquee, six reels in two rows of three, a Hold key on top of each, a Roll key and a lever. Each roll deals six cards: an Action, a Twist, a Difficulty, a World, a Flavor and an Art style. Under them sits the genre pair, a Vibe and a Mechanic. The machine drops the combinations that cannot work and scores the rest.
+**A Complete and Utterly Unnecessary Catalogue of Games You Will Never Finish Building** is a slot machine for game ideas, and the page is the machine. A bone-white cabinet with a marquee, six reels in two rows of three, a Hold key on top of each, a Roll key and a lever. Each roll deals six cards: an Action, a Twist, a Difficulty, a World, a Flavor and an Art style. Under them sits the genre pair, a Vibe and a Mechanic. The machine drops the combinations that cannot work and scores the rest.
 
 The sixth reel is the Art style. It spins with every roll, so you get a whole brief: what to make and how it should look. Each reel prints the card's name under its symbol, and the next cards peek in above and below. Made for a phone held upright, the Roll key sits under the reels where your thumb is.
 
@@ -31,7 +31,7 @@ It is not a random name generator. Every idea it deals passes the same checks. T
 
 A rarer roll gets a bigger show: lights, a banner and a sound. Common stays quiet. Legendary gets the full jackpot.
 
-Roll as often as you like. Devception keeps your last five rolls. Use Save to bookmark any idea.
+Roll as often as you like. The page keeps your last five rolls, and Save bookmarks the one you mean to build.
 
 
 **Open <https://deadinternet.com/vibe-coding-game-ideas>** and tap Roll. Nothing to install, no account, no cookies.

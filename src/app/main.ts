@@ -182,7 +182,7 @@ async function render(opts: RenderOpts): Promise<void> {
   const printing = pitchEl.dataset.state === 'waiting';
   if (gated) renderWaiting(pitchEl, WAITING);
   else renderPitch(pitchEl, store, pitch, { print: printing });
-  document.title = gated ? 'Rolling · DEVCEPTION' : `${pitch.title} · DEVCEPTION`;
+  document.title = gated ? 'Rolling · Games You Will Never Finish Building' : `${pitch.title} · Games You Will Never Finish Building`;
   const rolled = busy;
   sayTitle(spinIdeas ? '' : gated ? '' : pitch.title, false);
   setPips(gated ? moving : []);
@@ -198,7 +198,7 @@ async function render(opts: RenderOpts): Promise<void> {
   // A roll that dealt something points at the ticket whether or not it was animated: with Reduced motion there is no gate, but the
   // ticket still prints under the machine, and a visitor on a short phone would otherwise never be shown the idea they just asked for.
   if (opts.roll && rolled && !pointedAtTicket) pointAtTicket();
-  document.title = `${pitch.title} · DEVCEPTION`;
+  document.title = `${pitch.title} · Games You Will Never Finish Building`;
   sayTitle(pitch.title, spinIdeas);
   copyBtn.disabled = false;
   shareBtn.disabled = false;
@@ -327,7 +327,7 @@ function openShare(): void {
         try {
           const canvas = await drawShareCard(idea, p, store.settings);
           const blob = await toBlob(canvas);
-          const file = new File([blob], `devception-${code}.png`, { type: 'image/png' });
+          const file = new File([blob], `game-idea-${code}.png`, { type: 'image/png' });
           beacon(beaconBase('share'));
           if (navigator.canShare?.({ files: [file] })) {
             await navigator.share({ files: [file], title: p.title, text: `${p.title}, DC-${code}` });

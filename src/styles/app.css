@@ -87,7 +87,24 @@ svg { display: block; }
   padding: max(var(--s1), env(safe-area-inset-top)) var(--s2) var(--s1) var(--s4);
 }
 .brand { display: inline-flex; align-items: center; gap: var(--s2); text-decoration: none; min-height: var(--touch); min-width: var(--touch); }
-.brand__mark { width: 32px; height: 32px; }
+.brand__mark { width: 32px; height: 32px; flex: none; }
+/* The name is a publication masthead, not a logo lockup, and it is absurdly long on purpose. Splitting it lets the punchline
+   carry the weight: the bureaucratic preamble sets tiny and grey beside the mark, the accusation sets big and lime. A 78-letter
+   name that reads as one flat block is noise; the two ranks make it a joke you get in a glance. */
+.brand__word { display: grid; gap: 1px; min-width: 0; }
+.brand__kicker {
+  font: 600 .5rem/1.25 var(--font-ui); letter-spacing: .12em; text-transform: uppercase;
+  color: var(--ink-muted); max-width: 46ch; text-wrap: balance;
+}
+.brand__title {
+  font: 800 .75rem/1.15 var(--font-ui); letter-spacing: .045em; text-transform: uppercase;
+  color: inherit; max-width: 40ch; text-wrap: balance;
+}
+@media (min-width: 45em) {
+  .brand__kicker { font-size: .5625rem; letter-spacing: .14em; }
+  .brand__title { font-size: .9375rem; letter-spacing: .05em; }
+  .brand__word { gap: 2px; }
+}
 .bar__tools { display: flex; align-items: center; gap: var(--s1); margin-left: auto; }
 
 /* ---- layout ---------------------------------------------------------------------------------- */
@@ -414,7 +431,7 @@ dialog.sheet::backdrop { background: color-mix(in oklab, #000 62%, transparent);
   .bar { padding-block: 0; }
 }
 
-/* Devception arcade: the hall stays consistent while the cabinet can change skins. */
+/* The arcade hall: it stays consistent while the cabinet can change skins. */
 .arcade {
   --plane: #15111e;
   --panel: #221a30;
@@ -436,7 +453,8 @@ dialog.sheet::backdrop { background: color-mix(in oklab, #000 62%, transparent);
   width: 100%; max-width: var(--arcade-width); margin-inline: auto; padding-inline: var(--arcade-gutter);
 }
 .arcade .bar { min-height: 64px; border-bottom: 1px solid var(--line); }
-.arcade .brand { color: var(--arcade-lime); font-weight: 800; letter-spacing: .075em; font-size: .9rem; }
+.arcade .brand { color: var(--arcade-lime); }
+.arcade .brand__kicker { color: var(--ink-muted); }
 .arcade .brand__mark { width: 27px; height: 27px; }
 .arcade .bar__tools .icon { border-color: var(--line); border-radius: 6px; }
 .arcade .column { padding-block: 18px 26px; }
