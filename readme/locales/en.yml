@@ -158,19 +158,19 @@ readme:
 
     ## Keys
 
-    Space or Enter rolls. 1 to 8 hold the reels in reading order, and the Vibe and the Mechanic are 7 and 8. [ and ] step through today's rolls. P picks, C copies the prompt, S opens share and B bans the card under the pointer.
+    Space or Enter rolls. 1 to 8 hold the reels in reading order, and the Vibe and the Mechanic are 7 and 8. [ and ] step through recent rolls. P saves, C copies the prompt, S opens share and B bans the card under the pointer.
   rolls: |
     ## Real rolls
 
-    A script picked these first Dailies. Each day it makes 60 seeded rolls and keeps the best one by score and a text check. The picture below is the preview a chat app shows for a link.
+    These examples come from the same deck you roll. The picture below is the preview a chat app shows for a link.
 
-    | Daily | Idea | Code |
-    | --- | --- | --- |
-    | 2 | **Overdue Secret.** A librarian who is secretly a ghost sorts incoming stacks of overdue books into the right bins, but nobody tells you what scores points. | [`DC-SOHI-COLI-MA`](https://deadinternet.com/vibe-coding-game-ideas/i/SOHI-COLI-MA) |
-    | 3 | **Buzzfence.** A worker bee on her first day claims ground by running loops out of her territory and getting home safe, but time only moves while you are looping. | [`DC-ENTI-SRBE-NO`](https://deadinternet.com/vibe-coding-game-ideas/i/ENTI-SRBE-NO) |
-    | 4 | **Fleece Rewind.** A sky shepherd jumps from platform to platform and can rewind three seconds, and every rewind leaves a frozen copy behind. | [`DC-JURE-FLSK-SI`](https://deadinternet.com/vibe-coding-game-ideas/i/JURE-FLSK-SI) |
-    | 5 | **Idolheist.** A treasure hunter with a bad knee sneaks past stone guardians, but every ten seconds you and the guardians swap roles. | [`DC-SNHU-DYJU-FA`](https://deadinternet.com/vibe-coding-game-ideas/i/SNHU-DYJU-FA) |
-    | 7 | **Crumbbasket.** A sleep-deprived baker catches falling wedding cakes, but every point makes you heavier and slower. | [`DC-CASC-STNI-OL`](https://deadinternet.com/vibe-coding-game-ideas/i/CASC-STNI-OL) |
+    | Idea | Code |
+    | --- | --- |
+    | **Overdue Secret.** A librarian who is secretly a ghost sorts incoming stacks of overdue books into the right bins, but nobody tells you what scores points. | [`DC-SOHI-COLI-MA`](https://deadinternet.com/vibe-coding-game-ideas/i/SOHI-COLI-MA) |
+    | **Buzzfence.** A worker bee on her first day claims ground by running loops out of her territory and getting home safe, but time only moves while you are looping. | [`DC-ENTI-SRBE-NO`](https://deadinternet.com/vibe-coding-game-ideas/i/ENTI-SRBE-NO) |
+    | **Fleece Rewind.** A sky shepherd jumps from platform to platform and can rewind three seconds, and every rewind leaves a frozen copy behind. | [`DC-JURE-FLSK-SI`](https://deadinternet.com/vibe-coding-game-ideas/i/JURE-FLSK-SI) |
+    | **Idolheist.** A treasure hunter with a bad knee sneaks past stone guardians, but every ten seconds you and the guardians swap roles. | [`DC-SNHU-DYJU-FA`](https://deadinternet.com/vibe-coding-game-ideas/i/SNHU-DYJU-FA) |
+    | **Crumbbasket.** A sleep-deprived baker catches falling wedding cakes, but every point makes you heavier and slower. | [`DC-CASC-STNI-OL`](https://deadinternet.com/vibe-coding-game-ideas/i/CASC-STNI-OL) |
 
     ![The preview picture of the idea Overdue Secret](https://deadinternet.com/vibe-coding-game-ideas/og/SOHI-COLI-MA.png)
   reality: |
@@ -260,7 +260,7 @@ readme:
     - **The bill.** The cost numbers come from published prices and guessed habits. No real traffic has hit the site yet. I have not set a spending limit or a rate limit on the account.
     - **The plain http address.** `http://deadinternet.com/vibe-coding-game-ideas` shows the site and does not send you to https. The fix is the "Always Use HTTPS" switch for the domain in the Cloudflare dashboard. I did not turn it on, because it changes the account's settings. On https the site sends a rule that makes a browser use https from then on, so only a first visit typed without https is open.
     - **Market figures.** Every number on the Reality page and in the pitches is a third-party estimate copied from the spec's sources, not recomputed here. Two source links (SSRN and Game Oracle) refused an automated check, so I could not confirm that they load.
-    - **Whether the ideas are good.** The machine filters and scores rolls with hand-tuned rules, and a script picks the Daily. Nobody has played a hundred of them. The card-health script (`scripts/card-health.mjs`) needs real traffic. The site does not count rolls, so the script can only rank cards by how often people copied their ideas. It cannot give a rate.
+    - **Whether the ideas are good.** The machine filters and scores rolls with hand-tuned rules. Nobody has played a hundred of them. The card-health script (`scripts/card-health.mjs`) needs real traffic. The site does not count rolls, so the script can only rank cards by how often people copied their ideas. It cannot give a rate.
     - **Dropped on purpose:** the Open in ChatGPT and Claude buttons. I could not check their prefill links.
     - **Two long verb phrases.** The deck is the owner's. Two verb phrases (`enclose` and `connect`) run one word over the spec's 12-word guideline. The lint flags them. I did not edit them.
     - **Built by one model.** No second model or person reviewed this code. The judging was the same model checking itself.
