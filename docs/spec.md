@@ -4,7 +4,7 @@ Dec 3, 2026 · @David
 
 ## TL;DR
 
-A Complete and Utterly Unnecessary Catalogue of Games You Will Never Finish Building (deadinternet.com/vibe-coding-game-ideas) is a one-tap slot machine for game ideas that are small enough to build this weekend and strange enough to be worth building. Each roll deals five cards (Verb, Twist, Pressure, World, Spice), checks that they fit, scores the combo, and turns it into a pitch plus a copy-paste build prompt.
+A Complete and Utterly Unnecessary Catalogue of Games You Will Never Finish Building (deadinternet.com/vibe-coding-game-ideas) is a one-tap slot machine for game ideas strange enough to be worth building. Each roll deals five cards (Verb, Twist, Pressure, World, Spice), checks that they fit, scores the combo, and turns it into a pitch plus a copy-paste build prompt.
 
 The user loop: **roll, lock what you like, reroll the rest, copy the prompt, build, post it with the idea code.**
 
@@ -12,7 +12,7 @@ Why it beats the generators that already exist:
 
 - **Mechanic first.** Ideas start from what the player does every second, not from a theme. Theme is the last layer.
 - **Coherent, not random.** Every card carries compatibility tags. Bad combos are filtered out, good ones are scored up.
-- **Scope-honest.** A "1 hour" roll can never ask for multiplayer, 40 levels or an inventory system.
+- **Scope-honest.** A roll can never ask for multiplayer, 40 levels or an inventory system.
 - **Ends in a prompt for your AI agent.** Every roll ends in a ready-to-paste prompt for Claude Code, Cursor, Codex or a chat AI. The agent builds the game in four playable steps, so the user goes from idea to running game in one paste.
 - **Honest about the odds.** Every roll shows how its kind of game actually does on Steam, from real market data, and a Ship mode teaches what it takes to sell.
 - **Zero typing.** Tap to roll, tap to lock, tap to copy. Every setting is a tap.
@@ -126,7 +126,7 @@ The odds are bad on average and much better for developers who make a few delibe
 | **Pivot toward heat when you have it** | Abandoned audiences and hot genres are open doors. Small forks of an existing project can catch them. | Soulstone Survivors and the Forager-likes ([HTMAG 2023](https://howtomarketagame.com/2023/01/23/pay-attention-to-these-secretly-popular-sub-genres/)). |
 | **Budget in net, not gross** | Every public revenue number is gross. Valve's 30%, taxes, refunds and regional pricing come off before anything reaches you. | [Steam Revenue Report](https://weloveit.io/developers/steam-revenue-report/). |
 
-**The honest frame for the catalogue's users:** a 1-hour roll is practice, and that's valuable. Ten finished small games teach more than one unfinished big one. When an idea survives a playtest, then it's worth checking the genre odds and planning a real launch. The product should say this plainly, which the next section covers.
+**The honest frame for the catalogue's users:** a small roll is practice, and that's valuable. Ten finished small games teach more than one unfinished big one. When an idea survives a playtest, then it's worth checking the genre odds and planning a real launch. The product should say this plainly, which the next section covers.
 
 ## How the catalogue teaches this
 
@@ -230,7 +230,7 @@ The whole app is one screen that works with a thumb: a slot machine on top, the 
 ```
 +------------------------------------------+
 | GAME IDEA MACHINE [Roll idea]     (s) (h)|   s = sound, h = saved
-| Scope: [1 hour|Weekend|Week]   Weird: [G|F|U] |
+| Weird: [G|F|U]                          |
 |                                  [Tune]  |   input + build-with live here
 +------------------------------------------+
 | VERB      Stack                     [lock]|
@@ -270,7 +270,7 @@ The whole app is one screen that works with a thumb: a slot machine on top, the 
 
 **Settings, each a tap:**
 
-- **Scope:** 1 hour, Weekend, Week. Sets the complexity budget.
+- **Scope:** fixed at Week. Sets the complexity budget, and the page never names the length anywhere.
 - **Weirdness:** Grounded, Fresh (default), Unhinged. Sets the weirdness target and how much world fit matters. Next to it, Goal: Practice (default), Prototype or Ship, which controls market weighting and the Reality panel (see How the catalogue teaches this).
 - **Tune sheet** (changes rarely): Input (Any, Mouse, Keyboard, One button, Touch), Build with (HTML canvas, Phaser, Three.js, Godot, Pygame), Prompt type (Agent or Chat), Spice on or off.
 
@@ -382,7 +382,7 @@ Validity is a hard filter and scoring only shifts the odds. Picking the twist fi
 The generator draws a verb at random, deals a few hundred valid combos around it, scores each one, then picks with weighted randomness one slot at a time. Validity is strict (bad combos never appear); scoring is soft (good combos appear more often, but never always).
 
 ```js
-const BUDGET       = { hour: 4, weekend: 6, week: 8 };      // max total card cost
+const BUDGET       = { hour: 4, weekend: 6, week: 8 };      // max total card cost; the page always uses week
 const WEIRD_TARGET = { grounded: 3.5, fresh: 5, unhinged: 7 };
 const FIT_BONUS    = { grounded: 2.5, fresh: 1.5, unhinged: 0.5 };
 const SYN_WEIGHT = 0.5, SYN_CAP = 4, K = 250;
@@ -452,7 +452,7 @@ function score(idea, settings, history, rng) {
   s += fit ? FIT_BONUS[settings.weirdness] : 0
   s -= clone ? 2 : 0                    // "you just made Galaga"
   s -= 0.6 * off
-  s -= (BUDGET[settings.scope] - sum(costs(idea)) >= 4) ? 0.5 : 0   // week rolls shouldn't be 1-hour toys
+  s -= (BUDGET[settings.scope] - sum(costs(idea)) >= 4) ? 0.5 : 0   // a build this light is a toy, whatever the clock
   s -= 1.0 * countSeenRecently(idea, history, 15)                  // freshness
   s += rng() * 0.5                                                  // tie-break noise
   s += MARKET_WEIGHT[settings.goal] * marketSignal(idea)            // 0 in Practice mode; see How the catalogue teaches this
@@ -478,7 +478,7 @@ function softPick(items, top, temp, rng) {
 - **explainConflict:** test each pair of locked cards (and each against the settings) with `fits` and `CLASHES`, and report the first failing pair with a plain reason.
 - **Seeded RNG:** use a small seeded generator (sfc32 or mulberry32 seeded from a string hash). Normal rolls use a random seed.
 
-**What the prototype measured** (1,200 rolls at Weekend / Fresh, before any per-user history):
+**What the prototype measured** (1,200 rolls at Fresh, before any per-user history):
 
 - About 233,000 valid verb, twist, pressure and world combinations before spices and scope limits.
 - Every verb gets equal airtime by design. Over 1,200 rolls each verb appeared 23 to 52 times against an average of 37.5, which is ordinary sampling noise.
@@ -662,7 +662,7 @@ The growth loop is: people build an idea, post it with the idea code, and others
 3. **Share text.** Plain text that pastes anywhere: the idea title, then one line per card as `{emoji} {name}`, the rarity, and the link.
 4. **Post it.** After copying the prompt, a "Built it? Post it" button opens Reddit's submit page prefilled with a title like `[DC-STTI-FLSN-MO] Frost Still: stacking in frozen time` and the idea URL. Check that Reddit's submit URL still accepts the title and url parameters before launch.
 5. **See who built this.** A link to a Reddit search for the idea code. Because posts carry the code, this is a zero-backend gallery of builds.
-6. **Jam timer.** "Start jam" runs a 1-hour (or weekend) countdown in the corner. When it ends, it offers the Post it button. This also makes "I dare you to build this in an hour" links work: `/i/{code}?dare=1h`.
+6. **Jam timer.** "Start jam" runs a countdown in the corner, and the page never says how long it is. When it ends, it offers the Post it button. This also makes "I dare you to build this in an hour" links work: `/i/{code}?dare=1h`.
 
 **Rarity is a hook.** Legendary rolls get a gold frame on screen and on the share card, so people screenshot them unprompted. Keep the rate near 3% so it stays special.
 

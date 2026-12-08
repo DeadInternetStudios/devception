@@ -10,7 +10,7 @@ import { STORE_KEY, Store } from '../core/state.ts';
 import { makePitch } from '../core/pitch.ts';
 import type { Pitch } from '../core/pitch.ts';
 import {
-  BASE_PATH, absolute, ideaPath, parseDare, parseSettings, redditSearchUrl, redditSubmitUrl, scopeMinutes, scopeOfOrigin, shareText, utcDate,
+  BASE_PATH, absolute, ideaPath, parseDare, parseSettings, redditSearchUrl, redditSubmitUrl, scopeMinutes, shareText, utcDate,
 } from '../core/share.ts';
 import { $, el, icon, reducedMotion, setIcon } from './dom.ts';
 import { Reels, isGenreSlot, isIdeaSlot } from './reels.ts';
@@ -363,9 +363,7 @@ function openShare(): void {
     { icon: 'out', label: 'Built it? Post it', hint: 'Reddit', run: () => { beacon(beaconBase('post')); window.open(redditSubmitUrl(idea, code, store.settings), '_blank', 'noopener'); } },
     { icon: 'search', label: 'See who built this', hint: `DC-${code}`, run: () => { window.open(redditSearchUrl(code), '_blank', 'noopener'); } },
   );
-  const jamScope = scopeOfOrigin(store.origin.kind, store.settings.scope);
-  const mins = scopeMinutes(jamScope);
-  items.push({ icon: 'timer', label: `Start a ${jamScope === 'hour' ? '1-hour' : jamScope} jam`, hint: mins === 60 ? '1 hour' : mins === 2880 ? '48 hours' : '7 days', run: () => { jam.start(mins, code); toast('Jam started. The timer is at the top.'); } });
+  items.push({ icon: 'timer', label: 'Start a jam', hint: 'Timer at the top', run: () => { jam.start(scopeMinutes('week'), code); toast('Jam started. The timer is at the top.'); } });
   shareSheet(items, code);
 }
 
@@ -509,12 +507,12 @@ window.addEventListener('storage', (e) => {
 
 // ---- boot ----------------------------------------------------------------------------------------------------
 
-function showDare(minutes: number, code: string): void {
+function showDare(code: string): void {
   const dare = $('#dare');
   dare.hidden = false;
   dare.replaceChildren(
-    el('span', {}, `Someone dared you: build this in ${minutes === 60 ? '1 hour' : 'a weekend'}. `),
-    el('button', { class: 'key', type: 'button', style: 'margin-left:8px;min-height:44px', onclick: () => { jam.start(minutes === 60 ? 60 : 48 * 60, code); toast('Jam started.'); } }, icon('timer', 20), 'Start jam'),
+    el('span', {}, 'Someone dared you: build this. '),
+    el('button', { class: 'key', type: 'button', style: 'margin-left:8px;min-height:44px', onclick: () => { jam.start(scopeMinutes('week'), code); toast('Jam started.'); } }, icon('timer', 20), 'Start jam'),
   );
 }
 
@@ -531,7 +529,7 @@ async function boot(): Promise<void> {
       store.applyLink(parseSettings(q));
       store.loadCode(idMatch[1]);
       const dare = parseDare(q);
-      if (dare && store.code) showDare(dare === '1h' ? 60 : 48 * 60, store.code);
+      if (dare && store.code) showDare(store.code);
     }
   } else if (path === '/weekly') {
     store.openWeekly(utcDate());

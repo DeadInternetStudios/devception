@@ -6,8 +6,8 @@ import { DEFAULT_SETTINGS, SLOTS, emptyRecent } from '../src/core/types.ts';
 import type { Idea } from '../src/core/types.ts';
 import { makePitch } from '../src/core/pitch.ts';
 import {
-  APP_URL, absolute, fullCode, ideaPath, isoWeek, parseDare, parseSettings,
-  redditSearchUrl, redditSubmitUrl, redditTitle, scopeMinutes, scopeOfOrigin, shareText, utcDate, weeklySeed,
+  APP_URL, WEEKLY_SETTINGS, absolute, fullCode, ideaPath, isoWeek, parseDare, parseSettings,
+  redditSearchUrl, redditSubmitUrl, redditTitle, scopeMinutes, shareText, utcDate, weeklySeed,
 } from '../src/core/share.ts';
 import { know } from '../worker/card.ts';
 import { looksOf } from '../src/core/looks.ts';
@@ -134,11 +134,9 @@ test('the Reddit title and links carry the code, and the code is encoded once', 
   assert.equal(absolute('/'), 'https://deadinternet.com/vibe-coding-game-ideas');
 });
 
-test('a jam is as long as the idea on screen: the Weekly a weekend, anything else the Scope chip', () => {
-  for (const chip of ['hour', 'weekend', 'week'] as const) {
-    assert.equal(scopeOfOrigin('weekly', chip), 'weekend', `weekly with chip ${chip}`);
-    for (const kind of ['roll', 'shared', 'earlier', 'pick']) assert.equal(scopeOfOrigin(kind, chip), chip, `${kind} with chip ${chip}`);
-  }
+test('every idea on screen is one size, so every jam is the same length', () => {
+  assert.equal(DEFAULT_SETTINGS.scope, 'week', 'the machine deals one size of thing');
+  assert.equal(WEEKLY_SETTINGS.scope, DEFAULT_SETTINGS.scope, 'a Weekly is the same size as a roll');
   assert.equal(scopeMinutes('hour'), 60);
   assert.equal(scopeMinutes('weekend'), 2880);
   assert.equal(scopeMinutes('week'), 10080);

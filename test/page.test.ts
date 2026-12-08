@@ -93,7 +93,7 @@ test('everything else sits in the one closed fold: a rendered ticket shows the s
       const halves = [vibe.id === ANY ? null : vibe.name, mechanic.id === ANY ? null : mechanic.name].filter((n): n is string => n !== null);
       assert.equal(genreLine.querySelector('.pitch__genre-v')?.textContent, halves.length ? halves.join(' + ') : 'Open: any vibe and any genre', 'the ticket says which vibe and genre the roll dealt, or that it dealt none');
       assert.equal(genreLine.querySelector('.pitch__genre-k')?.textContent, 'Vibe + genre');
-      assert.ok(genreLine.querySelector('.pitch__genre-note')?.textContent, 'the line says whether it reaches the prompt');
+      assert.equal(genreLine.querySelector('.pitch__genre-note'), null, 'the line is the pair and nothing else: no note about the prompt');
 
       const firstStep = p.milestones[0].replace(/^The verb in grey boxes: /, '');
       assert.equal(paper.elements[2].textContent, 'Start here: ' + firstStep);
@@ -122,7 +122,7 @@ test('everything else sits in the one closed fold: a rendered ticket shows the s
           assert.equal(m.attrs.get('aria-hidden'), 'true', 'the gauge is for the eye, its word says it');
         });
         const words = gx.textContent;
-        for (const w of ['Viable', 'Hard to build', 'Sellable', 'Goes in the prompt', 'our rule', 'our rating']) assert.ok(words.includes(w), `the readout says "${w}"`);
+        for (const w of ['Viable', 'Hard to build', 'Sellable', 'our rule', 'our rating']) assert.ok(words.includes(w), `the readout says "${w}"`);
         for (const a of gx.querySelectorAll('a')) {
           assert.ok(/^https:\/\//.test(a.attrs.get('href') ?? ''), 'every source is a real link');
           assert.deepEqual([a.attrs.get('rel'), a.attrs.get('target')], ['noopener', '_blank'], 'and opens in a new tab without handing it the page');
@@ -147,7 +147,7 @@ test('everything else sits in the one closed fold: a rendered ticket shows the s
       assert.equal(host.querySelector('details.more')!.open, false);
     }
     // 60 was the budget before the ticket said which vibe and genre it dealt; that line is up to a dozen words of the whole
-    // point (the pair goes into the prompt), so the closed ticket is allowed a dozen more and still reads in one breath.
+    // point, and the drop of the note about the prompt gave some of it back, so the closed ticket is allowed a dozen more.
     assert.ok(longest <= 76, `the longest closed ticket is ${longest} words`);
   } finally {
     restore();

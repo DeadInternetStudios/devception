@@ -7,7 +7,7 @@
   <img src="assets/readme/en/hero.sm.svg" alt="A Complete and Utterly Unnecessary Catalogue of Games You Will Never Finish Building. Six reels, one idea. Then a prompt your AI agent can build. https://deadinternet.com/vibe-coding-game-ideas">
 </picture>
 
-*Pull the lever. Six reels spin and stop, and a ticket prints with a game idea you could build this weekend and a prompt for your AI agent. Roll as often as you like.*
+*Pull the lever. Six reels spin and stop, and a ticket prints with a game idea strange enough to be worth building and a prompt for your AI agent. Roll as often as you like.*
 
 
 </div>

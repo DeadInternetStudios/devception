@@ -16,11 +16,11 @@ Shared links and the weekly idea do not add to recent rolls. You can bookmark th
 
 The five numbered keys that used to sit under the machine are gone. The five rolls are still kept (`dc:v2` has them), and the owner's later message, "we dont need the 1-5 buttons anymore", only took away the keys.
 
-The weekly idea lives at `/weekly`: this ISO week's idea, with Weekend scope, the same for everyone. It has no key on the page. It is for a link in a Friday jam thread, and it shows a new idea every Monday. To keep one week's idea, share its `/i/<code>` link from the Share sheet.
+The weekly idea lives at `/weekly`: this ISO week's idea, at the same scope as every other roll, the same for everyone. It has no key on the page. It is for a link in a Friday jam thread, and it shows a new idea every Monday. To keep one week's idea, share its `/i/<code>` link from the Share sheet.
 
 A link with settings in it (`?stack=unity&art=pixel`) shapes that visit only. It does not overwrite the settings you saved.
 
-The app saves a jam timer on the device as a clock time, so a weekend jam survives a closed tab. Forget everything in Tune clears it.
+The app saves a jam timer on the device as a clock time, so a jam survives a closed tab. Forget everything in Tune clears it.
 
 ## The cabinet (the slot machine revamp)
 
@@ -66,7 +66,7 @@ This section is the owner's message of 2026-12-04, and the rows above it describ
 | --- | --- | --- |
 | Verb, Spice and Pressure | Action, Flavor and Difficulty on the reels, the Hold keys, the list and the share card. The deck, the code, the prompt headings and the saved state keep their words, and one table (`SLOT_LABEL` in `src/app/reels.ts`) holds the names | The owner: "verb:action, spice:flavor, pressure:difficulty". Renaming a saved field would break old links and old saves. |
 | The idea is explained as soon as it lands, and the title is on the marquee while the reels move | Nothing about the idea shows while any reel turns. The marquee is GAME IDEA MACHINE, its pips go dark, and the ticket is a dashed blank that says it will print. After the last reel stops the ticket prints in 14 steps over 420 ms, and on a phone at least 700 px tall the marquee shows the title. Stop, Reduced motion and a shared link show it at once | The owner: "the explanation of the game should only appear when slot is done moving". |
-| Scope, Weirdness and Goal chips | Gone. Every roll is a weekend jam idea at Fresh weirdness with the practice goal. Saved settings and links that carry them are ignored, and the codes are unchanged | The owner: "the scope/weird/goal just adds unnecessary complexity". A code carries only the cards, so no code changes. |
+| Scope, Weirdness and Goal chips | Gone. Every roll is a week-long idea at Fresh weirdness with the practice goal. Saved settings and links that carry them are ignored, and the codes are unchanged | The owner: "the scope/weird/goal just adds unnecessary complexity". A code carries only the cards, so no code changes. |
 | The five numbered keys under the tray | Gone. See the table at the top | The owner: "we dont need the 1-5 buttons anymore". |
 | A bottom bar that blends with the machine | A dock slab mixed from the ink and the reel with a bone edge and a bone key for each action, so it is the one dark slab under a bone machine and beside a cream ticket (its fill sits 1.8 to 2.0 to 1 against the plane behind it, and the bone keys on it 8.2 to 9.5 to 1), pinned to the bottom on a phone 840 px tall or more and sitting under the ticket on a shorter one. On a wide screen it floats above the foot of the ticket column | The owner: "bottom footer needs more separation from the layout it blends". A pinned dock on a short phone covered the Roll key. The first Build look found the first version of the dock (bone on a bone machine, a hairline between them) still blended on a 390 x 844 phone, so the dock was turned dark. |
 | Claret lacquer, brass and bulbs | A bone enamel cabinet with a 3 px ink line, a dark well, cream reels and a cherry lamp. Looks are Bone (default), Night and Arcade. A saved `claret` is no longer a known look and falls to Bone | The owner: "revamp the UI completely using the new unslop-design". Stock casino styling is the generic look it warns against. |

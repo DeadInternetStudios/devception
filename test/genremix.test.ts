@@ -13,7 +13,7 @@ import { STORE_KEY, Store } from '../src/core/state.ts';
 import type { StorageLike } from '../src/core/state.ts';
 import { ideaPath, parseSettings } from '../src/core/share.ts';
 import {
-  ANY, BUILD_LABELS, BUILD_TIME, MECHANICS, VIABLE_LABELS, VIBES, allPairs, crowdedBy, genreLines, isMechanicId, isVibeId, mechanicOf, pairSentence,
+  ANY, BUILD_LABELS, MECHANICS, VIABLE_LABELS, VIBES, allPairs, crowdedBy, genreLines, isMechanicId, isVibeId, mechanicOf, pairSentence,
   readPair, vibeOf, x2,
 } from '../src/core/genremix.ts';
 
@@ -132,9 +132,9 @@ test('planted case, worked by hand: Horror + Idler is 1.29x and 1.33x, so about 
   assert.equal(r.sellable.step, 3);
   assert.equal(r.sellable.ours, true, 'a pair is an estimate and says so');
   assert.match(r.sellable.line, /Our estimate for the pair: about 1\.31x\./);
-  // Idler is the Mechanic with the effort 1, Horror adds one: Medium, a few weeks.
+  // Idler is the Mechanic with the effort 1, Horror adds one: Medium. It rates the work, never how long it takes.
   assert.equal(r.build.label, 'Medium');
-  assert.match(r.build.line, /^A few weeks for one person\. Horror adds art and sound work\.$/);
+  assert.match(r.build.line, /^Medium to build for one person\. Horror adds art and sound work\.$/);
   // Fair is step 3 and Medium (step 2) is 3 steps of ease: ceil((3 + 3) / 2) = 3. Idler's releases are up 150%, so one step off: 2.
   assert.equal(r.crowded?.text.includes('150%'), true);
   assert.equal(r.viable.label, 'Risky');
@@ -193,7 +193,6 @@ test('a Vibe that needs more art and sound is one step harder to build, never pa
     assert.equal(horror.build.step, Math.min(4, m.effort + 1), m.id);
   }
   assert.equal(readPair(market, 'horror', 'souls')!.build.label, 'Brutal');
-  assert.equal(BUILD_TIME.length, 4);
 });
 
 test('half a pair reads what it can and asks for the other', () => {
@@ -390,9 +389,9 @@ test('the genre rides in the link, and an unknown id or Any is left out', () => 
 });
 
 test('Scope, Weirdness and Goal are fixed: a saved state or a link that carries others changes nothing', () => {
-  const fixed = { scope: 'weekend', weirdness: 'fresh', goal: 'practice' };
+  const fixed = { scope: 'week', weirdness: 'fresh', goal: 'practice' };
   const storage = memory();
-  storage.data.set(STORE_KEY, JSON.stringify({ v: 2, settings: { ...DEFAULT_SETTINGS, scope: 'week', weirdness: 'unhinged', goal: 'ship' } }));
+  storage.data.set(STORE_KEY, JSON.stringify({ v: 2, settings: { ...DEFAULT_SETTINGS, scope: 'hour', weirdness: 'unhinged', goal: 'ship' } }));
   const saved = makeStore('fixed-a', storage);
   assert.deepEqual({ scope: saved.settings.scope, weirdness: saved.settings.weirdness, goal: saved.settings.goal }, fixed);
   const linked = makeStore('fixed-a');

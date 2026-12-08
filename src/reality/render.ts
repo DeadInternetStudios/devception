@@ -267,7 +267,7 @@ function moves(): string {
       ${MOVES.map((r) => `<tr><th scope="row" data-label="Move">${esc(r.move)}</th><td data-label="Why it works">${esc(r.why)}</td><td data-label="Evidence">${esc(r.evidence)} <span class="from">${cite(r.src)}</span></td></tr>`).join('\n      ')}
     </tbody>
   </table>
-  <p class="note"><b>The honest frame.</b> A 1-hour roll is practice, and that is valuable. Ten finished small games teach more than one unfinished big one. When an idea survives a playtest, then it is worth checking the genre odds and planning a real launch.</p>`;
+  <p class="note"><b>The honest frame.</b> A small roll is practice, and that is valuable. Ten finished small games teach more than one unfinished big one. When an idea survives a playtest, then it is worth checking the genre odds and planning a real launch.</p>`;
   return block(7, TOTAL, 'moves', 'THE SOURCES NAMED IN EACH ROW', 'The odds are bad on average and much better when you make a few deliberate choices.', body);
 }
 

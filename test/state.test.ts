@@ -303,14 +303,14 @@ test('every value a setting can have is kept when it is saved and loaded again',
   }
 });
 
-test('Scope, Weirdness and Goal are fixed at Weekend, Fresh and Practice: a saved state, a link or a code for another value never moves them', () => {
-  const fixed = { scope: 'weekend', weirdness: 'fresh', goal: 'practice' };
+test('Scope, Weirdness and Goal are fixed at Week, Fresh and Practice: a saved state, a link or a code for another value never moves them', () => {
+  const fixed = { scope: 'week', weirdness: 'fresh', goal: 'practice' };
   const storage = memory();
   storage.data.set(STORE_KEY, JSON.stringify({ v: 2, settings: { scope: 'hour', weirdness: 'unhinged', goal: 'ship', stack: 'godot' } }));
   const s = setup('fixed').make('x', { storage });
   assert.equal(s.settings.stack, 'godot', 'the rest of a saved state is kept');
   assert.deepEqual({ scope: s.settings.scope, weirdness: s.settings.weirdness, goal: s.settings.goal }, fixed, 'a saved state cannot move them');
-  s.applyLink({ scope: 'week', weirdness: 'grounded', goal: 'ship', view: 'top' } as never);
+  s.applyLink({ scope: 'hour', weirdness: 'grounded', goal: 'ship', view: 'top' } as never);
   assert.deepEqual({ scope: s.settings.scope, weirdness: s.settings.weirdness, goal: s.settings.goal }, fixed, 'neither can a link');
   assert.equal(s.settings.view, 'top', 'but the link\'s other settings still apply');
   for (let i = 0; i < 20; i++) assert.ok(s.rollAll());

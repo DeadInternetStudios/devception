@@ -39,12 +39,17 @@ export function stampEl(code: string): HTMLElement {
   return out;
 }
 
+/**
+ * Where the idea on screen came from. It never says how long the build is: the machine deals one size of thing, and a ticket that
+ * names a length reads like a brief, which is exactly the wrong ask of it. A plain roll has no origin, so it says nothing and the
+ * line falls back to the look the visitor chose.
+ */
 export function metaLine(origin: Origin): string {
   switch (origin.kind) {
-    case 'weekly': return `Weekly ${origin.week} · Weekend`;
+    case 'weekly': return `Weekly ${origin.week}`;
     case 'shared': return 'Shared idea';
     case 'earlier': return 'An earlier idea';
-    default: return 'A weekend build';
+    default: return '';
   }
 }
 
@@ -132,11 +137,9 @@ function genreEl(s: Settings): HTMLElement {
   const { vibe, mechanic } = looksOf(s);
   const parts = [vibe.id === ANY ? null : vibe.name, mechanic.id === ANY ? null : mechanic.name].filter(Boolean) as string[];
   const line = parts.length ? parts.join(' + ') : 'Open: any vibe and any genre';
-  const note = parts.length === 2 ? 'Both halves go in the prompt' : parts.length ? 'This half goes in the prompt' : 'Pick one to make it specific';
   return el('p', { class: 'pitch__genre' },
     el('span', { class: 'pitch__genre-k' }, 'Vibe + genre'),
-    el('span', { class: 'pitch__genre-v', 'aria-label': `Vibe and genre: ${line}` }, line),
-    el('span', { class: 'pitch__genre-note' }, note));
+    el('span', { class: 'pitch__genre-v', 'aria-label': `Vibe and genre: ${line}` }, line));
 }
 
 export function renderPitch(host: HTMLElement, store: Store, p: Pitch, opts: { print?: boolean } = {}): void {
@@ -155,12 +158,13 @@ export function renderPitch(host: HTMLElement, store: Store, p: Pitch, opts: { p
   const from = FROM_TAG[store.origin.kind];
   const genre = genreEl(s);
   // Keep the hook and next step visible; put the full plan and genre ratings in More.
+  const meta = [metaLine(store.origin), lookLine(s)].filter(Boolean).join(' · ');
   const wasOpen = host.querySelector<HTMLDetailsElement>('details.more')?.open ?? false;
   const fold = el('details', { class: 'more', open: wasOpen },
     el('summary', {}, 'More'),
     el('div', { class: 'more__body' },
       p.pair ? readoutEl(p.pair) : null,
-      el('p', { class: 'pitch__meta' }, [metaLine(store.origin), lookLine(s)].filter(Boolean).join(' · ')),
+      meta ? el('p', { class: 'pitch__meta' }, meta) : null,
       el('p', { class: 'pitch__who' }, `${who(idea)} ${pressureLine(idea)}`),
       el('div', { class: 'fact' }, el('span', { class: 'fact__k' }, 'The tension'), el('p', { class: 'fact__v' }, p.tension)),
       p.clicks ? el('div', { class: 'fact' }, el('span', { class: 'fact__k' }, 'Why this combo clicks'), el('p', { class: 'fact__v' }, p.clicks)) : null,
@@ -203,8 +207,7 @@ export function readoutEl(r: Reading): HTMLElement {
   const sell = r.sellable.step === null ? '' : r.sellable.ours ? 'our estimate' : 'Steam figure';
   return el('section', { class: 'gx', 'aria-label': `Genre readout: ${name}` },
     el('div', { class: 'gx__head' },
-      el('span', { class: 'gx__pair' }, name),
-      el('span', { class: 'gx__note' }, 'Goes in the prompt')),
+      el('span', { class: 'gx__pair' }, name)),
     el('div', { class: 'gx__main' },
       el('span', { class: 'gx__k' }, 'Viable'),
       el('span', { class: 'gx__big' }, r.viable.label),

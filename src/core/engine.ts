@@ -206,7 +206,7 @@ export function createEngine(deck: Deck) {
     }
     const cost = costs(idea);
     if (cost > T.scopeBudget[settings.scope]) {
-      return { kind: 'budget', message: `These cards add up to ${cost} points of work, and ${settings.scope === 'hour' ? '1 hour' : settings.scope === 'weekend' ? 'a weekend' : 'a week'} holds ${T.scopeBudget[settings.scope]}.`, slots: ['verb', 'twist', 'pressure', 'spice'] };
+      return { kind: 'budget', message: `These cards add up to ${cost} points of work. This build holds ${T.scopeBudget[settings.scope]}.`, slots: ['verb', 'twist', 'pressure', 'spice'] };
     }
     return null;
   }
@@ -432,7 +432,7 @@ export function createEngine(deck: Deck) {
     }
     const lockCost = sum(locked.map((x) => (x.card as Card).cost ?? 0));
     if (lockCost > T.scopeBudget[settings.scope]) {
-      return { ok: false, kind: 'budget', message: `The locked cards add up to ${lockCost} points of work, more than ${settings.scope === 'hour' ? '1 hour' : settings.scope === 'weekend' ? 'a weekend' : 'a week'} holds. Unlock one.`, unlock: locked.map((x) => x.slot) };
+      return { ok: false, kind: 'budget', message: `The locked cards add up to ${lockCost} points of work, more than this build holds. Unlock one.`, unlock: locked.map((x) => x.slot) };
     }
     void opts;
     return { ok: false, kind: 'empty', message: 'Those locks leave no valid idea. Unlock one card and roll again.', unlock: locked.map((x) => x.slot) };

@@ -37,7 +37,7 @@ export interface Mechanic {
   niche: string | null;
   /** The name Ma's kinds list it under, when that differs from the niche's name or there is no niche. */
   kind: string | null;
-  /** 1 a weekend or two, 2 a few weeks, 3 a few months, 4 six months or more, for one person. Our rating. */
+  /** 1 easy, 4 the most work, for one person. Our rating. It rates how much work, never how long it takes. */
   effort: 1 | 2 | 3 | 4;
   /** What to build first when the whole thing is too big. */
   slice: string;
@@ -111,8 +111,6 @@ export type Step = 1 | 2 | 3 | 4;
 /** Words for the four steps, lowest first. Sellable uses the deck's own band names (Very tough, Tough, Fair, Strong). */
 export const BUILD_LABELS = ['Easy', 'Medium', 'Hard', 'Brutal'] as const;
 export const VIABLE_LABELS = ['Steep climb', 'Risky', 'Worth a try', 'Go for it'] as const;
-/** What each build step means for one person. */
-export const BUILD_TIME = ['a weekend or two', 'a few weeks', 'a few months', 'six months or more'] as const;
 
 export interface Meter {
   /** 1 to 4, or null when there is nothing to read. */
@@ -224,7 +222,7 @@ export function readPair(market: Market, vibeId: string, mechanicId: string): Re
   if (mechanic) {
     effort = clamp(mechanic.effort + (vibe?.extra ?? 0));
     const more = vibe?.extra ? ` ${vibe.label} adds art and sound work.` : '';
-    build = { step: effort, label: BUILD_LABELS[effort - 1]!, line: `${BUILD_TIME[effort - 1]![0]!.toUpperCase()}${BUILD_TIME[effort - 1]!.slice(1)} for one person.${more}`, ours: true };
+    build = { step: effort, label: BUILD_LABELS[effort - 1]!, line: `${BUILD_LABELS[effort - 1]!} to build for one person.${more}`, ours: true };
   } else {
     build = { step: null, label: 'Needs a mechanic', line: 'Pick a mechanic to see how hard it is to build.', ours: true };
   }

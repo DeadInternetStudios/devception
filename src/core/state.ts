@@ -57,7 +57,7 @@ const noHeld = (): Held => ({ verb: false, twist: false, pressure: false, world:
 
 /**
  * What each setting may be. A value saved by another version of the page may not be on its list. Scope, Weirdness and Goal are
- * not here on purpose: they are fixed at Weekend, Fresh and Practice, so whatever a saved state or a link carries, they stay.
+ * not here on purpose: they are fixed at Week, Fresh and Practice, so whatever a saved state or a link carries, they stay.
  */
 const KNOWN = {
   input: ['any', 'mouse', 'keys', 'touch', 'onebutton'],

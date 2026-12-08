@@ -220,7 +220,7 @@ export type Rng = () => number;
 export const emptyRecent = (): Recent => ({ verb: [], twist: [], pressure: [], world: [], spice: [], codes: [] });
 
 export const DEFAULT_SETTINGS: Settings = {
-  scope: 'weekend',
+  scope: 'week',
   weirdness: 'fresh',
   goal: 'practice',
   input: 'any',

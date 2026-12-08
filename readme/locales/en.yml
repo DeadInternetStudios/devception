@@ -93,7 +93,7 @@ gate:
     planted: "# Gravity flips lost its needs"
 readme:
   pitch: |
-    *Pull the lever. Six reels spin and stop, and a ticket prints with a game idea you could build this weekend and a prompt for your AI agent. Roll as often as you like.*
+    *Pull the lever. Six reels spin and stop, and a ticket prints with a game idea strange enough to be worth building and a prompt for your AI agent. Roll as often as you like.*
   intro: |
     **A Complete and Utterly Unnecessary Catalogue of Games You Will Never Finish Building** is a slot machine for game ideas, and the page is the machine. A bone-white cabinet with a marquee, six reels in two rows of three, a Hold key on top of each, a Roll key and a lever. Each roll deals six cards: an Action, a Twist, a Difficulty, a World, a Flavor and an Art style. Under them sits the genre pair, a Vibe and a Mechanic. The machine drops the combinations that cannot work and scores the rest.
 

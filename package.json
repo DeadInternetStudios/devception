@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "A one-tap slot machine for game ideas small enough to build this weekend and strange enough to be worth building.",
+  "description": "A one-tap slot machine for game ideas strange enough to be worth building.",
   "license": "MIT",
   "homepage": "https://deadinternet.com/vibe-coding-game-ideas",
   "repository": {

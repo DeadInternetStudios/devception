@@ -175,11 +175,10 @@ svg { display: block; }
 .rarity-tag { font: var(--t-label); letter-spacing: var(--track-wide); text-transform: uppercase; display: inline-flex; align-items: center; gap: var(--s2); }
 .rarity-tag::before { content: ""; width: 12px; height: 12px; background: currentColor; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); }
 .pitch__meta { font: var(--t-code-sm); letter-spacing: var(--track-code); text-transform: uppercase; color: var(--ticket-muted); }
-/* The look this roll dealt, said on the ticket itself. It is the one line that shows the vibe reels reaching the prompt. */
+/* The look this roll dealt, said on the ticket itself: the pair, and nothing about the prompt or the clock. */
 .pitch__genre { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s1) var(--s3); }
 .pitch__genre-k { font: var(--t-label); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--ticket-muted); }
 .pitch__genre-v { font: var(--t-strong); letter-spacing: 0.01em; }
-.pitch__genre-note { font: var(--t-label); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--ticket-muted); }
 .pitch__who { font: var(--t-body); max-width: 60ch; text-wrap: pretty; }
 /* Everything after the hook and the genre readout sits behind this one fold. */
 .more__body { display: grid; gap: var(--s4); }
@@ -201,7 +200,7 @@ svg { display: block; }
 /* The pair and its note share one line with a meter. At a raised text size "Space + Metroidvania" is wider than a folding phone's
    ticket, so both are allowed to shrink and one long word breaks rather than pushing the whole page sideways. */
 .gx__pair { min-width: 0; overflow-wrap: anywhere; font: var(--t-strong); text-transform: uppercase; letter-spacing: 0.02em; }
-.gx__note, .gauge__b { min-width: 0; font: var(--t-label); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--ticket-muted); }
+.gauge__b { min-width: 0; font: var(--t-label); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--ticket-muted); }
 .gx__main { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--s3); align-items: center; }
 .gx__k { grid-column: 1; font: var(--t-label); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--ticket-muted); }
 .gx__big { grid-column: 1; font: var(--t-gx); text-wrap: balance; }
