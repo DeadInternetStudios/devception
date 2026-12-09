@@ -89,8 +89,9 @@ svg { display: block; }
 .brand { display: inline-flex; align-items: center; gap: var(--s2); text-decoration: none; min-height: var(--touch); min-width: var(--touch); }
 .brand__mark { width: 32px; height: 32px; flex: none; }
 /* The name is a publication masthead, not a logo lockup, and it is absurdly long on purpose. Splitting it lets the punchline
-   carry the weight: the bureaucratic preamble sets tiny and grey beside the mark, the accusation sets big and lime. A 78-letter
-   name that reads as one flat block is noise; the two ranks make it a joke you get in a glance. */
+   carry the weight: the bureaucratic preamble sets tiny and grey beside the mark, the accusation sets big and lime. A 73-letter
+   name that reads as one flat block is noise; the two ranks make it a joke you get in a glance. The preamble only breaks on a
+   phone, where it has to; from a desktop up it sets as one line, because a masthead that wraps is a caption. */
 .brand__word { display: grid; gap: 1px; min-width: 0; }
 .brand__kicker {
   font: 600 .5rem/1.25 var(--font-ui); letter-spacing: .12em; text-transform: uppercase;
@@ -101,7 +102,7 @@ svg { display: block; }
   color: inherit; max-width: 40ch; text-wrap: balance;
 }
 @media (min-width: 45em) {
-  .brand__kicker { font-size: .5625rem; letter-spacing: .14em; }
+  .brand__kicker { font-size: .5625rem; letter-spacing: .14em; max-width: none; }
   .brand__title { font-size: .9375rem; letter-spacing: .05em; }
   .brand__word { gap: 2px; }
 }

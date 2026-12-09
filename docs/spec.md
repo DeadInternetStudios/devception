@@ -4,7 +4,7 @@ Dec 3, 2026 · @David
 
 ## TL;DR
 
-A Complete and Utterly Unnecessary Catalogue of Games You Will Never Finish Building (deadinternet.com/vibe-coding-game-ideas) is a one-tap slot machine for game ideas strange enough to be worth building. Each roll deals five cards (Verb, Twist, Pressure, World, Spice), checks that they fit, scores the combo, and turns it into a pitch plus a copy-paste build prompt.
+An Infinite and Utterly Unnecessary Catalogue of Games You Will Never Finish Building (deadinternet.com/vibe-coding-game-ideas) is a one-tap slot machine for game ideas strange enough to be worth building. Each roll deals five cards (Verb, Twist, Pressure, World, Spice), checks that they fit, scores the combo, and turns it into a pitch plus a copy-paste build prompt.
 
 The user loop: **roll, lock what you like, reroll the rest, copy the prompt, build, post it with the idea code.**
 
@@ -18,7 +18,7 @@ Why it beats the generators that already exist:
 - **Zero typing.** Tap to roll, tap to lock, tap to copy. Every setting is a tap.
 - **Built to spread.** Readable idea codes, share-card images, and rarity tiers that make good rolls screenshot-worthy.
 
-The name is *A Complete and Utterly Unnecessary Catalogue of Games You Will Never Finish Building*, a bureaucratic title in the Adams style: it says what the thing is, a catalogue of game ideas, and then insults you for never finishing them. Page titles and meta use the short form, *Games You Will Never Finish Building*, at deadinternet.com/vibe-coding-game-ideas. Keep "roll" and "reroll" as the verbs inside the product ("I rolled this").
+The name is *An Infinite and Utterly Unnecessary Catalogue of Games You Will Never Finish Building*, a bureaucratic title in the Adams style: it says what the thing is, a catalogue of game ideas, and then insults you for never finishing them. Page titles and meta use the short form, *Games You Will Never Finish Building*, at deadinternet.com/vibe-coding-game-ideas. Keep "roll" and "reroll" as the verbs inside the product ("I rolled this").
 
 ## What makes a game idea not suck
 
