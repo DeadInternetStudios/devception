@@ -2,10 +2,6 @@
 
 Fixes, new cards, clearer text and better checks are welcome. You do not need to ask before sending a small fix.
 
-## Suggest a card
-
-The deck is the product. [Open a card suggestion](https://github.com/DeadInternetStudios/devception/issues/new?template=card.yml). The form asks for what the spec's card tests use: a clause that reads after "you", a rule in one sentence, the tension it creates, and what it needs. A good card passes the spec's four tests. It stands alone. It pairs with at least a few verbs. It changes how the game plays, not just how it looks. It is not already in the deck under another name.
-
 ## Change the deck
 
 The generator reads `data/deck.json` as it is. Run these after any edit:
