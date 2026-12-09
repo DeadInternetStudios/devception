@@ -215,7 +215,10 @@ svg { display: block; }
 .gx__line { font: var(--t-note); max-width: 60ch; text-wrap: pretty; }
 .gx__how { display: grid; gap: var(--s3); }
 .gx__how ul { display: grid; gap: var(--s2); font: var(--t-note); }
-.gx a { color: inherit; display: inline-flex; align-items: center; min-height: var(--touch); }
+/* The source name on the readout is a link inside a sentence. As an inline-flex with a 44 px floor it pushed its own line
+   down and made a one-line item taller than a two-line one; as an inline box with padding it keeps the 44 px tap target and
+   leaves the line box exactly where the prose put it. */
+.gx a { color: inherit; padding-block: 0.65em; padding-block: calc((var(--touch) - 1lh) / 2); }
 .meter { display: inline-flex; gap: var(--s1); }
 .meter i { width: 14px; height: 10px; border-radius: var(--r-mark); border: 2px solid currentColor; }
 .meter i.on { background: currentColor; }
@@ -242,7 +245,9 @@ svg { display: block; }
 .pitch details ol li { counter-increment: step; padding-left: 2rem; position: relative; }
 .pitch details ol li::before { content: counter(step); position: absolute; left: 0; top: 0; width: var(--s5); height: var(--s5); display: grid; place-items: center; font: var(--t-code-sm); letter-spacing: 0; border: 1px solid currentColor; border-radius: var(--r-chip); }
 .pitch details ul li { padding-left: 1rem; position: relative; }
-.pitch details ul li::before { content: ""; position: absolute; left: 0; top: 0.7em; width: 6px; height: 6px; background: currentColor; border-radius: 50%; }
+/* The dot sits on the first line's own centre, not at a fixed fraction of the font size, so a list whose rows are one line,
+   two lines or three keeps one rhythm of dots down its side. */
+.pitch details ul li::before { content: ""; position: absolute; left: 0; top: 0.7em; top: calc((1lh - 6px) / 2); width: 6px; height: 6px; background: currentColor; border-radius: 50%; }
 .pitch .gx details ul { font: var(--t-note); }
 
 .remix { display: grid; gap: var(--s2); }
