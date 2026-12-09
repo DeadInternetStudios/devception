@@ -68,7 +68,8 @@ svg { display: block; }
 .key[aria-pressed="true"] { --icon-fill: currentColor; }
 .key:disabled { opacity: 0.4; cursor: default; }
 .key--primary { background: var(--key); color: var(--on-key); --edge: var(--key-edge); }
-.key--secondary { padding: 0; }
+/* A secondary key keeps the key's own horizontal padding: it is a word as often as it is an icon (the header's way back, the
+   dock's "Show build prompt"), and at padding 0 the word starts on the box's edge. The dock tightens it to one step below. */
 
 .icon {
   position: relative; display: grid; place-items: center; gap: 0;
@@ -282,7 +283,7 @@ svg { display: block; }
 }
 .dock .key { --edge: var(--body-lo); border: var(--line-k) solid var(--outline); background: var(--reel); color: var(--reel-ink); }
 .dock .key--primary { flex: 1 1 100%; order: -1; min-height: 52px; font: 800 var(--size-note)/1 var(--font-ui); background: var(--reel); color: var(--reel-ink); --edge: var(--body-lo); white-space: nowrap; }
-.dock .key--secondary { flex: 1 1 auto; min-height: 46px; min-width: 52px; }
+.dock .key--secondary { flex: 1 1 auto; min-height: 46px; min-width: 52px; padding: 0 var(--s2); }
 .dock .key:disabled { --dim: color-mix(in oklab, var(--reel) 60%, var(--outline)); opacity: 1; background: var(--outline); color: var(--dim); border-color: var(--dim); border-style: dashed; --edge: transparent; box-shadow: none; transform: translateY(var(--key-travel)); }
 .dock .key[aria-pressed="true"] { background: var(--body-lo); color: var(--body-ink); border-color: var(--reel); }
 .dock :focus-visible { outline: 3px solid var(--reel); outline-offset: 2px; }
@@ -442,13 +443,18 @@ dialog.sheet::backdrop { background: color-mix(in oklab, #000 62%, transparent);
 /* ---- links that are keys, and the page for a path that is not here ------------------------------------------------- */
 
 .key--text { text-decoration: none; font: var(--t-label); }
-.lost { display: grid; gap: var(--s4); padding-top: var(--s6); padding-bottom: var(--s7); justify-items: start; }
+/* minmax(0, 1fr): the grid's column is the page, not the widest word in it. Without it the address in the hint sets the column
+   to its own 400 px and the page scrolls sideways on a phone. */
+.lost { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); padding-top: var(--s6); padding-bottom: var(--s7); justify-items: start; }
 .lost__code { font: var(--t-code); letter-spacing: var(--track-code); color: var(--ink-muted); }
 .lost__title { font: var(--t-display); letter-spacing: var(--track-display); text-transform: uppercase; text-wrap: balance; }
 .lost__body { font: var(--t-lead); max-width: 30ch; }
 .lost__actions { display: flex; flex-wrap: wrap; gap: var(--s3); margin: var(--s2) 0; }
 .lost__hint { font: var(--t-note); color: var(--ink-muted); max-width: 46ch; }
-.lost__stamp, .lost__hint code { font: var(--t-code); letter-spacing: var(--track-code); color: var(--ink); white-space: nowrap; }
+.lost__stamp, .lost__hint code { font: var(--t-code); letter-spacing: var(--track-code); color: var(--ink); }
+.lost__stamp { white-space: nowrap; }
+/* The address is longer than a phone is wide: it breaks rather than pushes the page out. */
+.lost__hint code { overflow-wrap: anywhere; }
 
 /* A short screen (a phone with its browser bars up): the header gives back what the Roll key needs to stay on the first screen. */
 @media (max-height: 699px) and (max-width: 62.4375em) {
