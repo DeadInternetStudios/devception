@@ -42,7 +42,9 @@ npm run budget       # size budgets for the first load of each page
 
 ## The README
 
-A small tool called plates builds `README.md` and the pictures in `assets/readme/` from the files in `readme/`. It is not published yet, so this repo has no command for it. To fix a mistake in the README, open an issue, or edit `readme/locales/en.yml` and say so in the pull request. The maintainer rebuilds it.
+It is written by hand, in plain Markdown, with two screenshots taken from the live site. Edit it in the same pull request as the change that made it wrong. If a screenshot goes stale, retake it at 1440 wide for the desktop and 390 wide for the phone, and keep the files at `docs/screenshot-desktop.png` and `docs/screenshot-phone.png`.
+
+No generated or animated images: they are heavy, they go stale, and they read as a pitch rather than a readme.
 
 ## Say what you checked
 
