@@ -38,7 +38,7 @@ npm run budget       # size budgets for the first load of each page
 
 ## The README
 
-It is written by hand, in plain Markdown, with two screenshots taken from the live site. Edit it in the same pull request as the change that made it wrong. If a screenshot goes stale, retake it at 1440 wide for the desktop and 390 wide for the phone, and keep the files at `docs/screenshot-desktop.png` and `docs/screenshot-phone.png`.
+It is written by hand, in plain Markdown, with three screenshots taken from the live site: the machine at 1440 wide (`docs/machine.png`), one ticket with its details open (`docs/example.png`), and the build prompt sheet (`docs/prompt.png`). Edit the README in the same pull request as the change that made it wrong, and retake a stale screenshot at the same size rather than a new one. The banner at the top is `docs/banner.png`.
 
 No generated or animated images: they are heavy, they go stale, and they read as a pitch rather than a readme.
 
