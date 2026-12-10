@@ -117,14 +117,33 @@ const narrowed = (floor: readonly string[] | undefined, narrow: readonly string[
 };
 
 /**
- * The reel preferences for a dealt idea: the world and the verb are the floor, the twist narrows inside them, and when
- * the twist has nothing to say about the floor the floor stands on its own. `rollLooks` falls back to the whole reel
- * when a preference is empty, so a preference always only ever narrows.
+ * The genres a pressure's tag takes off the table, whatever the verb would allow. A bar is only for a contradiction a
+ * genre's own line states: the Puzzle line promises "no timer", the Walking sim line promises "no fail state", and an
+ * Idler grows while the player is away — a countdown that ends the run is none of those three. Softer mismatches are a
+ * taste, above, and a bar never empties a deal on its own: the session's own fit stands in when every genre the idea
+ * wanted is barred.
+ */
+export const PRESSURE_BARS: Readonly<Record<string, readonly string[]>> = {
+  timer: ['puzzle', 'walking', 'idler'],
+};
+
+const barsOf = (tags: readonly string[] | undefined): Set<string> => new Set((tags ?? []).flatMap((t) => PRESSURE_BARS[t] ?? []));
+
+/**
+ * The reel preferences for a dealt idea: the world and the verb are the floor, the twist narrows inside them, the
+ * pressure's tags bar the genres it cannot share a screen with, and when nothing the idea wanted survives that, the
+ * genre that suits the session stands in. `rollLooks` falls back to the whole reel when a preference is empty, so a
+ * preference always only ever narrows.
  */
 export function suitedLooks(idea: Idea): Affinity {
-  const taste = twistTaste(idea.twist?.tags);
+  const twist = twistTaste(idea.twist?.tags);
+  const pressure = twistTaste(idea.pressure?.tags);
+  const bars = barsOf(idea.pressure?.tags);
+  const keep = (ids: readonly string[]): string[] => ids.filter((id) => !bars.has(id));
+  const wanted = keep(narrowed(idea.verb.mechanics, twist.mechanic));
+  const session = keep(narrowed(idea.verb.mechanics, pressure.mechanic));
   return {
-    vibe: narrowed(idea.world.genres, taste.vibe),
-    mechanic: narrowed(idea.verb.mechanics, taste.mechanic),
+    vibe: narrowed(idea.world.genres, [...pressure.vibe, ...twist.vibe]),
+    mechanic: wanted.length ? wanted : session.length ? session : narrowed(idea.verb.mechanics, twist.mechanic),
   };
 }

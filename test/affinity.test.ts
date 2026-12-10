@@ -7,7 +7,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { TWIST_TASTE, suitedLooks, twistTaste } from '../src/core/affinity.ts';
+import { PRESSURE_BARS, TWIST_TASTE, suitedLooks, twistTaste } from '../src/core/affinity.ts';
 import { DEFAULT_SETTINGS } from '../src/core/types.ts';
 import { MECHANICS, VIBES } from '../src/core/genremix.ts';
 import { noLookHeld, rollLooks } from '../src/core/looks.ts';
@@ -61,6 +61,56 @@ test('a twist with no mapped tags steers nothing, so the deal is exactly the car
   const it: Idea = { ...idea('sort', 'on_beat', 'library'), twist: plain };
   assert.deepEqual(suitedLooks(it).vibe, world('library').genres);
   assert.deepEqual(suitedLooks(it).mechanic, verb('sort').mechanics);
+});
+
+test('a clock never lands a genre whose own line forbids one', () => {
+  // The bug this covers: "Cozy + Puzzle" over a 30-second countdown. The world said Cozy, the verb Balance offers a
+  // puzzle, and the twist had nothing to narrow, so the deal stood — while the Puzzle line reads "no timer, and failing
+  // only means trying again". The pressure is the card that says what the session does, so it has a say too.
+  const clock = deck.pressures.find((p) => p.tags?.includes('timer'))!;
+  assert.ok(clock, 'the deck carries a pressure tagged timer');
+  const it: Idea = { ...idea('balance', 'midas', 'tea_garden'), pressure: clock };
+  const looks = suitedLooks(it);
+  assert.ok(!looks.mechanic.includes('puzzle'), 'a countdown is not a puzzle');
+  assert.deepEqual(looks.mechanic, ['souls', 'precision', 'platformer'], 'Midas narrows nothing, the clock bars the puzzle, and Balance\'s other three genres stand');
+  for (let i = 0; i < 40; i++) {
+    const pick = rollLooks(DEFAULT_SETTINGS, noLookHeld(), rngFromString(`clock-${i}`), looks);
+    assert.ok(looks.mechanic.includes(pick.mechanic!), 'the deal stays inside what the pressure left');
+  }
+});
+
+test('a pressure only ever narrows, and never adds a genre the verb did not offer', () => {
+  for (const pressure of deck.pressures) {
+    for (const v of deck.verbs) {
+      const it: Idea = { ...idea(v.id, 'midas', 'tea_garden'), pressure };
+      const looks = suitedLooks(it);
+      for (const id of looks.mechanic) assert.ok((v.mechanics ?? []).includes(id), `pressure "${pressure.id}" added "${id}" to verb "${v.id}"`);
+    }
+  }
+});
+
+test('a bar keeps the deal off the barred genre for every verb under that pressure', () => {
+  const clock = deck.pressures.find((p) => p.tags?.includes('timer'))!;
+  for (const v of deck.verbs) {
+    for (const t of deck.twists) {
+      const it: Idea = { verb: v, twist: t, world: world('tea_garden'), pressure: clock, spice: null };
+      assert.ok(!suitedLooks(it).mechanic.includes('puzzle'), `${v.id} + ${t.id} under a clock still deals a puzzle`);
+    }
+  }
+});
+
+test('every barred genre is a genre that exists, and a bar never empties a deal on its own', () => {
+  const mechs = new Set(MECHANICS.map((m) => m.id));
+  for (const [tag, ids] of Object.entries(PRESSURE_BARS)) {
+    for (const id of ids) assert.ok(mechs.has(id), `bar "${tag}" names genre "${id}"`);
+  }
+  // A verb whose every genre is barred still gets a deal: the reel falls back to the whole pool, never to nothing.
+  for (const p of deck.pressures) {
+    for (const v of deck.verbs) {
+      const it: Idea = { ...idea(v.id, 'midas', 'tea_garden'), pressure: p };
+      assert.ok(suitedLooks(it).mechanic.length > 0 || !(v.mechanics ?? []).length, `${v.id} + ${p.id} has no genre at all`);
+    }
+  }
 });
 
 test('the taste map only names reels that exist', () => {
