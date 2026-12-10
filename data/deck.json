@@ -5559,6 +5559,10 @@
    "twist:time_is_money"
   ],
   [
+   "pressure:countdown",
+   "twist:time_moves"
+  ],
+  [
    "pressure:debt",
    "spice:sixty_seconds"
   ],
@@ -5691,6 +5695,14 @@
    "twist:rule_shift"
   ],
   [
+   "spice:no_words",
+   "verb:cook"
+  ],
+  [
+   "spice:no_words",
+   "verb:trade"
+  ],
+  [
    "spice:one_button",
    "twist:shuffle_controls"
   ],
@@ -5705,14 +5717,6 @@
   [
    "spice:sixty_seconds",
    "twist:time_is_money"
-  ],
-  [
-   "twist:lovestruck",
-   "twist:pacifist"
-  ],
-  [
-   "twist:on_beat",
-   "twist:time_moves"
   ]
  ],
  "stacks": {

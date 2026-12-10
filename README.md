@@ -13,7 +13,7 @@ A slot machine for game ideas. Six reels stop, a ticket prints, and you have a n
 
 ![The machine: a dark arcade cabinet with six reels of cards on the left, a printed ticket titled Frostshadow on the right, and a lime Roll idea key under it](docs/machine.png)
 
-The reels are an action, a twist, a difficulty, a world, a flavor and an art style. Every card declares what it needs, and the deck's 85 synergies and 47 clashes decide whether the six fit, so a ticket never prints for a game that cannot exist. 14,100,480 combinations, and each one carries a code that always means the same five cards.
+The reels are an action, a twist, a difficulty, a world, a flavor and an art style. Every card declares what it needs, and the deck's 85 synergies and 48 clashes decide whether the six fit, so a ticket never prints for a game that cannot exist. 14,100,480 combinations, and each one carries a code that always means the same five cards.
 
 ## One roll, in detail
 

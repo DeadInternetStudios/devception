@@ -668,7 +668,7 @@ The growth loop is: people build an idea, post it with the idea code, and others
 
 ## The starter deck
 
-The starter deck ships 144 hand-written cards, 85 synergies and 47 clashes, enough for about 233,000 valid core combos before spices. It's attached in chat as `devception-deck-v1.json`, in the exact schema above. Version 1.1 adds the market table (27 niches with sources), a niche list per verb and audience tags on worlds.
+The starter deck ships 144 hand-written cards, 85 synergies and 48 clashes, enough for about 233,000 valid core combos before spices. It's attached in chat as `devception-deck-v1.json`, in the exact schema above. Version 1.1 adds the market table (27 niches with sources), a niche list per verb and audience tags on worlds.
 
 | Slot | Count | Cards |
 | --- | --- | --- |
