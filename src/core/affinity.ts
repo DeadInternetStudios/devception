@@ -118,10 +118,13 @@ const narrowed = (floor: readonly string[] | undefined, narrow: readonly string[
 
 /**
  * The genres a pressure's tag takes off the table, whatever the verb would allow. A bar is only for a contradiction a
- * genre's own line states: the Puzzle line promises "no timer", the Walking sim line promises "no fail state", and an
- * Idler grows while the player is away — a countdown that ends the run is none of those three. Softer mismatches are a
- * taste, above, and a bar never empties a deal on its own: the session's own fit stands in when every genre the idea
- * wanted is barred.
+ * genre's own line states: the Puzzle line promises "no timer" and an Idler grows while the player is away, so a
+ * countdown that ends the run is neither. Softer mismatches are a taste, above, and a bar never empties a deal on its
+ * own: the session's own fit stands in when every genre the idea wanted is barred.
+ *
+ * The Walking sim line used to promise "there is no fail state" and was barred with the clock for it. Every pressure
+ * carries a way to lose, so that promise was false in every deal the machine could ever print; the line dropped it
+ * instead, and the bar only keeps the clock off a slow walk.
  */
 export const PRESSURE_BARS: Readonly<Record<string, readonly string[]>> = {
   timer: ['puzzle', 'walking', 'idler'],

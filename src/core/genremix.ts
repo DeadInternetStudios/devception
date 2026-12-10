@@ -91,7 +91,7 @@ export const MECHANICS: readonly Mechanic[] = [
   { id: 'pointclick', label: 'Point and click', emoji: '🖱️', niche: null, kind: 'Point & Click', effort: 2, slice: 'Three screens, five items, one lock.', line: 'Explore scenes, collect items, combine them and talk to people to solve puzzles and move the story on.' },
   { id: 'rhythm', label: 'Rhythm', emoji: '🎵', niche: null, kind: null, effort: 2, slice: 'One song, four lanes, a combo count.', line: 'Actions happen on the beat; hitting the beat builds a combo and each level is a song.' },
   { id: 'twinstick', label: 'Twin-stick shooter', emoji: '🎯', niche: null, kind: null, effort: 2, slice: 'One arena, one gun, one enemy type.', line: 'Move with one hand and aim with the other in an arena; waves of enemies arrive and the player survives.' },
-  { id: 'walking', label: 'Walking sim', emoji: '🚶', niche: null, kind: null, effort: 1, slice: 'One house and a story told through objects.', line: 'Slow exploration of a place where the story is told through objects, sounds and text; there is no fail state.' },
+  { id: 'walking', label: 'Walking sim', emoji: '🚶', niche: null, kind: null, effort: 1, slice: 'One house and a story told through objects.', line: 'Slow exploration of a place where the story is told through objects, sounds and text.' },
 ];
 
 export const vibeOf = (id: string): Vibe | null => VIBES.find((v) => v.id === id) ?? null;
