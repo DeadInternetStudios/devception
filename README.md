@@ -2,7 +2,7 @@
   <source media="(prefers-reduced-motion: reduce) and (min-width: 760px)" srcset="assets/readme/en/hero.lg.still.svg">
   <source media="(prefers-reduced-motion: reduce)" srcset="assets/readme/en/hero.sm.still.svg">
   <source media="(min-width: 760px)" srcset="assets/readme/en/hero.lg.svg">
-  <img src="assets/readme/en/hero.sm.svg" alt="Built with 100x: Done is not a feeling. Solo run. Nine flags, six fixes, 290 tests. 100x install">
+  <img src="assets/readme/en/hero.sm.svg" alt="Built with 100x: Done is not a feeling. Solo run. Nine flags, six fixes, 298 tests. 100x install">
 </picture></a>
 
 # Games You Will Never Finish Building
