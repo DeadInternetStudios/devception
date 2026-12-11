@@ -19,7 +19,7 @@ The reels are an action, a twist, a difficulty, a world, a flavor and an art sty
 
 <img src="docs/example.png" width="520" alt="A printed ticket titled Frostshadow: sneak past patrolling grumpy yetis without being seen, but a ghost of you repeats every step you make five seconds later, with the start of the game, three gauges and how they were worked out">
 
-The pitch, where to start, three gauges (is it worth a try, how hard for one person to build, how many copies that genre moves on Steam), and the arithmetic behind each one. That one is [Frostshadow](https://deadinternet.com/vibe-coding-game-ideas/i/SNEC-SRAR-CO), and the code on the ticket still opens it.
+The pitch, where to start, three gauges (is it worth a try, how hard for one person to build, how many copies that genre moves on Steam), and the arithmetic behind each one. That one is [Frostshadow](https://deadinternet.com/vibe-coding-game-ideas/i/SNEC-SRAR-CO?vibe=horror&mech=walking), and the code on the ticket still opens it, with the pair it was rolled with.
 
 ## The prompt
 
