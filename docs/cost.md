@@ -14,7 +14,7 @@ I read the prices from Cloudflare's docs on 2026-12-03. They change, so the cons
 | `/og/<code>.png` | Yes, once per code per data center per month | Draws the preview picture in plain JavaScript and caches it at the edge for a month. |
 | `/e` | Yes, at most 3 a visit | Anonymous counters for copy, share and post. |
 
-`wrangler.jsonc` lists those paths in `run_worker_first`. Every other path never reaches the Worker. The site has two addresses, `devception.com` and `www.devception.com`, and no `workers.dev` address. There is no database, no Durable Object and no secret. An earlier version had a Durable Object that counted rolls. The deploy that removed it also deleted its class and its data.
+`wrangler.jsonc` lists those paths in `run_worker_first`. Every other path never reaches the Worker. The site answers at `deadinternet.com/vibe-coding-game-ideas`, and the older `devception.com` and `www.devception.com` addresses still point at the same Worker. There is no `workers.dev` address. There is no database, no Durable Object and no secret. An earlier version had a Durable Object that counted rolls. The deploy that removed it also deleted its class and its data.
 
 ## The model
 
