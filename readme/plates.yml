@@ -1,8 +1,0 @@
-project: devception
-theme: afterglow
-source: en
-langs: [en]
-plates:
-  hero:
-    type: hero
-    data: { command: "100x install" }

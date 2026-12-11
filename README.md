@@ -1,11 +1,6 @@
-<div align="center"><a href="https://github.com/DeadInternetStudios/100x-engineer-skill"><picture>
-  <source media="(prefers-reduced-motion: reduce) and (min-width: 760px)" srcset="assets/readme/en/hero.lg.still.svg">
-  <source media="(prefers-reduced-motion: reduce)" srcset="assets/readme/en/hero.sm.still.svg">
-  <source media="(min-width: 760px)" srcset="assets/readme/en/hero.lg.svg">
-  <img src="assets/readme/en/hero.sm.svg" alt="Built with 100x: Done is not a feeling. Solo run. Nine flags, six fixes, 298 tests. 100x install">
-</picture></a></div>
-
 # Games You Will Never Finish Building
+
+*Built with [100x](https://github.com/DeadInternetStudios/100x-engineer-skill).*
 
 A slot machine for game ideas. Six reels stop, a ticket prints, and you have a name, a pitch and a build prompt for your coding agent.
 

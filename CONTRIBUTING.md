@@ -38,15 +38,7 @@ npm run budget       # size budgets for the first load of each page
 
 ## The README
 
-It is written by hand, in plain Markdown, with three screenshots taken from the live site: the machine at 1440 wide (`docs/machine.png`), one ticket with its details open (`docs/example.png`), and the build prompt sheet (`docs/prompt.png`). Edit the README in the same pull request as the change that made it wrong, and retake a stale screenshot at the same size rather than a new one.
-
-The banner is the one generated picture, drawn by plates from `readme/plates.yml` and the words in `readme/locales/en.yml`:
-
-```sh
-node ../github-readmes/bin/plates.mjs build .
-```
-
-That writes `assets/readme/en/hero.lg.svg` and `hero.sm.svg` (plus the `.still` versions, for readers who ask for less motion). Change the words in the YAML, never in the SVG. A long tagline wraps over the fluted disc on the small plate, so keep it short and check both pictures at 840 and 400 wide before you commit.
+It is written by hand, in plain Markdown, with three screenshots taken from the live site: the machine at 1440 wide (`docs/machine.png`), one ticket with its details open (`docs/example.png`), and the build prompt sheet (`docs/prompt.png`). There are no generated or animated pictures in it. Edit the README in the same pull request as the change that made it wrong, and retake a stale screenshot at the same size rather than a new one.
 
 ## Say what you checked
 
