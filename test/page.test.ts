@@ -184,9 +184,11 @@ test('the ticket title never breaks inside a word: the width of the widest word 
   } finally { restore(); }
 });
 
-test('the offline copy is asked for outside boot, which renders the opening idea without spinning, and at once when the page has already loaded', () => {
+test('the offline copy is asked for outside boot, which leaves the machine idle, and at once when the page has already loaded', () => {
   const start = main.indexOf('async function boot()');
   const bootBody = main.slice(start, main.indexOf('\n}\n', start));
+  assert.doesNotMatch(bootBody, /store\.(rollAll|overdrive|mutate)\(/);
+  assert.match(bootBody, /store\.idea = null/);
   assert.equal(/serviceWorker/.test(bootBody), false, 'a load listener added after the opening spin never runs, because load fired long before');
   const after = main.slice(main.indexOf("'serviceWorker' in navigator"));
   assert.ok(/document\.readyState === 'complete'\) register\(\)/.test(after), 'a page that has loaded registers at once');

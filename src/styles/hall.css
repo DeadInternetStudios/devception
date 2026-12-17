@@ -390,15 +390,15 @@
   .arcade .genre .cell__name { font-size: clamp(11px, 7.6cqw, 14px); line-height: 1.12; }
 }
 
-.opening { display: none; }
-@media (max-width: 62.4375em) {
-  .opening {
-    display: grid; gap: 4px; padding: 11px 15px 13px;
-    background: #fff7e2; color: #271933; border-radius: 9px;
-    box-shadow: 0 3px #be9d8c; text-decoration: none;
-    font: 550 15px/1.26 var(--font-ui); text-wrap: pretty;
-    margin-bottom: -8px;
-  }
-  .opening strong { font: 800 18px/1.1 var(--font-ui); letter-spacing: -.025em; text-transform: uppercase; }
-  .opening strong::after { content: "↓"; float: right; }
+.arcade .column.is-idle { grid-template-columns: minmax(0, 1fr); max-width: 654px; }
+.arcade .is-idle .pitch-col { display: none; }
+.arcade .is-idle .reel:not(.is-off) .cell:nth-child(2):empty::before {
+  content: "?";
+  font: 400 32px/1 var(--font-pixel);
+  color: var(--hue);
+  text-shadow: 0 3px #241535;
+  -webkit-text-stroke: 1px #241535;
 }
+.arcade .is-idle .hold:disabled svg { visibility: hidden; }
+.arcade .is-idle .reels .cell:empty { display: grid; grid-template: 1fr / 1fr; place-items: center; }
+.arcade .is-idle .hold:disabled { opacity: 1; cursor: default; }

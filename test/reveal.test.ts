@@ -20,7 +20,7 @@ test('while a reel turns the ticket is a blank, Copy and Show and Share wait, an
   assert.ok(/copyBtn\.disabled = gated;\s*promptBtn\.disabled = gated;\s*shareBtn\.disabled = gated;/.test(render), 'Copy, Show and Share wait with the ticket');
   assert.ok(/if \(gated\) renderWaiting\(pitchEl, WAITING\);\s*else renderPitch\(pitchEl, store, pitch, \{ print: printing \}\);/.test(render), 'a gated render shows the blank; any other render shows the idea at once');
   const gate = render.indexOf('if (gated) renderWaiting');
-  const stop = render.indexOf('await reels.show(');
+  const stop = render.indexOf('await reels.show(', gate);
   const stale = render.indexOf('if (token !== seq) return;', stop);
   const print = render.indexOf('if (gated) renderPitch(pitchEl, store, pitch, { print: true });');
   assert.ok(gate > 0 && gate < stop && stop < stale && stale < print, 'the blank goes up first, the reels turn, a newer roll cancels this one, and only then does the idea print');

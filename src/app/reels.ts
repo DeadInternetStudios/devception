@@ -187,13 +187,13 @@ export class Reels {
       const key = $<HTMLButtonElement>('.hold', li);
       key.setAttribute('aria-pressed', String(on));
       key.setAttribute('aria-label', `${on ? 'Unlock' : 'Lock'} ${label}${name}`);
-      key.disabled = dim;
+      key.disabled = dim || (!card && isIdeaSlot(slot));
       setIcon(key, on ? 'lock' : 'unlock');
       li.classList.toggle('is-held', on);
       li.classList.toggle('is-off', dim);
       const body = $<HTMLButtonElement>('.reel__body', li);
       body.setAttribute('aria-label', `${label}${name}. ${on ? 'Locked, tap to unlock.' : 'Tap to lock.'}`);
-      body.disabled = dim;
+      body.disabled = key.disabled;
     }
   }
 

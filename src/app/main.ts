@@ -117,7 +117,7 @@ let busy = false;
 let rollSpin = false;
 
 /** The Spice reel is dim when Spice is off, or when the idea has no spice card. */
-const reelOff: OffFn = (slot, card) => slot === 'spice' && (!card || !store.settings.spice);
+const reelOff: OffFn = (slot, card) => slot === 'spice' && (!store.settings.spice || (!!store.idea && !card));
 const NO_CARDS: Record<ReelSlot, null> = { verb: null, twist: null, pressure: null, world: null, spice: null, art: null, vibe: null, mechanic: null };
 
 // Play juice: every reel that lands thuds, rocks the cabinet and kicks its own window, so a roll is felt in the machine
@@ -224,12 +224,6 @@ function lightScene(): void {
   }).catch(() => { host.hidden = true; });
 }
 
-function showHeadline(pitch: Pitch): void {
-  $('#opening-title').textContent = pitch.title;
-  $('#opening-hook').textContent = pitch.hook;
-  $('.opening').hidden = false;
-}
-
 async function render(opts: RenderOpts): Promise<void> {
   const idea = store.idea;
   const s = store.settings;
@@ -242,7 +236,12 @@ async function render(opts: RenderOpts): Promise<void> {
   const cards: Record<ReelSlot, ReelCard | null | undefined> = { ...(idea ?? NO_CARDS), ...looks };
   reels.syncHeld(held, cards, reelOff);
   syncSave();
-  if (!idea) return;
+  $('#machine').classList.toggle('is-idle', !idea);
+  if (!idea) {
+    speech.textContent = 'Pull the lever to start!';
+    await reels.show(cards, [], false, reelOff);
+    return;
+  }
 
   const pitch = makePitch(engine, idea, s);
   current = pitch;
@@ -264,7 +263,6 @@ async function render(opts: RenderOpts): Promise<void> {
   copyBtn.disabled = gated;
   promptBtn.disabled = gated;
   shareBtn.disabled = gated;
-  if (!gated) showHeadline(pitch);
   sceneModule?.stopPreview();
   if (gated) speech.textContent = cabinet.dataset.mode === 'turbo' ? 'Picking the best of ten…'
     : cabinet.dataset.mode === 'mutate' ? 'Just one little mutation…' : 'Consulting the scope creep…';
@@ -286,7 +284,6 @@ async function render(opts: RenderOpts): Promise<void> {
   cabinet.classList.remove('is-spinning');
   setPips([]);
   if (gated) renderPitch(pitchEl, store, pitch, { print: true });
-  if (gated) showHeadline(pitch);
   lightScene();
   if (rolled) turn++;
   if (rolled && !reducedMotion()) {
@@ -369,7 +366,7 @@ function renderControls(): void {
   cabinet.dataset.chaos = chaos.value;
   chaos.disabled = busy;
   saveBtn.disabled = busy || !store.code;
-  mutate.disabled = busy || n === 0;
+  mutate.disabled = !store.idea || busy || n === 0;
   turbo.disabled = busy || store.unlockedCount === 0;
   rollBtn.setAttribute('aria-label', busy ? 'Stop the reels now.' : n === 0 ? 'Every card is locked. Unlock one to roll.' : `Roll ${n} unlocked card${n === 1 ? '' : 's'}.`);
 }
@@ -653,6 +650,9 @@ function showDare(code: string): void {
 }
 
 async function boot(): Promise<void> {
+  // Keep the saved tray, but leave the payline empty until a roll or an explicit ticket link.
+  store.idea = null;
+  store.view = -1;
   const q = new URLSearchParams(location.search);
   const pathname = location.pathname.replace(/\/+$/, '');
   const path = pathname.startsWith(`${BASE_PATH}/`) ? pathname.slice(BASE_PATH.length) : '/';
@@ -670,9 +670,6 @@ async function boot(): Promise<void> {
   } else if (path === '/weekly') {
     store.openWeekly(utcDate());
   }
-  // The home page deals immediately, even when the tray restored yesterday's ticket.
-  // Linked and weekly tickets keep their own cards.
-  if (path === '/' || !store.idea) store.rollAll();
   await render({ animate: false });
 }
 
