@@ -327,10 +327,8 @@
   .arcade #operator .marquee__name { font-size: 13px; }
   .arcade .marquee__pips { gap: 3px; }
   .arcade .marquee__pips i { width: 5px; height: 5px; }
-  .arcade .hold { font-size: 10px; }
   .arcade .hold__lock { width: 13px; height: 13px; }
   .arcade .choose { width: 36px; }
-  .arcade .cell__name { font-size: clamp(11px,12cqw,14px); }
   .arcade .cell { gap: 3px; }
   .switchboard { gap: 5px; }
   .switchboard button, .dial { gap: 5px; font-size: 11px; }
@@ -354,8 +352,6 @@
   .arcade .cabinet { --bezel: 6px; --gap: 4px; }
   .arcade .cabinet::before { margin-top: 0; }
   .arcade .marquee { grid-template-columns: auto minmax(0,1fr); }
-  .arcade .hold { padding-inline: 2px; font-size: 9px; }
-  .arcade .cell__name { font-size: 10px; }
   .arcade .key--roll:has(#roll-label) { font-size: 11px; }
   .arcade .key--roll svg { display: none; }
   .arcade .cell { --tile: 33px; }
@@ -369,4 +365,27 @@
   .arcade .reels,.arcade .genre { border: none; padding: 0; }
   .arcade .genre { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .arcade .panel { display: contents; }
+}
+
+/* Keep the symbols and first text baselines on the same tracks across a phone row. */
+@media (max-width: 35em) {
+  .arcade .cabinet { --cell: 84px; --head: 32px; }
+  .arcade .hold { padding-inline: clamp(6px, 2.2vw, 11px); gap: 3px; font-size: clamp(9px, 2.75vw, 12px); }
+  .arcade .hold__t { letter-spacing: .02em; }
+  .arcade .reels .cell {
+    --tile: 36px;
+    display: grid;
+    grid-template-rows: var(--tile) 2.2em;
+    justify-items: center;
+    align-content: center;
+    align-items: start;
+    gap: 5px;
+    font-size: clamp(11px, 11.6cqw, 13px);
+  }
+  .arcade .reels .cell__name { font-size: inherit; line-height: 1.1; hyphens: none; -webkit-line-clamp: 3; line-clamp: 3; }
+  @container (max-width: 115px) {
+    .arcade .reels .cell__name[data-long] { font-size: 10px; line-height: 1.03; }
+  }
+  .arcade .genre .cell { padding-inline: clamp(7px, 2.2vw, 11px); gap: 7px; }
+  .arcade .genre .cell__name { font-size: clamp(11px, 7.6cqw, 14px); line-height: 1.12; }
 }
