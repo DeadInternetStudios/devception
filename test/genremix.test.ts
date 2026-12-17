@@ -85,7 +85,7 @@ test('every pair reads: three labels from fixed lists, steps 1 to 4, a source on
       assert.ok(meter.step === null || (meter.step >= 1 && meter.step <= 4));
     }
     assert.equal(r.viable.ours && r.build.ours, true, 'our rule and our rating say so');
-    assert.ok(r.how.includes('our estimate') && r.how.includes('our rating') && r.how.includes('Viable is our rule'), 'the readout says what is ours');
+    assert.ok(r.how.includes('our estimate') && r.how.includes('our rating') && r.how.includes('Steam Viable is our rule'), 'the readout says what is ours');
     // Every figure comes from the deck's niche table or is not printed.
     for (const f of r.figures) {
       assert.ok(f.parts.length >= 1);

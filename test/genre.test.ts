@@ -55,7 +55,7 @@ test('a row carries the three meters of the pair it would make, each with its ke
       assert.equal(rows.length, kind === 'vibe' ? VIBES.length : MECHANICS.length, `every ${kind} is listed`);
       for (const r of rows) {
         const lines = meterLines(r.reading);
-        assert.deepEqual(lines.map((l) => l.key), ['Viable', 'Hard to build', 'Sellable']);
+        assert.deepEqual(lines.map((l) => l.key), ['Steam Viable', 'Hard to build', 'Sellable']);
         assert.equal(lines[0]!.step, r.reading.viable.step);
         assert.equal(lines[1]!.step, r.reading.build.step);
         assert.equal(lines[2]!.step, r.reading.sellable.step);

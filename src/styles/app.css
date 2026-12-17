@@ -197,7 +197,7 @@ svg { display: block; }
 .fact__k, .pitch summary { font: var(--t-label); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--ticket-muted); }
 .fact__v { font: var(--t-body); text-wrap: pretty; }
 
-/* The genre readout: a boxed block in ink on the paper. Viable is the headline, the other two read under it. */
+/* The boxed genre readout leads with Steam Viable. */
 .gx { display: grid; gap: var(--s3); padding: var(--s3) var(--s4); border: var(--line-k) solid var(--ticket-ink); border-radius: var(--r-key); max-width: 60ch; }
 .gx__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s2); flex-wrap: wrap; min-width: 0; }
 /* The pair and its note share one line with a meter. At a raised text size "Space + Metroidvania" is wider than a folding phone's

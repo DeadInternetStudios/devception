@@ -114,16 +114,17 @@ test('everything else sits in the one closed fold: a rendered ticket shows the s
       if (hasReadout) {
         const gx = inner.querySelector('.gx')!;
         assert.equal(gx.attrs.get('aria-label'), `Genre readout: ${[p.pair!.vibe?.label, p.pair!.mechanic?.label].filter(Boolean).join(' + ')}`);
-        assert.equal(gx.querySelector('.gx__big')?.textContent, p.pair!.viable.label, 'Viable is the headline');
+        assert.equal(gx.querySelector('.gx__k')?.textContent, 'Steam Viable');
+        assert.equal(gx.querySelector('.gx__big')?.textContent, p.pair!.viable.label, 'Steam Viable is the headline');
         const meters = gx.querySelectorAll('span.meter');
-        assert.equal(meters.length, 3, 'three gauges: Viable, Hard to build, Sellable');
+        assert.equal(meters.length, 3, 'three gauges for Steam Viable, Hard to build and Sellable');
         const steps = [p.pair!.viable.step, p.pair!.build.step, p.pair!.sellable.step];
         meters.forEach((m, k) => {
           assert.deepEqual(m.elements.map((n) => n.className), [1, 2, 3, 4].map((n) => (steps[k] !== null && n <= steps[k]! ? 'on' : '')), 'a gauge lights as many segments as its step');
           assert.equal(m.attrs.get('aria-hidden'), 'true', 'the gauge is for the eye, its word says it');
         });
         const words = gx.textContent;
-        for (const w of ['Viable', 'Hard to build', 'Sellable', 'our rule', 'our rating']) assert.ok(words.includes(w), `the readout says "${w}"`);
+        for (const w of ['Hard to build', 'Sellable', 'our rule', 'our rating']) assert.ok(words.includes(w), `the readout says "${w}"`);
         for (const a of gx.querySelectorAll('a')) {
           assert.ok(/^https:\/\//.test(a.attrs.get('href') ?? ''), 'every source is a real link');
           assert.deepEqual([a.attrs.get('rel'), a.attrs.get('target')], ['noopener', '_blank'], 'and opens in a new tab without handing it the page');

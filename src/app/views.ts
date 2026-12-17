@@ -202,7 +202,7 @@ function gauge(k: string, m: Meter, basis: string): HTMLElement {
 
 const link = (l: Link, text: string): HTMLElement => el('a', { href: l.url, rel: 'noopener', target: '_blank', 'aria-label': `${text}: ${l.name}. Opens in a new tab.` }, text);
 
-/** The genre pair's readout: Viable as the headline, Hard to build and Sellable under it, and how each was worked out behind one key. Never part of the description. */
+/** The genre pair's readout leads with Steam Viable, followed by Hard to build, Sellable and the method. */
 export function readoutEl(r: Reading): HTMLElement {
   const name = [r.vibe?.label, r.mechanic?.label].filter(Boolean).join(' + ');
   const sell = r.sellable.step === null ? '' : r.sellable.ours ? 'our estimate' : 'Steam figure';
@@ -210,7 +210,7 @@ export function readoutEl(r: Reading): HTMLElement {
     el('div', { class: 'gx__head' },
       el('span', { class: 'gx__pair' }, name)),
     el('div', { class: 'gx__main' },
-      el('span', { class: 'gx__k' }, 'Viable'),
+      el('span', { class: 'gx__k' }, 'Steam Viable'),
       el('span', { class: 'gx__big' }, r.viable.label),
       meterEl(r.viable.step),
       el('span', { class: 'gauge__b' }, BASIS.viable)),

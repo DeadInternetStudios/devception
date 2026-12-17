@@ -258,7 +258,7 @@ export function drawCard(spec: CardSpec): { pixels: Uint8Array; palette: number[
   });
   const g = spec.genre;
   const reading = g
-    ? `VIABLE ${g.viable.toUpperCase()}   HARD TO BUILD ${g.hard.toUpperCase()}   SELLABLE ${g.sellable.toUpperCase()}`
+    ? `STEAM VIABLE ${g.viable.toUpperCase()}   HARD TO BUILD ${g.hard.toUpperCase()}   SELLABLE ${g.sellable.toUpperCase()}`
     : 'THE PAIR RIDES IN THE LINK';
   const readChars = Math.floor((mw - 16) / 8);
   (reading.length <= readChars ? [reading] : wrap(reading, readChars, 2)).forEach((line, j) => {

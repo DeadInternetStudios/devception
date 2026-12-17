@@ -262,7 +262,7 @@
 @media (max-height: 839px) and (max-width: 62.4375em) { .cell__name[data-long] { font: var(--t-cell-tight); } }
 .cell--off .tile { background: transparent; border: var(--line-k) dashed var(--reel-ink); color: var(--reel-ink); font: var(--t-mark); }
 .cell--off .cell__name { color: color-mix(in oklab, var(--reel-ink) 62%, var(--reel)); }
-.reel__strip:not(.reel--blur) .cell:not(:nth-child(2)) .cell__name { visibility: hidden; } /* at rest only the card on the payline is read: its neighbours are a glimpse */
+.reel__strip:not(.reel--blur):not(.reel--turbo) .cell:not(:nth-child(2)) .cell__name { visibility: hidden; } /* at rest only the card on the payline is read: its neighbours are a glimpse */
 .reel--blur .tile { filter: blur(1.6px); }
 .reel--blur .cell__name { filter: blur(1.4px); }
 .reel.is-off .reel__body { opacity: 0.62; }

@@ -2,7 +2,7 @@
 // description. This file is pure, so a test can read every pair. What it says about a pair:
 //   Sellable      from Steam figures, the deck's `market` (games that reached 1,000 reviews, against the Steam rate).
 //   Hard to build our rating of the Mechanic, plus a step for a Vibe that needs a lot of art or sound.
-//   Viable        our rule over the other two, one step lower for a Mechanic the sources call crowded.
+//   Steam Viable  our rule over the other two, one step lower for a Mechanic the sources call crowded.
 // No source counts pairs. A pair's Sellable is the geometric midpoint of its two halves' figures and is called our estimate.
 // A half with no figure is left out and the readout says so. Nothing is printed without its source or the words "our rating".
 
@@ -184,7 +184,7 @@ function sellStep(market: Market, ratio: number): { step: Step; label: string } 
 
 const clamp = (n: number): Step => Math.max(1, Math.min(4, Math.round(n))) as Step;
 
-export const HOW = 'How we worked it out: Steam odds are the sources\' own figures for games that reached 1,000 reviews. No source counts pairs, so a pair is read between its halves and called our estimate. Hard to build is our rating. Viable is our rule over both, one step lower for a crowded mechanic.';
+export const HOW = 'How we worked it out: Steam odds are the sources\' own figures for games that reached 1,000 reviews. No source counts pairs, so a pair is read between its halves and called our estimate. Hard to build is our rating. Steam Viable is our rule over both, one step lower for a crowded mechanic.';
 
 /** What the sources and our ratings say about this pair. Null when neither half is set. */
 export function readPair(market: Market, vibeId: string, mechanicId: string): Reading | null {
@@ -227,7 +227,7 @@ export function readPair(market: Market, vibeId: string, mechanicId: string): Re
     build = { step: null, label: 'Needs a mechanic', line: 'Pick a mechanic to see how hard it is to build.', ours: true };
   }
 
-  // Viable
+  // Steam Viable
   let viable: Meter;
   if (effort === null) {
     viable = { step: null, label: 'Needs a mechanic', line: 'Pick a mechanic and it says whether it is worth making.', ours: true };

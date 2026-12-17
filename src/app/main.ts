@@ -4,7 +4,7 @@
 
 import deckJson from '../../data/deck.json';
 import { createEngine } from '../core/engine.ts';
-import type { Deck, Rarity, SlotName } from '../core/types.ts';
+import type { Deck, Rarity, RolledIdea, SlotName } from '../core/types.ts';
 import { SLOTS } from '../core/types.ts';
 import { STORE_KEY, Store } from '../core/state.ts';
 import { makePitch } from '../core/pitch.ts';
@@ -208,7 +208,7 @@ function leaveSharedUrl(): void {
 
 // ---- rendering --------------------------------------------------------------------------------------------
 
-interface RenderOpts { animate: boolean; celebrate?: boolean; /** The spin is a roll (Roll or a remix chip). Only a roll's spin turns the Roll key into Stop. */ roll?: boolean }
+interface RenderOpts { candidates?: RolledIdea[]; animate: boolean; celebrate?: boolean; /** The spin is a roll (Roll or a remix chip). Only a roll's spin turns the Roll key into Stop. */ roll?: boolean }
 
 const WAITING = 'Printing your next project…';
 let sceneModule: typeof import('./preview.ts') | undefined;
@@ -222,6 +222,12 @@ function lightScene(): void {
     sceneModule = module;
     if (host.isConnected) module.preview(host, idea, code);
   }).catch(() => { host.hidden = true; });
+}
+
+function showHeadline(pitch: Pitch): void {
+  $('#opening-title').textContent = pitch.title;
+  $('#opening-hook').textContent = pitch.hook;
+  $('.opening').hidden = false;
 }
 
 async function render(opts: RenderOpts): Promise<void> {
@@ -245,6 +251,11 @@ async function render(opts: RenderOpts): Promise<void> {
   const spinIdeas = !!opts.animate && store.changed.length > 0;
   const spinLooks = !!opts.animate && store.lookChanged.length > 0;
   const moving: ReelSlot[] = [...(spinIdeas ? store.changed : []), ...(spinLooks ? store.lookChanged : [])];
+  if (opts.candidates?.length && spinIdeas) {
+    for (const slot of [...SLOTS, ...LOOK_SLOTS]) {
+      if (!held[slot] && !moving.includes(slot)) moving.push(slot);
+    }
+  }
   busy = spinIdeas || spinLooks;
   rollSpin = busy && !!opts.roll;
   // The idea is explained only once every reel has stopped. While one turns the ticket is a blank, and Copy and Share wait. Under
@@ -253,6 +264,7 @@ async function render(opts: RenderOpts): Promise<void> {
   copyBtn.disabled = gated;
   promptBtn.disabled = gated;
   shareBtn.disabled = gated;
+  if (!gated) showHeadline(pitch);
   sceneModule?.stopPreview();
   if (gated) speech.textContent = cabinet.dataset.mode === 'turbo' ? 'Picking the best of ten…'
     : cabinet.dataset.mode === 'mutate' ? 'Just one little mutation…' : 'Consulting the scope creep…';
@@ -266,12 +278,15 @@ async function render(opts: RenderOpts): Promise<void> {
   if (busy) { endShow(); cabinet.classList.remove('is-landed'); }
   cabinet.classList.toggle('is-spinning', busy);
   renderControls();
-  await reels.show(cards, moving, busy, reelOff);
+  await reels.show(cards, moving, busy, reelOff, opts.candidates, (round, total) => {
+    speech.textContent = `TURBO  ${String(round).padStart(2, '0')} / ${total}`;
+  });
   if (token !== seq) return;
   busy = false;
   cabinet.classList.remove('is-spinning');
   setPips([]);
   if (gated) renderPitch(pitchEl, store, pitch, { print: true });
+  if (gated) showHeadline(pitch);
   lightScene();
   if (rolled) turn++;
   if (rolled && !reducedMotion()) {
@@ -387,9 +402,10 @@ function doRoll(mode: 'normal' | 'mutate' | 'turbo' = 'normal'): void {
   if (busy) reels.settle();
   cabinet.dataset.mode = mode;
   if (mode !== 'normal') { blip(); haptic(12); }
-  const ok = mode === 'turbo' ? store.overdrive() : mode === 'mutate' ? store.mutate() : store.rollAll();
+  const candidates: RolledIdea[] = [];
+  const ok = mode === 'turbo' ? store.overdrive(candidates) : mode === 'mutate' ? store.mutate() : store.rollAll();
   if (ok) { leaveSharedUrl(); $('#dare').hidden = true; }
-  void render({ animate: ok, celebrate: ok, roll: true });
+  void render({ animate: ok, celebrate: ok, roll: true, candidates });
 }
 
 function openCardSheet(slot: SlotName): void {
@@ -654,7 +670,9 @@ async function boot(): Promise<void> {
   } else if (path === '/weekly') {
     store.openWeekly(utcDate());
   }
-  if (!store.idea) store.rollAll();
+  // The home page deals immediately, even when the tray restored yesterday's ticket.
+  // Linked and weekly tickets keep their own cards.
+  if (path === '/' || !store.idea) store.rollAll();
   await render({ animate: false });
 }
 

@@ -307,16 +307,18 @@ export class Store {
   rollAll(): boolean { return this.rollBest(1); }
 
   /** Sample ten rolls and deal the one with the highest spark. Use the roll score as the tiebreaker. */
-  overdrive(): boolean { return this.rollBest(OVERDRIVE_ROLLS); }
+  overdrive(candidates?: RolledIdea[]): boolean { return this.rollBest(OVERDRIVE_ROLLS, candidates); }
 
-  private rollBest(attempts: number): boolean {
+  private rollBest(attempts: number, candidates?: RolledIdea[]): boolean {
     if (this.unlockedCount === 0) return this.rollLooksOnly();
     const locks = this.locks();
     const opts = { banned: this.banned };
     let best = this.engine.roll(this.settings, locks, this.recent, this.rng, opts);
+    if (best.ok) candidates?.push(best.idea);
     for (let i = 1; i < attempts; i++) {
       const next = this.engine.roll(this.settings, locks, this.recent, this.rng, opts);
       if (!next.ok) continue;
+      candidates?.push(next.idea);
       if (!best.ok || next.idea.spark > best.idea.spark ||
           (next.idea.spark === best.idea.spark && next.idea.score > best.idea.score)) best = next;
     }

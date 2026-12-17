@@ -116,12 +116,14 @@ test('Overdrive picks the highest-spark roll from ten samples and commits it onc
     assert.ok(r.ok);
     return r.idea;
   });
-  const winner = candidates.sort((a, b) => b.spark - a.spark || b.score - a.score)[0];
+  const winner = [...candidates].sort((a, b) => b.spark - a.spark || b.score - a.score)[0];
   const code = engine.encode(winner);
   let commits = 0;
   store.subscribe(() => { commits++; });
 
-  assert.ok(store.overdrive());
+  const shown: typeof candidates = [];
+  assert.ok(store.overdrive(shown));
+  assert.deepEqual(shown, candidates);
   assert.equal(rolls, 10);
   assert.equal(commits, 1);
   assert.equal(store.code, code);

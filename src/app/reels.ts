@@ -6,7 +6,7 @@
 // full roll of all eight ends after about 1.94 s. The Roll key turns into a Stop key meanwhile (`stop()` below).
 
 import type { Engine } from '../core/engine.ts';
-import type { AnyCard, SlotName } from '../core/types.ts';
+import type { AnyCard, RolledIdea, SlotName } from '../core/types.ts';
 import { SLOTS } from '../core/types.ts';
 import { LOOK_LABEL, LOOK_SLOTS, lookPool } from '../core/looks.ts';
 import type { LookCard, LookSlot } from '../core/looks.ts';
@@ -222,7 +222,7 @@ export class Reels {
   private park(slot: ReelSlot, triple: Triple<ReelCard>, off: boolean): void {
     this.triples[slot] = triple;
     const strip = this.strip(slot);
-    strip.classList.remove('reel--blur');
+    strip.classList.remove('reel--blur', 'reel--turbo');
     strip.style.removeProperty('transform');
     strip.replaceChildren(cellEl(triple.prev), cellEl(triple.cur, off), cellEl(triple.next));
   }
@@ -239,7 +239,8 @@ export class Reels {
    * Show these cards. Reels in `changed` spin (or crossfade under reduced motion), the rest are set at once.
    * Resolves when the last reel has stopped.
    */
-  async show(cards: Record<ReelSlot, ReelCard | null | undefined>, changed: readonly ReelSlot[], animate: boolean, off: OffFn): Promise<void> {
+  async show(cards: Record<ReelSlot, ReelCard | null | undefined>, changed: readonly ReelSlot[], animate: boolean, off: OffFn,
+    candidates: readonly RolledIdea[] = [], onRound?: (round: number, total: number) => void): Promise<void> {
     this.settle();
     this.quiet = false;
     const gen = ++this.gen; // a handler from an older roll must never touch the cards of this one
@@ -263,27 +264,49 @@ export class Reels {
       return;
     }
 
+    // Two cells per burst, with a brief hold on each scored combination.
+    const rounds = candidates.length;
+    const beat = 145;
     const base = spinning.length === 1 ? SOLO_MS : BASE_MS;
     const done: Promise<void>[] = [];
     spinning.forEach((slot, k) => {
       const strip = this.strip(slot);
       const body = this.body(slot);
-      const stopAt = base + k * GAP_MS;
+      const stopAt = rounds ? rounds * beat + 180 + k * 48 : base + k * GAP_MS;
       const passes = PASSES + Math.floor(Math.random() * 7) + k * 2; // a few more symbols go by on the later reels
-      const run = buildStrip(this.pool(slot), this.triples[slot] ?? null, card(slot), passes, Math.random);
+      const run = buildStrip(this.pool(slot), this.triples[slot] ?? null, card(slot), rounds ? rounds * 2 - 1 : passes, Math.random);
+      if (isIdeaSlot(slot)) candidates.forEach((idea, i) => { run.cells[3 + i * 2] = idea[slot] ?? null; });
       strip.replaceChildren(...run.cells.map((c) => cellEl(c)));
-      strip.classList.add('reel--blur');
+      strip.classList.add(rounds ? 'reel--turbo' : 'reel--blur');
       const cell = (strip.firstElementChild as HTMLElement).offsetHeight;
       const winH = body.offsetHeight;
       // With the window `winH` tall, the cell at index i sits on the payline when the strip is shifted by this much.
       const shift = (i: number): number => (winH - cell) / 2 - i * cell;
-      const anim = strip.animate(
-        [{ transform: `translateY(${shift(1)}px)` }, { transform: `translateY(${shift(run.at)}px)` }],
-        { duration: stopAt, easing: `cubic-bezier(${BEZIER.join(',')})`, fill: 'forwards' },
-      );
+      const frame = (i: number, ms: number): Keyframe => ({ transform: `translateY(${shift(i)}px)`, offset: ms / stopAt });
+      const frames = [frame(1, 0)];
+      for (let i = 0; i < rounds; i++) {
+        frames.push(frame(3 + 2 * i, i * beat + 81), frame(3 + 2 * i, (i + 1) * beat));
+      }
+      frames.push(frame(run.at, stopAt));
+      const anim = strip.animate(frames, {
+        duration: stopAt, easing: rounds ? 'linear' : `cubic-bezier(${BEZIER.join(',')})`, fill: 'forwards',
+      });
+      if (rounds && k === 0) {
+        let last = 0;
+        const count = () => {
+          if (gen !== this.gen || anim.playState !== 'running') return;
+          const round = Math.min(rounds, 1 + Math.floor(Number(anim.currentTime) / beat));
+          if (round !== last) onRound?.(round, rounds);
+          last = round;
+          if (round < rounds) requestAnimationFrame(count);
+        };
+        count();
+      }
       this.running.push(anim);
       // The ticks of the last reel to stop, rising in pitch, each when a symbol crosses the payline.
-      if (k === spinning.length - 1) {
+      if (rounds && k === 0) {
+        for (let i = 0; i < rounds; i++) tick((i * beat + 81) / 1000, (i + 1) / rounds);
+      } else if (!rounds && k === spinning.length - 1) {
         const n = Math.min(run.at - 1, 18);
         for (let i = 1; i <= n; i++) tick((stopAt * timeAtProgress(i / n)) / 1000, i / n);
       }

@@ -39,7 +39,7 @@ export interface MeterLine { key: string; word: string; step: Step | null }
 /** The three meters of a reading, in the order the ticket shows them. */
 export function meterLines(r: Reading): MeterLine[] {
   return [
-    { key: 'Viable', word: r.viable.label, step: r.viable.step },
+    { key: 'Steam Viable', word: r.viable.label, step: r.viable.step },
     { key: 'Hard to build', word: r.build.label, step: r.build.step },
     { key: 'Sellable', word: r.sellable.label, step: r.sellable.step },
   ];
