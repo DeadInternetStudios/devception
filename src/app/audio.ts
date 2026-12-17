@@ -59,6 +59,14 @@ export function clunk(delay = 0): void {
   if (c) tone(150, delay, 0.09, 'triangle', 0.12, c, 70);
 }
 
+/** A reel landing in its window: a low thud under the clunk. */
+export function thud(): void {
+  const c = context();
+  if (!c) return;
+  tone(95, 0, 0.12, 'sine', 0.16, c, 42);
+  tone(210, 0, 0.05, 'triangle', 0.06, c, 90);
+}
+
 /** Rare and up. */
 export function chime(): void {
   const c = context();

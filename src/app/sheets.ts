@@ -9,13 +9,15 @@ import { titleFor } from '../core/text.ts';
 import { ART_STYLES, VIEWS } from '../core/art.ts';
 import { STACKS } from '../core/stacks.ts';
 import type { LookSlot } from '../core/looks.ts';
-import { SKINS } from '../core/skins.ts';
+import { BASE_PATH } from '../core/share.ts';
+import { SKINS, SKIN_KEY } from '../core/skins.ts';
 import type { SkinId } from '../core/skins.ts';
 import { $, el, icon } from './dom.ts';
 import { JAM_KEY } from './jam.ts';
+import { tileImage } from './symbols.ts';
 import { SLOT_LABEL } from './reels.ts';
 import { currentSkin, wearSkin } from './skin.ts';
-import { promptBox, stampEl } from './views.ts';
+import { stampEl } from './views.ts';
 
 export interface Sheet { dialog: HTMLDialogElement; close(): void; body: HTMLElement }
 
@@ -83,7 +85,7 @@ export function tuneSheet(store: Store, engine: Engine, changed: () => void): Sh
         pick('Build with', STACKS, s.stack, set('stack'), 'The prompt tells your AI how to make the game in this tool.'),
         pick('Art style', ART_STYLES, s.art, choose('art'), 'Adds a line to the prompt that says how to get this look from code. Roll picks one for you until you choose here or hold the Art reel. Plain shapes adds nothing.'),
         pick('View', VIEWS.map((v) => ({ ...v, group: '' })), s.view, set('view'), 'Where the camera is. Any view lets your AI choose what fits the game.'),
-        seg<SkinId>('Cabinet', SKINS.map((k) => ({ value: k.id, label: k.label })), currentSkin(), (v) => { wearSkin(v); draw(); }, 'Only changes how the machine looks.'),
+        seg<SkinId>('Cabinet', SKINS.map((k) => ({ value: k.id, label: k.id === 'bone' ? 'Violet' : k.label })), currentSkin(), (v) => { wearSkin(v); draw(); }, 'Only changes how the machine looks.'),
         seg('Prompt for', [{ value: 'agent', label: 'An agent' }, { value: 'chat', label: 'A chat AI' }], s.promptType, set('promptType'), 'An agent (Claude Code, Cursor, Codex) works in a folder. A chat AI replies with the code.'),
         seg('Flavor', [{ value: 'on', label: 'On' }, { value: 'off', label: 'Off' }], s.spice ? 'on' : 'off', (v) => { store.set('spice', v === 'on'); changed(); draw(); }, 'A jam constraint on top of the four main cards. Applies to the next roll.'),
         el('div', { class: 'field' },
@@ -99,8 +101,8 @@ export function tuneSheet(store: Store, engine: Engine, changed: () => void): Sh
           el('span', { class: 'field__help' }, 'Your recent rolls, saved ideas, bans and settings live in this browser and nowhere else.'),
           el('div', { class: 'seg' }, el('button', { type: 'button', onclick: () => {
             if (!confirm('Forget your recent rolls, saved ideas, bans and settings on this device?')) return;
-            try { localStorage.removeItem(STORE_KEY); localStorage.removeItem(JAM_KEY); sessionStorage.clear(); } catch { /* ignore */ }
-            location.href = '/';
+            try { localStorage.removeItem(STORE_KEY); localStorage.removeItem(JAM_KEY); localStorage.removeItem(SKIN_KEY); } catch { /* ignore */ }
+            location.href = BASE_PATH;
           } }, 'Forget everything'))),
       );
       if (focused) body.querySelector<HTMLElement>(`[data-focus="${focused}"]`)?.focus({ preventScroll: true });
@@ -118,7 +120,7 @@ export function cardSheet(store: Store, slot: SlotName, onBanned: () => void): S
     body.append(
       el('div', { class: 'list', 'data-slot': slot },
         el('div', { class: 'list__item', style: 'grid-template-columns:auto 1fr' },
-          el('span', { class: 'reel__tile', 'aria-hidden': 'true' }, card.emoji),
+          el('span', { class: 'reel__tile', 'aria-hidden': 'true' }, tileImage(card)),
           el('span', {}, el('span', { class: 'list__name' }, card.name), el('br'), el('span', { class: 'list__why' }, SLOT_LABEL[slot])))),
       el('span', { class: 'field__help' }, 'Banning keeps this card out of every roll you make from now on. The idea on screen stays as it is. You can allow it again in Tune.'),
       el('button', { class: 'key', type: 'button', style: 'justify-content:flex-start;min-height:52px', onclick: () => { store.ban(slot); sheet.close(); onBanned(); } },
@@ -161,23 +163,5 @@ export function shareSheet(items: ShareItem[], code: string): Sheet {
       el('div', { class: 'menu' }, ...items.map((it) => el('button', { class: 'key', type: 'button', onclick: async () => { sheet.close(); await it.run(); } },
         icon(it.icon), it.label, it.hint ? el('small', {}, it.hint) : null))),
     );
-  });
-}
-
-// ---- The prompt, to copy by hand ----------------------------------------------------------------------
-
-/**
- * The prompt itself: the build brief in a text box, read only and selected on focus, so the player can read it before the agent sees
- * it or copy it by hand. The same sheet answers both the Show key and a browser that refused the clipboard, and the sentence above the
- * box says which of the two happened.
- */
-export function promptSheet(text: string, opts: { failed?: boolean } = {}): Sheet {
-  const help = opts.failed
-    ? 'Your browser would not copy it for you. Select all and copy.'
-    : 'What your agent gets, word for word. Select all and copy it by hand if you like.';
-  return openSheet('The build prompt', (body) => {
-    const box = promptBox(text);
-    body.append(el('span', { class: 'field__help' }, help), box);
-    window.setTimeout(() => box.focus(), 0); // the sheet is not open until this function returns
   });
 }

@@ -196,6 +196,22 @@
   --payline-ms: 560ms; /* the light running along the payline as a reel lands */
   --banner-ms: 1800ms; /* the JACKPOT banner: a moment, not a state change */
   --pip-run: 1200ms; /* a Legendary's pips running after the roll, in two staggered steps */
+  --chase-ms: 640ms; /* the marquee chase lights at rest: one bright bulb travelling the row */
+  --settle-ms: 240ms; /* a reel coming to rest past its card and back */
+  --glow-ms: 280ms; /* the Roll key's lamp while the reels turn */
+  --tilt-ms: 420ms; /* the cabinet rocking when a reel lands */
+  --ratchet-ms: 320ms; /* the lever ball's judder as the pull fires */
+  --spin-ease: cubic-bezier(0.12, 0.55, 0.08, 1); /* the strip launches hard, then creeps onto the card */
+}
+
+:root {
+  /* The arcade hall paints its own face: the pixel face carries the marquee sign and the Roll key only, so the
+     machine reads as a game cabinet while every word a person has to read stays in the hall's reading face. */
+  --font-pixel: "Cabinet Sign", monospace;
+  --t-sign: 400 clamp(13px, 3.4vw, 20px) / 1.35 var(--font-pixel); /* the brand on the marquee: pixel type wants air under it */
+  --t-sign-sm: 400 clamp(9px, 2.6vw, 12px) / 18px var(--font-pixel); /* the idea's name, one pixel line */
+  --t-sign-flat: 400 clamp(11px, 3vw, 15px) / 1.35 var(--font-pixel); /* the same brand on a short screen */
+  --t-roll: 400 clamp(14px, 4.2vw, 20px) / 1.35 var(--font-pixel); /* the word on the Roll key */
 }
 
 /* Paper ledger (surface: reading). The Reality page, the README and the sheets share the same tokens with a cream plane. */

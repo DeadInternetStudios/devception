@@ -388,19 +388,20 @@ test('the genre rides in the link, and an unknown id or Any is left out', () => 
   assert.equal(s.lookHeld.vibe, false, 'a link sets the pair for the visit; the first Roll turns it');
 });
 
-test('Scope, Weirdness and Goal are fixed: a saved state or a link that carries others changes nothing', () => {
-  const fixed = { scope: 'week', weirdness: 'fresh', goal: 'practice' };
+test('Scope and Goal stay fixed when saved state or a link supplies other values', () => {
+  const fixed = { scope: 'week', weirdness: 'unhinged', goal: 'practice' };
   const storage = memory();
   storage.data.set(STORE_KEY, JSON.stringify({ v: 2, settings: { ...DEFAULT_SETTINGS, scope: 'hour', weirdness: 'unhinged', goal: 'ship' } }));
   const saved = makeStore('fixed-a', storage);
   assert.deepEqual({ scope: saved.settings.scope, weirdness: saved.settings.weirdness, goal: saved.settings.goal }, fixed);
   const linked = makeStore('fixed-a');
-  linked.applyLink(parseSettings(new URLSearchParams('scope=hour&weird=grounded&goal=ship&stack=unity')));
+  linked.applyLink(parseSettings(new URLSearchParams('scope=hour&weird=unhinged&goal=ship&stack=unity')));
   assert.deepEqual({ scope: linked.settings.scope, weirdness: linked.settings.weirdness, goal: linked.settings.goal }, fixed);
   assert.equal(linked.settings.stack, 'unity', 'the rest of a link still applies');
   const plain = makeStore('fixed-a');
+  plain.set('weirdness', 'unhinged');
   for (let i = 0; i < 40; i++) assert.ok(saved.rollAll() && plain.rollAll() && linked.rollAll());
-  assert.equal(saved.code, plain.code, 'the same ideas as the defaults');
+  assert.equal(saved.code, plain.code, 'the same ideas at this Weirdness');
   assert.equal(linked.code, plain.code);
   assert.ok(!makePitch(engine, saved.idea!, saved.settings).prompt.includes('## Playtest') && !makePitch(engine, saved.idea!, saved.settings).prompt.includes('ship plan'));
 });

@@ -18,23 +18,25 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<script src="%BASE_URL%skin.js"></script>
+<script src="/skin.js"></script>
 <link rel="stylesheet" href="/src/styles/app.css">
+<link rel="stylesheet" href="/src/styles/hall.css">
 </head>
 <body class="arcade" data-surface="cabinet">
 <!--sprite-->
+<canvas id="skyline" aria-hidden="true"></canvas>
 <a class="skip" href="#machine">Skip to the machine</a>
 
 <header class="bar">
-  <a class="brand" href="https://deadinternet.com/vibe-coding-game-ideas" aria-label="An Infinite and Utterly Unnecessary Catalogue of Games You Will Never Finish Building, home">
-    <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true"><use href="#mark"/></svg>
-    <span class="brand__word"><span class="brand__kicker">An infinite and utterly unnecessary catalogue of</span><span class="brand__title">Games you will never finish building</span></span>
+  <a class="brand" href="https://deadinternet.com/vibe-coding-game-ideas" aria-label="Game Idea Machine, home">
+    <canvas class="brand__mark" id="logo" width="24" height="24" aria-hidden="true"></canvas>
+    <span class="brand__word"><span class="brand__title">Game Idea <b>Machine</b></span><span class="brand__kicker">Games you will never finish building</span></span>
   </a>
   <div class="jam" id="jam" hidden></div>
   <nav class="bar__tools" aria-label="Tools">
     <button class="icon" id="btn-sound" type="button" aria-pressed="false" aria-label="Sound is off. Turn on."><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-mute"/></svg></button>
-    <button class="icon" id="btn-saved" type="button" aria-label="Saved ideas and recent rolls"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-cards"/></svg></button>
-    <button class="icon" id="btn-tune" type="button" aria-label="Tune: input, build with, art style, view, prompt type, flavor"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-tune"/></svg></button>
+    <button class="icon" id="btn-saved" type="button" aria-label="Saved ideas and recent rolls"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-cards"/></svg><span>Saved</span></button>
+    <button class="icon" id="btn-tune" type="button" aria-label="Tune: input, build with, art style, view, prompt type, flavor"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-tune"/></svg><span>Tune</span></button>
   </nav>
 </header>
 
@@ -43,14 +45,16 @@
     <p class="dare" id="dare" hidden></p>
 
     <section class="cabinet" id="cabinet" data-rarity="Common" aria-label="Idea machine">
-      <div class="marquee">
-        <p class="marquee__pips" id="pips" aria-hidden="true">
+      <h1 class="sr-only">Game idea machine</h1>
+      <button class="marquee" type="button" id="operator" title="Ask the operator for another comment">
+        <canvas id="face" width="24" height="20" aria-hidden="true"></canvas>
+        <span class="marquee__name" id="quip"></span>
+        <span class="marquee__pips" id="pips" aria-hidden="true">
           <i data-slot="verb"></i><i data-slot="twist"></i><i data-slot="pressure"></i><i data-slot="world"></i><i data-slot="spice"></i><i data-slot="art"></i><i data-slot="vibe"></i><i data-slot="mechanic"></i>
-        </p>
-        <h1 class="marquee__name"><span class="marquee__brand">Game idea machine</span></h1>
-        <p class="marquee__idea" id="marquee-idea" aria-hidden="true"></p>
-        <p class="banner" id="banner" aria-hidden="true"></p>
-      </div>
+        </span>
+        <span class="marquee__idea" id="marquee-idea" aria-hidden="true"></span>
+        <span class="banner" id="banner" aria-hidden="true"></span>
+      </button>
 
       <div class="window" id="window">
         <ol class="reels" id="reels" aria-label="The six reels">
@@ -71,8 +75,26 @@
       <div class="panel">
       <div class="notice" id="notice" role="status" hidden></div>
 
+      <div class="switchboard">
+        <label class="dial"><i aria-hidden="true"></i><span>Chaos</span>
+          <select id="chaos" aria-label="Chaos level for the next roll">
+            <option value="grounded">Mild</option>
+            <option value="fresh" selected>Wild</option>
+            <option value="unhinged">Unhinged</option>
+          </select>
+        </label>
+        <button type="button" id="mutate" title="Change one unlocked reel, starting with the twist">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8m-6 0v7L4 19q-1 2 2 2h12q3 0 2-2l-6-9V3M8 14h8"/></svg>
+          <span>Mutate<small>One reel</small></span>
+        </button>
+        <button type="button" id="turbo" title="Roll ten ideas and pick the strongest combination">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 2-11 12h8l-1 8 11-13h-8z"/></svg>
+          <span>Turbo<small>Best of 10</small></span>
+        </button>
+      </div>
       <div class="deck">
-        <button class="key key--roll" id="btn-roll" type="button"><span id="roll-label">Roll idea</span></button>
+        <button class="key key--roll" id="btn-roll" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-dice"/></svg><span id="roll-label">Roll idea</span></button>
+        <button class="coin-slot" type="button" id="coin" aria-label="Insert a coin" title="Insert coin"></button>
         <button class="lever" id="lever" type="button" aria-label="Lever. Pull it down to roll.">
           <i class="lever__slot" aria-hidden="true"></i>
           <i class="lever__rod" aria-hidden="true"></i>
@@ -82,6 +104,7 @@
       </div>
       <i class="slot" aria-hidden="true"></i>
     </section>
+    <p class="legend"><span>Tap a reel to lock</span><span>Hold for options</span><span class="space"><kbd>Space</kbd> to roll</span></p>
   </div>
 
   <div class="pitch-col">
@@ -89,15 +112,19 @@
 
     <div class="dock" id="dock">
       <button class="key key--primary" id="btn-copy" type="button" aria-label="Copy build prompt"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg><span>Copy build prompt</span></button>
-      <button class="key key--secondary key--prompt" id="btn-prompt" type="button" aria-label="Show build prompt"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-eye"/></svg><span class="key__label">Show build prompt</span></button>
-      <button class="key key--secondary" id="btn-share" type="button" aria-label="Share this idea"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-share"/></svg></button>
+      <button class="key key--secondary key--prompt" id="btn-prompt" type="button" aria-label="Open prompt kit with build, tiny MVP and polish prompts"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-eye"/></svg><span class="key__label">Prompt kit</span></button>
+      <button class="key key--secondary" id="btn-share" type="button" aria-label="Share this idea"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-share"/></svg><span>Share</span></button>
       <button class="key key--secondary key--pick" id="btn-save" type="button" aria-pressed="false" aria-label="Save this idea" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star"/></svg><span class="pick__label">Save</span></button>
+    </div>
+    <div class="again">
+      <a href="#machine">↑ Back to reels</a>
+      <button type="button" class="key" id="again">Roll again</button>
     </div>
   </div>
 </main>
 
 <footer class="foot">
-      <a href="%BASE_URL%reality/">The Reality page</a>
+      <a href="%BASE_URL%reality/">Steam odds</a>
       <a href="https://github.com/DeadInternetStudios/devception" rel="noopener">Source</a>
     </footer>
 

@@ -1017,7 +1017,7 @@
    "code": "EN",
    "emoji": "🔲",
    "name": "Enclose",
-   "phrase": "claim ground by running loops out of your territory and getting home safe",
+   "phrase": "claim ground by looping beyond your territory and making it back alive",
    "forms": [
     "loop",
     "loops",
@@ -1459,7 +1459,7 @@
    "code": "CN",
    "emoji": "🚇",
    "name": "Route",
-   "phrase": "connect stops with routes that can't cross, so {critters} get where they're going",
+   "phrase": "guide {critters} between stops by drawing routes that never cross",
    "forms": [
     "connect",
     "connects",

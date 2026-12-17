@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-const SHEETS = ['src/styles/app.css', 'src/styles/cabinet.css', 'src/styles/reality.css', 'src/styles/skins.css'];
+const SHEETS = ['src/styles/hall.css', 'src/styles/reels-anim.css', 'src/styles/kit.css', 'src/styles/app.css', 'src/styles/cabinet.css', 'src/styles/reality.css', 'src/styles/skins.css'];
 const css = Object.fromEntries(SHEETS.map((f) => [f, readFileSync(f, 'utf8')]));
 const tokens = readFileSync('src/styles/tokens.css', 'utf8');
 const sprite = readFileSync('src/styles/sprite.html', 'utf8');

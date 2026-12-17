@@ -157,15 +157,16 @@ export function renderPitch(host: HTMLElement, store: Store, p: Pitch, opts: { p
 
   const from = FROM_TAG[store.origin.kind];
   const genre = genreEl(s);
-  // Keep the hook and next step visible; put the full plan and genre ratings in More.
+  // Keep the protagonist and hook visible; put the full plan and genre ratings in More.
   const meta = [metaLine(store.origin), lookLine(s)].filter(Boolean).join(' · ');
   const wasOpen = host.querySelector<HTMLDetailsElement>('details.more')?.open ?? false;
   const fold = el('details', { class: 'more', open: wasOpen },
-    el('summary', {}, 'More'),
+    el('summary', {}, 'Build plan & stats'),
     el('div', { class: 'more__body' },
+      el('p', { class: 'pitch__who' }, el('strong', {}, 'Start here: '), p.milestones[0].replace(/^The verb in grey boxes: /, '')),
       p.pair ? readoutEl(p.pair) : null,
       meta ? el('p', { class: 'pitch__meta' }, meta) : null,
-      el('p', { class: 'pitch__who' }, `${who(idea)} ${pressureLine(idea)}`),
+      el('p', { class: 'pitch__who' }, pressureLine(idea)),
       el('div', { class: 'fact' }, el('span', { class: 'fact__k' }, 'The tension'), el('p', { class: 'fact__v' }, p.tension)),
       p.clicks ? el('div', { class: 'fact' }, el('span', { class: 'fact__k' }, 'Why this combo clicks'), el('p', { class: 'fact__v' }, p.clicks)) : null,
       details('How it plays', el('ul', {}, ...p.howItPlays.map((x) => el('li', {}, x)))),
@@ -180,9 +181,9 @@ export function renderPitch(host: HTMLElement, store: Store, p: Pitch, opts: { p
         el('span', { class: 'pitch__tags' }, from ? el('span', { class: 'pitch__from' }, from) : null, el('span', { class: 'rarity-tag' }, p.rarity))),
       fitTitle(el('h2', { class: 'pitch__title', style: `--n:${Math.max(...p.title.split(/\s+/).map((w) => w.length))}` }, p.title))),
     el('div', { class: 'ticket__paper' },
-      el('p', { class: 'pitch__lede' }, p.hook),
+      el('div', { class: 'scene', role: 'group', 'aria-label': `Pixel scene in ${idea.world.name}` }),
+      el('p', { class: 'pitch__lede' }, el('strong', {}, who(idea)), ' ', p.hook),
       genre,
-      el('p', { class: 'pitch__who' }, el('strong', {}, 'Start here: '), p.milestones[0].replace(/^The verb in grey boxes: /, '')),
       fold),
   );
   host.classList.remove('is-printing');

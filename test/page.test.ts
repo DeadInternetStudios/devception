@@ -49,7 +49,7 @@ function readWords(node: FakeEl, skip: (n: FakeEl) => boolean): number {
   return total;
 }
 
-test('everything else sits in the one closed fold: a rendered ticket shows the stamp, rarity, title, hook, the first build step and More, and the fold holds the rest', () => {
+test('everything else sits in the one closed fold: a rendered ticket shows the stamp, rarity, title, hook, the pixel scene and build fold, and the fold holds the rest', () => {
   const restore = installFakeDocument();
   try {
     const origins: Origin[] = [{ kind: 'roll' }, { kind: 'weekly', week: '2026-W49' }, { kind: 'shared' }, { kind: 'earlier' }];
@@ -71,11 +71,11 @@ test('everything else sits in the one closed fold: a rendered ticket shows the s
       assert.deepEqual(band.elements.map((n) => `${n.tag}.${n.className}`), ['div.pitch__head', 'h2.pitch__title'], 'the head and the title are in the band');
       const hasReadout = p.pair !== null;
       assert.equal(settings.vibe === 'any' && settings.mechanic === 'any', !hasReadout, 'a readout needs at least one half of the pair');
-      assert.deepEqual(paper.elements.map((n) => `${n.tag}.${n.className}`), ['p.pitch__lede', 'p.pitch__genre', 'p.pitch__who', 'details.more'], 'the hook, the genre it was rolled with, the first step, then the one fold');
+      assert.deepEqual(paper.elements.map((n) => `${n.tag}.${n.className}`), ['div.scene', 'p.pitch__lede', 'p.pitch__genre', 'details.more'], 'the pixel scene, the hook, the genre, then the one fold');
       const fold = paper.elements[paper.elements.length - 1];
       assert.equal(fold.open, false, 'the fold starts closed');
       assert.deepEqual(fold.elements.map((n) => `${n.tag}.${n.className}`), ['summary.', 'div.more__body']);
-      assert.equal(fold.elements[0].textContent, 'More');
+      assert.equal(fold.elements[0].textContent, 'Build plan & stats');
       assert.equal(host.dataset.rarity, p.rarity);
       assert.equal(host.dataset.state, 'ready');
       assert.equal(host.getAttribute('aria-busy'), 'false');
@@ -83,12 +83,13 @@ test('everything else sits in the one closed fold: a rendered ticket shows the s
 
       const [head, title] = band.elements;
       assert.equal(title.textContent, p.title);
-      assert.equal(paper.elements[0].textContent, p.hook);
+      assert.equal(paper.elements[0].attrs.get('aria-label'), 'Pixel scene in ' + rolled.idea.world.name);
+      assert.equal(paper.elements[1].textContent, `You're ${rolled.idea.world.hero} ${rolled.idea.world.place}. ${p.hook}`);
       assert.equal(head.querySelector('.stamp')?.attrs.get('aria-label'), `Idea code DC-${p.code}`);
       assert.equal(head.querySelector('.rarity-tag')?.textContent, p.rarity);
       assert.equal(head.querySelector('.pitch__from')?.textContent ?? null, FROM_TAG[origin.kind] ?? null, 'a Weekly or shared idea says so, and a plain roll does not');
 
-      const genreLine = paper.elements[1];
+      const genreLine = paper.elements[2];
       const { vibe, mechanic } = looksOf(settings);
       const halves = [vibe.id === ANY ? null : vibe.name, mechanic.id === ANY ? null : mechanic.name].filter((n): n is string => n !== null);
       assert.equal(genreLine.querySelector('.pitch__genre-v')?.textContent, halves.length ? halves.join(' + ') : 'Open: any vibe and any genre', 'the ticket says which vibe and genre the roll dealt, or that it dealt none');
@@ -96,7 +97,7 @@ test('everything else sits in the one closed fold: a rendered ticket shows the s
       assert.equal(genreLine.querySelector('.pitch__genre-note'), null, 'the line is the pair and nothing else: no note about the prompt');
 
       const firstStep = p.milestones[0].replace(/^The verb in grey boxes: /, '');
-      assert.equal(paper.elements[2].textContent, 'Start here: ' + firstStep);
+      assert.equal(fold.elements[1].elements[0].textContent, 'Start here: ' + firstStep);
       const closed = [band, ...paper.elements.slice(0, -1)].map((n) => n.textContent).join(' ');
       const inner = fold.elements[1];
       const shown = readWords(host, (el) => el.has('more__body'));

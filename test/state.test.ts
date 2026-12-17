@@ -282,7 +282,7 @@ test('saved settings of any kind that this version does not know never stop a ro
   const storage = memory();
   storage.data.set(STORE_KEY, JSON.stringify({ v: 2, settings: { scope: 'hour', weirdness: 'unhinged', goal: 'ship', input: 'touch', promptType: 'chat', spice: false, vibe: 'horror', mechanic: 'idler' } }));
   const s = setup('known').make('x', { storage });
-  assert.deepEqual(s.settings, { ...DEFAULT_SETTINGS, input: 'touch', promptType: 'chat', spice: false, vibe: 'horror', mechanic: 'idler' }, 'what it does know is kept, and Scope, Weirdness and Goal stay fixed');
+  assert.deepEqual(s.settings, { ...DEFAULT_SETTINGS, weirdness: 'unhinged', input: 'touch', promptType: 'chat', spice: false, vibe: 'horror', mechanic: 'idler' }, 'what it does know is kept, and Scope and Goal stay fixed');
 });
 
 test('every value a setting can have is kept when it is saved and loaded again', () => {
@@ -290,6 +290,7 @@ test('every value a setting can have is kept when it is saved and loaded again',
     vibe: ['any', ...VIBES.map((v) => v.id)],
     mechanic: ['any', ...MECHANICS.map((m) => m.id)],
     input: ['any', 'mouse', 'keys', 'touch', 'onebutton'],
+    weirdness: ['grounded', 'fresh', 'unhinged'],
     promptType: ['agent', 'chat'],
     spice: [true, false],
   };
@@ -303,18 +304,23 @@ test('every value a setting can have is kept when it is saved and loaded again',
   }
 });
 
-test('Scope, Weirdness and Goal are fixed at Week, Fresh and Practice: a saved state, a link or a code for another value never moves them', () => {
-  const fixed = { scope: 'week', weirdness: 'fresh', goal: 'practice' };
+test('Scope and Goal stay fixed and a link’s Weirdness applies for the visit', () => {
   const storage = memory();
-  storage.data.set(STORE_KEY, JSON.stringify({ v: 2, settings: { scope: 'hour', weirdness: 'unhinged', goal: 'ship', stack: 'godot' } }));
-  const s = setup('fixed').make('x', { storage });
-  assert.equal(s.settings.stack, 'godot', 'the rest of a saved state is kept');
-  assert.deepEqual({ scope: s.settings.scope, weirdness: s.settings.weirdness, goal: s.settings.goal }, fixed, 'a saved state cannot move them');
-  s.applyLink({ scope: 'hour', weirdness: 'grounded', goal: 'ship', view: 'top' } as never);
-  assert.deepEqual({ scope: s.settings.scope, weirdness: s.settings.weirdness, goal: s.settings.goal }, fixed, 'neither can a link');
-  assert.equal(s.settings.view, 'top', 'but the link\'s other settings still apply');
-  for (let i = 0; i < 20; i++) assert.ok(s.rollAll());
-  assert.deepEqual({ scope: s.settings.scope, weirdness: s.settings.weirdness, goal: s.settings.goal }, fixed, 'and a roll leaves them where they are');
+  const { make } = setup('weirdness');
+  make('choose', { storage }).set('weirdness', 'unhinged');
+  const s = make('roll', { storage });
+  assert.equal(s.settings.weirdness, 'unhinged');
+
+  s.applyLink({ scope: 'hour', weirdness: 'grounded', goal: 'ship', view: 'top' });
+  for (let i = 0; i < 20; i++) {
+    assert.ok(s.rollAll());
+    assert.notEqual(s.idea?.twist.weird, 3);
+  }
+  assert.equal(s.settings.scope, 'week');
+  assert.equal(s.settings.goal, 'practice');
+  assert.equal(s.settings.weirdness, 'grounded');
+  assert.equal(s.settings.view, 'top');
+  assert.equal(make('revisit', { storage }).settings.weirdness, 'unhinged');
 });
 
 test('every tool, style and view can be chosen, saved and loaded again', () => {

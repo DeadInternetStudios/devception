@@ -1,0 +1,372 @@
+@font-face {
+  font-family: "Cabinet Sign";
+  font-display: swap;
+  src: url("./fonts/cabinet-sign.woff2") format("woff2");
+}
+
+/* The street outside the arcade. Local to the game, so the ledger stays on paper. */
+.arcade {
+  --plane: #110d25;
+  --panel: #241a41;
+  --panel-up: #35285c;
+  --line: #564778;
+  --ink: #fff9ee;
+  --ink-muted: #c9bdda;
+  --acid: #d3ff5a;
+  --black: #0c081d;
+  --arcade-width: 1200px;
+  --arcade-gutter: clamp(14px, 3.2vw, 40px);
+  --metal: inset 0 2px #ffffff38, inset 0 -3px #10092c66, 0 3px #0e0920;
+  background: var(--plane);
+  isolation: isolate;
+  scrollbar-color: var(--line) var(--plane);
+  accent-color: var(--acid);
+}
+#skyline { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; image-rendering: pixelated; }
+.arcade ::selection { background: var(--acid); color: var(--black); }
+.arcade .bar, .arcade .column, .arcade .foot {
+  width: 100%; max-width: var(--arcade-width); margin-inline: auto; padding-inline: var(--arcade-gutter);
+}
+.arcade .bar { padding-block: clamp(12px, 2.8vh, 30px) 0; }
+.arcade .brand { gap: 14px; }
+.arcade .brand__mark { width: 62px; height: 62px; image-rendering: pixelated; transform: rotate(-9deg); filter: drop-shadow(0 3px #0a031f); }
+.arcade .brand__word { gap: 7px; }
+.arcade .brand__title {
+  font: 800 clamp(24px, 3.35vw, 42px)/1 var(--font-ui); color: #ffed75; letter-spacing: -.045em;
+  transform: skew(-10deg); text-shadow: 0 2px #f39839, 0 4px #a44240, 0 6px #160824;
+}
+.arcade .brand__title b { font-weight: inherit; color: #ff7fac; text-shadow: 0 2px #ed377f, 0 4px #aa205e, 0 6px #160824; }
+.arcade .brand__kicker { font: 500 11px/1.3 var(--font-mono); color: #dfd4fb; letter-spacing: .15em; }
+.arcade .bar__tools { gap: 10px; }
+.arcade .bar__tools .icon, .arcade .dock .key--secondary {
+  width: auto; display: inline-flex; justify-content: center; gap: 9px; padding: 0 15px; border: 2px solid #100922;
+  background: linear-gradient(#433465, #31264b); border-radius: 10px; box-shadow: var(--metal);
+  font: 700 14px/1 var(--font-ui); letter-spacing: .01em; text-transform: none;
+}
+.arcade .bar__tools svg, .arcade .dock .key--secondary svg { width: 20px; height: 20px; }
+.arcade #btn-sound { width: 46px; padding: 0; }
+.arcade #btn-sound[aria-pressed=true], .arcade .dock .key[aria-pressed=true] { color: var(--acid); }
+.arcade .column { padding-block: clamp(16px,3vh,34px) 12px; }
+.arcade .machine { min-width: 0; gap: 22px; }
+.arcade .pitch-col { display: grid; min-width: 0; gap: 14px; }
+@media (min-width: 62.5em) {
+  .arcade .column { grid-template-columns: minmax(0, 1.14fr) minmax(0, 1fr); gap: clamp(24px,3vw,42px); }
+}
+@media (max-width: 62.4375em) {
+  .arcade .column, .arcade .bar, .arcade .foot { max-width: 654px; }
+  .arcade .pitch-col { margin-top: 18px; }
+  .arcade .slot { display: none; }
+  .arcade .again {
+    display: flex; align-items: center; justify-content: center; gap: 24px;
+    margin-top: 6px; font: 700 14px/1.3 var(--font-ui);
+  }
+  .arcade .again .key { background: #ffda48; color: var(--black); box-shadow: inset 0 2px #fff3a7, 0 4px #a95a27; }
+  .arcade .again a { padding-block: 14px; }
+  .arcade .pitch-col > * { margin-top: 0; }
+  .arcade .bar__tools span { display: none; }
+  .arcade .bar__tools .icon { width: 44px; padding: 0; }
+}
+
+.again { display: none; }
+
+/* The cast case has two raised edges and a recessed black gasket around the drums. */
+.arcade .cabinet {
+  --cell: clamp(80px,11vh,106px); --rows: 1.04; --gcell: 40px; --grows: 1;
+  --bezel: 16px; --gap: 9px; --head: 32px;
+  --lamp: #ff4370; --lamp-hi: #ffb1ab; --lamp-lo: #9c1751;
+  --reel: #fff5dd; --reel-ink: #211732; --well: #160f2b; --outline: var(--black);
+  --art: #789aff;
+  --case-1: #7960ad; --case-2: #534082; --case-3: #3a2a60; --case-4: #261842;
+  color: var(--ink);
+  gap: 12px; border: 3px solid var(--black); border-radius: 24px;
+  background: linear-gradient(113deg, #ffffff0d 25%, transparent 25% 28%, #ffffff0d 28% 32%, transparent 32%),
+    linear-gradient(var(--case-1),var(--case-2) 12%,var(--case-3) 68%,var(--case-2));
+  box-shadow: inset 0 3px #fff6, inset 0 -4px #10082577, inset 3px 0 #ffffff35, inset -3px 0 #10092566,
+    0 7px var(--case-4), 0 10px var(--black), 0 24px 32px #09051b88;
+  transform-origin: 50% 100%;
+}
+:root[data-skin="night"] .arcade .cabinet { --case-1: #5a6787; --case-2: #3e4863; --case-3: #23304b; --case-4: #151b30; }
+:root[data-skin="arcade"] .arcade .cabinet { --case-1: #bd5bc2; --case-2: #702bb1; --case-3: #38157d; --case-4: #1d0847; }
+.arcade .cabinet::before {
+  height: 9px; margin: -5px 9px -5px;
+  background-image: radial-gradient(circle, #fff8cc 0 2px,#ffbb29 2px 3px,#ed88386b 3.5px, transparent 5px),
+    radial-gradient(circle, #ffd8e5 0 2px,#ff487c 2px 3px,#ff488a66 3.5px, transparent 5px);
+  background-repeat: repeat-x; background-size: 34px 9px; background-position: 0 0,17px 0;
+  filter: drop-shadow(0 0 3px #ffab4a80);
+}
+.arcade .cabinet:is(.is-spinning,.is-landed)::before { animation: lamps var(--chase-ms) steps(2) infinite; }
+@keyframes lamps { to { background-position: 34px 0, 51px 0; } }
+.arcade .marquee {
+  width: 100%; min-height: 65px; grid-template-columns: auto minmax(0,1fr) auto; gap: 12px; padding: 6px 15px;
+  background: repeating-linear-gradient(#10072e38 0 1px, transparent 1px 3px), radial-gradient(ellipse at 32% 50%, #233340, #100e24 75%);
+  border: 3px solid var(--black); border-radius: 11px;
+  box-shadow: inset 0 2px 8px #000b, 0 2px #fff3, 0 -2px #271942;
+}
+.arcade #face { width: 52px; height: 44px; image-rendering: pixelated; filter: drop-shadow(0 0 5px #b4f52770); }
+.arcade #operator .marquee__name {
+  grid-area: auto; justify-self: start; text-align: left; text-transform: none; white-space: normal; visibility: visible;
+  font: 500 clamp(14px,1.3vw,17px)/1.32 var(--font-mono); color: var(--acid); letter-spacing: -.035em; text-indent: 0;
+  text-shadow: 0 0 10px #d2ff5844;
+}
+.arcade .marquee__pips { display: grid; grid-template-columns: repeat(4,1fr); gap: 4px; height: auto; grid-area: auto; }
+.arcade .marquee__pips i { width: 7px; height: 7px; border-radius: 2px; margin: 0; }
+.arcade .marquee__idea { display: none; }
+.arcade .banner { color: #1d0f36; font: 400 clamp(18px,3vw,28px)/1.2 var(--font-pixel); }
+.arcade .cabinet[data-rarity="Rare"] .marquee { --lamp: #72e1ff; }
+.arcade .cabinet[data-rarity="Epic"] .marquee { --lamp: #eb9cff; }
+.arcade .cabinet[data-rarity="Legendary"] .marquee { --lamp: #ffdb53; }
+.arcade .cabinet.is-spinning[data-mode="turbo"] .marquee { box-shadow: 0 0 16px #fcbd35, inset 0 0 15px #ff86533b; }
+.arcade .window { padding: 10px; gap: 10px; border-radius: 15px; box-shadow: inset 0 3px 9px #000b, 0 2px #fff3; }
+.arcade .reels { gap: var(--gap); }
+.arcade .reel { gap: 0; }
+.arcade .reel__head { gap: 0; }
+.arcade .reel__tile canvas { width: 32px; height: 32px; image-rendering: pixelated; }
+.arcade .hold, .arcade .choose {
+  min-height: var(--head); border: 0; border-radius: 7px 7px 0 0;
+  box-shadow: inset 0 1px #fff2; background: linear-gradient(#392c51, #2b2041);
+  padding: 0 9px; gap: 6px; color: var(--hue);
+}
+.arcade .hold__lock { color: #e7dafa; width: 15px; height: 15px; }
+.arcade .hold__t { letter-spacing: .085em; }
+.arcade .hold[aria-pressed=true], .arcade .hold:active:not(:disabled) { transform: none; background: var(--hue); color: var(--black); }
+.arcade .hold[aria-pressed=true] .hold__lock { color: var(--black); }
+.arcade .hold[aria-pressed=true] .pip { background: var(--black); }
+.arcade .reel__window { padding: 3px; border-radius: 0 0 8px 8px; background: #291f3f; box-shadow: 0 2px #0008; }
+.arcade .reel__window::after { inset: 3px; background: linear-gradient(#35204444, transparent 18% 80%, #764d453b); }
+.arcade .reel__body { background: linear-gradient(#f3dbc4, #fffbeb 30% 67%, #f7e1c4); }
+.arcade .reel__body::before { box-shadow: none; background: none; }
+.arcade .reel__body::after { background: var(--hue); height: 12px; margin-top: -6px; }
+.arcade .reel.is-held .reel__window { background: var(--hue); }
+.arcade .reel.is-held .reel__body { background: color-mix(in srgb,var(--hue) 27%,#fff8e4); }
+.arcade .cell { --tile: clamp(36px,calc(var(--cell) - 40px),56px); gap: 4px; padding: 0 5px; }
+.arcade .tile { border: none; background: transparent; border-radius: 0; }
+.arcade .tile canvas { image-rendering: pixelated; width: 100%; height: 100%; filter: drop-shadow(0 2px #31213426); }
+.arcade .cell__name { font-size: clamp(12px,10.6cqw,17px); line-height: 1.04; letter-spacing: -.025em; }
+.arcade .genre { border: 0; padding: 0; }
+.arcade .reel--genre { --hue: #ddd2ff; }
+.arcade .reel--genre .hold { border-top-right-radius: 0; }
+.arcade .choose { width: 40px; padding: 0; border-radius: 0 7px 0 0; border-left: 1px solid #18102f; color: var(--ink); }
+.arcade .reel--genre .reel__body { background: #100d25; }
+.arcade .reel--genre .reel__body::after, .arcade .reel--genre .reel__window::after { display: none; }
+.arcade .reel--genre .cell { --tile: 28px; gap: 9px; padding-inline: 10px; }
+.arcade .reel--genre .cell__name { font-size: clamp(12px,8cqw,16px); letter-spacing: 0; }
+.arcade .reel--genre .tile { filter: drop-shadow(0 0 1px #fffc); }
+
+/* Three one-handed controls. The rotary indicator follows a native select. */
+.switchboard { display: grid; grid-template-columns: 1.16fr 1fr 1fr; gap: 10px; }
+.switchboard button, .dial {
+  display: flex; align-items: center; justify-content: center; gap: 12px; position: relative; cursor: pointer;
+  min-height: 52px; padding: 4px; border-radius: 10px; border: 2px solid var(--black); text-align: left;
+  background: linear-gradient(#554674,#3b3059); box-shadow: var(--metal);
+  font: 800 14px/1.1 var(--font-ui); text-transform: uppercase; letter-spacing: .06em;
+}
+.switchboard small { display: block; font: 500 11px/1.3 var(--font-mono); letter-spacing: 0; color: #e2d6f7; text-transform: none; }
+.switchboard svg { width: 26px; height: 26px; stroke: #67ffe7; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; fill: #67ffe733; }
+#turbo svg { stroke: #ffdf51; fill: #ffc636; }
+.switchboard button:active:not(:disabled) { transform: translateY(3px); box-shadow: inset 0 3px 4px #0b062b80; }
+.switchboard button:disabled { opacity: .58; cursor: default; }
+.dial {
+  display: grid; grid-template-columns: auto auto; column-gap: 10px; row-gap: 0; align-content: center;
+  background: #221938; box-shadow: inset 0 3px 5px #0006, 0 2px #fff2;
+}
+.dial i {
+  grid-row: span 2; border-radius: 50%; width: 32px; height: 32px; border: 2px solid #0b0921;
+  background: linear-gradient(#9b91b5, #534f6a); box-shadow: inset 0 2px #fff8, 0 2px var(--black);
+}
+.dial i::before {
+  content: ""; display: block; margin: 2px auto; width: 4px; height: 10px; border-radius: 2px; background: var(--acid);
+  box-shadow: 0 0 5px #ccff5c; transform-origin: center 12px; transition: transform var(--spring-ms) var(--spring-ease);
+}
+[data-chaos=grounded] .dial i::before { transform: rotate(-55deg); }
+[data-chaos=unhinged] .dial i::before { transform: rotate(55deg); background: #ff6684; box-shadow: 0 0 5px #ff6684; }
+.dial select { background: transparent; padding: 0; font: 500 12px/1.25 var(--font-mono); border: none; color: var(--acid); cursor: pointer; }
+.dial select option { background: #201738; color: var(--ink); }
+.dial select:focus-visible { outline: none; }
+.dial:focus-within { outline: 2px solid white; }
+.arcade .deck { gap: 12px; padding: 2px 0 5px; }
+.arcade .deck .key--roll:not(:disabled) {
+  background: linear-gradient(#fff19c 0 6%, #ffe363 12%, #ffcd33 76%, #ffba22);
+  color: #2a1436; box-shadow: inset 0 3px #fff9bb, inset 0 -4px #ed9221, 0 5px #b75228, 0 8px var(--black);
+  text-shadow: 0 2px #fff49c; gap: 16px; letter-spacing: .04em;
+}
+.arcade .key--roll svg { width: 32px; height: 32px; transform: rotate(-14deg); }
+.arcade .deck .key--roll:active:not(:disabled) { transform: translateY(6px); box-shadow: 0 2px var(--black), inset 0 3px #fff7; }
+.arcade .lever { width: 70px; background: linear-gradient(#241737, var(--well)); box-shadow: inset 0 2px 8px #000a, 0 2px #fff2; }
+.arcade .lever__ball {
+  width: 40px; height: 40px; margin-left: -20px; border: 2px solid #4f123f;
+  background: radial-gradient(ellipse at 32% 22%, #ffeecf 0 7%, #ff8194 10%, var(--lamp) 32%, #d31055 63%, #8e1854 83%);
+  box-shadow: 0 3px #710b40, 0 0 16px #ff437055;
+}
+.arcade .lever__rod { top: 21px; width: 10px; height: 33px; margin-left: -5px; background: linear-gradient(90deg, #737587,#faf9ff,#928ba6); }
+.arcade .lever.is-ratcheting .lever__ball { animation: ratchet var(--ratchet-ms) steps(2,end) 2; }
+@keyframes ratchet { 0%, 100% { margin-left: -20px; } 50% { margin-left: -18px; } }
+.arcade .coin-slot { flex: none; width: 34px; border-radius: 8px; border: 2px solid var(--black); background: linear-gradient(#4a3673, #241737); box-shadow: inset 0 2px 6px #0009; position: relative; }
+.arcade .coin-slot::before { content: ""; position: absolute; left: 50%; top: 10px; bottom: 22px; width: 6px; margin-left: -3px; border-radius: 3px; background: #0b0714; box-shadow: inset 0 2px 3px #000, 0 1px #fff2; }
+.arcade .coin-slot::after { content: ""; position: absolute; left: 25%; right: 25%; bottom: 8px; height: 6px; border-radius: 3px; background: var(--acid); box-shadow: 0 0 6px #d3ff5a99; }
+.legend { display: flex; justify-content: center; gap: 18px; font: 500 12px/1.5 var(--font-mono); color: #e5dcff; text-shadow: 0 2px 3px var(--black); }
+.legend kbd { border: 1px solid #a692c8; border-bottom-width: 2px; padding: 1px 5px; border-radius: 4px; font: inherit; }
+
+/* The receipt feeds out under a roller. The illustration stays at an integer pixel resolution. */
+.arcade .pitch-col {
+  position: relative; padding-top: 12px;
+}
+.arcade .pitch-col::before {
+  content: ""; z-index: 1; pointer-events: none; position: absolute; inset: 0 -7px auto;
+  height: 18px; border-radius: 7px; border: 3px solid var(--black);
+  background: linear-gradient(#9b8cb8, #524369 36%, #1c1334 37%, #0c081d 77%, #44335d);
+  box-shadow: 0 3px 4px #1e0f3f42;
+}
+.arcade .pitch {
+  --ticket: #fff7e2; --ticket-ink: #271933; --ticket-muted: #64536d; --pad-x: clamp(16px,2vw,24px);
+  border-radius: 0; box-shadow: 0 16px 30px #130a3480;
+  background: repeating-linear-gradient(#84633805 0 1px, transparent 1px 3px),var(--ticket);
+}
+.arcade .pitch::after {
+  background: var(--ticket);
+  mask: radial-gradient(circle at 50% 100%, transparent 5px, black 5.5px) 0 0/14px 8px;
+}
+.arcade .ticket__band {
+  padding: 21px var(--pad-x) 13px; gap: 13px; color: var(--ticket-ink); background: transparent; border: 0;
+}
+.arcade .pitch__title { --title-max: clamp(30px,min(5.6vh,10.6cqi),52px); line-height: .96; letter-spacing: -.042em; }
+.arcade .stamp { font: 500 12px/1.3 var(--font-mono); background: #291c38; border: 0; padding-block: 5px; }
+.arcade .pitch__tags { gap: 6px; }
+.arcade .rarity-tag {
+  font: 800 11px/1.2 var(--font-ui); color: #5c5067; gap: 5px; border: 1.5px solid currentColor;
+  border-radius: 5px; padding: 4px 8px; transform: rotate(3deg);
+}
+[data-rarity="Rare"] .rarity-tag { color: #2557b6; background: #ddf5ff; }
+[data-rarity="Epic"] .rarity-tag { color: #762096; background: #f9d5ff; }
+[data-rarity="Legendary"] .rarity-tag { color: #6d2d01; background: #ffda4c; }
+.arcade .ticket__paper { padding: 0 var(--pad-x) 6px; gap: 13px; }
+.scene {
+  position: relative; border: 3px solid var(--ticket-ink); border-radius: 8px; overflow: hidden;
+  background: var(--w-bg); aspect-ratio: 192/72; width: 100%; isolation: isolate;
+}
+.scene canvas { display: block; width: 100%; height: 100%; position: absolute; image-rendering: pixelated; }
+.scene::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(#20103711 0 1px, transparent 1px 3px); box-shadow: inset 0 2px 6px #1b11253d;
+}
+.pause {
+  position: absolute; z-index: 1; bottom: 0; right: 0; border: 0; background: none;
+  width: 44px; height: 44px; display: grid; place-items: center;
+}
+.pause::before { content: ""; background: #100a29cd; border: 1px solid #fff9; border-radius: 6px; width: 26px; height: 26px; }
+.pause::after { content: ""; position: absolute; width: 9px; height: 10px; border-inline: 3px solid white; }
+.pause[data-play=true]::after { width: 0; height: 0; border: 6px solid transparent; border-left: 9px solid white; margin-left: 9px; }
+.arcade .pitch .pause:focus-visible { outline: 2px solid white; outline-offset: -6px; }
+.arcade .pitch__lede { font: 500 clamp(17px,1.42vw,20px)/1.32 var(--font-ui); letter-spacing: -.015em; }
+.arcade .pitch__lede strong { font-weight: 760; }
+.arcade .pitch__genre { gap: 8px; }
+.arcade .pitch__genre-k { font: 500 11px/1.2 var(--font-mono); }
+.arcade .pitch__genre-v { font-size: 15px; }
+.arcade .more { border-top: 2px dashed #c9b8a2; }
+.arcade .more > summary { color: var(--ticket-ink); font-size: 13px; min-height: 43px; }
+.arcade .pitch[data-state="waiting"] {
+  border: none; background: #241942; color: var(--acid);
+  box-shadow: inset 0 3px 20px #0007;
+}
+.arcade .pitch__wait { font: var(--t-sign-sm); text-transform: uppercase; }
+.arcade .pitch__wait::before {
+  content: ""; display: block; width: 64px; height: 64px; margin: 0 auto 24px;
+  background: repeating-linear-gradient(90deg, #261936 0 3px, transparent 3px 7px) center 80%/46px 8px no-repeat,
+    repeating-linear-gradient(#261936 0 3px, transparent 3px 8px) center 30%/46px 24px no-repeat,#fff5d5;
+  animation: feed var(--chase-ms) steps(6) infinite;
+}
+@keyframes feed { from { clip-path: inset(0 0 80% 0); } to { clip-path: inset(0); } }
+.arcade .dock { position: static; margin: 0; padding: 0; gap: 13px 10px; border: 0; background: transparent; box-shadow: none; }
+.arcade .dock .key--primary {
+  background: linear-gradient(#deff78,#b6ed3e); color: var(--black); border: 2px solid var(--black);
+  box-shadow: inset 0 3px #f1ffad, inset 0 -3px #b1db32, 0 4px #638613, 0 6px var(--black);
+  font-size: 16px; font-weight: 800; border-radius: 10px;
+}
+.arcade .dock .key--primary:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 2px var(--black); }
+.arcade .dock .key--secondary { color: var(--ink); }
+.arcade .dock .key--secondary span { display: inline; }
+.arcade .dock .key:disabled { filter: grayscale(.85); opacity: .7; }
+.arcade .foot { justify-content: center; gap: 8px 26px; padding-block: 8px 14px; border: none; font: 500 12px/1 var(--font-mono); }
+.arcade .foot a { color: #dfcdf6; text-shadow: 0 1px 4px #110923; }
+@media (hover: hover) and (pointer: fine) {
+  .arcade .deck .key--roll:hover:not(:disabled), .arcade .dock .key:hover:not(:disabled), .arcade .lever:hover .lever__ball,
+  .switchboard button:hover:not(:disabled), .dial:hover, .coin-slot:hover, .marquee:hover, .arcade .bar__tools .icon:hover { filter: brightness(1.13); }
+  .arcade .reel:not(.is-off):hover .reel__window { box-shadow: 0 0 0 2px var(--hue),0 0 14px color-mix(in srgb,var(--hue) 40%,transparent); }
+  .arcade .choose:hover { background: #574373; }
+  .arcade .foot a:hover { color: var(--acid); }
+}
+@media (max-width: 35em), (max-height: 760px) {
+  .arcade .cabinet { --cell: 78px; --bezel: 10px; --head: 29px; --gap: 6px; --gcell: 36px; gap: 8px; border-radius: 17px; }
+  .arcade .cabinet::before { margin: -3px 8px -4px; }
+  .arcade .marquee { min-height: 54px; padding: 3px 8px; gap: 8px; }
+  .arcade #face { width: 42px; height: 35px; }
+  .arcade .window { padding: 6px; gap: 7px; }
+  .arcade .hold { gap: 3px; padding: 0 5px; }
+  .arcade .hold__t { letter-spacing: .025em; }
+  .arcade .reel--genre .cell { --tile: 23px; padding-inline: 5px; gap: 5px; }
+  .arcade .deck .key--roll, .arcade .lever { min-height: 56px; }
+  .arcade .lever { --travel: 18px; }
+  .arcade .lever__rod { height: 24px; }
+  .switchboard button,.dial { min-height: 46px; }
+  .arcade .column { padding-block-start: 14px; }
+  .arcade .bar { padding-block-start: 10px; }
+  .arcade .ticket__paper { gap: 10px; }
+  .arcade .ticket__band { padding-block: 15px 9px; gap: 8px; }
+}
+@media (max-width: 35em) {
+  .arcade { --arcade-gutter: 10px; }
+  .arcade .bar { gap: 3px; }
+
+  .arcade .key--roll:has(#roll-label) { font-size: clamp(11px,3.8vw,16px); }
+  .arcade .brand { gap: 6px; }
+  .arcade .brand__mark { width: 38px; height: 38px; }
+  .arcade .brand__title { font-size: clamp(14px,4.7vw,24px); }
+  .arcade .brand__kicker { font-size: clamp(6px,1.7vw,9px); letter-spacing: .1em; }
+  .arcade .bar__tools { gap: 3px; }
+  .arcade .bar__tools .icon, .arcade #btn-sound { width: 36px; height: 38px; }
+  .arcade .bar__tools svg { width: 17px; }
+  .arcade #operator .marquee__name { font-size: 13px; }
+  .arcade .marquee__pips { gap: 3px; }
+  .arcade .marquee__pips i { width: 5px; height: 5px; }
+  .arcade .hold { font-size: 10px; }
+  .arcade .hold__lock { width: 13px; height: 13px; }
+  .arcade .choose { width: 36px; }
+  .arcade .cell__name { font-size: clamp(11px,12cqw,14px); }
+  .arcade .cell { gap: 3px; }
+  .switchboard { gap: 5px; }
+  .switchboard button, .dial { gap: 5px; font-size: 11px; }
+  .dial { row-gap: 1px; }
+  .dial i { width: 24px; height: 24px; }
+  .dial i::before { transform-origin: center 8px; height: 7px; }
+  .dial select, .switchboard small { font-size: 10px; }
+  .switchboard svg { width: 19px; height: 19px; }
+  .arcade .deck { gap: 7px; }
+  .arcade .deck .key--roll:not(:disabled) { gap: 9px; padding: 0 4px; letter-spacing: 0; }
+  .arcade .lever { width: 56px; }
+  .arcade .key--roll svg { width: 25px; height: 25px; }
+  .arcade .legend { gap: 12px; font-size: 11px; }
+  .legend .space { display: none; }
+  .arcade .dock .key--secondary { padding-inline: 6px; font-size: 13px; gap: 6px; }
+  .arcade .stamp { font-size: 10px; }
+
+}
+@media (max-width: 23em) {
+  .arcade .brand__mark, .switchboard svg, .dial i, .arcade .marquee__pips { display: none; }
+  .arcade .cabinet { --bezel: 6px; --gap: 4px; }
+  .arcade .cabinet::before { margin-top: 0; }
+  .arcade .marquee { grid-template-columns: auto minmax(0,1fr); }
+  .arcade .hold { padding-inline: 2px; font-size: 9px; }
+  .arcade .cell__name { font-size: 10px; }
+  .arcade .key--roll:has(#roll-label) { font-size: 11px; }
+  .arcade .key--roll svg { display: none; }
+  .arcade .cell { --tile: 33px; }
+  .arcade .dock #btn-share span, .arcade .dock #btn-save span { display: none; }
+  .dial { grid-template-columns: auto; }
+}
+@media (orientation: landscape) and (max-height: 520px) and (min-width: 640px) and (max-width: 999px) {
+  .arcade .cabinet { grid-template-columns: minmax(0,1fr); grid-template-areas: none; }
+  .arcade .window { display: grid; }
+  .arcade .marquee, .arcade .reels, .arcade .genre { grid-area: auto; }
+  .arcade .reels,.arcade .genre { border: none; padding: 0; }
+  .arcade .genre { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .arcade .panel { display: contents; }
+}

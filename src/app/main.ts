@@ -10,7 +10,7 @@ import { STORE_KEY, Store } from '../core/state.ts';
 import { makePitch } from '../core/pitch.ts';
 import type { Pitch } from '../core/pitch.ts';
 import {
-  BASE_PATH, absolute, ideaPath, parseDare, parseSettings, redditSearchUrl, redditSubmitUrl, scopeMinutes, shareText, utcDate,
+  BASE_PATH, absolute, ideaPath, parseDare, parseSettings, scopeMinutes, shareText, utcDate,
 } from '../core/share.ts';
 import { $, el, icon, reducedMotion, setIcon } from './dom.ts';
 import { Reels, isGenreSlot, isIdeaSlot } from './reels.ts';
@@ -23,14 +23,18 @@ import { readoutSentence } from '../core/readout.ts';
 import { keyAction } from '../core/keys.ts';
 import { showFor } from '../core/show.ts';
 import { renderNotice, renderPitch, renderWaiting } from './views.ts';
-import { blip, chord, chime, fanfare, haptic, holdClick, leverPull, setMuted } from './audio.ts';
+import { blip, chord, chime, fanfare, haptic, holdClick, leverPull, setMuted, thud } from './audio.ts';
 import { confetti } from './confetti.ts';
 import { Jam } from './jam.ts';
 import { beacon } from './analytics.ts';
-import { drawShareCard, toBlob } from './sharecard.ts';
-import { cardSheet, promptSheet, savedSheet, shareSheet, tuneSheet } from './sheets.ts';
+import { signage } from './pixels.ts';
+import { skyline } from './skyline.ts';
+import { quip } from '../core/operator.ts';
+import { cardSheet, savedSheet, shareSheet, tuneSheet } from './sheets.ts';
 import type { ShareItem } from './sheets.ts';
 
+signage();
+skyline();
 const engine = createEngine(deckJson as unknown as Deck);
 
 let storage: Storage | null = null;
@@ -72,6 +76,39 @@ function sayTitle(title: string, lit: boolean): void {
   if (lit) { void marqueeIdea.offsetWidth; marqueeIdea.classList.add('is-lit'); }
 }
 
+const chaos = $<HTMLSelectElement>('#chaos');
+const again = $<HTMLButtonElement>('#again');
+const mutate = $<HTMLButtonElement>('#mutate');
+const turbo = $<HTMLButtonElement>('#turbo');
+const speech = $('#quip');
+let turn = 0;
+function comment(): void {
+  if (store.idea && current) speech.textContent = quip(store.idea, current.rarity, turn);
+}
+
+$('#operator').addEventListener('click', () => {
+  if (busy) return;
+  turn++;
+  comment();
+  blip();
+});
+
+let coins = 0;
+$('#coin').addEventListener('click', () => {
+  if (busy) return;
+  const lines = ['Free play. Keep your money.', 'That was my lunch slot.', 'Fine. Have some confetti.'];
+  speech.textContent = lines[coins++ % lines.length];
+  if (coins % 3) chime();
+  else { confetti(confettiCanvas, 65); fanfare(); }
+});
+chaos.addEventListener('change', () => {
+  store.set('weirdness', chaos.value as typeof store.settings.weirdness);
+  cabinet.dataset.chaos = chaos.value;
+  holdClick(true);
+  noticeEl.hidden = true;
+  speech.textContent = ['Next roll: keep it simple.', 'Next roll: surprise me.', 'Next roll: absolutely no chill.'][chaos.selectedIndex];
+});
+
 let focusSlot: SlotName = 'verb';
 let current: Pitch | null = null;
 let seq = 0;
@@ -82,6 +119,29 @@ let rollSpin = false;
 /** The Spice reel is dim when Spice is off, or when the idea has no spice card. */
 const reelOff: OffFn = (slot, card) => slot === 'spice' && (!card || !store.settings.spice);
 const NO_CARDS: Record<ReelSlot, null> = { verb: null, twist: null, pressure: null, world: null, spice: null, art: null, vibe: null, mechanic: null };
+
+// Play juice: every reel that lands thuds, rocks the cabinet and kicks its own window, so a roll is felt in the machine
+// and not only heard. Reduced motion keeps the sound and drops the motion.
+let tiltTimer = 0;
+function tiltCabinet(): void {
+  if (reducedMotion()) return;
+  window.clearTimeout(tiltTimer);
+  cabinet.classList.remove('is-tilted');
+  void cabinet.offsetWidth; // let the rock start over on the next landing
+  cabinet.classList.add('is-tilted');
+  tiltTimer = window.setTimeout(() => cabinet.classList.remove('is-tilted'), 480);
+}
+function thudReel(slot: ReelSlot): void {
+  thud();
+  tiltCabinet();
+  if (reducedMotion()) return;
+  const li = cabinet.querySelector<HTMLElement>(`.reel[data-slot="${slot}"]`);
+  if (!li) return;
+  li.classList.remove('is-just-stopped');
+  void li.offsetWidth;
+  li.classList.add('is-just-stopped');
+  window.setTimeout(() => li.classList.remove('is-just-stopped'), 340);
+}
 
 // Eight reels: the five idea reels, the Art reel and the genre pair. A tap holds one. A long press opens a card's sheet,
 // Tune for the Art reel, or the list for a genre reel, where a vibe or a mechanic can be picked by name.
@@ -95,7 +155,7 @@ const reels = new Reels($('#window'), engine, {
   choose: (slot) => openGenreList(slot),
   focus: (slot) => { if (isIdeaSlot(slot)) focusSlot = slot; },
   started: () => undefined,
-  stopped: (slot) => { pips.get(slot)?.classList.add('is-on'); },
+  stopped: (slot) => { pips.get(slot)?.classList.add('is-on'); thudReel(slot); },
 });
 
 /** The marquee's pips, one for each reel: dark while it turns, lit when it has stopped. */
@@ -105,9 +165,8 @@ function setPips(moving: readonly ReelSlot[]): void {
 }
 
 const jam = new Jam($('#jam'), () => {
-  toast("Time's up. Built it? Post it.");
+  toast("Time's up. Take a breather.");
   haptic(40);
-  openShare();
 });
 
 // ---- small helpers ------------------------------------------------------------------------------------
@@ -127,7 +186,7 @@ async function copyText(text: string): Promise<boolean> {
   } catch {
     const ta = el('textarea', { 'aria-hidden': 'true', style: 'position:fixed;left:-9999px;top:0;opacity:0' });
     ta.value = text;
-    document.body.append(ta);
+    (document.querySelector('dialog[open]') ?? document.body).append(ta);
     ta.select();
     let ok = false;
     try { ok = document.execCommand('copy'); } catch { ok = false; }
@@ -151,11 +210,24 @@ function leaveSharedUrl(): void {
 
 interface RenderOpts { animate: boolean; celebrate?: boolean; /** The spin is a roll (Roll or a remix chip). Only a roll's spin turns the Roll key into Stop. */ roll?: boolean }
 
-const WAITING = 'Your idea prints here when the reels stop.';
+const WAITING = 'Printing your next project…';
+let sceneModule: typeof import('./preview.ts') | undefined;
+function lightScene(): void {
+  const idea = store.idea;
+  const code = store.code;
+  const host = pitchEl.querySelector<HTMLElement>('.scene');
+  if (!host || !idea || !code) return;
+  if (sceneModule) sceneModule.preview(host, idea, code);
+  else void import('./preview.ts').then((module) => {
+    sceneModule = module;
+    if (host.isConnected) module.preview(host, idea, code);
+  }).catch(() => { host.hidden = true; });
+}
 
 async function render(opts: RenderOpts): Promise<void> {
   const idea = store.idea;
   const s = store.settings;
+  if (!opts.roll) delete cabinet.dataset.mode;
   syncSound();
   renderNotice(noticeEl, store.notice, store, (slot) => { store.release(slot); void render({ animate: false }); }, () => { store.notice = null; void render({ animate: false }); });
   renderControls();
@@ -181,6 +253,9 @@ async function render(opts: RenderOpts): Promise<void> {
   copyBtn.disabled = gated;
   promptBtn.disabled = gated;
   shareBtn.disabled = gated;
+  sceneModule?.stopPreview();
+  if (gated) speech.textContent = cabinet.dataset.mode === 'turbo' ? 'Picking the best of ten…'
+    : cabinet.dataset.mode === 'mutate' ? 'Just one little mutation…' : 'Consulting the scope creep…';
   const printing = pitchEl.dataset.state === 'waiting';
   if (gated) renderWaiting(pitchEl, WAITING);
   else renderPitch(pitchEl, store, pitch, { print: printing });
@@ -197,6 +272,13 @@ async function render(opts: RenderOpts): Promise<void> {
   cabinet.classList.remove('is-spinning');
   setPips([]);
   if (gated) renderPitch(pitchEl, store, pitch, { print: true });
+  lightScene();
+  if (rolled) turn++;
+  if (rolled && !reducedMotion()) {
+    const key = $('#face');
+    key.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-4px) scale(1.09)' }, { transform: 'translateY(0)' }], { duration: 300, easing: 'steps(6)' });
+  }
+  comment();
   // A roll that dealt something points at the ticket whether or not it was animated: with Reduced motion there is no gate, but the
   // ticket still prints under the machine, and a visitor on a short phone would otherwise never be shown the idea they just asked for.
   if (opts.roll && rolled && !pointedAtTicket) pointAtTicket();
@@ -262,10 +344,18 @@ function playShow(rarity: Rarity): void {
 function renderControls(): void {
   const n = store.unlockedCount + store.lookUnlockedCount;
   const shared = store.origin.kind === 'shared';
-  const label = busy ? 'Stop' : n === 0 ? 'Unlock a card' : shared ? 'Roll your own' : 'Roll idea';
+  const label = busy ? 'Stop' : n === 0 ? 'Unlock a card' : shared ? 'Roll yours' : 'Roll idea';
   $('#roll-label').textContent = label;
   rollBtn.disabled = n === 0 && !busy;
   leverEl.disabled = rollBtn.disabled;
+  again.disabled = rollBtn.disabled;
+  again.textContent = busy ? 'Stop' : n === 0 ? 'All locked' : 'Roll again';
+  chaos.value = store.settings.weirdness;
+  cabinet.dataset.chaos = chaos.value;
+  chaos.disabled = busy;
+  saveBtn.disabled = busy || !store.code;
+  mutate.disabled = busy || n === 0;
+  turbo.disabled = busy || store.unlockedCount === 0;
   rollBtn.setAttribute('aria-label', busy ? 'Stop the reels now.' : n === 0 ? 'Every card is locked. Unlock one to roll.' : `Roll ${n} unlocked card${n === 1 ? '' : 's'}.`);
 }
 
@@ -282,12 +372,22 @@ function syncSound(): void {
 
 // ---- actions ------------------------------------------------------------------------------------------------
 
-function doRoll(): void {
+again.addEventListener('click', () => {
+  if (keyRepeating) return;
+  doRoll();
+  (store.notice ? noticeEl : pitchEl).scrollIntoView({ block: 'start', behavior: reducedMotion() ? 'auto' : 'smooth' });
+});
+mutate.addEventListener('click', () => doRoll('mutate'));
+turbo.addEventListener('click', () => doRoll('turbo'));
+
+function doRoll(mode: 'normal' | 'mutate' | 'turbo' = 'normal'): void {
   // While a roll spins, the Roll key is a Stop key: it shows the result now and deals nothing new. Any other spin (a
   // ticket you looked at again) is only finished, and the roll goes ahead.
   if (busy && rollSpin) { reels.stop(); return; }
   if (busy) reels.settle();
-  const ok = store.rollAll();
+  cabinet.dataset.mode = mode;
+  if (mode !== 'normal') { blip(); haptic(12); }
+  const ok = mode === 'turbo' ? store.overdrive() : mode === 'mutate' ? store.mutate() : store.rollAll();
   if (ok) { leaveSharedUrl(); $('#dare').hidden = true; }
   void render({ animate: ok, celebrate: ok, roll: true });
 }
@@ -296,19 +396,35 @@ function openCardSheet(slot: SlotName): void {
   cardSheet(store, slot, () => { toast('Banned. Allow it again in Tune.'); void render({ animate: false }); });
 }
 
+async function openKit(pitch: Pitch, failed = false): Promise<void> {
+  const idea = store.idea;
+  if (!idea || current !== pitch) return;
+  const settings = store.settings;
+  try {
+    const { promptSheet } = await import('./prompt-sheet.ts');
+    if (current === pitch && !document.querySelector('dialog[open]')) {
+      promptSheet(pitch.prompt, { failed, kit: { idea, pitch, settings }, copy: copyText });
+    }
+  } catch {
+    toast('Could not load the prompt kit. Try again.');
+  }
+}
+
+let copyTimer = 0;
 async function copyPrompt(): Promise<void> {
   if (!current || busy) return;
-  const ok = await copyText(current.prompt);
+  const pitch = current;
+  const ok = await copyText(pitch.prompt);
   toast(ok ? 'Build prompt copied.' : 'Could not copy. Select the prompt and copy it by hand.');
-  if (!ok) promptSheet(current.prompt, { failed: true });
+  if (!ok) void openKit(pitch, true);
   if (ok) {
     blip();
     haptic(12);
     beacon(beaconBase('copy'));
     const label = $('span', copyBtn);
-    const before = label.textContent;
+    window.clearTimeout(copyTimer);
     label.textContent = 'Copied';
-    window.setTimeout(() => { label.textContent = before; }, 1600);
+    copyTimer = window.setTimeout(() => { label.textContent = 'Copy build prompt'; }, 1600);
   }
 }
 
@@ -316,18 +432,19 @@ async function copyPrompt(): Promise<void> {
 function showPrompt(): void {
   if (!current || busy) return;
   blip();
-  promptSheet(current.prompt);
+  void openKit(current);
 }
 
 function linkForIdea(): string {
-  const { stack, art, view, promptType, vibe, mechanic } = store.settings;
-  return absolute(ideaPath(store.code ?? '', { stack, art, view, promptType, vibe, mechanic }));
+  const { stack, art, view, promptType, vibe, mechanic, weirdness } = store.settings;
+  return absolute(ideaPath(store.code ?? '', { stack, art, view, promptType, vibe, mechanic, weirdness }));
 }
 
 function openShare(): void {
   const idea = store.idea;
-  if (!idea || !current) return;
+  if (!idea || !current || busy) return;
   const p = current;
+  const settings = store.settings;
   const code = p.code;
   const text = shareText(engine, idea, p.rarity, { settings: store.settings });
   const items: ShareItem[] = [
@@ -335,7 +452,8 @@ function openShare(): void {
       icon: 'image', label: 'Share card image', hint: '1080 x 1350',
       run: async () => {
         try {
-          const canvas = await drawShareCard(idea, p, store.settings);
+          const { drawShareCard, toBlob } = await import('./sharecard.ts');
+          const canvas = await drawShareCard(idea, p, settings);
           const blob = await toBlob(canvas);
           const file = new File([blob], `game-idea-${code}.png`, { type: 'image/png' });
           beacon(beaconBase('share'));
@@ -346,6 +464,7 @@ function openShare(): void {
             document.body.append(a);
             a.click();
             a.remove();
+            setTimeout(() => URL.revokeObjectURL(a.href), 5000);
             toast('Saved the share card.');
           }
         } catch (e) {
@@ -359,10 +478,6 @@ function openShare(): void {
   if (typeof navigator.share === 'function') {
     items.push({ icon: 'share', label: 'Share link', run: async () => { try { await navigator.share({ title: p.title, text: `${p.title}, DC-${code}`, url: linkForIdea() }); beacon(beaconBase('share')); } catch { /* cancelled */ } } });
   }
-  items.push(
-    { icon: 'out', label: 'Built it? Post it', hint: 'Reddit', run: () => { beacon(beaconBase('post')); window.open(redditSubmitUrl(idea, code, store.settings), '_blank', 'noopener'); } },
-    { icon: 'search', label: 'See who built this', hint: `DC-${code}`, run: () => { window.open(redditSearchUrl(code), '_blank', 'noopener'); } },
-  );
   items.push({ icon: 'timer', label: 'Start a jam', hint: 'Timer at the top', run: () => { jam.start(scopeMinutes('week'), code); toast('Jam started. The timer is at the top.'); } });
   shareSheet(items, code);
 }
@@ -395,7 +510,12 @@ rollBtn.addEventListener('click', () => { if (!keyRepeating) doRoll(); });
 const LEVER_STROKE_PX = 64;
 const gesture = new LeverGesture(LEVER_STROKE_PX);
 const setPull = (p: number): void => { leverEl.style.setProperty('--pull', String(p)); };
-function pullLever(): void { leverPull(); haptic(15); doRoll(); }
+function pullLever(): void {
+  leverPull(); haptic(15);
+  leverEl.classList.add('is-ratcheting');
+  window.setTimeout(() => leverEl.classList.remove('is-ratcheting'), 340);
+  doRoll();
+}
 function leverHome(): void { leverEl.classList.remove('is-dragging'); setPull(0); }
 leverEl.addEventListener('pointerdown', (e) => {
   if (e.pointerType === 'mouse' && e.button !== 0) return;
@@ -466,7 +586,7 @@ pitchEl.addEventListener('click', (e) => {
   const tw = engine.get('twist', b.dataset.remix!);
   if (!tw) return;
   const ok = store.remix(tw as never);
-  if (ok) { blip(); leaveSharedUrl(); }
+  if (ok) { cabinet.dataset.mode = 'mutate'; blip(); leaveSharedUrl(); }
   void render({ animate: ok, celebrate: false, roll: true });
 });
 
@@ -492,7 +612,7 @@ document.addEventListener('keydown', (e) => {
     case 'save': saveBtn.click(); break;
     case 'copy': void copyPrompt(); break;
     case 'prompt': showPrompt(); break;
-    case 'share': openShare(); break;
+    case 'share': if (!busy) openShare(); break;
     case 'ban': if (store.idea?.[focusSlot]) { toast(`Banned ${store.idea[focusSlot]!.name}. Allow it again in Tune.`); store.ban(focusSlot); } break;
   }
 });

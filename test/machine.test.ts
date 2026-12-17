@@ -501,7 +501,7 @@ test('the early script, the page and the skins file all name the same skins and 
   assert.ok(early.includes(`'${SKIN_KEY}'`), 'the early script reads the skin key');
   for (const s of SKINS.filter((k) => k.id !== DEFAULT_SKIN)) assert.ok(early.includes(`'${s.id}'`), `${s.id} is in the early script`);
   assert.equal(SKINS.filter((k) => early.includes(`'${k.id}'`)).length, SKINS.length - 1, 'the early script names no other skin');
-  const earlyScript = html.indexOf('<script src="%BASE_URL%skin.js"></script>');
-  assert.ok(earlyScript > 0, 'the page loads the early script from the Vite base path');
+  const earlyScript = html.indexOf('<script src="/skin.js"></script>');
+  assert.ok(earlyScript > 0, 'Vite applies the base path to the public skin script once');
   assert.ok(earlyScript < html.indexOf('/src/styles/app.css'), 'it runs before the styles, so the first paint is already the saved skin');
 });

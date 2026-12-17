@@ -1,15 +1,15 @@
 // The app's state: settings, locks, recent rolls, saved ideas, and bans.
 // It holds no DOM. Storage, random numbers and the clock come in as arguments, so tests drive it directly.
 //
-// Rolling has no limit and sends nothing anywhere. A roll is anything that deals cards: Roll and the remix chips.
+// Rolling has no limit and sends nothing anywhere.
 // Opening a shared link is not a roll. The tray keeps the newest five rolls.
 
 import type { Engine } from './engine.ts';
 import type { Conflict, Idea, Locks, Recent, Rng, RolledIdea, Settings, SlotName, Twist } from './types.ts';
 import { DEFAULT_SETTINGS, SLOTS, emptyRecent } from './types.ts';
-import { randomSeed, rngFromString } from './rng.ts';
+import { pick, randomSeed, rngFromString } from './rng.ts';
 import { weeklyCodeFor } from './weekly.ts';
-import { weeklySeed } from './share.ts';
+import { WEIRDS, weeklySeed } from './share.ts';
 import { TRAY_SIZE, addToTray } from './rolls.ts';
 import { ART_IDS, VIEW_IDS } from './art.ts';
 import { STACK_IDS } from './stacks.ts';
@@ -21,6 +21,8 @@ import type { LookHeld, LookSlot } from './looks.ts';
 export const STORE_KEY = 'dc:v2';
 const RECENT_MAX = 30;
 const CODES_MAX = 50;
+const OVERDRIVE_ROLLS = 10;
+const MUTATION_SLOTS: readonly SlotName[] = ['twist', ...SLOTS.filter((slot) => slot !== 'twist')];
 export const BOOKMARKS_MAX = 60;
 
 export interface StorageLike { getItem(k: string): string | null; setItem(k: string, v: string): void }
@@ -59,11 +61,12 @@ export type Listener = () => void;
 const noHeld = (): Held => ({ verb: false, twist: false, pressure: false, world: false, spice: false });
 
 /**
- * What each setting may be. A value saved by another version of the page may not be on its list. Scope, Weirdness and Goal are
- * not here on purpose: they are fixed at Week, Fresh and Practice, so whatever a saved state or a link carries, they stay.
+ * What each setting may be. A value saved by another version of the page may not be on its list.
+ * Scope and Goal are fixed at Week and Practice.
  */
 const KNOWN = {
   input: ['any', 'mouse', 'keys', 'touch', 'onebutton'],
+  weirdness: WEIRDS,
   stack: STACK_IDS,
   art: ART_IDS,
   view: VIEW_IDS,
@@ -301,18 +304,67 @@ export class Store {
    * Roll every unlocked slot: the five idea reels and the Art reel. With every idea reel held, a Roll turns only the Art
    * reel, and deals no new ticket: it is the same idea in a new look.
    */
-  rollAll(): boolean {
-    if (this.unlockedCount === 0) {
-      if (this.lookUnlockedCount === 0) return false;
-      this.shuffleLooks();
-      this.changed = [];
-      this.notice = null;
-      this.emit();
-      return true;
+  rollAll(): boolean { return this.rollBest(1); }
+
+  /** Sample ten rolls and deal the one with the highest spark. Use the roll score as the tiebreaker. */
+  overdrive(): boolean { return this.rollBest(OVERDRIVE_ROLLS); }
+
+  private rollBest(attempts: number): boolean {
+    if (this.unlockedCount === 0) return this.rollLooksOnly();
+    const locks = this.locks();
+    const opts = { banned: this.banned };
+    let best = this.engine.roll(this.settings, locks, this.recent, this.rng, opts);
+    for (let i = 1; i < attempts; i++) {
+      const next = this.engine.roll(this.settings, locks, this.recent, this.rng, opts);
+      if (!next.ok) continue;
+      if (!best.ok || next.idea.spark > best.idea.spark ||
+          (next.idea.spark === best.idea.spark && next.idea.score > best.idea.score)) best = next;
     }
-    const r = this.engine.roll(this.settings, this.locks(), this.recent, this.rng, { banned: this.banned });
-    if (!r.ok) return this.conflict(r);
-    return this.deal(r.idea, this.shuffleLooks(r.idea));
+    if (!best.ok) return this.conflict(best);
+    return this.deal(best.idea, this.shuffleLooks(best.idea));
+  }
+
+  /** Change one free card, trying the twist first. If every idea card is held, turn one free look reel. */
+  mutate(): boolean {
+    if (!this.idea) return false;
+    if (this.unlockedCount === 0) {
+      const free = LOOK_SLOTS.filter((slot) => !this.lookHeld[slot]);
+      if (!free.length) return false;
+      const slot = pick(free, this.lookRng);
+      return this.rollLooksOnly({ art: true, vibe: true, mechanic: true, [slot]: false }, this.idea);
+    }
+
+    for (const slot of MUTATION_SLOTS) {
+      if (this.held[slot] || (slot === 'spice' && !this.settings.spice)) continue;
+      const next = this.mutationFor(this.idea, slot);
+      if (next) return this.deal(next);
+    }
+    return this.conflict({
+      ok: false, kind: 'no_alternative', message: 'No single card swap fits this idea. Try rolling again.',
+      unlock: SLOTS.filter((slot) => this.held[slot] && (slot !== 'spice' || this.settings.spice)),
+    });
+  }
+
+  private mutationFor(idea: Idea, slot: SlotName): Idea | null {
+    const choices = this.engine.picker(slot, idea, this.settings, this.banned)
+      .filter(({ ok, banned, current }) => ok && !banned && !current)
+      .map(({ card }) => ({ ...idea, [slot]: card }))
+      .filter((next) => this.engine.supportsInput(next.verb, this.settings.input));
+    const unseen = choices.filter((next) => !this.recent.codes.includes(this.engine.encode(next)));
+    let best: { idea: Idea; score: number } | null = null;
+    for (const next of unseen.length ? unseen : choices) {
+      const { score } = this.engine.score(next, this.settings, this.recent, this.rng);
+      if (!best || score > best.score) best = { idea: next, score };
+    }
+    return best?.idea ?? null;
+  }
+
+  private rollLooksOnly(held: Readonly<LookHeld> = this.lookHeld, idea: Idea | null = null): boolean {
+    if (!this.shuffleLooks(idea, held).length) return false;
+    this.changed = [];
+    this.notice = null;
+    this.emit();
+    return true;
   }
 
   /**
@@ -320,8 +372,8 @@ export class Store {
    * When the idea is known, the free Vibe and Genre reels are dealt from the ones that suit it, so the ticket never says
    * "Post-apocalypse + Soulslike" about a library. A held reel and a link's pair still win: only free reels are steered.
    */
-  private shuffleLooks(idea: Idea | null = null): LookSlot[] {
-    const next = rollLooks(this.settings, this.lookHeld, this.lookRng, idea ? suitedLooks(idea) : undefined);
+  private shuffleLooks(idea: Idea | null = null, held: Readonly<LookHeld> = this.lookHeld): LookSlot[] {
+    const next = rollLooks(this.settings, held, this.lookRng, idea ? suitedLooks(idea) : undefined);
     const moved = LOOK_SLOTS.filter((k) => next[k] !== undefined);
     if (!moved.length) return [];
     this.settings = { ...this.settings, ...next };
@@ -482,12 +534,13 @@ export class Store {
   }
 
   /**
-   * Settings that come on a shared link (tool, art style, view, scope...) apply to this visit only. What is saved stays the
+   * Settings that come on a shared link (tool, art style, view, weirdness...) apply to this visit only. What is saved stays the
    * visitor's own copy, so following a friend's link does not change the next visit.
    */
   applyLink(patch: Partial<Settings>): void {
     const kept: Partial<Settings> = { ...patch };
-    delete kept.scope; delete kept.weirdness; delete kept.goal; // fixed, as in sanitize
+    delete kept.scope; delete kept.goal; // fixed, as in sanitize
+    if (kept.weirdness !== undefined && !WEIRDS.includes(kept.weirdness)) delete kept.weirdness;
     if (kept.vibe !== undefined && !isVibeId(kept.vibe)) delete kept.vibe;
     if (kept.mechanic !== undefined && !isMechanicId(kept.mechanic)) delete kept.mechanic;
     if (!Object.keys(kept).length) return;

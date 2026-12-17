@@ -1,0 +1,10 @@
+/* Reel motion: the strip's launch and settle. The strip itself is moved by JS (reels.ts); these rules only carry the
+   easing roles and the settle, so the timing lives in tokens.css beside every other duration. */
+
+.reel__strip { animation-timing-function: var(--spin-ease); }
+.reel__strip.is-settling { animation: reel-settle var(--settle-ms) ease-out; }
+@keyframes reel-settle { 0% { translate: 0 6px; } 55% { translate: 0 -2px; } 100% { translate: 0 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .reel__strip.is-settling { animation: none; }
+}

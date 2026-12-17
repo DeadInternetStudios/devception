@@ -47,7 +47,8 @@ const serviceWorker = (): Plugin => ({
   apply: 'build',
   closeBundle() {
     const dist = new URL('./dist', import.meta.url).pathname;
-    const skip = new Set(['sw.js', '_headers', '_redirects']);
+    // The old photographic marquee remains available by URL but no longer belongs in the offline cabinet.
+    const skip = new Set(['sw.js', '_headers', '_redirects', 'game-ideas-arcade.webp']);
     const files = walk(dist).map((p) => `/${relative(dist, p)}`).filter((p) => !skip.has(p.slice(1)) && !p.endsWith('.map') && !p.startsWith('/og/'));
     const pages = [BASE_PATH, `${BASE_PATH}/reality/`];
     const assets = files.filter((f) => !/\.html$/.test(f));

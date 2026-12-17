@@ -1,6 +1,7 @@
 @import "./tokens.css";
 @import "./skins.css";
 @import "./cabinet.css";
+@import "./reels-anim.css";
 
 /* ---- base ---------------------------------------------------------------------------------- */
 
@@ -238,7 +239,7 @@ svg { display: block; }
   transform: rotate(45deg) translate(-2px, -2px);
   transition: transform var(--fade) ease-out;
 }
-.pitch details[open] summary::after { content: ""; transform: rotate(-135deg) translate(-2px, -2px); }
+.pitch details[open] > summary::after { content: ""; transform: rotate(-135deg) translate(-2px, -2px); }
 @media (prefers-reduced-motion: reduce) { .pitch summary::after { transition: none; } }
 .pitch details > :not(summary) { padding-bottom: var(--s3); }
 .pitch details ul, .pitch details ol { display: grid; gap: var(--s2); max-width: 60ch; font: var(--t-body); }
@@ -459,72 +460,4 @@ dialog.sheet::backdrop { background: color-mix(in oklab, #000 62%, transparent);
 /* A short screen (a phone with its browser bars up): the header gives back what the Roll key needs to stay on the first screen. */
 @media (max-height: 699px) and (max-width: 62.4375em) {
   .bar { padding-block: 0; }
-}
-
-/* The arcade hall: it stays consistent while the cabinet can change skins. */
-.arcade {
-  --plane: #15111e;
-  --panel: #221a30;
-  --panel-up: #30243f;
-  --line: #524266;
-  --ink: #fbf3ff;
-  --ink-muted: #c9b9d8;
-  --arcade-lime: #d7ff56;
-  --arcade-paper: #faf3e6;
-  --arcade-ink: #211629;
-  --arcade-width: 1240px;
-  --arcade-gutter: clamp(16px, 3.5vw, 44px);
-  background: var(--plane);
-  scrollbar-color: var(--line) var(--plane);
-  accent-color: var(--arcade-lime);
-}
-.arcade ::selection { background: var(--arcade-lime); color: var(--arcade-ink); }
-.arcade .bar, .arcade .column, .arcade .foot {
-  width: 100%; max-width: var(--arcade-width); margin-inline: auto; padding-inline: var(--arcade-gutter);
-}
-.arcade .bar { min-height: 64px; border-bottom: 1px solid var(--line); }
-.arcade .brand { color: var(--arcade-lime); }
-.arcade .brand__kicker { color: var(--ink-muted); }
-.arcade .brand__mark { width: 27px; height: 27px; }
-.arcade .bar__tools .icon { border-color: var(--line); border-radius: 6px; }
-.arcade .column { padding-block: 18px 26px; }
-.arcade .machine { min-width: 0; }
-.arcade .cabinet { --cell: 66px; --rows: 1.16; --gcell: 34px; --grows: 1.15; --bezel: 9px; gap: 8px; border-radius: 12px; }
-:root:not([data-skin]) .arcade .cabinet, :root[data-skin="bone"] .arcade .cabinet {
-  --body: #32253f; --body-hi: #49365b; --body-lo: #9e86b4; --body-ink: #fff3ff; --body-muted: #e6d3ee;
-  --outline: #171021; --well: #21162e; --lamp: #d7ff56; --lamp-hi: #eaffaa; --lamp-lo: #849e2d;
-}
-.arcade .marquee { min-height: 58px; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; padding: 8px 12px; background: linear-gradient(90deg, #191124 15%, #1911248c 70%, #1911249e), url("/game-ideas-arcade.webp") center 48% / cover; }
-.arcade .marquee__name { grid-column: 1; grid-row: 1; justify-self: start; font: 800 .85rem/1.2 var(--font-ui); letter-spacing: .06em; text-indent: 0; text-transform: uppercase; }
-.arcade .marquee:has(.marquee__idea:not(:empty)) .marquee__name { visibility: visible; }
-.arcade .marquee__pips { grid-column: 2; grid-row: 1; gap: clamp(3px, .75vw, 8px); }
-.arcade .marquee__pips i { width: clamp(5px, 1.15vw, 14px); }
-.arcade .marquee__idea { grid-column: 1 / -1; grid-row: 2; overflow: hidden; text-overflow: ellipsis; }
-.arcade .marquee__idea:empty { display: none; }
-.arcade .deck .key--roll:not(:disabled) { color: var(--arcade-ink); background: var(--arcade-lime); text-shadow: none; --edge: var(--lamp-lo); }
-.arcade .pitch-col { display: grid; gap: 12px; min-width: 0; }
-.arcade .pitch { --ticket: var(--arcade-paper); --ticket-ink: var(--arcade-ink); --pad-x: clamp(16px, 2.5vw, 30px); }
-.arcade .pitch__title { --title-max: 3.45rem; line-height: .96; letter-spacing: -.035em; }
-.arcade .ticket__band, .arcade .ticket__paper { gap: 12px; padding-block: 17px; }
-.arcade .dock { position: static; margin: 0; padding: 0; border: 0; background: transparent; box-shadow: none; }
-.arcade .dock .key { border: 1px solid var(--line); background: var(--panel); color: var(--ink); --edge: var(--line); }
-.arcade .dock .key--primary { background: var(--arcade-lime); color: var(--arcade-ink); border-color: var(--arcade-lime); --edge: #849e2d; }
-.arcade .dock .key[aria-pressed="true"] { color: var(--arcade-lime); border-color: var(--arcade-lime); }
-.arcade .dock .key:disabled { background: var(--panel); color: var(--ink-muted); border-color: var(--line); }
-.arcade .foot { justify-content: flex-start; gap: 8px 24px; padding-block: 8px 20px; }
-@media (min-width: 62.5em) {
-  .arcade .column { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: clamp(20px, 3vw, 40px); }
-}
-@media (max-width: 62.4375em) {
-  .arcade .column { max-width: 620px; }
-  .arcade .pitch-col { margin-top: 24px; }
-  .arcade .pitch-col > * { margin-top: 0; }
-}
-@media (max-width: 35em) {
-  .arcade .cabinet { --bezel: 6px; --gap: 4px; }
-}
-@media (hover: hover) and (pointer: fine) {
-  .arcade .deck .key--roll:hover:not(:disabled), .arcade .dock .key--primary:hover:not(:disabled) { background: #eaffaa; }
-  .arcade .dock .key--secondary:hover:not(:disabled) { background: var(--panel-up); }
-  .arcade .foot a:hover { color: var(--arcade-lime); }
 }

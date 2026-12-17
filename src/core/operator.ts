@@ -1,0 +1,165 @@
+import type { Idea, Rarity, SlotName } from './types.ts';
+
+type Lines = Partial<Record<string, string>>;
+
+const LINES: Record<SlotName, Lines> = {
+  world: {
+    night_bakery: "Clock the gingerbread in, would you?",
+    sunken_liner: "The buffet is all seafood now.",
+    snow_globe: "Go easy. The penguins get seasick.",
+    laundromat: "I charge the ghosts by the sheet.",
+    orbital_junkyard: "Put the satellite out by the curb.",
+    ant_picnic: "That crumb's got a loading dock.",
+    volcano_spa: "The cold plunge is on back order.",
+    worst_wedding: "The gulls brought their own forks.",
+    moth_dream: "Sure, kid. Just one more porch light.",
+    library: "Being dead won't stop the late fees.",
+    lily_pond: "The heron made a lunch reservation.",
+    neon_noodle: "The health inspector runs on batteries.",
+    last_castle: "The soup's on if the walls hold.",
+    desert_caravan: "That camel charges by the dune.",
+    petri_dish: "One cell. Wants a corner office.",
+    arctic_station: "The yeti called in cold.",
+    toy_box: "You can't joust a vacuum. I tried.",
+    underworld_ferry: "Round trips cost extra down here.",
+    closing_time: "Runaway carts still need a quarter.",
+    sky_pastures: "If a sheep falls, is that rain?",
+    beehive: "The first day's mostly hexagons.",
+    mars_greenhouse: "The potatoes have their own airlock.",
+    arcade_cabinet: "If you find my quarter, it's still mine.",
+    jungle_temple: "Tell the stone guardian about your knee.",
+    tea_garden: "The koi take theirs with a bread crumb.",
+    divine_post: "The gods keep forwarding my prayers.",
+    bathtub_seas: "Tell the captain to mind the drain.",
+    mushroom_hollow: "I can't sleep. The mushrooms are up.",
+    robot_factory: "The faulty robot asked for a chair.",
+    four_fifty_nine: "The printer knows what time it is.",
+    rainy_rooftops: "The pigeon shakes off. The parcel can't.",
+    museum_night: "Head count's easy. Rib count's a mess.",
+  },
+  twist: {
+    health_ammo: "I used to take quarters. Now it's blood.",
+    time_moves: "The clock also hates getting up.",
+    echo: "Five seconds till you regret it twice.",
+    trail_wall: "Try leaving yourself a door next time.",
+    exactly_one: "One shot. I'll hold your drink.",
+    gravity_flip: "Please wipe your feet on the ceiling.",
+    mirror_twin: "Tell your other half to duck.",
+    bank_it: "That's your rent in the pot, kid.",
+    score_weight: "High scores should lift with their knees.",
+    echolocation: "Ask the wall where it is. Nicely.",
+    see_once: "I'll draw you a map. Oh, too late.",
+    hunter_hunted: "Who's lunch? Depends when you ask.",
+    bullets_bounce: "Does that bullet pay rent now?",
+    corpse_platform: "That last death had good posture.",
+    loop_30: "Didn't we just have this conversation?",
+    shrink_cost: "Keep going. I'll get the magnifying glass.",
+    on_beat: "Tap in time. Nobody's grading your hips.",
+    shuffle_controls: "That left was a right when I sold it.",
+    rule_shift: "We printed the rules in pencil.",
+    hud_solid: "Don't sprain an ankle on your score.",
+    wrecking_ball: "Don't swing the ball through the glass.",
+    magnetic: "Bullets are such clingy little things.",
+    copycats: "Do something embarrassing. They'll copy.",
+    noise: "That racket just made you very popular.",
+    split: "Hit both halves for a barbershop quartet.",
+    tiny_planet: "You just lapped your own trash.",
+    time_is_money: "You're spending seconds like quarters.",
+    inherit: "How's the new body? Save the receipt.",
+    rewind_statue: "Great likeness. Terrible decision.",
+    pacifist: "Have you tried introducing the enemies?",
+    crumbling: "Try to need the floor only once.",
+    loaded_dice: "Read the die. Then make a bad decision.",
+    hot_potato: "Who put a fuse in the good potato?",
+    camera_foe: "I see the camera has a new favorite.",
+    lovestruck: "Your fans have become a traffic issue.",
+    midas: "Look, a solid gold dead end.",
+    turncoats: "The guy you beat wants a name badge.",
+    two_heroes: "The understudy just stands there.",
+    speed_power: "The brakes are in a different cabinet.",
+    hidden_rule: "I know the rule. I like watching this.",
+    paint_floor: "Trust the wet paint sign this time.",
+    restless: "The bricks walked out on you.",
+    sticky: "The glue is load-bearing now.",
+    underwater: "I'll be back before you stop drifting.",
+    wind: "Put the weathervane on payroll.",
+  },
+  spice: {
+    one_button: "Now I have nine spare buttons.",
+    mouse_only: "Guess the keyboard can take lunch.",
+    four_colors: "The fifth crayon costs extra.",
+    no_words: "You'll have to mime your high score.",
+    sixty_seconds: "Sixty seconds. Leave the engine running.",
+    one_screen: "One screen. I can mop that.",
+    only_circles: "The corners have been let go.",
+    no_hud: "How's your health? Ask the furniture.",
+    tiny_code: "Line 300 costs you a quarter.",
+    by_ear: "The good speaker is on the left.",
+    phone_first: "The cabinet fits a pocket. I don't.",
+    no_killing: "Good. Put the tiny coffins back.",
+    boss_only: "Only the boss showed up for work.",
+    max_juice: "Shake any harder and I lose a screw.",
+    ten_levels: "Ten levels. All the stairs are tiny.",
+    fail_funny: "I've never seen anyone fall that well.",
+    couch_coop: "Bring a friend with small elbows.",
+  },
+  pressure: {
+    flood: "Who left the tap on this time?",
+    chaser: "Did you borrow money from these guys?",
+    shrinking: "We're charging you for less floor.",
+    one_hit: "Have your next quarter ready.",
+    overload: "The warranty covers the first creak.",
+    storm: "The forecast says every twenty seconds.",
+    gravity_well: "The black hole keeps getting my keys.",
+    dying_light: "I usually replace the bulb sooner.",
+    debt: "Your landlord scales faster than you.",
+  },
+  verb: {
+    draw: "That pen better make load-bearing lines.",
+    herd: "Every flock has a guy who won't.",
+    parry: "Send it back. They paid for shipping.",
+    cook: "Call it today's special if it goes wrong.",
+    reel: "It's the ones you don't catch that grow.",
+    possess: "Ask before adjusting the seat.",
+  },
+};
+
+const PAIR_LINES: Lines = {
+  'flood/bathtub_seas': "Try turning the faucet the other way.",
+  'gravity_well/orbital_junkyard': "Tell the black hole to sort its recycling.",
+  'cook/on_beat': "Three and four and soup and two.",
+  'lob/tiny_planet': "Play through. It's the same hole again.",
+};
+
+const RARITY_LINES: Partial<Record<Rarity, string>> = {
+  Rare: "That chime means I owe you a nod.",
+  Epic: "They charged me extra for that chord.",
+  Legendary: "Well. The jackpot bulb still works.",
+};
+
+const ASIDES = [
+  "One more roll. Then we open the editor.",
+  "Last roll? I'll pretend I heard that.",
+  "One of these clicks has to compile.",
+  "I'll write 'research' on the receipt.",
+  "I can do this all night. I live here.",
+];
+
+/** Talk about the deal, with an occasional aside for someone who's still rolling. */
+export function quip(idea: Idea, rarity: Rarity, roll: number): string {
+  const turn = Number.isFinite(roll) ? Math.max(0, Math.trunc(roll)) : 0;
+  if (turn % 13 === 12) return ASIDES[Math.floor(turn / 13) % ASIDES.length];
+
+  const pair = PAIR_LINES[`${idea.pressure.id}/${idea.world.id}`] ?? PAIR_LINES[`${idea.verb.id}/${idea.twist.id}`];
+  const options = [
+    LINES.world[idea.world.id],
+    pair,
+    LINES.twist[idea.twist.id],
+    idea.spice && LINES.spice[idea.spice.id],
+    LINES.pressure[idea.pressure.id],
+    LINES.verb[idea.verb.id],
+    RARITY_LINES[rarity],
+  ].filter((line) => typeof line === 'string');
+
+  return options[turn % options.length] ?? ASIDES[0];
+}

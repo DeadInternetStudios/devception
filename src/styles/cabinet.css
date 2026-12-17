@@ -45,6 +45,30 @@
   .cabinet { --rows: 1.15; --chrome: 360px; --cell-min: 68px; --gcell: 30px; --grows: 1.1; gap: var(--s2); }
   .marquee { padding: var(--s1) var(--s2); }
 }
+/* The bulb frame: two rows of lamps along the top of the cabinet, the way a real machine frames its sign. It is chrome,
+   so no slot hue: every bulb carries the lamp. They chase while the reels turn and ripple again when the roll lands. */
+.cabinet::before {
+  content: ""; order: -1; display: block; height: 24px; margin: 0 var(--s1) var(--s1);
+  border-radius: var(--r-mark);
+  background-image:
+    radial-gradient(circle at 50% 50%, var(--lamp-hi) 0 3px, color-mix(in oklab, var(--lamp) 82%, transparent) 4.5px, transparent 6px),
+    radial-gradient(circle at 50% 50%, color-mix(in oklab, var(--lamp-hi) 55%, transparent) 0 3px, transparent 6px);
+  background-size: 22px 11px, 22px 11px;
+  background-repeat: repeat-x;
+  background-position: 0 0, 11px 12px;
+  opacity: 0.95;
+}
+.cabinet.is-spinning::before { animation: chase var(--chase-ms) steps(1, end) infinite; }
+.cabinet.is-landed::before { animation: chase var(--chase-ms) steps(1, end) 2; }
+@keyframes chase { 0% { background-position: 0 0, 11px 12px; } 100% { background-position: 22px 0, 33px 12px; } }
+.cabinet.is-spinning .reel__window { box-shadow: var(--sh-rim), 0 0 0 2px color-mix(in oklab, var(--hue) 45%, transparent); }
+/* The cabinet rocks when a reel lands, and each landing window kicks once. Motion only: the lamps and the sound carry the same news for reduced motion. */
+.cabinet.is-tilted { transform-origin: 50% 100%; animation: cab-tilt var(--tilt-ms) ease-out; }
+@keyframes cab-tilt { 0% { transform: rotate(0deg) translateY(0); } 35% { transform: rotate(-0.45deg) translateY(1px); } 70% { transform: rotate(0.28deg) translateY(0); } 100% { transform: rotate(0deg); } }
+.reel.is-just-stopped .reel__window { animation: reel-kick var(--settle-ms) ease-out; }
+@keyframes reel-kick { 0% { transform: translateY(2px); } 55% { transform: translateY(-1px); } 100% { transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) { .cabinet::before, .cabinet.is-spinning::before, .cabinet.is-landed::before, .cabinet.is-tilted, .reel.is-just-stopped .reel__window { animation: none; } }
+
 @media (max-width: 22.4375em) { .cabinet { --gap: var(--s1); --bezel: var(--s1); } }
 /* The narrowest phone (a folded cover screen) gets a slightly taller card, so that a three-line name fits under a small symbol. */
 @media (max-width: 22.4375em) { .cabinet { --cell-min: 76px; } }
@@ -107,6 +131,8 @@
 .marquee__pips i { display: block; width: 18px; height: 6px; margin-top: 2px; border-radius: var(--r-mark); background: var(--hue); transition: opacity var(--press-out) ease-out; }
 .marquee__pips i[data-slot="vibe"], .marquee__pips i[data-slot="mechanic"] { background: var(--reel); }
 .cabinet.is-spinning .marquee__pips i:not(.is-on) { opacity: 0.18; }
+/* Each pip lights in its slot's hue as its reel stops, the way a real machine pays out lamp by lamp. */
+.marquee__pips i.is-on { box-shadow: 0 0 6px var(--hue), 0 0 2px var(--hue); border-radius: var(--r-mark); }
 
 /* Rarity rings the plate: Rare an inner ring, Epic a thicker one, Legendary runs the six hues along the pips. */
 .cabinet[data-rarity="Rare"] .marquee { box-shadow: var(--sh-ring); }
@@ -322,6 +348,9 @@
   box-shadow: var(--sh-roll);
 }
 .deck .key--roll:active:not(:disabled) { transform: translateY(6px); box-shadow: var(--sh-roll-down); }
+.cabinet.is-spinning .deck .key--roll { animation: roll-glow var(--glow-ms) ease-out; }
+@keyframes roll-glow { 0% { box-shadow: var(--sh-roll-down), 0 0 12px var(--lamp); } 100% { box-shadow: var(--sh-roll); } }
+.cabinet .lever:active:not(:disabled) .lever__ball { box-shadow: var(--sh-ball), 0 0 10px var(--lamp-hi); }
 .deck .key--roll:disabled { opacity: 1; background: var(--body-lo); color: var(--body-ink); --edge: var(--outline); font: var(--t-body); font-weight: 800; letter-spacing: 0.04em; text-indent: 0; }
 
 .lever {

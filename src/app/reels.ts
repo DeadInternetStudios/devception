@@ -2,8 +2,8 @@
 // on the slot's hue and its name printed beside or under it, so the reels carry all the words the machine needs. Five reels
 // deal the idea (Action, Twist, Difficulty, World, Flavor), the sixth deals the Art style, and two more deal the genre pair
 // (a Vibe and a Mechanic), which goes into the prompt and not into the description.
-// A roll spins only the reels that changed and stops them 320 ms apart, the Twist last. The first stops after 1.4 s and a
-// full roll of all eight ends after about 3.6 s. The Roll key turns into a Stop key meanwhile (`stop()` below).
+// A roll spins only the reels that changed and stops them 165 ms apart, the Twist last. The first stops after 0.78 s and a
+// full roll of all eight ends after about 1.94 s. The Roll key turns into a Stop key meanwhile (`stop()` below).
 
 import type { Engine } from '../core/engine.ts';
 import type { AnyCard, SlotName } from '../core/types.ts';
@@ -14,6 +14,7 @@ import { NO_SPICE } from '../core/readout.ts';
 import { buildStrip, restingTriple } from '../core/strip.ts';
 import type { Triple } from '../core/strip.ts';
 import { $, el, icon, reducedMotion, setIcon, sleep } from './dom.ts';
+import { tileImage } from './symbols.ts';
 import { clunk, haptic, stopTicks, tick } from './audio.ts';
 
 /** The names on the page. The deck, the code and the prompt keep their own words (verb, pressure, spice); this is the only table that renames them. */
@@ -33,11 +34,11 @@ export const STOP_ORDER: readonly ReelSlot[] = ['verb', 'pressure', 'world', 'sp
 /** The two genre reels, which have a list to choose from. */
 export const isGenreSlot = (slot: ReelSlot): slot is 'vibe' | 'mechanic' => slot === 'vibe' || slot === 'mechanic';
 
-const BEZIER: [number, number, number, number] = [0.12, 0.7, 0.18, 1];
-const BASE_MS = 1400;
-const GAP_MS = 320;
-const SOLO_MS = 1800;
-const PASSES = 14;
+const BEZIER: [number, number, number, number] = [0.12, 0.55, 0.08, 1];
+const BASE_MS = 780;
+const GAP_MS = 165;
+const SOLO_MS = 850;
+const PASSES = 18;
 
 export interface ReelHooks {
   /** Tap a reel or its Hold key: keep the card, or let it go. Never spends a roll. */
@@ -94,7 +95,7 @@ const LONG_NAME = 20;
 export function cellEl(card: ReelCard | null, off = false): HTMLElement {
   if (!card && !off) return el('div', { class: 'cell' });
   return el('div', { class: `cell${off ? ' cell--off' : ''}` },
-    el('span', { class: 'tile', 'aria-hidden': 'true' }, card ? card.emoji : '–'),
+    el('span', { class: 'tile', 'aria-hidden': 'true' }, card ? tileImage(card) : '–'),
     el('span', card && card.name.length > LONG_NAME ? { class: 'cell__name', 'data-long': '' } : { class: 'cell__name' }, card ? card.name : NO_SPICE));
 }
 
@@ -293,7 +294,9 @@ export class Reels {
         if (!this.quiet) {
           clunk(); haptic(10);
           // A mechanical settle: the strip drops a hair past its card and comes back, so each stop is seen as well as heard.
-          strip.animate([{ translate: '0 6px' }, { translate: '0 -2px', offset: 0.55 }, { translate: '0 0' }], { duration: 240, easing: 'ease-out' });
+          strip.classList.remove('is-settling');
+          void strip.offsetWidth;
+          strip.classList.add('is-settling');
         }
         this.hooks.stopped(slot);
       }, () => { /* cancelled by a newer roll */ }));
