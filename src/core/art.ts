@@ -128,6 +128,7 @@ export const DEFAULT_VIEW: ViewId = 'any';
 
 export const artOf = (id: string | undefined): ArtDef => ART_STYLES.find((a) => a.id === id) ?? ART_STYLES[0];
 export const viewOf = (id: string | undefined): ViewDef => VIEWS.find((v) => v.id === id) ?? VIEWS[0];
+export const isSpatialArt = (id: string | undefined): boolean => artOf(id).group === D3;
 
 /** The lines the prompt adds under "Look and feel" for a style and a view. Nothing for the defaults. */
 export function lookLines(art: string | undefined, view: string | undefined): string[] {

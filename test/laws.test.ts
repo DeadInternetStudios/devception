@@ -62,7 +62,7 @@ test('whatever a device saved under dc:v2, the store loads, every setting is one
     const st = s.settings;
     assert.ok((SCOPES as readonly string[]).includes(st.scope) && (WEIRDS as readonly string[]).includes(st.weirdness) && (GOALS as readonly string[]).includes(st.goal), raw.slice(0, 50));
     assert.ok((STACK_IDS as readonly string[]).includes(st.stack) && (ART_IDS as readonly string[]).includes(st.art) && (VIEW_IDS as readonly string[]).includes(st.view), raw.slice(0, 50));
-    assert.ok(s.rolls.length <= 5 && s.rolls.every((c) => engine.decode(c).ok), raw.slice(0, 50));
+    assert.ok(s.rolls.length <= 5 && s.rolls.every(({ code }) => engine.decode(code).ok), raw.slice(0, 50));
     assert.equal(({} as Record<string, unknown>).polluted, undefined, 'nothing reached Object.prototype');
   }
 });

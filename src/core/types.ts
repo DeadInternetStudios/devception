@@ -93,6 +93,7 @@ export interface World extends Card {
 
 export interface Spice extends Card {
   rule: string;
+  jamMinutes?: number;
 }
 
 export interface Synergy { a: string; b: string; bonus: number; reason: string }

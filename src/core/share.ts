@@ -49,6 +49,7 @@ export function ideaPath(code: string, s?: Partial<Settings>, dare?: LinkState['
   const q = new URLSearchParams();
   if (s?.scope) q.set('scope', s.scope);
   if (s?.stack) q.set('stack', s.stack);
+  if (s?.input && s.input !== 'any') q.set('input', s.input);
   if (s?.weirdness && s.weirdness !== 'fresh') q.set('weird', s.weirdness);
   if (s?.art && s.art !== DEFAULT_ART) q.set('art', s.art);
   if (s?.view && s.view !== DEFAULT_VIEW) q.set('view', s.view);
@@ -69,6 +70,7 @@ export function parseSettings(q: URLSearchParams): Partial<Settings> {
   const weirdness = oneOf(WEIRDS, q.get('weird'));
   const goal = oneOf(GOALS, q.get('goal'));
   const stack = oneOf(STACK_IDS, q.get('stack'));
+  const input = oneOf(['mouse', 'keys', 'touch', 'onebutton'] as const, q.get('input'));
   const art = oneOf(ART_IDS, q.get('art'));
   const view = oneOf(VIEW_IDS, q.get('view'));
   const prompt = oneOf(['agent', 'chat'] as const, q.get('prompt'));
@@ -78,6 +80,7 @@ export function parseSettings(q: URLSearchParams): Partial<Settings> {
   if (weirdness) out.weirdness = weirdness;
   if (goal) out.goal = goal;
   if (stack) out.stack = stack;
+  if (input) out.input = input;
   if (art) out.art = art;
   if (view) out.view = view;
   if (prompt) out.promptType = prompt;

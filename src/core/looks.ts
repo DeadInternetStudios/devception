@@ -1,7 +1,4 @@
-// The look reels: Art style, and the genre pair (Vibe, Mechanic). They spin with every Roll, so a roll lands a whole brief:
-// what to make, how it looks and what kind of game it is. None of them is part of the idea code. They are settings that
-// already shape the prompt and the share link (`settings.art`, `.vibe`, `.mechanic`), turned into reels. This file is pure:
-// the symbols, the pools and the roll are here, and the page draws them.
+// Art, Vibe and Genre settings shape the prompt and the share link. These pools supply their reel symbols and roll outcomes.
 
 import { ART_STYLES } from './art.ts';
 import type { ArtId } from './art.ts';
@@ -24,8 +21,7 @@ export interface LookIds { art: ArtId; vibe: string; mechanic: string }
 export type LookHeld = Record<LookSlot, boolean>;
 export const noLookHeld = (): LookHeld => ({ art: false, vibe: false, mechanic: false });
 
-// One symbol for each art style. `Record` over the id type makes the type checker refuse a new art style that has no
-// symbol, and test/lookreels.test.ts checks that no two styles share one.
+// Each art style has a symbol, checked for uniqueness in test/artreel.test.ts.
 const ART_EMOJI: Record<ArtId, string> = {
   shapes: '🔷', pixel: '👾', pixel1bit: '⬛', gameboy: '🟩', nes: '🎮', snes: '💾', pico: '🔮', chunky: '🔳', dither: '🏁', cga: '💻', hdpixel: '✨',
   flat: '📐', vexel: '🔺', geometric: '🔵', outline: '⭕', duotone: '🌗', gradient: '🌈', papercut: '📄', memphis: '🎉', bauhaus: '🔶', deco: '💎',
@@ -46,7 +42,7 @@ const POOLS: Record<LookSlot, readonly LookCard[]> = {
   mechanic: MECHANICS.map((m) => ({ slot: 'mechanic', id: m.id, name: m.label, emoji: m.emoji })),
 };
 
-/** The genre reels can also rest on "Any": no vibe, or no mechanic, and then the prompt leaves it out. A roll never deals it. */
+/** The Vibe and Genre reels rest on Any when there are no suitable cards. */
 const ANY_CARDS: Partial<Record<LookSlot, LookCard>> = {
   vibe: { slot: 'vibe', id: ANY, name: 'Any vibe', emoji: '🔀' },
   mechanic: { slot: 'mechanic', id: ANY, name: 'Any genre', emoji: '🔀' },
@@ -68,8 +64,8 @@ export function looksOf(s: Pick<Settings, LookSlot>): Looks {
 }
 
 /**
- * Roll the look reels that are not held. Each lands on a different card than the one it shows now, so a roll always
- * changes something. Returns the new ids for the reels that moved, and nothing for a held reel.
+ * Roll the free look reels among the suitable cards and return only IDs that changed.
+ * A missing preference opens the whole reel. An empty preference lets it settle on Any when available.
  */
 export function rollLooks(
   current: Pick<Settings, LookSlot>,
@@ -80,10 +76,11 @@ export function rollLooks(
   const out: Record<string, string> = {};
   for (const slot of LOOK_SLOTS) {
     if (held[slot]) continue;
-    const free = POOLS[slot].filter((c) => c.id !== current[slot]); // the pool is built from the typed id list
     const wants = prefer?.[slot];
-    const suited = wants?.length ? free.filter((c) => wants.includes(c.id)) : [];
-    out[slot] = pick(suited.length ? suited : free, rng).id;
+    const suited = wants ? POOLS[slot].filter((c) => wants.includes(c.id)) : POOLS[slot];
+    const alternatives = suited.filter((c) => c.id !== current[slot]);
+    const next = alternatives.length ? pick(alternatives, rng) : suited[0] ?? ANY_CARDS[slot];
+    if (next && next.id !== current[slot]) out[slot] = next.id;
   }
   return out as Partial<LookIds>;
 }

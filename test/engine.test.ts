@@ -27,7 +27,7 @@ function push(recent: Recent, idea: Idea): void {
 }
 
 test('the deck has the cards the spec says', () => {
-  assert.equal(deck.verbs.length + deck.twists.length + deck.pressures.length + deck.worlds.length + deck.spices.length, 144);
+  assert.equal(deck.verbs.length + deck.twists.length + deck.pressures.length + deck.worlds.length + deck.spices.length, 147);
   for (const slot of SLOTS) {
     const codes = engine.lists[slot].map((c) => c.code);
     assert.equal(new Set(codes).size, codes.length, `${slot} codes are unique`);

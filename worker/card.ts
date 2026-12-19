@@ -7,6 +7,7 @@ import type { Deck, Settings } from '../src/core/types.ts';
 import { DEFAULT_SETTINGS, SLOTS } from '../src/core/types.ts';
 import { looksOf } from '../src/core/looks.ts';
 import { readPair } from '../src/core/genremix.ts';
+import { mechanicFits } from '../src/core/affinity.ts';
 import { logline, titleFor } from '../src/core/text.ts';
 import { themeFor } from '../src/core/theme.ts';
 import type { CardSpec, GenreSpec } from './og.ts';
@@ -45,7 +46,7 @@ export function know(input: string, settings: Partial<Settings> = {}): Known | n
         { slot: 'vibe', name: looks.vibe.name },
         { slot: 'mechanic', name: looks.mechanic.name },
       ],
-      genre: genreOf(s),
+      genre: mechanicFits(idea, s.mechanic, s.view) ? genreOf(s) : null,
       theme,
     },
   };

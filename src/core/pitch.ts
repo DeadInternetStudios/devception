@@ -3,10 +3,10 @@
 
 import type { Engine } from './engine.ts';
 import type { Idea, Rarity, Settings } from './types.ts';
-import { buildPrompt } from './prompt.ts';
-import { genreLines, readPair } from './genremix.ts';
+import { buildPrompt, planFor } from './prompt.ts';
+import { ANY, readPair } from './genremix.ts';
 import type { Reading } from './genremix.ts';
-import { hook, howItPlays, juiceList, logline, milestones, tension, titleFor } from './text.ts';
+import { hook, logline, tension, titleFor } from './text.ts';
 import { themeFor } from './theme.ts';
 import type { Theme } from './theme.ts';
 
@@ -24,19 +24,22 @@ export interface Pitch {
   howItPlays: string[];
   milestones: string[];
   juice: string[];
-  /** The genre pair's readout. It is not part of the description: it is read from the pair alone and sits beside it. */
+  /** Genre ratings for the part of the pair the brief uses. */
   pair: Reading | null;
+  genreNote: string | null;
   theme: Theme;
   prompt: string;
 }
 
-export function makePitch(engine: Engine, idea: Idea, settings: Pick<Settings, 'stack' | 'promptType' | 'goal'> & Partial<Pick<Settings, 'art' | 'view' | 'vibe' | 'mechanic'>>): Pitch {
+export function makePitch(engine: Engine, idea: Idea, settings: Pick<Settings, 'stack' | 'promptType' | 'goal'> & Partial<Pick<Settings, 'art' | 'view' | 'vibe' | 'mechanic' | 'input'>>): Pitch {
   const code = engine.encode(idea);
   const a = engine.analyze(idea);
   const title = titleFor(idea, code);
   const lead = logline(idea);
   const tens = tension(idea);
   const clicks = a.reasons[0] ?? '';
+  const plan = planFor(idea, settings);
+  const pair = readPair(engine.deck.market, settings.vibe ?? ANY, plan.mechanic?.id ?? ANY);
   return {
     code,
     title,
@@ -46,14 +49,15 @@ export function makePitch(engine: Engine, idea: Idea, settings: Pick<Settings, '
     hook: hook(idea),
     tension: tens,
     clicks,
-    howItPlays: howItPlays(idea),
-    milestones: milestones(idea),
-    juice: juiceList(idea),
-    pair: readPair(engine.deck.market, settings.vibe ?? 'any', settings.mechanic ?? 'any'),
+    howItPlays: [plan.controls, plan.rule, plan.loss, plan.goal, ...(plan.constraint ? [`Constraint: ${plan.constraint}`] : [])],
+    milestones: plan.milestones,
+    juice: plan.juice,
+    pair: pair && { ...pair, start: plan.start },
+    genreNote: plan.genreNote,
     theme: themeFor(idea.world.palette),
     prompt: buildPrompt(engine.deck, idea, {
       title, logline: lead, tension: tens, clicks,
-      stack: settings.stack, art: settings.art, view: settings.view, genre: genreLines(settings.vibe ?? 'any', settings.mechanic ?? 'any'), promptType: settings.promptType, goal: settings.goal,
-    }),
+      ...settings,
+    }, plan),
   };
 }

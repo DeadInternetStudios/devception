@@ -2,7 +2,6 @@
 import type { Idea, Settings } from '../core/types.ts';
 import type { Pitch } from '../core/pitch.ts';
 import { looksOf } from '../core/looks.ts';
-import { absolute, ideaPath } from '../core/share.ts';
 import { SLOT_LABEL } from './reels.ts';
 import { symbol } from './symbols.ts';
 import { scene } from './preview.ts';
@@ -13,7 +12,7 @@ const MONO = '"DM Mono", ui-monospace, monospace';
 const ink = '#271933', paper = '#fff7e2', acid = '#d3ff5a';
 
 export async function drawShareCard(
-  idea: Idea, pitch: Pitch, look: Pick<Settings, 'art' | 'vibe' | 'mechanic'>,
+  idea: Idea, pitch: Pitch, look: Pick<Settings, 'art' | 'vibe' | 'mechanic'>, link: string,
 ): Promise<HTMLCanvasElement> {
   const looks = looksOf(look);
   await Promise.all([document.fonts.load(`800 96px ${DISPLAY}`), document.fonts.load(`500 30px ${MONO}`)]).catch(() => undefined);
@@ -82,8 +81,16 @@ export async function drawShareCard(
     label(card?.name ?? 'Off',x+70,1094,`800 21px ${DISPLAY}`,ink,128,'center');
   });
   const tags = [looks.vibe,looks.mechanic].filter(c => c.id !== 'any').map(c => c.name);
-  label(tags.join(' + ') || 'Any vibe, any genre',78,1170,`800 34px ${DISPLAY}`,ink,902);
-  label(absolute(ideaPath(pitch.code)).replace('https://',''),78,1222,`500 27px ${MONO}`,ink,918);
+  label(tags.join(' + ') || 'Any vibe, any genre',78,1162,`800 34px ${DISPLAY}`,ink,902);
+  // Keep the full ticket URL legible, breaking only between query parameters.
+  const lines = [''];
+  for (const part of link.replace('https://', '').split(/(?=[?&])/)) {
+    const last = lines.length - 1;
+    if (lines[last] && lines[last].length + part.length > 69) lines.push(part);
+    else lines[last] += part;
+  }
+  const size = lines.length === 1 ? 27 : 22;
+  lines.forEach((line, i) => label(line, 78, 1216 + (i - (lines.length - 1) / 2) * 24, `500 ${size}px ${MONO}`, ink, 918));
   return canvas;
 }
 

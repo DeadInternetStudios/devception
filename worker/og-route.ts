@@ -3,12 +3,12 @@
 
 import { DEFAULT_SPEC, know } from './card.ts';
 import { renderCard } from './og.ts';
-import { BASE_PATH, parseSettings } from '../src/core/share.ts';
+import { BASE_PATH, ideaPath, parseSettings } from '../src/core/share.ts';
 
 const PATH = /^\/og\/([A-Za-z0-9-]{1,24})\.png$/;
 
 /** Part of every cache key. Change it whenever the drawing changes (not only when the deck does), so the edge stops serving the old picture. */
-export const PICTURE_VERSION = 'machine-4';
+export const PICTURE_VERSION = 'machine-5';
 
 const plain = (status: number, text: string): Response =>
   new Response(text, { status, headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=300' } });
@@ -24,9 +24,12 @@ export async function ogImage(req: Request, ctx: ExecutionContext, path: string)
   const known = wanted === 'default' ? null : know(wanted, settings);
   if (wanted !== 'default' && !known) return plain(404, 'not an idea code');
 
-  // One cache entry per idea, drawing and choice, whatever spelling the link used. A link with no choices keeps the plain key.
-  const chose = url.searchParams.toString().slice(0, 96);
-  const key = new Request(new URL(`${BASE_PATH}/og/${known ? known.code : 'default'}.png?v=${PICTURE_VERSION}${chose ? `&s=${chose}` : ''}`, req.url).toString());
+  // Only validated visual choices affect the picture. A long prompt URL must never cut off the genre.
+  const { art, view, vibe, mechanic } = settings;
+  const keyUrl = new URL(`${BASE_PATH}/og/${known ? known.code : 'default'}.png`, req.url);
+  if (known) keyUrl.search = ideaPath(known.code, { art, view, vibe, mechanic }).split('?')[1] ?? '';
+  keyUrl.searchParams.set('v', PICTURE_VERSION);
+  const key = new Request(keyUrl.toString());
   const cache = caches.default;
   const hit = await cache.match(key);
   if (hit) return hit;

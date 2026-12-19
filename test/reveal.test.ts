@@ -75,19 +75,16 @@ test('the blank says nothing about the idea, and the ticket that replaces it is 
   } finally { restore(); }
 });
 
-test('the idea is the same whatever the genre pair: the pair adds a readout and goes into the prompt, and the description never mentions it', () => {
-  const restore = installFakeDocument();
-  try {
-    for (let i = 0; i < 25; i++) {
-      const rolled = engine.roll(DEFAULT_SETTINGS, {}, emptyRecent(), rngFromString(`pair-${i}`));
-      assert.ok(rolled.ok);
-      const plain = makePitch(engine, rolled.idea, DEFAULT_SETTINGS);
-      const paired = makePitch(engine, rolled.idea, { ...DEFAULT_SETTINGS, vibe: 'horror', mechanic: 'idler' });
-      assert.equal(plain.pair, null);
-      assert.ok(paired.pair);
-      const words = (p: typeof plain): unknown => [p.title, p.hook, p.logline, p.tension, p.howItPlays, p.milestones, p.juice, p.clicks, p.code, p.rarity];
-      assert.deepEqual(words(paired), words(plain), 'title, hook, tension, steps and code do not change with the pair');
-      assert.equal(/horror|idle/i.test(JSON.stringify([paired.hook, paired.logline, paired.tension, paired.howItPlays])), /horror|idle/i.test(JSON.stringify([plain.hook, plain.logline, plain.tension, plain.howItPlays])), 'and the pair never gets into the words');
-    }
-  } finally { restore(); }
+test('the description and code are canonical across Vibe and Genre settings', () => {
+  for (let i = 0; i < 25; i++) {
+    const rolled = engine.roll(DEFAULT_SETTINGS, {}, emptyRecent(), rngFromString(`pair-${i}`));
+    assert.ok(rolled.ok);
+    const plain = makePitch(engine, rolled.idea, DEFAULT_SETTINGS);
+    const paired = makePitch(engine, rolled.idea, { ...DEFAULT_SETTINGS, vibe: 'horror', mechanic: 'idler' });
+    assert.equal(plain.pair, null);
+    assert.equal(paired.pair?.vibe?.id, 'horror');
+    assert.match(paired.prompt, /^- Vibe: Horror\./m);
+    const words = (p: typeof plain): unknown => [p.title, p.hook, p.logline, p.tension, p.juice, p.clicks, p.code, p.rarity];
+    assert.deepEqual(words(paired), words(plain));
+  }
 });

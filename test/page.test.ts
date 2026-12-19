@@ -70,7 +70,7 @@ test('everything else sits in the one closed fold: a rendered ticket shows the s
       const [band, paper] = host.elements;
       assert.deepEqual(band.elements.map((n) => `${n.tag}.${n.className}`), ['div.pitch__head', 'h2.pitch__title'], 'the head and the title are in the band');
       const hasReadout = p.pair !== null;
-      assert.equal(settings.vibe === 'any' && settings.mechanic === 'any', !hasReadout, 'a readout needs at least one half of the pair');
+      assert.equal(settings.vibe !== ANY || (settings.mechanic !== ANY && p.genreNote === null), hasReadout, 'a readout needs a Vibe or a fitting Genre');
       assert.deepEqual(paper.elements.map((n) => `${n.tag}.${n.className}`), ['div.scene', 'p.pitch__lede', 'p.pitch__genre', 'details.more'], 'the pixel scene, the hook, the genre, then the one fold');
       const fold = paper.elements[paper.elements.length - 1];
       assert.equal(fold.open, false, 'the fold starts closed');
@@ -96,10 +96,11 @@ test('everything else sits in the one closed fold: a rendered ticket shows the s
       assert.equal(genreLine.querySelector('.pitch__genre-k')?.textContent, 'Vibe + genre');
       assert.equal(genreLine.querySelector('.pitch__genre-note'), null, 'the line is the pair and nothing else: no note about the prompt');
 
-      const firstStep = p.milestones[0].replace(/^The verb in grey boxes: /, '');
+      const firstStep = p.milestones[0].replace(/^The verb (?:in grey boxes|with circles): /, '');
       assert.equal(fold.elements[1].elements[0].textContent, 'Start here: ' + firstStep);
       const closed = [band, ...paper.elements.slice(0, -1)].map((n) => n.textContent).join(' ');
       const inner = fold.elements[1];
+      assert.equal(inner.elements.find((node) => node.has('pitch__note'))?.textContent ?? null, p.genreNote, 'a Genre conflict appears inside the fold when present');
       const shown = readWords(host, (el) => el.has('more__body'));
       longest = Math.max(longest, shown);
       const inFold = [p.tension, ...p.howItPlays, ...p.milestones, ...p.juice, ...(p.clicks ? [p.clicks] : [])];
@@ -188,7 +189,7 @@ test('the offline copy is asked for outside boot, which leaves the machine idle,
   const start = main.indexOf('async function boot()');
   const bootBody = main.slice(start, main.indexOf('\n}\n', start));
   assert.doesNotMatch(bootBody, /store\.(rollAll|overdrive|mutate)\(/);
-  assert.match(bootBody, /store\.idea = null/);
+  assert.match(bootBody, /store\.clearTicket\(\);/);
   assert.equal(/serviceWorker/.test(bootBody), false, 'a load listener added after the opening spin never runs, because load fired long before');
   const after = main.slice(main.indexOf("'serviceWorker' in navigator"));
   assert.ok(/document\.readyState === 'complete'\) register\(\)/.test(after), 'a page that has loaded registers at once');
@@ -231,7 +232,7 @@ test('the jam countdown lives in the header, so nothing is fixed over the machin
   assert.ok(/\.bar \{[^}]*flex-wrap: wrap/.test(css), 'a header that is too narrow wraps instead of overflowing');
   const tune = html.match(/<button[^>]*id="btn-tune"[^>]*>/)?.[0] ?? '';
   assert.equal(/genre/i.test(tune), false, 'the genre pair lives on the reels, not in Tune');
-  assert.ok(/aria-label="Tune: input, build with, art style, view, prompt type, flavor"/.test(tune), 'a screen reader is told what Tune holds');
+  assert.ok(/aria-label="Tune: input, build with, art style, view, prompt type, jam rule"/.test(tune), 'a screen reader is told what Tune holds');
 });
 
 test('the genre strip is two reels, each with a list key, and a long press on a genre reel opens the same list', () => {

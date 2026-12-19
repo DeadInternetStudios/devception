@@ -51,28 +51,6 @@ export const logline = (idea: Idea): string => `${who(idea)} ${hook(idea)} ${pre
 
 export const tension = (idea: Idea): string => fill(idea.twist.why, idea.verb, idea.world);
 
-export function howItPlays(idea: Idea): string[] {
-  const { verb, twist, pressure, world, spice } = idea;
-  const out = [
-    verb.controls,
-    fill(twist.rule, verb, world),
-    `The run ends when ${fill(pressure.lose, verb, world)}.`,
-    `${fill(pressure.goal, verb, world)} Score: ${verb.score}`,
-  ];
-  if (spice) out.push(`Constraint: ${fill(spice.rule, verb, world)}`);
-  return out;
-}
-
-export function milestones(idea: Idea): string[] {
-  const { verb, twist, pressure, world } = idea;
-  return [
-    `The verb in grey boxes: ${fill(verb.m1, verb, world)}`,
-    `The pressure: ${fill(pressure.m, verb, world)}`,
-    `The twist: ${fill(twist.m, verb, world)}`,
-    `Feel and flow: ${verb.juice[0]}, ${world.juice}, title screen, game over, best score, instant restart.`,
-  ];
-}
-
 export const juiceList = (idea: Idea): string[] => [idea.verb.juice[0], idea.verb.juice[1], idea.world.juice].filter(Boolean);
 
 // ---- niche names -----------------------------------------------------------------------------

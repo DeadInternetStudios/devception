@@ -35,7 +35,7 @@ test('Mutate prefers a compatible, unbanned twist and keeps the rest of the idea
   assert.deepEqual(store.held, held);
   assert.ok(engine.valid(store.idea!, settings));
   assert.notEqual(store.idea!.twist.id, eligible[0].card.id);
-  assert.deepEqual(store.rolls, [store.code]);
+  assert.deepEqual(store.rolls.map(({ code }) => code), [store.code]);
   assert.deepEqual(store.recent.codes, [store.code]);
 });
 
@@ -64,12 +64,11 @@ test('Mutate tries the other free idea slots when twist alternatives are exhaust
   assert.equal(store.notice?.kind, 'conflict');
 });
 
-test('With all idea cards held, Mutate turns a single free look reel and Overdrive turns every free look reel', () => {
+test('With all idea cards held, Mutate turns one look reel and Overdrive turns free reels with alternatives', () => {
   const store = openIdea();
   for (const slot of SLOTS) store.toggleHold(slot);
   store.chooseLook('art', 'gameboy');
   const code = store.code;
-  const rolls = [...store.rolls];
   const recent = structuredClone(store.recent);
   const settings = { ...store.settings };
   const free = ['vibe', 'mechanic'] as const;
@@ -81,11 +80,14 @@ test('With all idea cards held, Mutate turns a single free look reel and Overdri
   assert.deepEqual(store.lookChanged, changed);
   assert.deepEqual(store.changed, []);
 
+  const beforeOverdrive = store.settings;
   assert.ok(store.overdrive());
-  assert.deepEqual(store.lookChanged, free);
+  assert.deepEqual(store.lookChanged, ['vibe']);
+  assert.notEqual(store.settings.vibe, beforeOverdrive.vibe);
+  assert.equal(store.settings.mechanic, beforeOverdrive.mechanic, 'the only suitable Genre stays put');
   assert.deepEqual(store.changed, []);
   assert.equal(store.code, code);
-  assert.deepEqual(store.rolls, rolls);
+  assert.deepEqual(store.rolls.map(({ code }) => code), [code, code]);
   assert.deepEqual(store.recent, recent);
   for (const slot of free) store.toggleLookHold(slot);
   assert.equal(store.mutate(), false);
@@ -130,7 +132,7 @@ test('Overdrive picks the highest-spark roll from ten samples and commits it onc
   assert.equal(store.idea!.world.id, locks.world.id);
   assert.ok(store.idea!.verb.inputs.includes('keys'));
   assert.ok(!store.banned.has(`verb:${store.idea!.verb.id}`));
-  assert.deepEqual(store.rolls, [code]);
+  assert.deepEqual(store.rolls.map(({ code }) => code), [code]);
   assert.deepEqual(store.recent.codes, [code]);
   for (const slot of SLOTS) {
     const card = winner[slot];

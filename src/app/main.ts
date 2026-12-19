@@ -5,12 +5,12 @@
 import deckJson from '../../data/deck.json';
 import { createEngine } from '../core/engine.ts';
 import type { Deck, Rarity, RolledIdea, SlotName } from '../core/types.ts';
-import { SLOTS } from '../core/types.ts';
-import { STORE_KEY, Store } from '../core/state.ts';
+import { DEFAULT_SETTINGS, SLOTS } from '../core/types.ts';
+import { STORE_KEY, Store, ticketSettings } from '../core/state.ts';
 import { makePitch } from '../core/pitch.ts';
 import type { Pitch } from '../core/pitch.ts';
 import {
-  BASE_PATH, absolute, ideaPath, parseDare, parseSettings, scopeMinutes, shareText, utcDate,
+  BASE_PATH, ideaPath, parseDare, parseSettings, scopeMinutes, utcDate,
 } from '../core/share.ts';
 import { $, el, icon, reducedMotion, setIcon } from './dom.ts';
 import { Reels, isGenreSlot, isIdeaSlot } from './reels.ts';
@@ -29,9 +29,6 @@ import { Jam } from './jam.ts';
 import { beacon } from './analytics.ts';
 import { signage } from './pixels.ts';
 import { skyline } from './skyline.ts';
-import { quip } from '../core/operator.ts';
-import { cardSheet, savedSheet, shareSheet, tuneSheet } from './sheets.ts';
-import type { ShareItem } from './sheets.ts';
 
 signage();
 skyline();
@@ -68,6 +65,7 @@ const marqueeIdea = $('#marquee-idea');
 const leverEl = $<HTMLButtonElement>('#lever');
 const soundBtn = $<HTMLButtonElement>('#btn-sound');
 const confettiCanvas = $<HTMLCanvasElement>('#confetti');
+const homeTitle = 'Games You Will Never Finish Building — vibe coding game ideas';
 
 /** The machine says the idea's name on its marquee. Blank while the reels turn, lit when they stop. */
 function sayTitle(title: string, lit: boolean): void {
@@ -82,8 +80,21 @@ const mutate = $<HTMLButtonElement>('#mutate');
 const turbo = $<HTMLButtonElement>('#turbo');
 const speech = $('#quip');
 let turn = 0;
+let quip: typeof import('../core/operator.ts').quip | undefined;
 function comment(): void {
-  if (store.idea && current) speech.textContent = quip(store.idea, current.rarity, turn);
+  const idea = store.idea;
+  const pitch = current;
+  if (!idea || !pitch) return;
+  if (quip) {
+    speech.textContent = quip(idea, pitch.rarity, turn);
+    return;
+  }
+  const line = turn;
+  speech.textContent = '';
+  void import('../core/operator.ts').then((operator) => {
+    quip = operator.quip;
+    if (current === pitch && turn === line && !speech.textContent) comment();
+  }).catch(() => undefined);
 }
 
 $('#operator').addEventListener('click', () => {
@@ -103,6 +114,7 @@ $('#coin').addEventListener('click', () => {
 });
 chaos.addEventListener('change', () => {
   store.set('weirdness', chaos.value as typeof store.settings.weirdness);
+  updateAddress('replace');
   cabinet.dataset.chaos = chaos.value;
   holdClick(true);
   noticeEl.hidden = true;
@@ -111,13 +123,13 @@ chaos.addEventListener('change', () => {
 
 let focusSlot: SlotName = 'verb';
 let current: Pitch | null = null;
+let ticketLocation = '';
 let seq = 0;
 let busy = false;
 /** True while the spin on screen is a roll. A tray ticket's spin is not, and Roll skips them and rolls. */
 let rollSpin = false;
 
-/** The Spice reel is dim when Spice is off, or when the idea has no spice card. */
-const reelOff: OffFn = (slot, card) => slot === 'spice' && (!store.settings.spice || (!!store.idea && !card));
+const reelOff: OffFn = (slot, card) => slot === 'spice' && (store.idea ? !card : !store.settings.spice);
 const NO_CARDS: Record<ReelSlot, null> = { verb: null, twist: null, pressure: null, world: null, spice: null, art: null, vibe: null, mechanic: null };
 
 // Play juice: every reel that lands thuds, rocks the cabinet and kicks its own window, so a roll is felt in the machine
@@ -199,11 +211,18 @@ const beaconBase = (t: 'copy' | 'share' | 'post') => ({
   t, c: store.code ?? '', s: store.settings.scope, w: store.settings.weirdness, g: store.settings.goal, st: store.settings.stack,
 });
 
-/** After the player rolls anything, the address goes back to `/`, so a reload does not bring back the shared idea. */
-function leaveSharedUrl(): void {
-  if (location.pathname !== BASE_PATH && location.pathname !== `${BASE_PATH}/`) {
-    try { history.replaceState(null, '', BASE_PATH); } catch { /* ignore */ }
-  }
+function updateAddress(mode: 'push' | 'replace'): void {
+  const code = store.code;
+  if (!code) return;
+  const current = new URL(location.href);
+  const dare = mode === 'replace' ? parseDare(current.searchParams) : null;
+  const next = BASE_PATH + addressForIdea(code, dare) + (mode === 'replace' ? current.hash : '');
+  if (next === current.pathname + current.search + current.hash) return;
+  try {
+    if (mode === 'push') history.pushState(null, '', next);
+    else history.replaceState(null, '', next);
+    ticketLocation = location.pathname + location.search;
+  } catch { /* The ticket stays playable if the browser blocks history writes. */ }
 }
 
 // ---- rendering --------------------------------------------------------------------------------------------
@@ -227,6 +246,7 @@ function lightScene(): void {
 async function render(opts: RenderOpts): Promise<void> {
   const idea = store.idea;
   const s = store.settings;
+  const token = ++seq;
   if (!opts.roll) delete cabinet.dataset.mode;
   syncSound();
   renderNotice(noticeEl, store.notice, store, (slot) => { store.release(slot); void render({ animate: false }); }, () => { store.notice = null; void render({ animate: false }); });
@@ -238,7 +258,23 @@ async function render(opts: RenderOpts): Promise<void> {
   syncSave();
   $('#machine').classList.toggle('is-idle', !idea);
   if (!idea) {
+    current = null;
+    busy = rollSpin = false;
+    sceneModule?.stopPreview();
+    endShow();
+    cabinet.classList.remove('is-spinning', 'is-landed');
+    cabinet.dataset.rarity = 'Common';
+    setPips([]);
+    sayTitle('', false);
+    heardEl.textContent = '';
+    pitchEl.replaceChildren();
+    delete pitchEl.dataset.state;
+    pitchEl.style.removeProperty('--hold');
+    pitchEl.setAttribute('aria-busy', 'false');
+    copyBtn.disabled = shareBtn.disabled = promptBtn.disabled = true;
+    document.title = homeTitle;
     speech.textContent = 'Pull the lever to start!';
+    renderControls();
     await reels.show(cards, [], false, reelOff);
     return;
   }
@@ -246,7 +282,6 @@ async function render(opts: RenderOpts): Promise<void> {
   const pitch = makePitch(engine, idea, s);
   current = pitch;
 
-  const token = ++seq;
   const spinIdeas = !!opts.animate && store.changed.length > 0;
   const spinLooks = !!opts.animate && store.lookChanged.length > 0;
   const moving: ReelSlot[] = [...(spinIdeas ? store.changed : []), ...(spinLooks ? store.lookChanged : [])];
@@ -401,12 +436,21 @@ function doRoll(mode: 'normal' | 'mutate' | 'turbo' = 'normal'): void {
   if (mode !== 'normal') { blip(); haptic(12); }
   const candidates: RolledIdea[] = [];
   const ok = mode === 'turbo' ? store.overdrive(candidates) : mode === 'mutate' ? store.mutate() : store.rollAll();
-  if (ok) { leaveSharedUrl(); $('#dare').hidden = true; }
+  if (ok) showTicketAddress();
   void render({ animate: ok, celebrate: ok, roll: true, candidates });
 }
 
+function showSheet(open: (sheets: typeof import('./sheets.ts')) => void): void {
+  void import('./sheets.ts').then((sheets) => {
+    if (!document.querySelector('dialog[open]')) open(sheets);
+  }).catch(() => toast('Could not open this menu. Try again.'));
+}
+
 function openCardSheet(slot: SlotName): void {
-  cardSheet(store, slot, () => { toast('Banned. Allow it again in Tune.'); void render({ animate: false }); });
+  const code = store.code;
+  showSheet(({ cardSheet }) => {
+    if (store.code === code) cardSheet(store, slot, () => { toast('Banned. Allow it again in Tune.'); void render({ animate: false }); });
+  });
 }
 
 async function openKit(pitch: Pitch, failed = false): Promise<void> {
@@ -448,51 +492,28 @@ function showPrompt(): void {
   void openKit(current);
 }
 
-function linkForIdea(): string {
-  const { stack, art, view, promptType, vibe, mechanic, weirdness } = store.settings;
-  return absolute(ideaPath(store.code ?? '', { stack, art, view, promptType, vibe, mechanic, weirdness }));
+function addressForIdea(code: string, dare?: ReturnType<typeof parseDare>): string {
+  return ideaPath(code, ticketSettings(store.settings), dare);
+}
+
+function showTicketAddress(): void {
+  updateAddress('push');
+  $('#dare').hidden = true;
 }
 
 function openShare(): void {
   const idea = store.idea;
   if (!idea || !current || busy) return;
-  const p = current;
+  const pitch = current;
   const settings = store.settings;
-  const code = p.code;
-  const text = shareText(engine, idea, p.rarity, { settings: store.settings });
-  const items: ShareItem[] = [
-    {
-      icon: 'image', label: 'Share card image', hint: '1080 x 1350',
-      run: async () => {
-        try {
-          const { drawShareCard, toBlob } = await import('./sharecard.ts');
-          const canvas = await drawShareCard(idea, p, settings);
-          const blob = await toBlob(canvas);
-          const file = new File([blob], `game-idea-${code}.png`, { type: 'image/png' });
-          beacon(beaconBase('share'));
-          if (navigator.canShare?.({ files: [file] })) {
-            await navigator.share({ files: [file], title: p.title, text: `${p.title}, DC-${code}` });
-          } else {
-            const a = el('a', { href: URL.createObjectURL(blob), download: file.name });
-            document.body.append(a);
-            a.click();
-            a.remove();
-            setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-            toast('Saved the share card.');
-          }
-        } catch (e) {
-          if ((e as Error).name !== 'AbortError') toast('Could not make the card on this device.');
-        }
-      },
-    },
-    { icon: 'copy', label: 'Copy share text', hint: 'Pastes anywhere', run: async () => { toast((await copyText(text)) ? 'Copied the share text.' : 'Could not copy.'); beacon(beaconBase('share')); } },
-    { icon: 'link', label: 'Copy link', run: async () => { toast((await copyText(linkForIdea())) ? 'Copied the link.' : 'Could not copy.'); } },
-  ];
-  if (typeof navigator.share === 'function') {
-    items.push({ icon: 'share', label: 'Share link', run: async () => { try { await navigator.share({ title: p.title, text: `${p.title}, DC-${code}`, url: linkForIdea() }); beacon(beaconBase('share')); } catch { /* cancelled */ } } });
-  }
-  items.push({ icon: 'timer', label: 'Start a jam', hint: 'Timer at the top', run: () => { jam.start(scopeMinutes('week'), code); toast('Jam started. The timer is at the top.'); } });
-  shareSheet(items, code);
+  showSheet(({ shareIdeaSheet }) => {
+    if (current !== pitch) return;
+    shareIdeaSheet(engine, idea, pitch, settings, {
+      copyText, toast,
+      onShare: () => beacon(beaconBase('share')),
+      startJam: (minutes) => jam.start(minutes, pitch.code),
+    });
+  });
 }
 
 /** The list behind a genre reel. It loads only now, so the first page does not pay for it. A choice is held, so Roll keeps it; Any hands the reel back to the machine. */
@@ -501,6 +522,7 @@ function openGenreList(slot: 'vibe' | 'mechanic'): void {
     const [kind, other] = slot === 'vibe' ? ['vibe', store.settings.mechanic] as const : ['mechanic', store.settings.vibe] as const;
     m.genreSheet(kind, engine.deck.market, store.settings[slot], other, (id) => {
       if (id === 'any') store.releaseLook(slot); else store.chooseLook(slot, id);
+      updateAddress('replace');
       blip();
       haptic(8);
       void render({ animate: false });
@@ -584,13 +606,27 @@ saveBtn.addEventListener('click', () => {
   syncSave();
 });
 function openTune(): void {
-  tuneSheet(store, engine, () => void render({ animate: store.changed.length > 0 && store.changed.length < 5 }));
+  showSheet(({ tuneSheet }) => tuneSheet(store, engine, () => {
+    updateAddress('replace');
+    void render({ animate: store.changed.length > 0 && store.changed.length < 5 });
+  }));
 }
+
+function openRecent(i: number): void {
+  if (!store.viewRoll(i)) return;
+  showTicketAddress();
+  void render({ animate: true });
+}
+
 $('#btn-tune').addEventListener('click', openTune);
-$('#btn-saved').addEventListener('click', () => savedSheet(store, engine, {
-  roll: (i) => { if (store.viewRoll(i)) void render({ animate: true }); },
-  bookmark: (code) => { store.loadCode(code, { kind: 'earlier' }); void render({ animate: true }); },
-}));
+$('#btn-saved').addEventListener('click', () => showSheet(({ savedSheet }) => savedSheet(store, engine, {
+  roll: openRecent,
+  bookmark: (ticket) => {
+    if (!store.openBookmark(ticket)) return;
+    showTicketAddress();
+    void render({ animate: true });
+  },
+})));
 soundBtn.addEventListener('click', () => { store.setMuted(!store.muted); setMuted(store.muted); syncSound(); blip(); });
 
 pitchEl.addEventListener('click', (e) => {
@@ -599,7 +635,7 @@ pitchEl.addEventListener('click', (e) => {
   const tw = engine.get('twist', b.dataset.remix!);
   if (!tw) return;
   const ok = store.remix(tw as never);
-  if (ok) { cabinet.dataset.mode = 'mutate'; blip(); leaveSharedUrl(); }
+  if (ok) { cabinet.dataset.mode = 'mutate'; blip(); showTicketAddress(); }
   void render({ animate: ok, celebrate: false, roll: true });
 });
 
@@ -621,7 +657,7 @@ document.addEventListener('keydown', (e) => {
       if (a.slot < SLOTS.length) store.toggleHold(SLOTS[a.slot]); else store.toggleLookHold(LOOK_SLOTS[a.slot - SLOTS.length]);
       void render({ animate: false });
       break;
-    case 'step': if (store.view >= 0 && !busy && store.viewRoll(store.view + a.by)) void render({ animate: !reducedMotion() }); break;
+    case 'step': if (store.view >= 0 && !busy) openRecent(store.view + a.by); break;
     case 'save': saveBtn.click(); break;
     case 'copy': void copyPrompt(); break;
     case 'prompt': showPrompt(); break;
@@ -640,19 +676,20 @@ window.addEventListener('storage', (e) => {
 
 // ---- boot ----------------------------------------------------------------------------------------------------
 
-function showDare(code: string): void {
+function showDare(code: string, limit: NonNullable<ReturnType<typeof parseDare>>): void {
+  const minutes = Math.min(scopeMinutes(limit === '1h' ? 'hour' : 'weekend'), store.idea?.spice?.jamMinutes ?? Infinity);
   const dare = $('#dare');
   dare.hidden = false;
   dare.replaceChildren(
     el('span', {}, 'Someone dared you: build this. '),
-    el('button', { class: 'key', type: 'button', style: 'margin-left:8px;min-height:44px', onclick: () => { jam.start(scopeMinutes('week'), code); toast('Jam started.'); } }, icon('timer', 20), 'Start jam'),
+    el('button', { class: 'key', type: 'button', style: 'margin-left:8px;min-height:44px', onclick: () => { jam.start(minutes, code); toast('Jam started.'); } }, icon('timer', 20), minutes === 60 ? 'Start 1-hour jam' : `Start ${minutes / 60}-hour jam`),
   );
 }
 
 async function boot(): Promise<void> {
-  // Keep the saved tray, but leave the payline empty until a roll or an explicit ticket link.
-  store.idea = null;
-  store.view = -1;
+  ticketLocation = location.pathname + location.search;
+  store.clearTicket();
+  $('#dare').hidden = true;
   const q = new URLSearchParams(location.search);
   const pathname = location.pathname.replace(/\/+$/, '');
   const path = pathname.startsWith(`${BASE_PATH}/`) ? pathname.slice(BASE_PATH.length) : '/';
@@ -662,16 +699,22 @@ async function boot(): Promise<void> {
     const decoded = engine.decode(idMatch[1]);
     if (!decoded.ok) toast(decoded.error);
     else {
-      store.applyLink(parseSettings(q));
+      store.applyLink({ ...ticketSettings(DEFAULT_SETTINGS), ...parseSettings(q) });
       store.loadCode(idMatch[1]);
       const dare = parseDare(q);
-      if (dare && store.code) showDare(store.code);
+      if (dare && store.code) showDare(store.code, dare);
     }
   } else if (path === '/weekly') {
     store.openWeekly(utcDate());
   }
   await render({ animate: false });
 }
+
+window.addEventListener('popstate', () => {
+  if (ticketLocation === location.pathname + location.search) return;
+  document.querySelector<HTMLDialogElement>('dialog[open]')?.close();
+  void boot();
+});
 
 // Register the offline copy once the page has loaded.
 if ('serviceWorker' in navigator && import.meta.env.PROD) {

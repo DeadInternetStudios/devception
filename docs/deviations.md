@@ -6,11 +6,11 @@ The spec is in [`spec.md`](spec.md). Each row is a place the build does somethin
 
 | The spec | Here | Why |
 | --- | --- | --- |
-| Saved ideas | Save or unsave any idea. The header opens separate lists for bookmarks and the five most recent rolls. | Bookmarks have no time limit. |
-| Undo and redo | None. The page keeps your newest five rolls of the day, `[` and `]` step through them, and the Saved sheet opens any of them | One short list does the job of undo, and it is easier to see. |
+| Saved ideas | Save or unsave a full ticket with its eight reels and prompt settings. The header opens separate lists for bookmarks and the five most recent rolls. | Bookmarks have no time limit. |
+| Undo and redo | Browser Back and Forward reopen earlier roll URLs. `[` and `]` step through the five recent rolls. | Reloading a roll URL restores that ticket. |
 | Tap a card to reroll one slot | A tap locks the card, and Roll deals the rest | Two taps reach the same result, and one rule is easier to learn. Say if you want the spec's way back. |
 | A card picker | None | Nobody asked for it, and the machine is about being surprised. |
-| Rolls are kept | Only the newest five of the day. Older ones are dropped, except the one you picked | A short list is easier to choose from. |
+| Rolls are kept | The recent list keeps the five newest tickets. Saved tickets stay until removed. | A short recent list is easier to scan. |
 
 Shared links and the weekly idea do not add to recent rolls. You can bookmark them.
 
@@ -20,7 +20,7 @@ The weekly idea lives at `/weekly`: this ISO week's idea, at the same scope as e
 
 A link with settings in it (`?stack=unity&art=pixel`) shapes that visit only. It does not overwrite the settings you saved.
 
-The app saves a jam timer on the device as a clock time, so a jam survives a closed tab. Forget everything in Tune clears it.
+The app saves a jam timer on the device as a clock time, so a jam survives a closed tab. Start a jam runs for 48 hours, or two hours when the ticket deals Two-hour build. Forget everything in Tune clears it.
 
 ## The cabinet (the slot machine revamp)
 

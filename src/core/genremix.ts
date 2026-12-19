@@ -6,11 +6,11 @@
 // No source counts pairs. A pair's Sellable is the geometric midpoint of its two halves' figures and is called our estimate.
 // A half with no figure is left out and the readout says so. Nothing is printed without its source or the words "our rating".
 
-import type { Market } from './types.ts';
+import type { Idea, Market } from './types.ts';
 import { GENRE_KINDS, GROWTH, SOURCES } from '../reality/data.ts';
 import { detail } from './genre.ts';
 import type { Link } from './genre.ts';
-import { nicheName } from './text.ts';
+import { fill, nicheName } from './text.ts';
 
 export const ANY = 'any';
 
@@ -47,7 +47,7 @@ export interface Mechanic {
 
 export const VIBES: readonly Vibe[] = [
   { id: 'horror', label: 'Horror', emoji: '🩸', niches: ['psychological_horror', 'survival_horror'], extra: 1, line: 'Dread over action: the player is hunted or watched, supplies are thin, and sound and pacing do the scaring.' },
-  { id: 'cozy', label: 'Cozy', emoji: '🧸', niches: ['cozy'], extra: 0, line: 'Low stakes and warm: nothing worse than a slow day, soft colors, gentle sounds, and a small reward for every action.' },
+  { id: 'cozy', label: 'Cozy', emoji: '🧸', niches: ['cozy'], extra: 0, line: 'Use soft colors and gentle sounds. Give successes a small reward and let setbacks feel forgiving.' },
   { id: 'fantasy', label: 'Fantasy', emoji: '🐉', niches: [], extra: 1, line: 'Old worlds and magic: spells, creatures and ruins, with a few made-up rules the player learns by playing.' },
   { id: 'western', label: 'Western', emoji: '🤠', niches: [], extra: 0, line: 'Dust, duels and long silences: wide empty spaces, quick draws, outlaws, and one town that matters.' },
   { id: 'apocalypse', label: 'Post-apocalypse', emoji: '☢️', niches: [], extra: 0, line: 'After the end: scavenged parts, scarce food and water, ruins taken back by nature, and every choice costs a resource.' },
@@ -65,39 +65,121 @@ export const VIBES: readonly Vibe[] = [
 ];
 
 export const MECHANICS: readonly Mechanic[] = [
-  { id: 'idler', label: 'Idler', emoji: '⏳', niche: 'idler', kind: null, effort: 1, slice: 'One number that grows by itself, three upgrades, one reset.', line: 'Numbers grow on their own while the player is away; each visit is a choice about what to upgrade, and a reset restarts with a bonus.' },
-  { id: 'shop', label: 'Shop keeper', emoji: '🏪', niche: 'shop_keeper', kind: null, effort: 2, slice: 'One counter, five items, one kind of customer.', line: 'The player runs a small shop: stock items, set prices, serve customers who come and go, and grow the shop with what it earns.' },
-  { id: 'bullet', label: 'Bullet heaven', emoji: '💫', niche: 'bullet_heaven', kind: null, effort: 2, slice: 'One weapon, one enemy type, ten upgrades.', line: 'Waves of enemies swarm in while the player auto-fires and moves; every level-up offers a new weapon or upgrade until the screen is full of bullets.' },
-  { id: 'deck', label: 'Deckbuilder', emoji: '🃏', niche: 'roguelike_deckbuilder', kind: null, effort: 3, slice: 'Ten cards, three enemies, one reward screen.', line: 'Fights are played with a deck of cards; after each fight the player adds or removes a card, and the run is the deck they built.' },
-  { id: 'action', label: 'Action roguelike', emoji: '🗡️', niche: 'action_roguelike', kind: null, effort: 3, slice: 'One room, one weapon, three enemy types.', line: 'Short runs through rooms of enemies with real-time combat; each room gives a reward, dying resets the run, and a small unlock stays.' },
-  { id: 'survival', label: 'Survival craft', emoji: '🪓', niche: 'open_world_survival_craft', kind: null, effort: 4, slice: 'One island, five recipes, a day and a night.', line: 'Gather resources, craft tools, build a shelter, and survive hunger and weather as the days pass.' },
-  { id: 'colony', label: 'Colony sim', emoji: '🏘️', niche: 'colony_sim', kind: null, effort: 4, slice: 'Three workers, four needs, one disaster.', line: 'The player directs a small group of people who gather, build and have needs; their moods and needs make the stories.' },
-  { id: 'city', label: 'City builder', emoji: '🏙️', niche: 'city_builder', kind: null, effort: 3, slice: 'A grid, six buildings, one happiness number.', line: 'Place roads and buildings on a map and keep a growing town working: supply, space, and a balance of needs.' },
-  { id: 'factory', label: 'Factory automation', emoji: '🏭', niche: 'automation', kind: null, effort: 3, slice: 'One belt, two machines, one goal.', line: 'Build chains of machines that turn raw material into products; the fun is making the chain faster and fixing bottlenecks.' },
-  { id: 'farming', label: 'Farming', emoji: '🌾', niche: 'farming_sim', kind: null, effort: 2, slice: 'One field, three crops, a day timer.', line: 'Plant, water and harvest crops over days, and spend the harvest on more land, tools and seeds.' },
-  { id: 'cooking', label: 'Cooking', emoji: '🍳', niche: 'cooking', kind: null, effort: 2, slice: 'One recipe, one customer, a timer.', line: 'Combine ingredients into dishes under time pressure; orders pile up and the player gets faster by learning the kitchen.' },
-  { id: 'life', label: 'Life sim', emoji: '🏡', niche: 'life_sim', kind: null, effort: 3, slice: 'One character, three needs, one day.', line: 'A character with needs, relationships and a daily schedule; small choices add up to a life story.' },
-  { id: 'boomer', label: 'Boomer shooter', emoji: '🔫', niche: 'boomer_shooter', kind: null, effort: 3, slice: 'One level, three weapons, five enemy types.', line: 'Fast first-person shooting with big weapons, keys and doors, and levels that reward speed and aim.' },
-  { id: 'souls', label: 'Soulslike', emoji: '⚔️', niche: 'souls_like', kind: null, effort: 4, slice: 'One boss, one arena, three attack patterns.', line: 'Slow, deliberate combat where every attack and dodge costs stamina, enemies hit hard, and dying teaches the pattern.' },
-  { id: 'metroidvania', label: 'Metroidvania', emoji: '🗺️', niche: 'metroidvania', kind: null, effort: 4, slice: 'Four rooms, one locked door, one new ability.', line: 'A connected map where new abilities open old doors; the player explores, backtracks and finds secrets.' },
-  { id: 'collector', label: 'Creature collector', emoji: '🥚', niche: 'creature_collector', kind: null, effort: 3, slice: 'Five creatures, one battle, one catch.', line: 'Find, catch and train creatures; each has strengths and weaknesses, and the player builds a team.' },
-  { id: 'tactics', label: 'Tactical RPG', emoji: '♟️', niche: 'tactical_rpg', kind: null, effort: 4, slice: 'A 6x6 grid, three units a side.', line: 'Turn-based fights on a grid; the player moves units, uses abilities and plans several turns ahead.' },
-  { id: 'novel', label: 'Visual novel', emoji: '💬', niche: 'visual_novel', kind: null, effort: 1, slice: 'One scene, three choices, two endings.', line: 'A story told in text and pictures; the player makes choices that change what happens and which ending they reach.' },
-  { id: 'td', label: 'Tower defense', emoji: '🗼', niche: 'tower_defense', kind: null, effort: 2, slice: 'One path, three towers, ten waves.', line: 'Enemies walk a path while the player builds towers to stop them; waves get harder and resources for towers are limited.' },
-  { id: 'precision', label: 'Precision platformer', emoji: '🧗', niche: 'precision_platformer', kind: null, effort: 2, slice: 'Ten tiny rooms, one jump, instant restart.', line: 'Tight, hard jumping with no health bar: one mistake sends you back a few seconds, and mastering a room feels great.' },
-  { id: 'platformer', label: 'Platformer', emoji: '🏃', niche: 'platformer_2d', kind: null, effort: 2, slice: 'One level, run and jump, one enemy.', line: 'Run, jump and collect through levels with simple enemies and hazards; the jump has to feel good.' },
-  { id: 'puzzle', label: 'Puzzle', emoji: '🧩', niche: 'puzzle', kind: null, effort: 2, slice: 'Ten levels of one idea.', line: 'One clear rule explored through levels that each add a small twist; no timer, and failing only means trying again.' },
-  { id: 'racing', label: 'Racing', emoji: '🏎️', niche: 'racing', kind: null, effort: 3, slice: 'One track, one car, a lap timer.', line: 'Fast driving with tight handling on tracks, lap times, and a ghost of the best run.' },
-  { id: 'pointclick', label: 'Point and click', emoji: '🖱️', niche: null, kind: 'Point & Click', effort: 2, slice: 'Three screens, five items, one lock.', line: 'Explore scenes, collect items, combine them and talk to people to solve puzzles and move the story on.' },
-  { id: 'rhythm', label: 'Rhythm', emoji: '🎵', niche: null, kind: null, effort: 2, slice: 'One song, four lanes, a combo count.', line: 'Actions happen on the beat; hitting the beat builds a combo and each level is a song.' },
-  { id: 'twinstick', label: 'Twin-stick shooter', emoji: '🎯', niche: null, kind: null, effort: 2, slice: 'One arena, one gun, one enemy type.', line: 'Move with one hand and aim with the other in an arena; waves of enemies arrive and the player survives.' },
-  { id: 'walking', label: 'Walking sim', emoji: '🚶', niche: null, kind: null, effort: 1, slice: 'One house and a story told through objects.', line: 'Slow exploration of a place where the story is told through objects, sounds and text.' },
+  { id: 'idler', label: 'Idler', emoji: '⏳', niche: 'idler', kind: null, effort: 1, slice: 'One passive source of income and one upgrade.', line: 'Numbers grow on their own between runs, even while the player is away. Use the active loop to set up or improve that passive income.' },
+  { id: 'shop', label: 'Shop keeper', emoji: '🏪', niche: 'shop_keeper', kind: null, effort: 2, slice: 'One counter, one item in stock and one customer order.', line: 'Use the Action to acquire or prepare stock. Customers order that stock and pay when served so the shop can grow.' },
+  { id: 'bullet', label: 'Bullet heaven', emoji: '💫', niche: 'bullet_heaven', kind: null, effort: 2, slice: 'One arena, one auto-firing weapon, one enemy type and one upgrade.', line: 'The player moves and dodges while a weapon auto-fires. Defeating enough enemies earns an upgrade.' },
+  { id: 'deck', label: 'Deckbuilder', emoji: '🃏', niche: 'roguelike_deckbuilder', kind: null, effort: 3, slice: 'A two-card hand, one obstacle and a choice of one new card.', line: 'Draw cards to choose which tools are available. Playing a card performs the Action with that tool. Small rewards change the deck between encounters.' },
+  { id: 'action', label: 'Action roguelike', emoji: '🗡️', niche: 'action_roguelike', kind: null, effort: 3, slice: 'One encounter with a reward you can carry into the next attempt.', line: 'The Action solves short, real-time encounters. Take an upgrade between encounters and restart the run when you lose.' },
+  { id: 'survival', label: 'Survival craft', emoji: '🪓', niche: 'open_world_survival_craft', kind: null, effort: 4, slice: 'One resource, one recipe and one use for what you craft.', line: 'Use the Action to gather a resource. Turn it into a tool or supply that helps you withstand the Pressure.' },
+  { id: 'colony', label: 'Colony sim', emoji: '🏘️', niche: 'colony_sim', kind: null, effort: 4, slice: 'One shared task, two settlers and one need they can meet.', line: 'The Action gives a small settlement a destination, resource or job. Show one way the settlers use it to meet a need.' },
+  { id: 'city', label: 'City builder', emoji: '🏙️', niche: 'city_builder', kind: null, effort: 3, slice: 'Two buildings and one connection that provides a service.', line: 'Put buildings and routes on a small map. Make the Action determine whether part of the town gets the service it needs.' },
+  { id: 'factory', label: 'Factory automation', emoji: '🏭', niche: 'automation', kind: null, effort: 3, slice: 'One source, one processor and one destination.', line: 'Use the Action to set up how materials flow between machines. Once they are connected, the line runs on its own.' },
+  { id: 'farming', label: 'Farming', emoji: '🌾', niche: 'farming_sim', kind: null, effort: 2, slice: 'One plot or pen and one product you can harvest.', line: 'Tend a crop or a small herd over short days. Spend the harvest on one improvement to the farm.' },
+  { id: 'cooking', label: 'Cooking', emoji: '🍳', niche: 'cooking', kind: null, effort: 2, slice: 'One recipe and one customer waiting for the dish.', line: 'Use the Action to prepare and combine ingredients. Serve the result when it matches the order.' },
+  { id: 'life', label: 'Life sim', emoji: '🏡', niche: 'life_sim', kind: null, effort: 3, slice: 'One daily task, one character need and one neighbor who responds.', line: 'The Action is part of the character’s routine. Doing it helps fill a need or changes a relationship.' },
+  { id: 'boomer', label: 'Boomer shooter', emoji: '🔫', niche: 'boomer_shooter', kind: null, effort: 3, slice: 'One first-person encounter, one weapon and a key that opens the exit.', line: 'Move quickly and aim from first person. Fight through a short route and use the key to open the exit.' },
+  { id: 'souls', label: 'Soulslike', emoji: '⚔️', niche: 'souls_like', kind: null, effort: 4, slice: 'One opponent, one telegraphed attack and one chance to punish it.', line: 'Attacks are deliberate and have readable tells. The player learns when to act from the opponent’s pattern.' },
+  { id: 'metroidvania', label: 'Metroidvania', emoji: '🗺️', niche: 'metroidvania', kind: null, effort: 4, slice: 'Two connected rooms and one obstacle the Action helps you unlock or bypass.', line: 'Build a small connected map. Let the player encounter a blocked route, learn a new use for the Action and return to it.' },
+  { id: 'collector', label: 'Creature collector', emoji: '🥚', niche: 'creature_collector', kind: null, effort: 3, slice: 'One creature to catch, with one trait that helps in play.', line: 'Use the Action to find or catch creatures. Give a saved creature one ability the player can use.' },
+  { id: 'tactics', label: 'Tactical RPG', emoji: '♟️', niche: 'tactical_rpg', kind: null, effort: 4, slice: 'One small grid, two units and one contested tile.', line: 'Units take turns on a grid. Make the Action an ability the player uses to change position or deny a tile.' },
+  { id: 'novel', label: 'Visual novel', emoji: '💬', niche: 'visual_novel', kind: null, effort: 1, slice: 'One conversation whose outcome changes with the Action.', line: 'Show a brief scene with a choice. The outcome of the Action helps decide what the character does or says next.' },
+  { id: 'td', label: 'Tower defense', emoji: '🗼', niche: 'tower_defense', kind: null, effort: 2, slice: 'One path, one defense and one wave.', line: 'Enemies follow a path while the player places defenses with a limited budget. The first wave shows how placement matters.' },
+  { id: 'precision', label: 'Precision platformer', emoji: '🧗', niche: 'precision_platformer', kind: null, effort: 2, slice: 'A short crossing with one precise move and a checkpoint next to it.', line: 'Use the Action to clear tight jumps or gaps. Give each obstacle a readable setup and a quick retry.' },
+  { id: 'platformer', label: 'Platformer', emoji: '🏃', niche: 'platformer_2d', kind: null, effort: 2, slice: 'One short route across platforms with a clear landing goal.', line: 'Use the Action to reach ledges and platforms. Make takeoff and landing easy to read.' },
+  { id: 'puzzle', label: 'Puzzle', emoji: '🧩', niche: 'puzzle', kind: null, effort: 2, slice: 'One layout with a visible goal that demonstrates the rule.', line: 'Explore one clear rule through small layouts. Let the player see the result of a move and restart the layout easily.' },
+  { id: 'racing', label: 'Racing', emoji: '🏎️', niche: 'racing', kind: null, effort: 3, slice: 'One short route with a start, a finish and a time to beat.', line: 'Use the Action to get around a route faster. Make the difference between a clean line and a mistake easy to feel.' },
+  { id: 'pointclick', label: 'Point and click', emoji: '🖱️', niche: null, kind: 'Point & Click', effort: 2, slice: 'One scene, one interactive object and one obstacle it can solve.', line: 'Explore a small scene by selecting objects. The Action changes something in the scene and gives the player a clue.' },
+  { id: 'rhythm', label: 'Rhythm', emoji: '🎵', niche: null, kind: null, effort: 2, slice: 'One short beat pattern. A bright click on the beat adds to the combo. A soft tick marks an early action and a low thud marks a late one. Both reset the combo.', line: 'Time the Action against a beat.' },
+  { id: 'twinstick', label: 'Twin-stick shooter', emoji: '🎯', niche: null, kind: null, effort: 2, slice: 'One arena, one weapon and one enemy type.', line: 'The player moves and aims independently in a small arena. Enemies create pressure from more than one direction.' },
+  { id: 'walking', label: 'Walking sim', emoji: '🚶', niche: null, kind: null, effort: 1, slice: 'One short route with an object that reveals a piece of the story.', line: 'Tell the story through a place and its details. Make the Action reveal a small change or clue along the route.' },
 ];
 
 export const vibeOf = (id: string): Vibe | null => VIBES.find((v) => v.id === id) ?? null;
 export const mechanicOf = (id: string): Mechanic | null => MECHANICS.find((m) => m.id === id) ?? null;
 export const isVibeId = (id: string): boolean => id === ANY || vibeOf(id) !== null;
 export const isMechanicId = (id: string): boolean => id === ANY || mechanicOf(id) !== null;
+
+const STARTS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
+  action: {
+    swap: 'Swap a foe onto a pulsing trap to clear one room. After the encounter, increase the orb’s range for the next room.',
+  },
+  shop: {
+    reel: 'Place one counter beside the fishing spot. A customer orders one of the {critters}. Reel it in, put it on the counter and collect the payment.',
+    trade: 'Put one good on the counter. Buy that stock from one supplier, set its price and sell one unit to a customer.',
+    cook: 'Take one order at a counter, combine two ingredients and sell the finished item to the customer who ordered it.',
+  },
+  deck: {
+    draw: 'Give the player two cards, a straight ramp and a curved ramp. Play a card to draw that kind of ramp, then guide one rolling object to the goal. Let the player pick one new ramp card on success.',
+  },
+  idler: {
+    stack: 'Build a short stack. Make it earn income between runs in proportion to its height, then spend that income on a slower, easier-to-time dropper.',
+    merge: 'Merge two matching pieces to unlock one passive producer. Show its income between runs and let the player spend it on a dropper upgrade.',
+    sort: 'Sort a short belt of objects to restock one producer. Let it earn income between runs and use that income to unlock a second bin slot.',
+  },
+  city: {
+    connect: 'Connect a home stop to a work stop. Run one rider along the route and show when the home gets service.',
+    enclose: 'Claim a small block of tiles by completing a loop. Place one home and one service building inside it. Give the home service when its street connects to the other building.',
+  },
+  colony: {
+    herd: 'Use the pen as the colony’s food source. Herd a small flock of {critters} into it, then have one settler collect food for another.',
+    connect: 'Draw one route between the settlers and a resource. Watch one settler bring a load back to meet a shared need.',
+    enclose: 'Claim a loop of safe ground so two settlers can gather materials inside it. Show whether their one shared need is met.',
+  },
+  factory: {
+    connect: 'Draw a route from a source to one machine and on to a drop-off. Once connected, let carriers move parts through both legs automatically.',
+    dig: 'Dig out a raw material and open a path to a processor. Let the processor automatically turn any material delivered through that path into one product.',
+    draw: 'Draw a ramp that carries raw materials from a hopper to a processor. Once it is set up, run one piece through to the output automatically.',
+    merge: 'Merge two raw pieces into one product. Route the product through a simple feeder that supplies the next matching piece automatically.',
+    push: 'Push one input crate onto the marked intake tile. Let a machine process it automatically and deliver the result to the output.',
+    sort: 'Send an incoming object to the right machine. Watch it process the object and send the product to the finished bin.',
+  },
+  farming: {
+    herd: 'Herd a small flock into one pen. Claim one product when the flock settles, then use it to expand the pen.',
+    deliver: 'Carry water to one crop plot. Pick up its harvest when ready and deliver it to the farm shed.',
+  },
+  cooking: {
+    cook: 'Show one order, combine two ingredients at a station and serve that dish to the waiting customer.',
+  },
+  life: {
+    trade: 'A neighbor needs one item for their daily routine. Buy it from a supplier, then sell it to the neighbor. Show the neighbor becoming more willing to trade with you after getting what they need.',
+    deliver: 'Deliver one item to a neighbor who needs it that day. Show their routine change when the item arrives.',
+  },
+  metroidvania: {
+    jump: 'Put a high ledge in the first room and teach a longer held jump in the second. Return to the first room to reach its ledge.',
+    grapple: 'Put one ledge beyond the starter rope’s reach. Swing to a nearby room for a longer rope, then use it to reach the original ledge.',
+  },
+  precision: {
+    dash: 'Build a short crossing with two narrow platforms. Dash across the gap between them while a foe crosses the route. Put the retry point on the first platform.',
+  },
+  platformer: {
+    dash: 'Put a foe between two low platforms. Let the player dash across the gap to land safely on the second platform.',
+  },
+  collector: {
+    catch: 'Catch a falling object to rescue the creature inside it. Give the rescued creature one trait that helps with the next catch.',
+    herd: 'Herd one creature into a holding pen to catch it. Let that creature help guide the next one in.',
+    possess: 'Possess one creature to learn its ability. Use that ability to reach a second creature, then let the player add it to their collection.',
+  },
+  tactics: {
+    push: 'Take turns on a small grid. Let the player shove one crate onto a marked tile to block an opposing unit’s route, then let the unit respond.',
+  },
+  novel: {
+    sneak: 'Have one character ask for an object from a patrolled room. Let the player accept or refuse, then give the conversation a different ending if they return unseen.',
+    trade: 'A customer asks for a particular item. Let the player decide which merchant to risk approaching, then branch the conversation based on what they bring back.',
+  },
+  pointclick: {
+    trade: 'Let a customer hint at what item they need. Check the supplier’s stock, pick the item and sell it to the customer to get a new clue.',
+    swap: 'Use the swap orb on an object that blocks a doorway. Select where to stand, swap places with the object and click the doorway to inspect what it was hiding.',
+  },
+  walking: {
+    deliver: 'Carry an object to its marked destination. Let picking it up and delivering it reveal two short details about who lives here.',
+    sneak: 'Walk past one patrol to reach an object that explains why it is guarded. Let the place and that clue tell the story.',
+  },
+};
+
+export function genreStart(idea: Idea, mechanic: Mechanic): { text: string; includesAction: boolean } {
+  const start = STARTS[mechanic.id]?.[idea.verb.id];
+  return { text: start ? fill(start, idea.verb, idea.world) : mechanic.slice, includesAction: start !== undefined };
+}
 
 /** Every pair, Vibe first. */
 export function* allPairs(): Generator<[Vibe, Mechanic]> {
@@ -256,10 +338,9 @@ export function genreLines(vibeId: string, mechanicId: string): string[] {
   const lines: string[] = [];
   if (vibe) lines.push(`- Vibe: ${vibe.label}. ${vibe.line}`);
   if (mechanic) lines.push(`- Mechanic: ${mechanic.label}. ${mechanic.line}`);
-  if (vibe && mechanic) lines.push('- Mix them into one game: the mechanic is the frame the verb and the twist live in, and the vibe sets the mood, the setting and the sound. Where they clash, the mechanic wins.');
-  else if (vibe) lines.push('- Let this set the mood, the setting and the sound. The verb and the twist above still decide what the player does.');
-  else lines.push('- This is the frame the verb and the twist live in. Keep both inside it.');
-  if (mechanic) lines.push(`- Start with this slice: ${mechanic.slice}`);
+  if (vibe && mechanic) lines.push('- Build the Action and Twist inside the genre loop in step 1. Use the Vibe for mood, setting and sound.');
+  else if (vibe) lines.push('- Let this set the mood, the setting and the sound. The Action and Twist decide what the player does.');
+  else lines.push('- Build the Action and Twist inside the genre loop in step 1.');
   return lines;
 }
 

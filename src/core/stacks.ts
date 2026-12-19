@@ -63,8 +63,22 @@ export const STACK_IDS: readonly StackId[] = STACKS.map((s) => s.id);
 /** The five lines in the deck, which are the owner's and are used as they are. */
 export type DeckStacks = Partial<Record<StackId, string>>;
 
-/** The prompt line for a tool. The deck's line wins, then ours. An unknown id gets the first tool's line. */
-export function stackNote(deck: DeckStacks, id: string): string {
+const SPATIAL_NOTES: Partial<Record<StackId, string>> = {
+  godot: 'Godot 4 with GDScript. Set up a Node3D scene with a Camera3D. Build the scenery from primitive MeshInstance3D meshes and use CollisionShape3D for collisions. Set the scene as the main scene in project.godot.',
+  p5: 'One index.html that loads p5.js from a CDN. Set up a WEBGL canvas and draw with built-in primitives. No build step.',
+  bevy: 'A current Bevy with Rust. Use Camera3d, primitive meshes and solid materials with no asset files. It must run with `cargo run`.',
+  raylib: 'raylib with C in a single main.c. Render primitive meshes from a Camera3D with no asset files. It must build with one compiler command and run.',
+};
+
+const FLAT_RENDERERS = new Set(['html', 'phaser', 'gamemaker', 'defold', 'love', 'pygame']);
+
+/** Use the chosen tool with a 3D scene or a projection when the brief calls for depth. */
+export function stackNote(deck: DeckStacks, id: string, spatial = false): string {
   const def: StackDef = STACKS.find((s) => s.id === id) ?? STACKS[0];
-  return deck[def.id as StackId] ?? def.note ?? deck.html ?? '';
+  const key = def.id as StackId;
+  const note = deck[key] ?? def.note ?? deck.html ?? '';
+  if (!spatial) return note;
+  return SPATIAL_NOTES[key] ?? (FLAT_RENDERERS.has(key)
+    ? `${note} Project simple 3D coordinates into the existing drawing surface for depth and perspective.`
+    : note);
 }

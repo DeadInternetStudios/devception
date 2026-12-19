@@ -6,6 +6,7 @@ export const TRAY_SIZE = 5;
 export const CODE_RE = /^[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{2}$/;
 
 /** Put the newest roll last, moving it there if already present. */
-export function addToTray(tray: readonly string[], code: string): string[] {
-  return [...tray.filter((c) => c !== code), code].slice(-TRAY_SIZE);
+export function addToTray<T>(tray: readonly T[], roll: T, key: (value: T) => unknown = (value) => value): T[] {
+  const newest = key(roll);
+  return [...tray.filter((entry) => key(entry) !== newest), roll].slice(-TRAY_SIZE);
 }

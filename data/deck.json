@@ -94,7 +94,6 @@
    ],
    "mechanics": [
     "puzzle",
-    "precision",
     "idler"
    ]
   },
@@ -330,8 +329,7 @@
     "bullet",
     "boomer",
     "twinstick",
-    "action",
-    "survival"
+    "action"
    ]
   },
   {
@@ -446,7 +444,6 @@
    "mechanics": [
     "colony",
     "farming",
-    "city",
     "collector"
    ]
   },
@@ -501,9 +498,7 @@
    "mechanics": [
     "puzzle",
     "factory",
-    "precision",
-    "deck",
-    "platformer"
+    "deck"
    ]
   },
   {
@@ -559,8 +554,7 @@
    "mechanics": [
     "puzzle",
     "idler",
-    "factory",
-    "farming"
+    "factory"
    ]
   },
   {
@@ -616,7 +610,6 @@
    "mechanics": [
     "action",
     "survival",
-    "colony",
     "factory"
    ]
   },
@@ -661,7 +654,7 @@
     "Grab",
     "Basket"
    ],
-   "m1": "You slide a catcher along the bottom and catch what falls. The {critters} are worth points, and a miss costs a life.",
+   "m1": "Move the catcher along the bottom to catch falling {objects}. Count consecutive catches.",
    "juice": [
     "the basket squashes on each catch",
     "misses shatter on the floor"
@@ -669,9 +662,7 @@
    "niches": [],
    "mechanics": [
     "collector",
-    "rhythm",
-    "bullet",
-    "action"
+    "rhythm"
    ]
   },
   {
@@ -724,8 +715,7 @@
    "niches": [],
    "mechanics": [
     "souls",
-    "action",
-    "precision"
+    "action"
    ]
   },
   {
@@ -779,10 +769,7 @@
     "tower_defense"
    ],
    "mechanics": [
-    "td",
-    "tactics",
-    "city",
-    "colony"
+    "td"
    ]
   },
   {
@@ -828,7 +815,7 @@
     "Steer",
     "Rally"
    ],
-   "m1": "You move forward and never stop, and left and right are the only controls. Touch anything solid and the run ends.",
+   "m1": "Build a short course around the {objects}. Keep the vehicle moving forward under its own power. Wall contact deflects the vehicle and briefly slows it down.",
    "juice": [
     "skid marks that stay on the ground",
     "engine pitch that rises with speed"
@@ -837,9 +824,7 @@
     "racing"
    ],
    "mechanics": [
-    "racing",
-    "action",
-    "precision"
+    "racing"
    ]
   },
   {
@@ -893,8 +878,7 @@
    "mechanics": [
     "puzzle",
     "precision",
-    "twinstick",
-    "action"
+    "platformer"
    ]
   },
   {
@@ -941,7 +925,7 @@
     "Switch",
     "Trade Places"
    ],
-   "m1": "Click to throw a swap orb. Whatever it hits trades places with you, all at once.",
+   "m1": "Put a roaming foe near a floor trap that flashes for 1 s before each pulse. Throw a swap orb from the warning zone to trade places with the foe. The pulse hits anyone inside and defeats any foe it catches.",
    "juice": [
     "both swap spots flash with a ring",
     "a brief time slow after each swap"
@@ -951,7 +935,6 @@
    ],
    "mechanics": [
     "puzzle",
-    "tactics",
     "action",
     "pointclick"
    ]
@@ -1063,7 +1046,6 @@
    "niches": [],
    "mechanics": [
     "puzzle",
-    "tactics",
     "colony",
     "city"
    ]
@@ -1093,7 +1075,7 @@
    "controls": "Click a market to travel there (one day). Buy and sell with one click per unit.",
    "loop": "check prices, travel, sell, buy, travel again",
    "greed": "hold out for a better price",
-   "score": "Money after 30 days.",
+   "score": "Profit from completed sales.",
    "cost": 2,
    "genre": "trading",
    "tags": [
@@ -1106,7 +1088,7 @@
     "Market",
     "Barter"
    ],
-   "m1": "Three markets, three goods, prices that drift as the days go. Travel costs a day, and the {objects} have to be somewhere by day 30.",
+   "m1": "Give the player starting cash and a choice of markets with different prices. Travel advances the day and shifts prices. Buy and sell the {objects} one unit at a time.",
    "juice": [
     "prices tick like a departures board",
     "coins burst on a profit"
@@ -1117,7 +1099,6 @@
    "mechanics": [
     "shop",
     "life",
-    "city",
     "pointclick",
     "novel"
    ]
@@ -1221,7 +1202,7 @@
     "Bin",
     "File"
    ],
-   "m1": "The {objects} come down a belt one at a time. Left or right sends the front one to a bin, and a wrong bin costs a life.",
+   "m1": "The {objects} come down a belt one at a time. Send the front item left or right and count consecutive correct sorts.",
    "juice": [
     "items arc into their bins",
     "the belt visibly speeds up"
@@ -1286,9 +1267,7 @@
    "niches": [],
    "mechanics": [
     "action",
-    "survival",
-    "bullet",
-    "life"
+    "survival"
    ]
   },
   {
@@ -1395,9 +1374,7 @@
    ],
    "niches": [],
    "mechanics": [
-    "precision",
-    "puzzle",
-    "platformer"
+    "puzzle"
    ]
   },
   {
@@ -1449,7 +1426,6 @@
    "niches": [],
    "mechanics": [
     "puzzle",
-    "souls",
     "precision",
     "platformer"
    ]
@@ -1558,8 +1534,6 @@
    "niches": [],
    "mechanics": [
     "rhythm",
-    "action",
-    "cooking",
     "puzzle"
    ]
   },
@@ -1611,9 +1585,7 @@
    "niches": [],
    "mechanics": [
     "action",
-    "bullet",
-    "rhythm",
-    "twinstick"
+    "rhythm"
    ]
   },
   {
@@ -1667,9 +1639,7 @@
    "mechanics": [
     "survival",
     "life",
-    "shop",
-    "walking",
-    "novel"
+    "shop"
    ]
   },
   {
@@ -1785,8 +1755,7 @@
    "mechanics": [
     "platformer",
     "racing",
-    "precision",
-    "survival"
+    "precision"
    ]
   },
   {
@@ -1832,7 +1801,7 @@
     "Possess",
     "Body"
    ],
-   "m1": "Click one of the {critters} in range and you're inside it, with its one ability instead of yours. Click another to move again.",
+   "m1": "Click one of the {foes} in range and you're inside it, with its one ability instead of yours. Click another to move again.",
    "juice": [
     "a ghost streak when you change bodies",
     "a glowing outline on the body you're in"
@@ -1841,7 +1810,6 @@
    "mechanics": [
     "puzzle",
     "metroidvania",
-    "tactics",
     "collector",
     "pointclick"
    ]
@@ -1854,7 +1822,7 @@
    "emoji": "🩸",
    "name": "Health is ammo",
    "clause": "every {noun} costs you health",
-   "rule": "Each {noun} spends 1 HP from a pool of 10. A {noun} that scores refunds 2 HP. At 0 HP the run ends.",
+   "rule": "Each {noun} spends 1 HP from a pool of 10. Spending the last HP locks out further actions until that action resolves. If it fires a projectile, give it up to 1 second to hit. Apply the refund before checking for game over. A {noun} that scores refunds 2 HP. At 0 HP the run ends.",
    "why": "You'll want to {greed}, but every {noun} is paid for in health, so only the good ones are worth it.",
    "needs": [
     "discrete"
@@ -1870,16 +1838,16 @@
     "Lifeblood",
     "Bloodline"
    ],
-   "m": "Add an HP pool of 10. Each {noun} costs 1 HP; a {noun} that scores refunds 2. Show HP big. 0 HP ends the run."
+   "m": "Start at 10 HP and show the remaining HP. Spend 1 HP per {noun} and refund 2 HP when it scores. When an action spends the last HP, block new actions and resolve it first, allowing up to 1 s for its projectile to hit. End the run if HP is still 0 afterward."
   },
   {
    "id": "time_moves",
    "code": "TI",
    "emoji": "⏸️",
    "name": "Time moves when you do",
-   "clause": "time only moves while you're {ing}",
+   "clause": "time crawls whenever you stop {ing}",
    "rule": "The world runs at full speed while the player is {ing} and crawls at 5% speed otherwise. For a press-based action, 'while {ing}' means the 0.75 s after each {noun}. Every timer, foe and physics step uses this time scale.",
-   "why": "You get all the time you want to plan, but every {noun} lets the danger move too.",
+   "why": "You get a moment to plan while danger creeps forward. Every {noun} brings it back to full speed.",
    "needs": [
     "realtime"
    ],
@@ -1933,7 +1901,7 @@
    "emoji": "🧵",
    "name": "Your trail is a wall",
    "clause": "everywhere you've been turns into a wall for 20 seconds",
-   "rule": "The player leaves a solid trail that lasts 20 seconds. Everything collides with it, including the player.",
+   "rule": "The player leaves a solid trail that lasts 20 seconds. Each segment blocks other bodies immediately and blocks the player once they've moved clear of it.",
    "why": "You'll want to {greed}, but every path you take shrinks the space you have left.",
    "needs": [
     "avatar",
@@ -1953,7 +1921,7 @@
     "Trail",
     "Wake"
    ],
-   "m": "Every 0.1 s, store the player's position as a solid segment that expires after 20 s. Collide with it."
+   "m": "Sample the player's position every 0.1 s and join it to the last sample if it changed. Each segment expires after 20 s and blocks other bodies immediately. Enable collision with the player once their hitbox fully clears the segment."
   },
   {
    "id": "exactly_one",
@@ -2153,7 +2121,7 @@
     "Memory",
     "Glimpse"
    ],
-   "m": "Show everything for 3 s, then set hazard alpha to 0. Reveal each hazard permanently when touched."
+   "m": "Show the full level for 3 s, then keep only the player and outer walls visible. Leave hazards and goals active while hidden. Reveal each hazard permanently on contact."
   },
   {
    "id": "hunter_hunted",
@@ -2270,7 +2238,7 @@
    "emoji": "🔻",
    "name": "Shrink to act",
    "clause": "every {noun} makes you smaller, and pickups grow you back",
-   "rule": "Each {noun} shrinks the player by 8%. Small means faster and harder to hit but weaker. Pickups grow you by 10%. Below 30% size you vanish.",
+   "rule": "Each {noun} shrinks the player by 8%. Smaller means faster, harder to hit and weaker. Pickups grow you by 10%. Below 30% of your starting size, you vanish and the run ends.",
    "why": "You'll want to {greed}, but every {noun} eats away at you.",
    "needs": [
     "avatar",
@@ -2287,7 +2255,7 @@
     "Shrink",
     "Dwindle"
    ],
-   "m": "Give the player a size value that scales radius, speed and power. Multiply it by 0.92 per {noun} and 1.1 per pickup."
+   "m": "Start size at 1. Multiply it by 0.92 per {noun} and 1.1 per pickup. End the run below 0.30. Multiply base radius and power by size. Divide base movement speed or stationary action speed by size."
   },
   {
    "id": "on_beat",
@@ -2585,9 +2553,9 @@
    "code": "IN",
    "emoji": "🧟",
    "name": "Become your killer",
-   "clause": "when you die, you come back as whatever killed you",
-   "rule": "On death, the player takes control of the foe that killed them, with its speed, size and attack. The run only ends when you die as the last foe type.",
-   "why": "Dying is just a body swap, so sometimes you'll want to die on purpose.",
+   "clause": "when a foe kills you, you come back in its body",
+   "rule": "When a foe kills the player, they take control of it, with its speed, size and attack. Dying as the last foe type ends the run. The pressure can end it earlier.",
+   "why": "Taking over a stronger foe can be worth getting killed.",
    "needs": [
     "avatar",
     "moves",
@@ -2608,7 +2576,7 @@
     "Rebirth",
     "Usurper"
    ],
-   "m": "On death, hand player control to the killing foe: copy its stats into the player and remove it from the foe list."
+   "m": "When a foe kills the player, end the run if the player is the last foe type. Otherwise copy the killer's stats into the player and remove it from the foe list."
   },
   {
    "id": "rewind_statue",
@@ -2633,7 +2601,7 @@
     "Rewind",
     "Statue"
    ],
-   "m": "Store 3 s of player state history. On rewind, restore the old state and drop a solid statue where the player was."
+   "m": "Store 3 s of player state history. On rewind, restore the old state and place a solid statue where the player was. If it would overlap the restored player, put it in the nearest free spot beside them."
   },
   {
    "id": "pacifist",
@@ -2698,8 +2666,8 @@
    "emoji": "🎲",
    "name": "Loaded dice",
    "clause": "every {noun} rolls a die, and you can always see the next roll coming",
-   "rule": "Each {noun} rolls 1 to 6: a 1 backfires, 2 to 5 is normal, a 6 is triple strength. The next roll is shown above the player before they act.",
-   "why": "You can see the roll coming: {act} now on a 2, or wait for the 6 and risk everything?",
+   "rule": "Show the pending die before each {noun}. A 1 cancels the action and counts as a miss. On 2 to 5, act normally. On a 6, perform the action once and triple its reward, or triple a numeric effect like distance or power if it has no reward. The die changes only after an attempt.",
+   "why": "Spend a 1 where a miss costs you the least. Save a 6 for a {noun} that can pay off.",
    "needs": [
     "discrete"
    ],
@@ -2714,7 +2682,7 @@
     "Dice",
     "Gamble"
    ],
-   "m": "Pre-roll the next die and show it. On each {noun}, apply the effect (1 backfire, 6 triple), then roll the next."
+   "m": "Roll and display one pending value from 1 to 6. On each attempted {noun}, count a 1 as a miss and skip the action. Resolve 2 to 5 normally. On 6, resolve the action once and triple its reward or numeric effect. Roll the next value after the attempt, even on a miss."
   },
   {
    "id": "hot_potato",
@@ -2807,9 +2775,9 @@
    "code": "MD",
    "emoji": "👑",
    "name": "Midas touch",
-   "clause": "everything you touch turns to gold: worth points, and solid forever",
-   "rule": "Anything the player touches becomes gold, worth 10 points, and turns into an immovable solid block. Touch too much and you wall yourself in.",
-   "why": "You'll want to {greed}, but every touch builds a wall around you.",
+   "clause": "touching a loose obstacle turns it into a solid gold block worth points",
+   "rule": "On contact, a loose obstacle becomes immovable gold worth 10 points. Mark it with a stripe or glyph in the current palette. Keep pickups, cargo and targets usable. Leave a route to every required destination even if all the loose obstacles turn solid.",
+   "why": "You'll want to {greed}, but a few touches can turn a shortcut into a wall.",
    "needs": [
     "avatar",
     "moves"
@@ -2826,7 +2794,7 @@
     "Gold",
     "Midas"
    ],
-   "m": "On contact, convert the touched object into a static gold block and add 10 points."
+   "m": "Resolve contact with a loose obstacle at its edge, then lock it in place as solid gold and award 10 points. Mark the gold with a stripe or glyph in the current palette. Lay out obstacles with an open route to each required pickup and target after all the gold is in place."
   },
   {
    "id": "turncoats",
@@ -2916,7 +2884,7 @@
    "emoji": "❓",
    "name": "Secret rule",
    "clause": "nobody tells you what scores points; you have to work it out",
-   "rule": "Each run picks one hidden scoring rule from 6 (for example: {ing} near the edges, standing still, using certain colors, going fast). A meter glows while you're scoring.",
+   "rule": "Each run picks one of six hidden scoring conditions, such as {ing} near the edges, standing still, using certain colors or going fast. Award the usual points only if the condition holds when you'd normally score. A meter glows while the condition is true.",
    "why": "Every {noun} is an experiment, and figuring out the rule is the real game.",
    "tension": "meta",
    "weird": 3,
@@ -2929,7 +2897,7 @@
     "Riddle",
     "Secret"
    ],
-   "m": "Write 6 scoring rules as functions of game state. Pick one at random per run, hide it, and show a meter that glows while it's true."
+   "m": "Write six conditions the player can meet. Pick one at random each run and keep it secret. At each normal scoring event, award the usual points only if the condition is true. Light a meter whenever it holds."
   },
   {
    "id": "paint_floor",
@@ -2937,8 +2905,8 @@
    "emoji": "🎨",
    "name": "Paint the floor",
    "clause": "you can only stand on ground you've painted, and the paint runs out",
-   "rule": "Unpainted floor is deadly. Moving onto a tile paints it from a limited tank; standing on paint is safe. Pickups refill the tank.",
-   "why": "Every {noun} spends paint, so the route you paint is the only safe ground you'll have.",
+   "rule": "Moving onto a bare tile spends 1 paint to make it safe. Painted tiles cost nothing. Collect any refill on the tile before checking the floor. Entering a bare tile ends the run if the tank is still empty.",
+   "why": "A shortcut across bare tiles spends paint. A longer route on painted tiles saves it.",
    "needs": [
     "avatar",
     "topdown"
@@ -2955,7 +2923,7 @@
     "Paint",
     "Ink"
    ],
-   "m": "Make the floor a grid. Moving onto an unpainted tile paints it and costs 1 paint; with no paint left, unpainted tiles kill."
+   "m": "Make a floor grid with a painted start tile and one reachable pickup that refills the tank. On each tile entry, collect any refill first. If the tile is bare, spend 1 paint to mark it safe or end the run if the tank is empty."
   },
   {
    "id": "restless",
@@ -3162,7 +3130,7 @@
    "emoji": "⏱️",
    "name": "Feed the clock",
    "line": "The clock never stops, and only doing well buys more time.",
-   "rule": "A 30-second timer ticks down. Every successful {noun} adds 2 seconds.",
+   "rule": "A 30-second timer ticks down in real time. Every successful {noun} adds 2 seconds.",
    "lose": "the timer hits zero",
    "goal": "Keep the clock alive as long as you can.",
    "screen": "a big timer that flashes when low",
@@ -3174,7 +3142,7 @@
    ],
    "weird": 0,
    "cost": 1,
-   "m": "Add a 30 s countdown in big type. Every successful {noun} adds 2 s; zero ends the run."
+   "m": "Add a 30 s real-time countdown in big type. Every successful {noun} adds 2 s. Zero ends the run."
   },
   {
    "id": "shrinking",
@@ -3902,7 +3870,7 @@
    "name": "Library After Hours",
    "hero": "a librarian who is secretly a ghost",
    "place": "in a library after closing time",
-   "objects": "stacks of overdue books",
+   "objects": "overdue books",
    "critters": "escaped bookworms",
    "foes": "shushing statues",
    "title": [
@@ -4713,7 +4681,7 @@
    "name": "4:59 PM",
    "hero": "an intern on their last day",
    "place": "in an office one minute before the weekend",
-   "objects": "stacks of paperwork",
+   "objects": "sheets of paperwork",
    "critters": "escaped office plants",
    "foes": "possessed printers",
    "title": [
@@ -4876,7 +4844,7 @@
    "code": "SI",
    "emoji": "⌛",
    "name": "60-second runs",
-   "rule": "Every run lasts exactly 60 seconds, win or lose.",
+   "rule": "Cap each run at 60 real seconds, measured separately from game time. Keep the normal loss condition and show the result at the cap.",
    "tags": [
     "timer"
    ],
@@ -5011,6 +4979,37 @@
    ],
    "weird": 1,
    "cost": 1
+  },
+  {
+   "id": "twenty_seconds",
+   "code": "TS",
+   "emoji": "⏱️",
+   "name": "20-second runs",
+   "rule": "Cap each attempt at 20 real seconds, measured separately from game time. Keep the normal loss condition and show the result at the cap. Scale the goal and event intervals to fit.",
+   "tags": [
+    "timer"
+   ],
+   "weird": 0,
+   "cost": 0
+  },
+  {
+   "id": "fixed_seed",
+   "code": "FS",
+   "emoji": "🌱",
+   "name": "Fixed seed",
+   "rule": "Use a fixed gameplay seed and reset the random generator on every restart so the opening repeats.",
+   "weird": 0,
+   "cost": 0
+  },
+  {
+   "id": "two_hour_build",
+   "code": "TH",
+   "emoji": "🛠️",
+   "name": "Two-hour build",
+   "rule": "Spend at most two hours on one playable loop. Hand off the playable build with a short note on how to run it and what to tune next.",
+   "jamMinutes": 120,
+   "weird": 0,
+   "cost": 0
   }
  ],
  "synergies": [
@@ -5547,8 +5546,24 @@
    "twist:exactly_one"
   ],
   [
+   "pressure:chaser",
+   "twist:hunter_hunted"
+  ],
+  [
+   "pressure:chaser",
+   "twist:inherit"
+  ],
+  [
+   "pressure:chaser",
+   "twist:lovestruck"
+  ],
+  [
    "pressure:countdown",
    "spice:sixty_seconds"
+  ],
+  [
+   "pressure:countdown",
+   "spice:twenty_seconds"
   ],
   [
    "pressure:countdown",
@@ -5568,11 +5583,19 @@
   ],
   [
    "pressure:debt",
+   "spice:twenty_seconds"
+  ],
+  [
+   "pressure:debt",
    "twist:exactly_one"
   ],
   [
    "pressure:debt",
    "twist:time_is_money"
+  ],
+  [
+   "pressure:dying_light",
+   "spice:twenty_seconds"
   ],
   [
    "pressure:dying_light",
@@ -5616,6 +5639,10 @@
   ],
   [
    "pressure:one_hit",
+   "twist:shuffle_controls"
+  ],
+  [
+   "pressure:one_hit",
    "twist:split"
   ],
   [
@@ -5651,6 +5678,14 @@
    "twist:exactly_one"
   ],
   [
+   "pressure:storm",
+   "spice:twenty_seconds"
+  ],
+  [
+   "pressure:waves",
+   "spice:boss_only"
+  ],
+  [
    "pressure:waves",
    "twist:exactly_one"
   ],
@@ -5668,7 +5703,15 @@
   ],
   [
    "spice:mouse_only",
+   "twist:rewind_statue"
+  ],
+  [
+   "spice:mouse_only",
    "twist:shuffle_controls"
+  ],
+  [
+   "spice:mouse_only",
+   "twist:time_is_money"
   ],
   [
    "spice:no_hud",
@@ -5704,11 +5747,31 @@
   ],
   [
    "spice:one_button",
+   "twist:rewind_statue"
+  ],
+  [
+   "spice:one_button",
    "twist:shuffle_controls"
+  ],
+  [
+   "spice:one_button",
+   "twist:time_is_money"
   ],
   [
    "spice:one_screen",
    "twist:camera_foe"
+  ],
+  [
+   "spice:one_screen",
+   "twist:tiny_planet"
+  ],
+  [
+   "spice:phone_first",
+   "twist:rewind_statue"
+  ],
+  [
+   "spice:phone_first",
+   "twist:time_is_money"
   ],
   [
    "spice:sixty_seconds",
@@ -5716,6 +5779,18 @@
   ],
   [
    "spice:sixty_seconds",
+   "twist:time_is_money"
+  ],
+  [
+   "spice:twenty_seconds",
+   "twist:loop_30"
+  ],
+  [
+   "spice:twenty_seconds",
+   "twist:rule_shift"
+  ],
+  [
+   "spice:twenty_seconds",
    "twist:time_is_money"
   ]
  ],

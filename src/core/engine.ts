@@ -3,11 +3,13 @@
 // `createEngine(deck)` takes the deck as an argument so tests can run it on a damaged copy.
 
 import type {
-  Aff, AnyCard, Card, Conflict, Deck, Idea, Locks, Pressure, Rarity, Recent, RolledIdea, RollResult,
+  Aff, AnyCard, Card, Conflict, Deck, Idea, Input, Locks, Pressure, Rarity, Recent, RolledIdea, RollResult,
   Rng, Scored, Settings, SlotName, Spice, Synergy, Twist, Verb, World,
 } from './types.ts';
 import { SLOTS } from './types.ts';
 import { pick, shuffle, weightedPick } from './rng.ts';
+import { mechanicFits, pressureFavors } from './affinity.ts';
+import { ANY } from './genremix.ts';
 
 const AUDIENCE_LIFT = 0.4;
 
@@ -19,8 +21,13 @@ const AFF_WORDS: Record<Aff, string> = {
   economy: 'an economy', orders: 'orders', travel: 'travel', always_on: 'an always-on action',
 };
 const INPUT_WORDS = { mouse: 'a mouse', keys: 'a keyboard', touch: 'touch', onebutton: 'one button' } as const;
-/** What a player calls each slot (the reels say Action, Difficulty and Flavor); the deck and the code keep their own ids. */
-const SLOT_WORD: Record<SlotName, string> = { verb: 'action', twist: 'twist', pressure: 'difficulty', world: 'world', spice: 'flavor' };
+const FLAVOR_INPUTS: Readonly<Record<string, { allows: readonly Input[]; requires: string }>> = {
+  couch_coop: { allows: ['keys'], requires: 'a keyboard' },
+  mouse_only: { allows: ['mouse', 'onebutton'], requires: 'a mouse' },
+  phone_first: { allows: ['touch', 'mouse', 'onebutton'], requires: 'touch or a mouse' },
+};
+/** Player-facing reel names. */
+const SLOT_WORD: Record<SlotName, string> = { verb: 'action', twist: 'twist', pressure: 'difficulty', world: 'world', spice: 'jam rule' };
 
 export const affWord = (a: Aff): string => AFF_WORDS[a] ?? a;
 
@@ -34,6 +41,8 @@ const orWords = (xs: string[]): string => (xs.length <= 1 ? xs.join('') : `${xs.
 export interface Violation { kind: Conflict['kind']; message: string; slots: SlotName[] }
 
 export interface PickerEntry { card: AnyCard; ok: boolean; reason: string | null; banned: boolean; current: boolean }
+
+type ValidationSettings = Pick<Settings, 'scope' | 'weirdness'> & Partial<Pick<Settings, 'input'>>;
 
 export function createEngine(deck: Deck) {
   const T = deck.tuning;
@@ -160,6 +169,32 @@ export function createEngine(deck: Deck) {
 
   // ---- validity ------------------------------------------------------------------------
 
+  const supportsInput = (verb: Verb, input: Settings['input']): boolean => input === 'any' || verb.inputs.includes(input);
+
+  function supportsFlavorInput(spice: Spice | null | undefined, input: Settings['input']): boolean {
+    const rule = spice ? FLAVOR_INPUTS[spice.id] : undefined;
+    return input === 'any' || !rule || rule.allows.includes(input);
+  }
+
+  const secondControl = new Set(['time_is_money', 'rewind_statue', 'shuffle_controls']);
+  const supportsTwistInput = (twist: Twist | undefined, input: Settings['input']): boolean =>
+    input !== 'onebutton' || !twist || !secondControl.has(twist.id);
+
+  function inputViolation(verb: Verb | undefined, twist: Twist | undefined, spice: Spice | null | undefined, input: Settings['input']): Violation | null {
+    if (input === 'any') return null;
+    if (verb && !supportsInput(verb, input)) {
+      const inputs = orWords(verb.inputs.map((id) => INPUT_WORDS[id]));
+      return { kind: 'input', message: `${verb.name} works with ${inputs}. Change the input in Tune or unlock ${verb.name}.`, slots: ['verb'] };
+    }
+    if (spice && !supportsFlavorInput(spice, input)) {
+      return { kind: 'input', message: `${spice.name} needs ${FLAVOR_INPUTS[spice.id].requires}. Change the input in Tune or unlock ${spice.name}.`, slots: ['spice'] };
+    }
+    if (twist && !supportsTwistInput(twist, input)) {
+      return { kind: 'input', message: `${twist.name} needs more than one control. Change the input in Tune or unlock ${twist.name}.`, slots: ['twist'] };
+    }
+    return null;
+  }
+
   /** Fit and clash rules only. Scope and weirdness are settings, so they are not part of the card rules. */
   function coreValid(idea: Idea): boolean {
     const aff = affFor(idea.verb, idea.pressure);
@@ -169,8 +204,12 @@ export function createEngine(deck: Deck) {
     return clashing(idea) === null;
   }
 
-  function valid(idea: Idea, settings: Pick<Settings, 'scope' | 'weirdness'>): boolean {
-    return coreValid(idea)
+  function valid(idea: Idea, settings: ValidationSettings): boolean {
+    const input = settings.input ?? 'any';
+    return supportsInput(idea.verb, input)
+      && supportsFlavorInput(idea.spice, input)
+      && supportsTwistInput(idea.twist, input)
+      && coreValid(idea)
       && !(settings.weirdness === 'grounded' && (idea.twist.weird ?? 0) >= 3)
       && costs(idea) <= T.scopeBudget[settings.scope];
   }
@@ -181,8 +220,10 @@ export function createEngine(deck: Deck) {
   };
 
   /** The first rule an idea breaks, in plain words, with the slots that could be unlocked to fix it. */
-  function whyInvalid(idea: Idea, settings: Pick<Settings, 'scope' | 'weirdness'>): Violation | null {
+  function whyInvalid(idea: Idea, settings: ValidationSettings): Violation | null {
     const { verb, twist, pressure, spice } = idea;
+    const input = inputViolation(verb, twist, spice, settings.input ?? 'any');
+    if (input) return input;
     const p = fitReason(pressure, verb, verb.aff);
     if (p) return { kind: 'pair', message: p, slots: ['verb', 'pressure'] };
     const aff = affFor(verb, pressure);
@@ -308,19 +349,34 @@ export function createEngine(deck: Deck) {
 
   // ---- rolling -------------------------------------------------------------------------
 
-  const supportsInput = (v: Verb, input: Settings['input']): boolean => input === 'any' || v.inputs.includes(input);
-
   interface Cand extends Idea, Scored { _code: string }
 
-  interface RollOptions { banned?: ReadonlySet<string>; exclude?: ReadonlySet<string> }
+  interface RollOptions {
+    banned?: ReadonlySet<string>;
+    exclude?: ReadonlySet<string>;
+    preferredMechanic?: string;
+  }
 
-  function buildCandidates(verb: Verb, settings: Settings, locks: Locks, recent: Recent, rng: Rng, opts: RollOptions): Cand[] {
+  function buildCandidates(
+    verb: Verb,
+    settings: Settings,
+    locks: Locks,
+    recent: Recent,
+    rng: Rng,
+    opts: RollOptions,
+    mechanic?: string,
+    exhaustive = false,
+  ): Cand[] {
     const blocked = (slot: SlotName, c: AnyCard): boolean => !!(opts.banned?.has(`${slot}:${c.id}`) || opts.exclude?.has(`${slot}:${c.id}`));
     const okCard = (slot: SlotName) => (c: AnyCard): boolean => !blocked(slot, c);
+    const lockedSpice = settings.spice ? locks.spice : null;
+    const suitsMechanic = (pressure: Pressure, spice: Spice | null): boolean =>
+      !mechanic || mechanicFits({ verb, pressure, spice }, mechanic, settings.view);
 
-    const pressures: Pressure[] = locks.pressure
+    const availablePressures: Pressure[] = locks.pressure
       ? [locks.pressure]
       : (active.pressure as Pressure[]).filter((c) => fits(c, verb, verb.aff) && okCard('pressure')(c));
+    const pressures = mechanic ? availablePressures.filter((p) => suitsMechanic(p, lockedSpice ?? null)) : availablePressures;
     if (!pressures.length) return [];
 
     const twistCache = new Map<string, Twist[]>();
@@ -329,7 +385,7 @@ export function createEngine(deck: Deck) {
       let l = twistCache.get(p.id);
       if (!l) {
         const aff = affFor(verb, p);
-        l = locks.twist ? [locks.twist] : (active.twist as Twist[]).filter((c) => fits(c, verb, aff) && okCard('twist')(c));
+        l = locks.twist ? [locks.twist] : (active.twist as Twist[]).filter((c) => fits(c, verb, aff) && okCard('twist')(c) && supportsTwistInput(c, settings.input));
         twistCache.set(p.id, l);
       }
       return l;
@@ -338,13 +394,40 @@ export function createEngine(deck: Deck) {
       let l = spiceCache.get(p.id);
       if (!l) {
         const aff = affFor(verb, p);
-        l = (active.spice as Spice[]).filter((c) => fits(c, verb, aff) && okCard('spice')(c));
+        l = (active.spice as Spice[]).filter((c) =>
+          fits(c, verb, aff) && okCard('spice')(c) && supportsFlavorInput(c, settings.input) && suitsMechanic(p, c));
         spiceCache.set(p.id, l);
       }
       return l;
     };
     const worlds: World[] = locks.world ? [locks.world] : (active.world as World[]).filter(okCard('world'));
     if (!worlds.length) return [];
+
+    const candidateFor = (idea: Idea): Cand | undefined => {
+      if (!valid(idea, settings)) return undefined;
+      const scored = score(idea, settings, recent, rng);
+      if (mechanic) {
+        if (idea.world.fits.includes(verb.id)) scored.score += 1.5;
+        if (pressureFavors(idea.pressure, mechanic)) scored.score += 2.5;
+      }
+      return { ...idea, ...scored, _code: encode(idea) };
+    };
+
+    // A heavily constrained Genre can have a valid deal that the random sample missed.
+    if (exhaustive) {
+      for (const pressure of pressures) {
+        const flavors = lockedSpice !== undefined ? [lockedSpice] : spicesFor(pressure);
+        for (const twist of twistsFor(pressure)) {
+          for (const spice of flavors.length ? flavors : [null]) {
+            for (const world of worlds) {
+              const candidate = candidateFor({ verb, twist, pressure, world, spice });
+              if (candidate) return [candidate];
+            }
+          }
+        }
+      }
+      return [];
+    }
 
     const out: Cand[] = [];
     const K = T.sampling.candidates;
@@ -353,18 +436,14 @@ export function createEngine(deck: Deck) {
       const tw = twistsFor(pressure);
       if (!tw.length) continue;
       const twist = pick(tw, rng);
-      let spice: Spice | null = null;
-      if (settings.spice) {
-        if (locks.spice !== undefined) spice = locks.spice;
-        else {
-          const sp = spicesFor(pressure);
-          spice = sp.length ? pick(sp, rng) : null;
-        }
+      let spice = lockedSpice ?? null;
+      if (lockedSpice === undefined) {
+        const sp = spicesFor(pressure);
+        if (sp.length) spice = pick(sp, rng);
       }
       const world = pick(worlds, rng);
-      const idea: Idea = { verb, twist, pressure, world, spice };
-      if (!valid(idea, settings)) continue;
-      out.push({ ...idea, ...score(idea, settings, recent, rng), _code: encode(idea) });
+      const candidate = candidateFor({ verb, twist, pressure, world, spice });
+      if (candidate) out.push(candidate);
     }
     const unseen = out.filter((c) => !recent.codes.includes(c._code));
     return unseen.length ? unseen : out;
@@ -398,10 +477,9 @@ export function createEngine(deck: Deck) {
   /** Test each locked card against the others and the settings, and name the first failing pair. */
   function explainConflict(locks: Locks, settings: Settings, opts: RollOptions = {}): Conflict {
     const L = locks;
+    const input = inputViolation(L.verb, L.twist, settings.spice ? L.spice : null, settings.input);
+    if (input) return { ok: false, kind: input.kind, message: input.message, unlock: input.slots };
     if (L.verb) {
-      if (!supportsInput(L.verb, settings.input)) {
-        return { ok: false, kind: 'input', message: `You can't play ${L.verb.name} with ${settings.input === 'any' ? 'any input' : INPUT_WORDS[settings.input]}. Change the input in Tune, or unlock ${L.verb.name}.`, unlock: ['verb'] };
-      }
       if (L.pressure) {
         const r = fitReason(L.pressure, L.verb, L.verb.aff);
         if (r) return { ok: false, kind: 'pair', message: r, unlock: ['verb', 'pressure'] };
@@ -439,6 +517,9 @@ export function createEngine(deck: Deck) {
   }
 
   function roll(settings: Settings, locks: Locks, recent: Recent, rng: Rng, opts: RollOptions = {}): RollResult {
+    const mechanic = opts.preferredMechanic === ANY ? undefined : opts.preferredMechanic;
+    const input = inputViolation(locks.verb, locks.twist, settings.spice ? locks.spice : null, settings.input);
+    if (input) return { ok: false, kind: input.kind, message: input.message, unlock: input.slots };
     const allowed = (v: Verb) => !opts.banned?.has(`verb:${v.id}`) && !opts.exclude?.has(`verb:${v.id}`) && supportsInput(v, settings.input);
     let verbs: Verb[];
     if (locks.verb) verbs = [locks.verb];
@@ -451,11 +532,20 @@ export function createEngine(deck: Deck) {
     if (!verbs.length) {
       return { ok: false, kind: 'input', message: 'No action works with that input. Change it in Tune.', unlock: [] };
     }
+    const firstCandidates = (pool: Verb[], preferred?: string, exhaustive = false): Cand[] => {
+      for (const verb of pool) {
+        const cands = buildCandidates(verb, settings, locks, recent, rng, opts, preferred, exhaustive);
+        if (cands.length) return cands;
+      }
+      return [];
+    };
     let cands: Cand[] = [];
-    for (const verb of verbs) {
-      cands = buildCandidates(verb, settings, locks, recent, rng, opts);
-      if (cands.length) break;
+    if (mechanic) {
+      const matching = verbs.filter((verb) => verb.mechanics?.includes(mechanic));
+      cands = firstCandidates(matching, mechanic);
+      if (!cands.length) cands = firstCandidates(matching, mechanic, true);
     }
+    if (!cands.length) cands = firstCandidates(verbs);
     if (!cands.length) return explainConflict(locks, settings, opts);
 
     const twist = softPick(bestPer(cands, 'twist'), T.sampling.twistTop, T.sampling.twistTemp, rng).twist;
@@ -477,7 +567,7 @@ export function createEngine(deck: Deck) {
       if (s === slot) continue;
       (locks as Record<string, unknown>)[s] = idea[s];
     }
-    if (slot === 'spice' && !settings.spice) return { ok: false, kind: 'no_alternative', message: 'Flavor is off.', unlock: [] };
+    if (slot === 'spice' && !settings.spice) return { ok: false, kind: 'no_alternative', message: 'The Jam rule reel is off.', unlock: [] };
     const cur = idea[slot];
     const exclude = new Set<string>(cur ? [`${slot}:${cur.id}`] : []);
     // For the spice slot, "no spice" is an answer too, but a reroll always tries to deal a card.
@@ -526,7 +616,7 @@ export function createEngine(deck: Deck) {
     analyze, rarityOf, score,
     encode, decode,
     roll, rollSlot, remixes, picker,
-    supportsInput,
+    supportsInput, supportsFlavorInput,
   };
 }
 

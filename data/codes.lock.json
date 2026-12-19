@@ -151,6 +151,9 @@
   "MA": "max_juice",
   "TE": "ten_levels",
   "FA": "fail_funny",
-  "CO": "couch_coop"
+  "CO": "couch_coop",
+  "TS": "twenty_seconds",
+  "FS": "fixed_seed",
+  "TH": "two_hour_build"
  }
 }

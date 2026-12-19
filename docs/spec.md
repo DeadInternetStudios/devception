@@ -548,7 +548,7 @@ Every roll ends in one button: **Copy prompt for my AI.** The prompt is a comple
 
 ## Core loop
 - Verb (what the player does every few seconds): {verb.name}. {Verb.phrase}.
-- Controls: {verb.controls}{spice.needsInput ? " (adapt them to the constraint below)" : ""}
+- Controls: {controls_for_input_and_jam_rule}
 - The twist (the most important rule; make it obvious and central): {twist.rule}{GENRE_ABSENT}
 - Pressure: {pressure.rule} The run ends when {pressure.lose}.
 - Goal: {pressure.goal} Score: {verb.score}
@@ -562,15 +562,14 @@ Every roll ends in one button: **Copy prompt for my AI.** The prompt is a comple
 - Sound: synthesize short sound effects in code; no audio files.
 
 ## Build order (each step must run before the next)
-1. The verb in grey boxes: {verb.m1}
+1. The verb in grey boxes: {genre_start_or_verb_m1}
 2. The pressure: {pressure.m}
 3. The twist: {twist.m}
-4. Feel and flow: {verb.juice[0]}, {world.juice}, a title screen, game over with score and best score
-   (saved locally), and instant restart with R or a tap.
+4. Feel and flow: {feedback_and_restart_for_the_jam_rule}
 
 ## Tech
 - {STACK_LINE}
-- Put every tuning number (speeds, timings, sizes, costs) in one CONFIG object at the top.
+- {TUNING_LINE}
 - Keep the scope this small. Don't add features beyond this brief until all four steps work
   and the game is fun in its first 10 seconds.
 
@@ -578,14 +577,13 @@ Every roll ends in one button: **Copy prompt for my AI.** The prompt is a comple
 {DONE_LINE}
 ```
 
-**The Genre section** (only when the roll dealt a Vibe or a Genre reel): it sits between the core loop and the look, and it spends what the two right-hand reels dealt. The reels are dealt to suit the roll: a world lists the vibes it already sounds like and a verb lists the genres it is honestly built on, and the twist narrows both to what it does to the game (a beat clock deals Rhythm, a corpse you stand on deals a factory). The pressure then bars what it cannot share a screen with, because it is the session and the deal has to survive it: a 30-second countdown never lands Puzzle, whose own line promises no timer (a slow walk is a taste mismatch, not a contradiction, so Walking sim is kept off the clock too). The world and the verb are the floor, so a preference only ever narrows: the pair that lands always describes the same game as the ticket above it, and every Vibe and every Genre is still dealt across a session. One line names the vibe and its register, one names the mechanic and the frame it puts the verb in, one says how the two mix, and one gives the slice to build first:
+**The Genre section** sits between the core loop and the look. An unlocked genre comes from the Action’s compatible genres. The Twist can narrow the choices, and the Difficulty and Jam rule can rule them out. A locked genre guides the next deal when possible. If the held cards conflict with it, the ticket calls out the conflict and the brief uses the playable core. Build step 1 contains the genre’s first playable loop. For Shop keeper with Reel, the player lands a customer’s order and serves it at the counter.
 
 ```markdown
 ## Genre
 - Vibe: Horror. Dread over action: the world is hostile, the player is small, and the game never lets them relax.
-- Mechanic: Idler. Numbers grow on their own; the player spends them on upgrades and resets for a bigger next run.
-- Mix them into one game: the mechanic is the frame the verb and the twist live in, and the vibe sets the mood, the setting and the sound. Where they clash, the mechanic wins.
-- Start with this slice: One number that grows by itself, three upgrades, one reset.
+- Mechanic: Idler. Numbers grow on their own between runs, even while the player is away. Use the active loop to set up or improve that passive income.
+- Build the Action and Twist inside the genre loop in step 1. Use the Vibe for mood, setting and sound.
 ```
 
 GENRE_ABSENT is the sentence that runs when neither reel dealt anything: " No genre was set for this one, so pick one that suits the verb and say which you picked." A prompt that says nothing about genre reads as an oversight, and the agent fills the gap with a generic default; the sentence makes the choice explicit and puts it where the agent will see it. The ticket above the fold says the same thing in four words ("Vibe + genre: Horror + Idler", or "Open: any vibe and any genre"), so the pair that went into the prompt is never invisible.
@@ -604,7 +602,7 @@ GENRE_ABSENT is the sentence that runs when neither reel dealt anything: " No ge
 | HTML canvas (default) | One self-contained index.html: vanilla JavaScript and a canvas, no libraries, no build step. It must run by opening the file in a browser. |
 | Phaser | One index.html that loads Phaser 3 from a CDN. Draw everything with Phaser's graphics API. No build step. |
 | Three.js | One index.html that loads three.js from a CDN through an import map. Low-poly primitives, a fixed or gently following camera, no build step. |
-| Godot | Godot 4 with GDScript. Use simple nodes (Polygon2D, ColorRect, CollisionShape2D) instead of art. |
+| Godot | Godot 4 with GDScript. Use Polygon2D and CollisionShape2D for a flat scene, or Node3D, Camera3D, MeshInstance3D and CollisionShape3D for a spatial scene. Keep tuning values in typed `@export` variables. |
 | Pygame | Python 3 with pygame in a single main.py. Shapes only. It must run with pip install pygame and python main.py. |
 
 **After copying:** a toast says "Copied. Paste it into Claude Code, Cursor or your chat AI." Optional later: "Open in..." buttons for chat AIs that accept a prefilled prompt in the URL (check each one's current URL format before shipping).
@@ -615,15 +613,15 @@ GENRE_ABSENT is the sentence that runs when neither reel dealt anything: " No ge
 You're building a small, complete, playable game from scratch in this folder. Work in small steps and keep the game runnable after every step.
 
 # Frost Still
-You're a tiny ice skater inside a snow globe on a kid's shelf. Stack snowballs into a tower as tall as you dare, but time only moves while you're stacking. The water is rising. Stay above it.
+You're a tiny ice skater inside a snow globe on a kid's shelf. Stack snowballs into a tower as tall as you dare, but time crawls whenever you stop stacking. The water is rising. Stay above it.
 
 ## Core loop
 - Verb (what the player does every few seconds): Stack. Stack snowballs into a tower as tall as you dare.
-- Controls: A piece swings above the tower. Click, tap or press Space to drop it. (adapt them to the constraint below)
+- Controls: Click to drop the swinging piece.
 - The twist (the most important rule; make it obvious and central): The world runs at full speed while the player is stacking and crawls at 5% speed otherwise. For a press-based action, 'while stacking' means the 0.75 s after each drop. Every timer, foe and physics step uses this time scale. No genre was set for this one, so pick one that suits the verb and say which you picked.
 - Pressure: Water rises from the bottom of the screen at a slowly increasing speed. The run ends when the water catches up.
 - Goal: Get as high as you can. Score: Height of the tower.
-- Why it's fun: You get all the time you want to plan, but every drop lets the danger move too. The tower you're building is also your only way out of the water.
+- Why it's fun: You get a moment to plan while danger creeps forward. Every drop brings it back to full speed. The tower you're building is also your only way out of the water.
 - Constraint: The whole game is played with the mouse alone.
 
 ## Look and feel
@@ -636,7 +634,7 @@ You're a tiny ice skater inside a snow globe on a kid's shelf. Stack snowballs i
 1. The verb in grey boxes: Snowballs sway above a pile and one click drops the next one; whatever lands, stays where it lands.
 2. The pressure: Add a water rectangle that rises from the bottom at 10 px/s, 2% faster every 10 s. Touching it ends the run.
 3. The twist: Add a global timeScale: 1 while the player is stacking (or for 0.75 s after each drop), 0.05 otherwise. Multiply every dt in the game by it.
-4. Feel and flow: squash and stretch on every landing, a shaken-globe snow swirl whenever the screen shakes, a title screen, game over with score and best score (saved locally), and instant restart with R or a tap.
+4. Feel and flow: squash and stretch on every landing, a shaken-globe snow swirl whenever the screen shakes, a title screen, game over with score and best score (saved locally), and instant restart with a click on the results screen.
 
 ## Tech
 - One self-contained index.html: vanilla JavaScript and a canvas, no libraries, no build step. It must run by opening the file in a browser.
@@ -682,15 +680,14 @@ The starter deck ships 144 hand-written cards, 85 synergies and 48 clashes, enou
 | Twists: perception, inversion, mutation, meta | 10 | Echolocation, See it once, The camera hates you, Hunter becomes hunted, Become your killer, No hurting, Shuffled controls, New rule every 20 s, The HUD is solid, Secret rule |
 | Pressures | 18 | Rising flood, Relentless chaser, Waves, Feed the clock, Shrinking arena, One mistake, Ever faster, Limited moves, Breaking point, The rival, Storm season, Alarm meter, Black hole, The screen won't wait, Spreading rot, Dying light, Impatient crowd, Rent day |
 | Worlds | 32 | Night Bakery, Sunken Liner, Snow Globe, Haunted Laundromat, Orbital Junkyard, Under the Picnic, Volcano Spa, Worst Wedding, Moth Dream, Library After Hours, Lily Pond, Neon Noodle Stand, Last Castle, Desert Caravan, Petri Dish, Arctic Station, Toy Box at Night, Underworld Ferry, Closing Time, Sky Pastures, Beehive, Mars Greenhouse, Inside the Cabinet, Jungle Temple, Tea Garden, Post Office of the Gods, Bathtub Seas, Mushroom Hollow, Robot Factory, 4:59 PM, Rainy Rooftops, Museum After Dark |
-| Spices | 17 | One button, Mouse only, Four colors, No words, 60-second runs, One screen, Only circles, No HUD, Under 300 lines, Play by ear, Phone first, No killing, Boss only, Max juice, Ten tiny levels, Fail funny, Couch co-op |
+| Jam rules | 20 | One button, Mouse only, Four colors, No words, 60-second runs, One screen, Only circles, No HUD, Under 300 lines, Play by ear, Phone first, No killing, Boss only, Max juice, Ten tiny levels, Fail funny, Couch co-op, 20-second runs, Fixed seed, Two-hour build |
 
 **Real rolls from the prototype** (rarity scored at Fresh):
 
 | Title | Cards | Rarity | Pitch |
 | --- | --- | --- | --- |
 | Overtime Noise | Sneak, Loud is fast, Dying light, 4:59 PM, Max juice | Legendary | You're an intern on their last day in an office one minute before the weekend. Sneak past patrolling possessed printers without being seen, but every step makes noise that brings the possessed printers running. Your light is burning out, and the dark is full of possessed printers. |
-| Toast Crush | Herd, Lovestruck, Relentless chaser, Worst Wedding, Fail funny | Legendary | You're a wedding planner having the worst day of their life at a garden wedding that's going wrong. Herd a flock of tipsy uncles into the pen, but the cake-stealing seagulls don't attack you; they fall in love and follow you everywhere. A pack of cake-stealing seagulls is always right behind you. |
-| Frost Still | Stack, Time moves when you do, Rising flood, Snow Globe, Mouse only | Legendary | You're a tiny ice skater inside a snow globe on a kid's shelf. Stack snowballs into a tower as tall as you dare, but time only moves while you're stacking. The water is rising. Stay above it. |
+| Frost Still | Stack, Time moves when you do, Rising flood, Snow Globe, Mouse only | Legendary | You're a tiny ice skater inside a snow globe on a kid's shelf. Stack snowballs into a tower as tall as you dare, but time crawls whenever you stop stacking. The water is rising. Stay above it. |
 | Lint Riddle | Sort, Secret rule, Ever faster, Haunted Laundromat, No HUD | Epic | You're a night-shift laundromat attendant in a 24-hour laundromat after midnight. Sort incoming baskets of warm laundry into the right bins, but nobody tells you what scores points; you have to work it out. Everything speeds up every 15 seconds. |
 | Cart Beat | Parry, On the beat, One mistake, Closing Time, Under 300 lines | Epic | You're a runaway shopping cart in a supermarket at closing time. Parry attacks from security bots straight back at them, but you can only parry on the beat of the music. One mistake and it's over. |
 | Glitch Lifeblood | Shoot, Health is ammo, Ever faster, Inside the Cabinet, 60-second runs | Epic | You're a forgotten sprite from an old arcade game inside a dusty arcade cabinet. Blast glitches with a single weapon, but every shot costs you health. Everything speeds up every 15 seconds. |

@@ -1,16 +1,9 @@
-// What already fits the idea on screen, as reel preferences.
-//
-// A world says which vibes it already sounds like and a verb says which genres it is honestly built on. A twist says
-// what it does to the game: a beat clock wants a rhythm game, a corpse you can stand on wants a Soulslike. So the world
-// and the verb are the floor, and the twist narrows the deal inside them. A library of overdue books sorted on the beat
-// is dealt Mystery + Rhythm, never Space + Idler.
-//
-// The floor matters for coverage: the twist never adds a card the world or the verb did not already allow, so every Vibe
-// and every Genre still gets dealt, and a twist with no taste of its own leaves the deal exactly as it was.
+// The world and Action supply the compatible Vibes and Genres. Difficulty and Jam rule can rule out a Genre,
+// and the Twist can prefer a narrower set among the choices that fit.
 
-import type { Idea } from './types.ts';
+import { ANY } from './genremix.ts';
+import type { Idea, Pressure } from './types.ts';
 
-/** A reel preference: the ids a reel may land on. An empty list means "no opinion". */
 export interface Affinity { vibe: string[]; mechanic: string[] }
 
 /**
@@ -109,44 +102,65 @@ export function twistTaste(tags: readonly string[] | undefined): Affinity {
   return out;
 }
 
-/** The floor, narrowed by the twist when the two overlap; the floor alone when they do not. Never a card the world or the verb did not allow. */
+/** Use the preferred IDs when they overlap the base pool. Otherwise keep the base pool. */
 const narrowed = (floor: readonly string[] | undefined, narrow: readonly string[]): string[] => {
   if (!floor?.length) return [];
   const shared = narrow.length ? floor.filter((id) => narrow.includes(id)) : [];
   return shared.length ? shared : [...floor];
 };
 
-/**
- * The genres a pressure's tag takes off the table, whatever the verb would allow. A bar is only for a contradiction a
- * genre's own line states: the Puzzle line promises "no timer" and an Idler grows while the player is away, so a
- * countdown that ends the run is neither. Softer mismatches are a taste, above, and a bar never empties a deal on its
- * own: the session's own fit stands in when every genre the idea wanted is barred.
- *
- * The Walking sim line used to promise "there is no fail state" and was barred with the clock for it. Every pressure
- * carries a way to lose, so that promise was false in every deal the machine could ever print; the line dropped it
- * instead, and the bar only keeps the clock off a slow walk.
- */
+/** A run clock conflicts with untimed puzzles, offline progress, and slow exploration. */
 export const PRESSURE_BARS: Readonly<Record<string, readonly string[]>> = {
   timer: ['puzzle', 'walking', 'idler'],
 };
 
-const barsOf = (tags: readonly string[] | undefined): Set<string> => new Set((tags ?? []).flatMap((t) => PRESSURE_BARS[t] ?? []));
+const PRESSURE_CARD_BARS: Readonly<Record<string, readonly string[]>> = {
+  dying_light: PRESSURE_BARS.timer,
+  auto_scroll: ['metroidvania', 'walking', 'idler'],
+};
 
-/**
- * The reel preferences for a dealt idea: the world and the verb are the floor, the twist narrows inside them, the
- * pressure's tags bar the genres it cannot share a screen with, and when nothing the idea wanted survives that, the
- * genre that suits the session stands in. `rollLooks` falls back to the whole reel when a preference is empty, so a
- * preference always only ever narrows.
- */
-export function suitedLooks(idea: Idea): Affinity {
-  const twist = twistTaste(idea.twist?.tags);
-  const pressure = twistTaste(idea.pressure?.tags);
-  const bars = barsOf(idea.pressure?.tags);
-  const keep = (ids: readonly string[]): string[] => ids.filter((id) => !bars.has(id));
+const FLAVOR_BARS: Readonly<Record<string, readonly string[]>> = {
+  one_screen: ['boomer'],
+  one_button: ['twinstick', 'boomer'],
+  no_words: ['novel'],
+};
+
+const BOSS_GENRES = new Set(['action', 'boomer', 'souls', 'survival']);
+
+const PRESSURE_FAVORS: Readonly<Record<string, readonly string[]>> = {
+  waves: ['bullet', 'td', 'twinstick'],
+  chaser: ['bullet'],
+  flood: ['platformer', 'precision'],
+  rival: ['racing'],
+  auto_scroll: ['platformer', 'precision', 'racing'],
+  one_hit: ['precision'],
+};
+
+/** The Action supplies the genre, subject to the run rules and Jam rule constraints. */
+export function mechanicFits({ verb, pressure, spice }: Pick<Idea, 'verb' | 'pressure' | 'spice'>, id: string, view = ANY): boolean {
+  if (id === ANY) return true;
+  return !!verb.mechanics?.includes(id)
+    && (id !== 'boomer' || view === ANY || view === 'first')
+    && !pressure.tags?.some((tag) => PRESSURE_BARS[tag]?.includes(id))
+    && !PRESSURE_CARD_BARS[pressure.id]?.includes(id)
+    && (spice?.id !== 'boss_only' || BOSS_GENRES.has(id))
+    && (!spice || (!FLAVOR_BARS[spice.id]?.includes(id) && !spice.tags?.some((tag) => PRESSURE_BARS[tag]?.includes(id))));
+}
+
+/** These Difficulty rules already give the genre part of its core loop. */
+export function pressureFavors(pressure: Pressure, id: string): boolean {
+  return !!PRESSURE_FAVORS[pressure.id]?.includes(id)
+    || !!pressure.tags?.some((tag) => TWIST_TASTE[tag]?.mechanic.includes(id));
+}
+
+/** The free reels can deal any of these IDs. An empty list lets that reel settle on Any. */
+export function suitedLooks(idea: Idea, view = ANY): Affinity {
+  const twist = twistTaste(idea.twist.tags);
+  const pressure = twistTaste(idea.pressure.tags);
+  const keep = (ids: readonly string[]): string[] => ids.filter((id) => mechanicFits(idea, id, view));
   const wanted = keep(narrowed(idea.verb.mechanics, twist.mechanic));
-  const session = keep(narrowed(idea.verb.mechanics, pressure.mechanic));
   return {
     vibe: narrowed(idea.world.genres, [...pressure.vibe, ...twist.vibe]),
-    mechanic: wanted.length ? wanted : session.length ? session : narrowed(idea.verb.mechanics, twist.mechanic),
+    mechanic: wanted.length ? wanted : narrowed(keep(idea.verb.mechanics ?? []), pressure.mechanic),
   };
 }

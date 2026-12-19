@@ -47,10 +47,10 @@ export const DISAGREEMENTS: readonly Disagreement[] = [
   },
   {
     a: 'twist:time_moves',
-    quoteA: 'time only moves while',
+    quoteA: 'Every timer, foe and physics step uses this time scale.',
     b: 'pressure:countdown',
-    quoteB: 'The clock never stops',
-    why: 'a clock that never stops, and time that only moves when you do',
+    quoteB: 'A 30-second timer ticks down in real time.',
+    why: 'the pressure uses a real-time clock, while the twist slows gameplay timers to 5% between actions',
   },
   {
     a: 'twist:health_ammo',
@@ -61,7 +61,7 @@ export const DISAGREEMENTS: readonly Disagreement[] = [
   },
   {
     a: 'twist:inherit',
-    quoteA: 'when you die, you come back as whatever killed you',
+    quoteA: 'when a foe kills you, you come back in its body',
     b: 'pressure:one_hit',
     quoteB: 'One mistake and it',
     why: 'coming back when you die, and a run that ends when you die',

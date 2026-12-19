@@ -7,6 +7,7 @@ import { deck, engine } from './helpers.ts';
 import { DECK_SOURCE, GROWTH, SOURCES } from '../src/reality/data.ts';
 import { buildPrompt, NO_GENRE } from '../src/core/prompt.ts';
 import { makePitch } from '../src/core/pitch.ts';
+import { mechanicFits, suitedLooks } from '../src/core/affinity.ts';
 import { rngFromString } from '../src/core/rng.ts';
 import { DEFAULT_SETTINGS, emptyRecent } from '../src/core/types.ts';
 import { STORE_KEY, Store } from '../src/core/state.ts';
@@ -217,7 +218,7 @@ function ideaFor(n: number) {
   return r.idea;
 }
 
-test('with no Vibe and no Mechanic the prompt is the old prompt, for 300 seeded ideas', () => {
+test('Any Vibe and Any Genre produce the same prompt as omitted settings, for 300 seeded ideas', () => {
   for (let n = 1; n <= 300; n++) {
     const idea = ideaFor(n);
     const plain = makePitch(engine, idea, DEFAULT_SETTINGS);
@@ -231,56 +232,74 @@ test('with no Vibe and no Mechanic the prompt is the old prompt, for 300 seeded 
   }
 });
 
-test('the description is the same under every pair; only the prompt and the readout differ', () => {
+test('the description is canonical, and the prompt and readout use the genres that fit', () => {
   const idea = ideaFor(7);
   const base = makePitch(engine, idea, DEFAULT_SETTINGS);
-  const { prompt: basePrompt, pair: basePair, ...baseRest } = base;
+  const { prompt: _basePrompt, pair: basePair, genreNote: baseNote, howItPlays: basePlay, milestones: baseSteps, ...baseRest } = base;
   assert.equal(basePair, null);
+  assert.equal(baseNote, null);
   let n = 0;
   for (const [v, m] of allPairs()) {
     n++;
-    const p = makePitch(engine, idea, { ...DEFAULT_SETTINGS, vibe: v.id, mechanic: m.id });
-    const { prompt, pair, ...rest } = p;
-    assert.deepEqual(rest, baseRest, `${v.id}+${m.id}: the description is untouched`);
-    assert.ok(pair && pair.vibe?.id === v.id && pair.mechanic?.id === m.id);
-    // Cut the Genre section out and the prompt is the old prompt, word for word.
+    const { prompt, pair, genreNote, howItPlays, milestones, ...rest } = makePitch(engine, idea, {
+      ...DEFAULT_SETTINGS, vibe: v.id, mechanic: m.id,
+    });
+    const context = `${v.id}+${m.id}`;
+    const fits = mechanicFits(idea, m.id);
+    assert.deepEqual(rest, baseRest, `${context}: canonical description`);
+    assert.ok(pair && pair.vibe?.id === v.id, `${context}: Vibe readout`);
+    assert.equal(pair.mechanic?.id ?? null, fits ? m.id : null, `${context}: Genre readout`);
     const start = prompt.indexOf('\n## Genre\n');
     const end = prompt.indexOf('\n## Look and feel');
-    assert.ok(start > 0 && end > start, `${v.id}+${m.id}: the Genre section sits between the core loop and the look`);
-    // The bare prompt also says "no genre was set"; that sentence is the only thing the pair replaces.
-    assert.equal(prompt.slice(0, start) + prompt.slice(end), basePrompt.replace(NO_GENRE, ''), `${v.id}+${m.id}: nothing else in the prompt moved`);
+    assert.ok(start > 0 && end > start, `${context}: Genre section precedes the look`);
+    const genreSection = prompt.slice(start, end);
+    assert.equal(genreSection.includes(`- Mechanic: ${m.label}.`), fits, `${context}: Genre in the brief`);
+    assert.ok(prompt.includes(`- Controls: ${howItPlays[0]}\n`), `${context}: controls match the ticket`);
+    assert.ok(prompt.includes(`\n1. ${milestones[0]}\n`), `${context}: step one matches the ticket`);
+    if (fits) {
+      assert.equal(genreNote, null, context);
+      assert.ok(pair.start && milestones[0].includes(pair.start), `${context}: genre starter in step one`);
+      assert.ok(!genreSection.includes(pair.start), `${context}: the starter appears once`);
+    } else {
+      assert.ok(genreNote?.includes(m.label), `${context}: incompatibility names the requested Genre`);
+      assert.equal(pair.viable.step, null, `${context}: Vibe-only readout`);
+      assert.deepEqual(howItPlays, basePlay, context);
+      assert.deepEqual(milestones, baseSteps, context);
+    }
   }
   assert.equal(n, VIBES.length * MECHANICS.length);
   // Several ideas, one pair.
   for (let i = 1; i <= 25; i++) {
-    const a = makePitch(engine, ideaFor(i), DEFAULT_SETTINGS);
-    const b = makePitch(engine, ideaFor(i), { ...DEFAULT_SETTINGS, vibe: 'western', mechanic: 'td' });
+    const other = ideaFor(i);
+    const a = makePitch(engine, other, DEFAULT_SETTINGS);
+    const b = makePitch(engine, other, { ...DEFAULT_SETTINGS, vibe: 'western', mechanic: 'td' });
     assert.equal(b.title, a.title);
     assert.equal(b.logline, a.logline);
     assert.equal(b.hook, a.hook);
-    assert.deepEqual(b.howItPlays, a.howItPlays);
-    assert.deepEqual(b.milestones, a.milestones);
     assert.deepEqual(b.juice, a.juice);
   }
 });
 
-test('the Genre section names what is set, and only that', () => {
+test('the Genre section names the chosen Vibe and Genre and points to the first step', () => {
   assert.deepEqual(genreLines(ANY, ANY), []);
   const both = genreLines('horror', 'idler').join('\n');
   assert.match(both, /^- Vibe: Horror\. Dread over action/);
   assert.match(both, /- Mechanic: Idler\. Numbers grow on their own/);
-  assert.match(both, /Mix them into one game/);
-  assert.match(both, /- Start with this slice: One number that grows by itself/);
+  assert.match(both, /Build the Action and Twist inside the genre loop in step 1/);
+  assert.doesNotMatch(both, /Start with this slice/);
   const vibeOnly = genreLines('cozy', ANY).join('\n');
   assert.ok(vibeOnly.includes('Vibe: Cozy') && !vibeOnly.includes('Mechanic:') && !vibeOnly.includes('slice'));
   assert.match(vibeOnly, /Let this set the mood, the setting and the sound/);
   const mechOnly = genreLines(ANY, 'souls').join('\n');
   assert.ok(mechOnly.includes('Mechanic: Soulslike') && !mechOnly.includes('Vibe:'));
-  assert.match(mechOnly, /This is the frame the verb and the twist live in/);
+  assert.match(mechOnly, /Build the Action and Twist inside the genre loop in step 1/);
   assert.ok(!mechOnly.includes('Let this set the mood'));
-  const idea = ideaFor(3);
+  const decoded = engine.decode('DC-STTI-FLSN-MO');
+  assert.ok(decoded.ok);
+  const idea = decoded.idea;
   const prompt = makePitch(engine, idea, { ...DEFAULT_SETTINGS, vibe: 'horror', mechanic: 'idler' }).prompt;
   assert.ok(prompt.indexOf('## Core loop') < prompt.indexOf('## Genre') && prompt.indexOf('## Genre') < prompt.indexOf('## Look and feel'));
+  assert.match(prompt, /^1\. .*earn income between runs/m);
 });
 
 test('no wording about money, bets or credits in the genre lists', () => {
@@ -297,7 +316,7 @@ const memory = (): StorageLike & { data: Map<string, string> } => {
 const makeStore = (seed: string, storage: StorageLike | null = null): Store =>
   new Store(engine, { storage, rng: rngFromString(seed), lookRng: rngFromString(`${seed}-look`) });
 
-test('a Roll deals a Vibe and a Mechanic, a pick holds one, and the ideas never move', () => {
+test('a Roll follows the held Genre and leaves both held reels in place', () => {
   const a = makeStore('genre-same');
   const b = makeStore('genre-same');
   b.chooseLook('vibe', 'western');
@@ -306,35 +325,32 @@ test('a Roll deals a Vibe and a Mechanic, a pick holds one, and the ideas never 
   const ideasB: string[] = [];
   for (let i = 0; i < 12; i++) {
     assert.ok(a.rollAll() && b.rollAll());
-    assert.ok(a.settings.vibe !== 'any' && a.settings.mechanic !== 'any', 'a Roll lands on real cards');
+    assert.ok(a.settings.vibe !== 'any' && mechanicFits(a.idea!, a.settings.mechanic));
     assert.equal(b.settings.vibe, 'western');
     assert.equal(b.settings.mechanic, 'td');
+    assert.ok(mechanicFits(b.idea!, b.settings.mechanic), 'the Action and session suit Tower defense');
     assert.ok(!b.lookChanged.includes('vibe') && !b.lookChanged.includes('mechanic'));
     ideasA.push(a.code ?? '');
     ideasB.push(b.code ?? '');
   }
-  assert.deepEqual(ideasA, ideasB, 'the genre has its own stream: the ideas are the same with or without it');
+  assert.notDeepEqual(ideasA, ideasB, 'a held genre steers the ideas');
   b.toggleLookHold('vibe');
   assert.ok(b.rollAll());
   assert.notEqual(b.settings.vibe, 'western');
   assert.equal(b.settings.mechanic, 'td', 'the other half stayed held');
 });
 
-test('300 Rolls: the genre pair always differs from the one before and reaches every Vibe and every Mechanic', () => {
+test('600 Rolls: each free look reel chooses a suitable card and reports changes when its ID moves', () => {
   const s = makeStore('genre-cover');
-  const vibes = new Set<string>();
-  const mechs = new Set<string>();
-  let last = { v: '', m: '' };
   for (let i = 0; i < 600; i++) {
+    const before = s.settings;
     assert.ok(s.rollAll());
-    assert.notEqual(s.settings.vibe, last.v);
-    assert.notEqual(s.settings.mechanic, last.m);
-    last = { v: s.settings.vibe, m: s.settings.mechanic };
-    vibes.add(last.v);
-    mechs.add(last.m);
+    const looks = suitedLooks(s.idea!);
+    for (const slot of ['vibe', 'mechanic'] as const) {
+      assert.ok(looks[slot].length ? looks[slot].includes(s.settings[slot]) : s.settings[slot] === ANY);
+      assert.equal(s.lookChanged.includes(slot), before[slot] !== s.settings[slot]);
+    }
   }
-  assert.equal(vibes.size, VIBES.length);
-  assert.equal(mechs.size, MECHANICS.length);
 });
 
 test('a chosen genre is saved with its hold, survives a reload, and "Any" is a choice too', () => {

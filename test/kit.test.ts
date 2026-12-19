@@ -37,7 +37,7 @@ test('Tiny MVP scopes a large twist to one event and respects the selected stack
   const { mvp } = buildKit({ idea, pitch, settings });
   assert.match(mvp, /Write complete runnable code for a one-screen prototype in Godot/);
   assert.match(mvp, /Tap to drop the swinging piece/);
-  assert.match(mvp, /Change the action speed once/);
+  assert.match(mvp, /a change in action speed as the first modifier at 20 seconds/);
   assert.doesNotMatch(mvp, /list of 8|eight modifiers|WASD/);
 });
 

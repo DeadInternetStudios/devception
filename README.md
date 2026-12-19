@@ -2,15 +2,17 @@
 
 *Built with [100x](https://github.com/DeadInternetStudios/100x-engineer-skill).*
 
-A slot machine for game ideas. Six reels stop, a ticket prints, and you have a name, a pitch and a build prompt for your coding agent.
+A slot machine for game ideas. Roll eight reels to get a name, a pitch and a build prompt for your coding agent.
 
 **[Play it: deadinternet.com/vibe-coding-game-ideas](https://deadinternet.com/vibe-coding-game-ideas)**
 
 ![The machine: a dark arcade cabinet with six reels of cards on the left, a printed ticket titled Frostshadow on the right, and a yellow Roll key and red lever](docs/machine.png)
 
-The reels are an action, a twist, a difficulty, a world, a flavor and an art style. The generator weighs 85 synergies and rejects 48 clashes when it deals the idea cards. 14,100,480 combinations, and each one carries a code that always means the same five cards.
+The reels are Action, Twist, Difficulty, World, Jam rule, Art, Vibe and Genre. The optional Jam rule can deal a 20-second gameplay limit, a fixed random seed or a two-hour build. Use **Start a jam** in the Share sheet to start the build timer.
 
-Tap any reel to lock it or hold it for options. Use **Chaos** to set how strange the next idea can get. **Mutate** swaps one unlocked reel, preferring the twist. **Turbo** rolls ten candidates and keeps the one with the highest spark score. Tap the robot for a second opinion.
+Tap a reel to lock it or press and hold for options. A locked Genre guides the next Action and its run rules when those reels are free. Use **Chaos** to set how strange the next idea can get. **Mutate** swaps one unlocked idea card, usually the Twist. **Turbo** rolls ten candidates and keeps the one with the highest spark score. Tap the robot for a second opinion.
+
+Each roll updates the address bar. Copy it to share the full ticket, reload to reopen it, or use Back and Forward to revisit your rolls. **Saved** keeps the original eight reels and prompt settings on this device.
 
 ## One roll, in detail
 
@@ -35,7 +37,7 @@ npm run deploy   # build, then push to Cloudflare Workers
 
 Node 22.18 or newer. `data/deck.json` is the deck. `src/core` is the seeded, pure code shared by the page, the Worker and the tests. [`reality/`](reality/) is a separate page on how games sell on Steam, with a source for every number.
 
-The 144 illustrated cards and 32 pixel scenes use native Canvas 2D. Artwork and prompts run locally. Rebuild the bundled font subsets with `python3 scripts/subset-fonts.py` after installing FontTools and Brotli. Cabinet Sign is an uppercase subset derived from Press Start 2P. Font licenses are in `LICENSES/`.
+The illustrated cards and 32 pixel scenes use native Canvas 2D. Artwork and prompts run locally. Rebuild the bundled font subsets with `python3 scripts/subset-fonts.py` after installing FontTools and Brotli. Cabinet Sign is an uppercase subset derived from Press Start 2P. Font licenses are in `LICENSES/`.
 
 MIT licensed. The ideas are yours.
 

@@ -2,14 +2,17 @@
 // so focus is trapped, Escape closes them and the page behind is inert without any script of ours.
 
 import type { Engine } from '../core/engine.ts';
-import type { Settings, SlotName } from '../core/types.ts';
-import type { Store } from '../core/state.ts';
-import { STORE_KEY } from '../core/state.ts';
+import type { Idea, Settings, SlotName } from '../core/types.ts';
+import type { Pitch } from '../core/pitch.ts';
+import { DEFAULT_SETTINGS } from '../core/types.ts';
+import type { Store, Ticket } from '../core/state.ts';
+import { STORE_KEY, ticketSettings } from '../core/state.ts';
 import { titleFor } from '../core/text.ts';
-import { ART_STYLES, VIEWS } from '../core/art.ts';
+import { ART_STYLES, VIEWS, viewOf } from '../core/art.ts';
 import { STACKS } from '../core/stacks.ts';
+import { looksOf } from '../core/looks.ts';
 import type { LookSlot } from '../core/looks.ts';
-import { BASE_PATH } from '../core/share.ts';
+import { BASE_PATH, absolute, ideaPath, scopeMinutes, shareText } from '../core/share.ts';
 import { SKINS, SKIN_KEY } from '../core/skins.ts';
 import type { SkinId } from '../core/skins.ts';
 import { $, el, icon } from './dom.ts';
@@ -87,7 +90,7 @@ export function tuneSheet(store: Store, engine: Engine, changed: () => void): Sh
         pick('View', VIEWS.map((v) => ({ ...v, group: '' })), s.view, set('view'), 'Where the camera is. Any view lets your AI choose what fits the game.'),
         seg<SkinId>('Cabinet', SKINS.map((k) => ({ value: k.id, label: k.id === 'bone' ? 'Violet' : k.label })), currentSkin(), (v) => { wearSkin(v); draw(); }, 'Only changes how the machine looks.'),
         seg('Prompt for', [{ value: 'agent', label: 'An agent' }, { value: 'chat', label: 'A chat AI' }], s.promptType, set('promptType'), 'An agent (Claude Code, Cursor, Codex) works in a folder. A chat AI replies with the code.'),
-        seg('Flavor', [{ value: 'on', label: 'On' }, { value: 'off', label: 'Off' }], s.spice ? 'on' : 'off', (v) => { store.set('spice', v === 'on'); changed(); draw(); }, 'A jam constraint on top of the four main cards. Applies to the next roll.'),
+        seg('Jam rule', [{ value: 'on', label: 'On' }, { value: 'off', label: 'Off' }], s.spice ? 'on' : 'off', (v) => { store.set('spice', v === 'on'); changed(); draw(); }, 'Deals a technical constraint or a time limit on the next roll.'),
         el('div', { class: 'field' },
           el('span', { class: 'field__k' }, 'Cards you banned'),
           banned.length
@@ -131,22 +134,29 @@ export function cardSheet(store: Store, slot: SlotName, onBanned: () => void): S
 
 // ---- Saved ideas --------------------------------------------------------------------------------------
 
-export function savedSheet(store: Store, engine: Engine, open: { roll: (i: number) => void; bookmark: (code: string) => void }): Sheet {
+export function savedSheet(store: Store, engine: Engine, open: { roll: (i: number) => void; bookmark: (ticket: Ticket) => void }): Sheet {
   return openSheet('Saved ideas', (body, sheet) => {
-    const row = (code: string, right: string, go: () => void): HTMLElement => {
+    const row = ({ code, settings }: Ticket, right: string, go: () => void): HTMLElement => {
       const d = engine.decode(code);
       if (!d.ok) return el('span');
-      return el('button', { class: 'list__item', type: 'button', style: 'grid-template-columns:1fr auto', onclick: () => { sheet.close(); go(); } },
-        el('span', {}, el('span', { class: 'list__name' }, titleFor(d.idea, code)), el('br'), stampEl(code)),
+      const { art, vibe, mechanic } = looksOf(settings);
+      const details = [art.name, vibe.name, mechanic.name,
+        settings.stack !== DEFAULT_SETTINGS.stack ? STACKS.find((stack) => stack.id === settings.stack)?.label : null,
+        settings.view !== DEFAULT_SETTINGS.view ? viewOf(settings.view).label : null,
+        settings.promptType === 'chat' ? 'Chat prompt' : null,
+      ].filter(Boolean).join(' · ');
+      return el('button', { class: 'list__item', type: 'button', style: 'grid-template-columns:minmax(0,1fr) auto', onclick: () => { sheet.close(); go(); } },
+        el('span', {}, el('span', { class: 'list__name' }, titleFor(d.idea, code)), el('br'), stampEl(code),
+          el('br'), el('span', { class: 'list__why' }, details)),
         el('span', { class: 'list__go' }, right));
     };
     body.append(
       store.bookmarks.length
-        ? el('div', { class: 'list' }, ...store.bookmarks.map((code) => row(code, 'Open', () => open.bookmark(code))))
+        ? el('div', { class: 'list' }, ...store.bookmarks.map((ticket) => row(ticket, 'Open', () => open.bookmark(ticket))))
         : el('p', { class: 'empty' }, 'Use Save on any idea to keep it here.'),
       el('div', { class: 'field' }, el('span', { class: 'field__k' }, 'Recent rolls'),
         store.rolls.length
-          ? el('div', { class: 'list' }, ...store.rolls.map((code, i) => row(code, store.bookmarks.includes(code) ? 'Saved' : 'Open', () => open.roll(i))).reverse())
+          ? el('div', { class: 'list' }, ...store.rolls.map((ticket, i) => row(ticket, store.hasBookmark(ticket) ? 'Saved' : 'Open', () => open.roll(i))).reverse())
           : el('span', { class: 'empty' }, 'No recent rolls.')),
     );
   });
@@ -154,7 +164,55 @@ export function savedSheet(store: Store, engine: Engine, open: { roll: (i: numbe
 
 // ---- Share ------------------------------------------------------------------------------------------
 
-export interface ShareItem { icon: string; label: string; hint?: string; run: () => void | Promise<void> }
+interface ShareItem { icon: string; label: string; hint?: string; run: () => void | Promise<void> }
+
+export function shareIdeaSheet(engine: Engine, idea: Idea, pitch: Pitch, settings: Settings, actions: {
+  copyText: (text: string) => Promise<boolean>;
+  toast: (message: string) => void;
+  onShare: () => void;
+  startJam: (minutes: number) => void;
+}): void {
+  const { code, title } = pitch;
+  const options = ticketSettings(settings);
+  const link = absolute(ideaPath(code, options));
+  const text = shareText(engine, idea, pitch.rarity, { settings: options });
+  const caption = `${title}, DC-${code}`;
+  const { copyText, toast, onShare, startJam } = actions;
+  const items: ShareItem[] = [
+    {
+      icon: 'image', label: 'Share card image', hint: '1080 x 1350',
+      run: async () => {
+        try {
+          const { drawShareCard, toBlob } = await import('./sharecard.ts');
+          const blob = await toBlob(await drawShareCard(idea, pitch, settings, link));
+          const file = new File([blob], `game-idea-${code}.png`, { type: 'image/png' });
+          onShare();
+          if (navigator.canShare?.({ files: [file] })) {
+            await navigator.share({ files: [file], title, text: caption });
+          } else {
+            const href = URL.createObjectURL(blob);
+            const a = el('a', { href, download: file.name });
+            document.body.append(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(href), 5000);
+            toast('Saved the share card.');
+          }
+        } catch (error) {
+          if ((error as Error).name !== 'AbortError') toast('Could not make the card on this device.');
+        }
+      },
+    },
+    { icon: 'copy', label: 'Copy share text', hint: 'Pastes anywhere', run: async () => { toast((await copyText(text)) ? 'Copied the share text.' : 'Could not copy.'); onShare(); } },
+    { icon: 'link', label: 'Copy link', run: async () => { toast((await copyText(link)) ? 'Copied the link.' : 'Could not copy.'); } },
+  ];
+  if (typeof navigator.share === 'function') {
+    items.push({ icon: 'share', label: 'Share link', run: async () => { try { await navigator.share({ title, text: caption, url: link }); onShare(); } catch { /* cancelled */ } } });
+  }
+  const minutes = idea.spice?.jamMinutes ?? scopeMinutes('weekend');
+  items.push({ icon: 'timer', label: 'Start a jam', hint: `${minutes / 60} hours`, run: () => { startJam(minutes); toast('Jam started. The timer is at the top.'); } });
+  shareSheet(items, code);
+}
 
 export function shareSheet(items: ShareItem[], code: string): Sheet {
   return openSheet('Share', (body, sheet) => {

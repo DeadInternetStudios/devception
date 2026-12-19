@@ -39,7 +39,7 @@ test('a roll fills the screen, the code decodes to the same idea, and it lands i
   assert.ok(d.ok);
   assert.equal(SLOTS.map((k) => d.idea[k]?.id ?? 'none').join('|'), ids(s));
   assert.equal(s.idea!.rarity, engine.analyze(d.idea).rarity);
-  assert.deepEqual(s.rolls, [s.code]);
+  assert.deepEqual(s.rolls.map(({ code }) => code), [s.code]);
   assert.equal(s.view, 0);
   assert.deepEqual(s.origin, { kind: 'roll' });
 });
@@ -52,7 +52,7 @@ test('rolling has no limit: two hundred rolls in a row all deal, and the tray ke
     dealt.push(s.code!);
   }
   assert.equal(s.notice, null);
-  assert.deepEqual(s.rolls, dealt.slice(-TRAY_SIZE));
+  assert.deepEqual(s.rolls.map(({ code }) => code), dealt.slice(-TRAY_SIZE));
   assert.equal(s.rolls.length, TRAY_SIZE);
   assert.equal(s.view, TRAY_SIZE - 1);
   assert.equal(s.code, dealt.at(-1));
@@ -77,7 +77,9 @@ test('a shared link to one of your own rolls is that roll', () => {
   const mine = s.rolls[0];
   s.loadCode('DC-STTI-FLSN-MO');
   assert.equal(s.view, -1);
-  assert.equal(s.loadCode(mine), null);
+  s.clearTicket();
+  s.applyLink(mine.settings);
+  assert.equal(s.loadCode(mine.code), null);
   assert.equal(s.view, 0);
   assert.deepEqual(s.origin, { kind: 'roll' });
   assert.equal(s.toggleBookmark(), true);
@@ -91,7 +93,7 @@ test('held cards stay through every roll', () => {
   s.toggleHold('world');
   s.toggleHold('verb');
   rollN(s, 30);
-  for (const code of s.rolls) {
+  for (const { code } of s.rolls) {
     const d = engine.decode(code);
     assert.ok(d.ok);
     assert.equal(d.idea.world.id, world);
@@ -203,6 +205,7 @@ test("a friend's link shapes this visit and leaves the visitor's own saved setti
   assert.equal(saved().settings.art, visit.settings.art, 'an art style that was rolled belongs to the visitor, and is saved');
 
   const next = make('next');
+  next.clearTicket();
   assert.equal(next.settings.stack, 'godot', 'the next plain visit has the visitor\'s tool');
   assert.equal(next.settings.input, 'touch');
 });
@@ -320,7 +323,9 @@ test('Scope and Goal stay fixed and a link’s Weirdness applies for the visit',
   assert.equal(s.settings.goal, 'practice');
   assert.equal(s.settings.weirdness, 'grounded');
   assert.equal(s.settings.view, 'top');
-  assert.equal(make('revisit', { storage }).settings.weirdness, 'unhinged');
+  const revisit = make('revisit', { storage });
+  revisit.clearTicket();
+  assert.equal(revisit.settings.weirdness, 'unhinged');
 });
 
 test('every tool, style and view can be chosen, saved and loaded again', () => {
@@ -377,8 +382,8 @@ test('every roll is an idea the deck would deal, and the tray never holds more t
   for (let day = 0; day < 20; day++) {
     for (let i = 0; i < TRAY_SIZE + 2; i++) s.rollAll();
     assert.equal(s.rolls.length, TRAY_SIZE);
-    for (const c of s.rolls) {
-      const d = engine.decode(c);
+    for (const { code } of s.rolls) {
+      const d = engine.decode(code);
       assert.ok(d.ok);
       assert.equal(engine.whyInvalid(d.idea, s.settings), null);
     }
@@ -403,7 +408,7 @@ test('a saved view that points past the tray falls back to the newest roll', () 
     storage.data.set(STORE_KEY, JSON.stringify({ ...saved, view }));
     const b = make('again', { storage });
     assert.equal(b.view, 2, `view ${String(view)}`);
-    assert.equal(b.code, a.rolls[2]);
+    assert.equal(b.code, a.rolls[2].code);
   }
 });
 
@@ -485,7 +490,7 @@ test('the bookmark and view still point at the same roll when a damaged code bef
   const s = make('x', { storage });
   assert.deepEqual(s.rolls, [first, second]);
   assert.equal(s.view, 1);
-  assert.equal(s.code, second);
+  assert.equal(s.code, second.code);
   assert.deepEqual(s.bookmarks, [second]);
 });
 
@@ -577,11 +582,12 @@ test('a bookmark appears and disappears across tabs', () => {
 test('syncing keeps what this tab is showing: its tray, its view and its idea', () => {
   const { a, b } = tabs();
   b.rollAll();
-  const shown = { rolls: [...b.rolls], view: b.view, code: b.code, held: { ...b.held } };
+  const shown = { rolls: [...b.rolls], view: b.view, code: b.code, held: { ...b.held }, settings: b.settings };
   a.set('input', 'touch');
   a.ban('twist');
   b.syncFromStorage();
-  assert.deepEqual({ rolls: b.rolls, view: b.view, code: b.code, held: b.held }, shown);
+  assert.deepEqual({ rolls: b.rolls, view: b.view, code: b.code, held: b.held, settings: b.settings }, shown);
+  b.clearTicket();
   assert.equal(b.settings.input, 'touch', 'the shared settings did arrive');
 });
 
@@ -608,6 +614,7 @@ test('a tab that follows a shared link keeps the link\'s settings and still pass
   assert.equal(b.settings.view, 'top', 'the link still rules this visit');
   b.setMuted(true);
   const third = make('third');
+  third.clearTicket();
   assert.equal(third.settings.input, 'touch', 'the other tab\'s change was not written away');
   assert.notEqual(third.settings.view, 'top', 'and the link\'s setting was not saved');
 });
@@ -782,15 +789,15 @@ test('a storage that throws when read changes nothing in a sync', () => {
 test('bookmarks survive recent-roll eviction and can be reopened and removed', () => {
   const { make, store: a } = setup('bookmarks');
   rollN(a, 1);
-  const first = a.code!;
+  const first = a.rolls[0];
   assert.equal(a.toggleBookmark(), true);
   rollN(a, 20);
   assert.equal(a.rolls.includes(first), false);
-  const second = a.code!;
+  const second = a.rolls.at(-1)!;
   a.toggleBookmark();
   const b = make('reload');
   assert.deepEqual(b.bookmarks, [second, first]);
-  assert.equal(b.loadCode(first), null);
+  assert.equal(b.openBookmark(b.bookmarks[1]), true);
   assert.equal(b.isBookmarked, true);
   assert.equal(b.toggleBookmark(), true);
   assert.deepEqual(b.bookmarks, [second]);
@@ -799,10 +806,10 @@ test('bookmarks survive recent-roll eviction and can be reopened and removed', (
 test('legacy saved picks are deduplicated and kept regardless of date', () => {
   const { make, store: a, storage } = setup('legacy-bookmarks');
   rollN(a, 2);
-  const [first, second] = a.rolls;
-  storage.data.set(STORE_KEY, JSON.stringify({ v: 2, day: '2021-12-03', rolls: a.rolls, view: 1,
+  const [first, second] = a.rolls.map(({ code }) => code);
+  storage.data.set(STORE_KEY, JSON.stringify({ v: 2, day: '2021-12-03', rolls: [first, second], view: 1,
     picks: [{ day: '2021-12-03', code: second }, { day: '2021-12-02', code: first }, { code: 'DC-' + first.toLowerCase() }, { code: 'bad' }] }));
   const b = make();
-  assert.deepEqual(b.rolls, [first, second]);
-  assert.deepEqual(b.bookmarks, [second, first]);
+  assert.deepEqual(b.rolls.map(({ code }) => code), [first, second]);
+  assert.deepEqual(b.bookmarks, [...b.rolls].reverse());
 });

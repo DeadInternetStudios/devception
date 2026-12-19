@@ -102,6 +102,9 @@ const LINES: Record<SlotName, Lines> = {
     ten_levels: "Ten levels. All the stairs are tiny.",
     fail_funny: "I've never seen anyone fall that well.",
     couch_coop: "Bring a friend with small elbows.",
+    twenty_seconds: "Barely time to get comfortable.",
+    fixed_seed: "Same opening. Different mistakes.",
+    two_hour_build: "Set the timer before you name the files.",
   },
   pressure: {
     flood: "Who left the tap on this time?",

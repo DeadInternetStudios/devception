@@ -87,9 +87,10 @@ test('a held Art reel keeps its card through every Roll, and letting it go lets 
   s.toggleLookHold('art');
   assert.equal(s.lookHeld.art, true);
   for (let i = 0; i < 20; i++) {
+    const before = s.settings;
     assert.ok(s.rollAll());
     assert.equal(s.settings.art, art);
-    assert.deepEqual(s.lookChanged, ['vibe', 'mechanic'], 'the genre reels still turn');
+    assert.deepEqual(s.lookChanged, LOOK_SLOTS.filter((slot) => before[slot] !== s.settings[slot]));
   }
   s.toggleLookHold('art');
   assert.ok(s.rollAll());
@@ -97,13 +98,13 @@ test('a held Art reel keeps its card through every Roll, and letting it go lets 
   assert.equal(s.lookUnlockedCount, 3);
 });
 
-test('a remix, a ticket and a hold change no art style', () => {
+test('a ticket restores its art style, and a remix and a hold keep it', () => {
   const s = store('quiet-looks');
   assert.ok(s.rollAll());
-  assert.ok(s.rollAll());
   const art = s.settings.art;
+  assert.ok(s.rollAll());
   s.viewRoll(0);
-  assert.deepEqual(s.lookChanged, []);
+  assert.ok(s.lookChanged.includes('art'));
   s.toggleHold('verb');
   s.release('verb');
   const tw = s.remixes()[0];
@@ -111,20 +112,20 @@ test('a remix, a ticket and a hold change no art style', () => {
   assert.equal(s.settings.art, art);
 });
 
-test('with every idea reel held, Roll turns only the look reels: the same idea, no new ticket', () => {
+test('with every idea reel held, Roll keeps both looks for the same idea in the tray', () => {
   const s = store('looks-only');
   assert.ok(s.rollAll());
   for (const k of SLOTS) if (k !== 'spice' || s.settings.spice) s.toggleHold(k);
   assert.equal(s.unlockedCount, 0);
-  const ticket = [...s.rolls];
+  const ticket = s.rolls[0];
   const idea = ideaIds(s);
-  const art = s.settings.art;
+  const before = s.settings;
   assert.equal(s.rollAll(), true);
-  assert.deepEqual(s.rolls, ticket, 'no ticket was added');
+  assert.deepEqual(s.rolls.map(({ code }) => code), [ticket.code, ticket.code]);
   assert.equal(ideaIds(s), idea, 'the idea did not change');
-  assert.notEqual(s.settings.art, art, 'the style did');
+  assert.notEqual(s.settings.art, before.art, 'the style did');
   assert.deepEqual(s.changed, []);
-  assert.deepEqual(s.lookChanged, ['art', 'vibe', 'mechanic']);
+  assert.deepEqual(s.lookChanged, LOOK_SLOTS.filter((slot) => before[slot] !== s.settings[slot]));
   for (const k of LOOK_SLOTS) s.toggleLookHold(k);
   assert.equal(s.rollAll(), false, 'every reel held: there is nothing to roll');
 });

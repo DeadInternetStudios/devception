@@ -72,7 +72,7 @@ test('a clock never lands a genre whose own line forbids one', () => {
   const it: Idea = { ...idea('balance', 'midas', 'tea_garden'), pressure: clock };
   const looks = suitedLooks(it);
   assert.ok(!looks.mechanic.includes('puzzle'), 'a countdown is not a puzzle');
-  assert.deepEqual(looks.mechanic, ['souls', 'precision', 'platformer'], 'Midas narrows nothing, the clock bars the puzzle, and Balance\'s other three genres stand');
+  assert.deepEqual(looks.mechanic, ['precision', 'platformer'], 'the clock leaves the two timed genres that suit Balance');
   for (let i = 0; i < 40; i++) {
     const pick = rollLooks(DEFAULT_SETTINGS, noLookHeld(), rngFromString(`clock-${i}`), looks);
     assert.ok(looks.mechanic.includes(pick.mechanic!), 'the deal stays inside what the pressure left');
@@ -99,18 +99,16 @@ test('a bar keeps the deal off the barred genre for every verb under that pressu
   }
 });
 
-test('every barred genre is a genre that exists, and a bar never empties a deal on its own', () => {
+test('every barred genre exists, and the reel rests on Any when all choices are barred', () => {
   const mechs = new Set(MECHANICS.map((m) => m.id));
   for (const [tag, ids] of Object.entries(PRESSURE_BARS)) {
     for (const id of ids) assert.ok(mechs.has(id), `bar "${tag}" names genre "${id}"`);
   }
-  // A verb whose every genre is barred still gets a deal: the reel falls back to the whole pool, never to nothing.
-  for (const p of deck.pressures) {
-    for (const v of deck.verbs) {
-      const it: Idea = { ...idea(v.id, 'midas', 'tea_garden'), pressure: p };
-      assert.ok(suitedLooks(it).mechanic.length > 0 || !(v.mechanics ?? []).length, `${v.id} + ${p.id} has no genre at all`);
-    }
-  }
+  const clock = deck.pressures.find((p) => p.tags?.includes('timer'))!;
+  const it = { ...idea('sort', 'on_beat', 'library'), verb: { ...verb('sort'), mechanics: ['idler'] }, pressure: clock };
+  const looks = suitedLooks(it);
+  assert.deepEqual(looks.mechanic, []);
+  assert.equal(rollLooks({ ...DEFAULT_SETTINGS, mechanic: 'idler' }, noLookHeld(), rngFromString('barred'), looks).mechanic, 'any');
 });
 
 test('the taste map only names reels that exist', () => {

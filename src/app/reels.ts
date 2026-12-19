@@ -1,6 +1,6 @@
 // The reels. Each is a module: a key that carries its name, and under it a window with a strip of cards. A card is a symbol
 // on the slot's hue and its name printed beside or under it, so the reels carry all the words the machine needs. Five reels
-// deal the idea (Action, Twist, Difficulty, World, Flavor), the sixth deals the Art style, and two more deal the genre pair
+// deal the idea (Action, Twist, Difficulty, World, Jam rule), the sixth deals the Art style, and two more deal the genre pair
 // (a Vibe and a Mechanic), which goes into the prompt and not into the description.
 // A roll spins only the reels that changed and stops them 165 ms apart, the Twist last. The first stops after 0.78 s and a
 // full roll of all eight ends after about 1.94 s. The Roll key turns into a Stop key meanwhile (`stop()` below).
@@ -18,7 +18,7 @@ import { tileImage } from './symbols.ts';
 import { clunk, haptic, stopTicks, tick } from './audio.ts';
 
 /** The names on the page. The deck, the code and the prompt keep their own words (verb, pressure, spice); this is the only table that renames them. */
-export const SLOT_LABEL: Record<SlotName, string> = { verb: 'Action', twist: 'Twist', pressure: 'Difficulty', world: 'World', spice: 'Flavor' };
+export const SLOT_LABEL: Record<SlotName, string> = { verb: 'Action', twist: 'Twist', pressure: 'Difficulty', world: 'World', spice: 'Jam rule' };
 
 /** A reel is one of the five idea slots, the Art reel, or one of the two genre reels. */
 export type ReelSlot = SlotName | LookSlot;
