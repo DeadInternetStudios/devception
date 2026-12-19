@@ -1,0 +1,102 @@
+{
+  "repo": "DeadInternetStudios/devception",
+  "stars": 139,
+  "measuredAt": "2026-12-17T20:03:52.314Z",
+  "rows": [
+    {
+      "phrase": "game idea generator",
+      "repos": 220,
+      "ahead": 1
+    },
+    {
+      "phrase": "game ideas generator",
+      "repos": 166,
+      "ahead": 1
+    },
+    {
+      "phrase": "random game idea generator",
+      "repos": 43,
+      "ahead": 1
+    },
+    {
+      "phrase": "vibe coding game ideas",
+      "repos": 33,
+      "ahead": 0
+    },
+    {
+      "phrase": "game jam idea generator",
+      "repos": 15,
+      "ahead": 0
+    },
+    {
+      "phrase": "game jam generator",
+      "repos": 55,
+      "ahead": 0
+    },
+    {
+      "phrase": "game prompt for Claude Code",
+      "repos": 37,
+      "ahead": 0
+    },
+    {
+      "phrase": "game concept generator",
+      "repos": 115,
+      "ahead": 0
+    },
+    {
+      "phrase": "game idea maker",
+      "repos": 45,
+      "ahead": 1
+    },
+    {
+      "phrase": "game design prompt generator",
+      "repos": 7,
+      "ahead": 0
+    },
+    {
+      "phrase": "game idea tool",
+      "repos": 202,
+      "ahead": 2
+    },
+    {
+      "phrase": "game idea website",
+      "repos": 186,
+      "ahead": 1
+    },
+    {
+      "phrase": "game idea brainstorm",
+      "repos": 35,
+      "ahead": 0
+    },
+    {
+      "phrase": "what game should I make",
+      "repos": 57,
+      "ahead": 2
+    },
+    {
+      "phrase": "video game idea generator",
+      "repos": 12,
+      "ahead": 1
+    },
+    {
+      "phrase": "game prompt for Claude Code",
+      "repos": 37,
+      "ahead": 0
+    },
+    {
+      "phrase": "Claude Code game",
+      "repos": 3655,
+      "ahead": 32
+    },
+    {
+      "phrase": "Codex game",
+      "repos": 2908,
+      "ahead": 35
+    },
+    {
+      "phrase": "vibe coding game",
+      "repos": 3517,
+      "ahead": 7
+    }
+  ]
+}

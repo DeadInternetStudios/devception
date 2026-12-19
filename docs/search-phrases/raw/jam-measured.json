@@ -1,0 +1,864 @@
+{
+  "repo": "DeadInternetStudios/devception",
+  "stars": 140,
+  "measuredAt": "2026-12-19T10:47:42.222Z",
+  "rows": [
+    {
+      "phrase": "game jam prompt generator",
+      "total": 2,
+      "incomplete": false,
+      "place": null,
+      "ahead": 0,
+      "top": [
+        {
+          "repo": "DungeonWolf/Any-Jam-Game-Jam-Prompter",
+          "stars": 0,
+          "description": "A website that has a random generator for game jam ideas / themes. It will have a lot of customizability with negative prompts, specific prompts and more."
+        },
+        {
+          "repo": "LucaLaine/jam-seed",
+          "stars": 0,
+          "description": "Random game jam prompt generator: a theme plus an indie-sized genre"
+        }
+      ]
+    },
+    {
+      "phrase": "game jam ideas generator",
+      "total": 13,
+      "incomplete": false,
+      "place": null,
+      "ahead": 0,
+      "top": [
+        {
+          "repo": "Alamantus/fun-word-list",
+          "stars": 13,
+          "description": "A collection of fun and interesting words in English used in the Insanity Jam's Game Idea Generator"
+        },
+        {
+          "repo": "Travh98/GameJamIdeaGenerator",
+          "stars": 2,
+          "description": "Randomly generate ideas for Game Jam games!"
+        },
+        {
+          "repo": "nmcglo/jamgen",
+          "stars": 0,
+          "description": "Game jam idea generator"
+        }
+      ]
+    },
+    {
+      "phrase": "game jam topic generator",
+      "total": 0,
+      "incomplete": false,
+      "place": null,
+      "ahead": 0,
+      "top": []
+    },
+    {
+      "phrase": "random game jam generator",
+      "total": 7,
+      "incomplete": false,
+      "place": null,
+      "ahead": 0,
+      "top": [
+        {
+          "repo": "Travh98/GameJamIdeaGenerator",
+          "stars": 2,
+          "description": "Randomly generate ideas for Game Jam games!"
+        },
+        {
+          "repo": "baha-z/ElTelefonitoGameJam-Generator",
+          "stars": 2,
+          "description": "Random post generator for #ElTelefonitoGameJam based on existing posts content "
+        },
+        {
+          "repo": "smiegrin/RandomNemisisGenerator",
+          "stars": 0,
+          "description": "Game for Gutter Arcade 2018 Game Jam, \"RNG\""
+        }
+      ]
+    },
+    {
+      "phrase": "simple game jam ideas",
+      "total": 12,
+      "incomplete": false,
+      "place": null,
+      "ahead": 1,
+      "top": [
+        {
+          "repo": "Schoolthing34/GameJam2026HorroGame",
+          "stars": 0,
+          "description": "Simple gamejam attempt for the idea of out of sight"
+        },
+        {
+          "repo": "quinnnspace/springbot",
+          "stars": 0,
+          "description": "Simple HTML5 toy for The Pippin Barr 'GAME IDEA' Jam"
+        },
+        {
+          "repo": "Txar/Segmented-jam-version",
+          "stars": 0,
+          "description": "A short puzzle game with a simple idea made for Pygame Community New Years Jam."
+        }
+      ]
+    },
+    {
+      "phrase": "good game jam ideas",
+      "total": 11,
+      "incomplete": false,
+      "place": null,
+      "ahead": 1,
+      "top": [
+        {
+          "repo": "DiamondInTheRough429/CatIsOutOfTheBox",
+          "stars": 0,
+          "description": "Bad Ideas Game Jam Refactored Good"
+        },
+        {
+          "repo": "ctortman/Good-Ideas-Forever",
+          "stars": 0,
+          "description": "2014 StL Game Jam Repo for team Good Ideas Forever!"
+        },
+        {
+          "repo": "andrusch/Great-Fence-Of-China",
+          "stars": 0,
+          "description": "Good Ideas Forever (Game Jam Fall 2014)"
+        }
+      ]
+    },
+    {
+      "phrase": "random game jam prompt",
+      "total": 4,
+      "incomplete": false,
+      "place": null,
+      "ahead": 0,
+      "top": [
+        {
+          "repo": "DungeonWolf/Any-Jam-Game-Jam-Prompter",
+          "stars": 0,
+          "description": "A website that has a random generator for game jam ideas / themes. It will have a lot of customizability with negative prompts, specific prompts and more."
+        },
+        {
+          "repo": "Apo11oAdAstra/UF-Telephone-Jam-2022",
+          "stars": 0,
+          "description": "Randomized Prompt, 48 Hour Game Jam, Team: Tri-State Buffers"
+        },
+        {
+          "repo": "LucaLaine/jam-seed",
+          "stars": 0,
+          "description": "Random game jam prompt generator: a theme plus an indie-sized genre"
+        }
+      ]
+    },
+    {
+      "phrase": "game jam starter kit",
+      "total": 29,
+      "incomplete": false,
+      "place": null,
+      "ahead": 0,
+      "top": [
+        {
+          "repo": "DanMillerDev/GameJamStarterKit",
+          "stars": 11,
+          "description": "Starter project for Game Jams and Hackathons showing basic Unity features"
+        },
+        {
+          "repo": "Barnaff/gamejam-starter-kit-urp",
+          "stars": 11,
+          "description": "A template Unity project to help you in your game-jam"
+        },
+        {
+          "repo": "Archimagus/GameJamStarterKit",
+          "stars": 8,
+          "description": "A library to help jump start game jams with some universal code and menus that most Game Jam games will use."
+        }
+      ]
+    },
+    {
+      "phrase": "game jam theme generator",
+      "total": 6,
+      "incomplete": false,
+      "place": null,
+      "ahead": 0,
+      "top": [
+        {
+          "repo": "maxhimmel/GameJamThemeGenerator",
+          "stars": 0,
+          "description": "A simple tool to help generate and vote on game jam themes!"
+        },
+        {
+          "repo": "ByteDevEs-Deprecated/game-jam-theme-generator",
+          "stars": 0,
+          "description": ""
+        },
+        {
+          "repo": "Natouche68/theme-generator",
+          "stars": 0,
+          "description": "A little website to create themes for game jams or others competitions."
+        }
+      ]
+    },
+    {
+      "phrase": "game jam idea generator",
+      "total": 15,
+      "incomplete": false,
+      "place": null,
+      "ahead": 0,
+      "top": [
+        {
+          "repo": "Alamantus/fun-word-list",
+          "stars": 13,
+          "description": "A collection of fun and interesting words in English used in the Insanity Jam's Game Idea Generator"
+        },
+        {
+          "repo": "Travh98/GameJamIdeaGenerator",
+          "stars": 2,
+          "description": "Randomly generate ideas for Game Jam games!"
+        },
+        {
+          "repo": "Alamantus/GameIdeaGenerator",
+          "stars": 0,
+          "description": "The original game idea generator for the defunct Insanity Jam game jam"
+        }
+      ]
+    },
+    {
+      "phrase": "game jam generator",
+      "total": 55,
+      "incomplete": false,
+      "place": null,
+      "ahead": 0,
+      "top": [
+        {
+          "repo": "belen-albeza/generator-gamejam",
+          "stars": 45,
+          "description": "Yeoman generator for game jam HTML5 entries"
+        },
+        {
+          "repo": "Alamantus/fun-word-list",
+          "stars": 13,
+          "description": "A collection of fun and interesting words in English used in the Insanity Jam's Game Idea Generator"
+        },
+        {
+          "repo": "Lukenickerson/cylindrical-world-generator",
+          "stars": 11,
+          "description": "World Generator for Procedural Game Jam 2014"
+        }
+      ]
+    },
+    {
+      "phrase": "game jam prompts",
+      "total": 49,
+      "incomplete": false,
+      "place": null,
+      "ahead": 0,
+      "top": [
+        {
+          "repo": "Move38/IndieCadeEast_2018_GameJam",
+          "stars": 7,
+          "description": "A repository for games and artistic experiments created during a 12 hour game jam at IndieCade East. Games are in response to prompts from Jason Rohrer's body of work as exhibited in The Game Worlds of Jason Rohrer. "
+        },
+        {
+          "repo": "mhaddy/ElectroHavocV2",
+          "stars": 4,
+          "description": "Top-down 2d shooter built in Godot 4 for a game jam with the prompt \"chain reaction\""
+        },
+        {
+          "repo": "Chrriiisss/GameJam-Space",
+          "stars": 2,
+          "description": "Prompt - Repairing"
+        }
+      ]
+    },
+    {
+      "phrase": "game jam prompt",
+      "total": 52,
+      "incomplete": false,
+      "place": null,
+      "ahead": 0,
+      "top": [
+        {
+          "repo": "Move38/IndieCadeEast_2018_GameJam",
+          "stars": 7,
+          "description": "A repository for games and artistic experiments created during a 12 hour game jam at IndieCade East. Games are in response to prompts from Jason Rohrer's body of work as exhibited in The Game Worlds of Jason Rohrer. "
+        },
+        {
+          "repo": "mhaddy/ElectroHavocV2",
+          "stars": 4,
+          "description": "Top-down 2d shooter built in Godot 4 for a game jam with the prompt \"chain reaction\""
+        },
+        {
+          "repo": "Chrriiisss/GameJam-Space",
+          "stars": 2,
+          "description": "Prompt - Repairing"
+        }
+      ]
+    },
+    {
+      "phrase": "game jam constraints generator",
+      "total": 2,
+      "incomplete": false,
+      "place": null,
+      "ahead": 0,
+      "top": [
+        {
+          "repo": "cjrsmith/jamcards",
+          "stars": 0,
+          "description": "Constraint-based game jam brief generator for finishing small games"
+        },
+        {
+          "repo": "A-n-d-r-o-v/FloorPlanGenerator",
+          "stars": 0,
+          "description": "Simple floor plan generator developed for a game jam. Takes into account constraints for neighboring rooms and room sizes. "
+        }
+      ]
+    },
+    {
+      "phrase": "game jam rule generator",
+      "total": 2,
+      "incomplete": false,
+      "place": null,
+      "ahead": 0,
+      "top": [
+        {
+          "repo": "fadookie/eggjam-21-parlor-game-generator",
+          "stars": 0,
+          "description": "Parlor game rules generator for Eggplant Jam #21"
+        },
+        {
+          "repo": "CommanderFoo/game-idea-generator",
+          "stars": 0,
+          "description": "A weighted rules engine designed to synthesize unique and coherent game concepts for game jams and prototyping."
+        }
+      ]
+    },
+    {
+      "phrase": "game jam theme ideas",
+      "total": 19,
+      "incomplete": false,
+      "place": null,
+      "ahead": 0,
+      "top": [
+        {
+          "repo": "Joy-of-Coding/Winter_2023_ReactJam",
+          "stars": 2,
+          "description": "Entry into the winter 2023 ReactJam game jam: Theme; Cooperation. Idea; Reverse Pacman"
+        },
+        {
+          "repo": "Team-on-gamejams/AB-Game-Jam",
+          "stars": 4,
+          "description": "AB Game Jam #1. Theme: \"In pursuit of the idea\". Game: Santa Idea - Santa in hell. And he giving gifts to demons"
+        },
+        {
+          "repo": "MajorNimrod/Game-Jam-Theme-Web",
+          "stars": 0,
+          "description": "Creates a web of ideas for game jam themes sprawling from your initial suggestion."
+        }
+      ]
+    },
+    {
+      "phrase": "game jam ideas",
+      "total": 350,
+      "incomplete": false,
+      "place": null,
+      "ahead": 1,
+      "top": [
+        {
+          "repo": "Bob-Maximus/Bad-Ideas-Jam",
+          "stars": 0,
+          "description": "The reposiory for the Bad Ideas Game Jam"
+        },
+        {
+          "repo": "Joy-of-Coding/Winter_2023_ReactJam",
+          "stars": 2,
+          "description": "Entry into the winter 2023 ReactJam game jam: Theme; Cooperation. Idea; Reverse Pacman"
+        },
+        {
+          "repo": "nguyenvinhhuy123/Game-Jam-Project",
+          "stars": 0,
+          "description": "For my game jam idea xD"
+        }
+      ]
+    },
+    {
+      "phrase": "game jam challenge",
+      "total": 200,
+      "incomplete": false,
+      "place": null,
+      "ahead": 1,
+      "top": [
+        {
+          "repo": "github/game-off-2012",
+          "stars": 256,
+          "description": "The GitHub Game Off 2012 is a game jam / hackathon / coding challenge to create an open source a web-based game"
+        },
+        {
+          "repo": "robsel118/Musticly",
+          "stars": 0,
+          "description": "Junction Game Jam challenge"
+        },
+        {
+          "repo": "BuyMyBeard/Ratatime",
+          "stars": 10,
+          "description": "2023 Gamedev.js jam submission and Open-Source challenge winner"
+        }
+      ]
+    },
+    {
+      "phrase": "game jam timer",
+      "total": 32,
+      "incomplete": false,
+      "place": null,
+      "ahead": 1,
+      "top": [
+        {
+          "repo": "vuevskiN/GameJam-JSP-Simulator",
+          "stars": 5,
+          "description": "A Unity-based game featuring a custom grid system for passenger seating, dynamic route selection via OpenAI-powered bus stop integration, and unique passenger traits influencing gameplay. Includes a timer-based challenge, physics-driven animations, and satisfaction tracking for unlocking hidden achievements."
+        },
+        {
+          "repo": "shakao/pxt-gamejam-timer",
+          "stars": 1,
+          "description": "Game management blocks for Arcade Game Jam"
+        },
+        {
+          "repo": "CheerFulDev1/Hole-Timer",
+          "stars": 3,
+          "description": "A Game Created For The Brackeys Game Jam"
+        }
+      ]
+    },
+    {
+      "phrase": "game jam challenge generator",
+      "total": 1,
+      "incomplete": false,
+      "place": null,
+      "ahead": 0,
+      "top": [
+        {
+          "repo": "Nully-max/random-game-jam-generator",
+          "stars": 0,
+          "description": "its a quick, polished and absolutly neat utility anyone can use for a quick game dev challenge (working on a unity one btw)"
+        }
+      ]
+    },
+    {
+      "phrase": "game jam concept generator",
+      "total": 1,
+      "incomplete": false,
+      "place": null,
+      "ahead": 0,
+      "top": [
+        {
+          "repo": "CommanderFoo/game-idea-generator",
+          "stars": 0,
+          "description": "A weighted rules engine designed to synthesize unique and coherent game concepts for game jams and prototyping."
+        }
+      ]
+    },
+    {
+      "phrase": "random game jam idea generator",
+      "total": 2,
+      "incomplete": false,
+      "place": null,
+      "ahead": 0,
+      "top": [
+        {
+          "repo": "Travh98/GameJamIdeaGenerator",
+          "stars": 2,
+          "description": "Randomly generate ideas for Game Jam games!"
+        },
+        {
+          "repo": "DungeonWolf/Any-Jam-Game-Jam-Prompter",
+          "stars": 0,
+          "description": "A website that has a random generator for game jam ideas / themes. It will have a lot of customizability with negative prompts, specific prompts and more."
+        }
+      ]
+    },
+    {
+      "phrase": "game jam project ideas",
+      "total": 35,
+      "incomplete": false,
+      "place": null,
+      "ahead": 1,
+      "top": [
+        {
+          "repo": "nguyenvinhhuy123/Game-Jam-Project",
+          "stars": 0,
+          "description": "For my game jam idea xD"
+        },
+        {
+          "repo": "12Harris/Bad_Ideas_Game_Jam",
+          "stars": 0,
+          "description": "Game Jam Project for the bad ideas game jam"
+        },
+        {
+          "repo": "Gerald-DeVera/project-yokai",
+          "stars": 1,
+          "description": "Bad Ideas Game Jam 2026"
+        }
+      ]
+    },
+    {
+      "phrase": "vibe coding game jam",
+      "total": 34,
+      "incomplete": false,
+      "place": null,
+      "ahead": 1,
+      "top": [
+        {
+          "repo": "maciej-trebacz/tower-of-time-game",
+          "stars": 384,
+          "description": "Vibe coded Tower Defense type of game made for a game jam"
+        },
+        {
+          "repo": "NamanAryan9/GameJam2025",
+          "stars": 0,
+          "description": " Vibe Coding Game Jam"
+        },
+        {
+          "repo": "Jaddevvv/VibeCodingGameJam",
+          "stars": 0,
+          "description": ""
+        }
+      ]
+    },
+    {
+      "phrase": "game jam topic ideas",
+      "total": 1,
+      "incomplete": false,
+      "place": null,
+      "ahead": 0,
+      "top": [
+        {
+          "repo": "cpk42/Ludum-Dare-Game-Jam-2019",
+          "stars": 1,
+          "description": "Biannual Game Developer competition. 48 hours to develop an idea under the topic \"Your life is currency\""
+        }
+      ]
+    },
+    {
+      "phrase": "game jam theme randomizer",
+      "total": 15,
+      "incomplete": false,
+      "place": null,
+      "ahead": 0,
+      "top": [
+        {
+          "repo": "adoptedmouse/winterGameJamRandom2025",
+          "stars": 0,
+          "description": "WINTER 2025 GAME JAM COMPLETE RANDOMNESS THEME"
+        },
+        {
+          "repo": "sesauoa/game-jam-randomiser",
+          "stars": 0,
+          "description": "Generates random themes and things, initially made for the SESA game jam."
+        },
+        {
+          "repo": "A-Egan-Engineer/Solo_Game_Jam-SilentLibrary",
+          "stars": 0,
+          "description": "Randomly Selected Solo Game Jam Theme - Silent Library (Stealth-Puzzle)"
+        }
+      ]
+    },
+    {
+      "phrase": "game jam prompts generator",
+      "total": 2,
+      "incomplete": false,
+      "place": null,
+      "ahead": 0,
+      "top": [
+        {
+          "repo": "DungeonWolf/Any-Jam-Game-Jam-Prompter",
+          "stars": 0,
+          "description": "A website that has a random generator for game jam ideas / themes. It will have a lot of customizability with negative prompts, specific prompts and more."
+        },
+        {
+          "repo": "LucaLaine/jam-seed",
+          "stars": 0,
+          "description": "Random game jam prompt generator: a theme plus an indie-sized genre"
+        }
+      ]
+    },
+    {
+      "phrase": "game jam ideas for beginners",
+      "total": 0,
+      "incomplete": false,
+      "place": null,
+      "ahead": 0,
+      "top": []
+    },
+    {
+      "phrase": "game jam 2026",
+      "total": 4391,
+      "incomplete": false,
+      "place": null,
+      "ahead": 0,
+      "top": [
+        {
+          "repo": "ASGC-Game-Jam/asgc-gamejam-2026",
+          "stars": 27,
+          "description": "The ASGC 2026 game jam!"
+        },
+        {
+          "repo": "khawajaazfar/Game-DevFest-2026_4",
+          "stars": 2,
+          "description": "A game developed for a game development festival or jam. **Repo for Hactoberfest 2025**"
+        },
+        {
+          "repo": "SchoolofCreativeTechnology/jam-gallery",
+          "stars": 0,
+          "description": "Anthropic Game Jam gallery (SCAD STEC), 2026-11-06"
+        }
+      ]
+    },
+    {
+      "phrase": "game jam for beginners",
+      "total": 56,
+      "incomplete": false,
+      "place": null,
+      "ahead": 0,
+      "top": [
+        {
+          "repo": "YumNothingSoup/Beginner-Game-Jam",
+          "stars": 2,
+          "description": "This is the main repository for the Beginner's Jam Winter 2024"
+        },
+        {
+          "repo": "Dyynoob/GameJam",
+          "stars": 0,
+          "description": "For Beginners GameJam Summer 2024"
+        },
+        {
+          "repo": "foadelamoury/BeginnersJam",
+          "stars": 0,
+          "description": "This a game made for Beginners Game Jam Winter 2024"
+        }
+      ]
+    },
+    {
+      "phrase": "game jam tips",
+      "total": 12,
+      "incomplete": false,
+      "place": null,
+      "ahead": 0,
+      "top": [
+        {
+          "repo": "Sharks-Interactive/JamTips",
+          "stars": 4,
+          "description": "🔗A short and sweet website with links to all sorts of great tools for use in a game jam."
+        },
+        {
+          "repo": "petrbel/GameJamSurvival",
+          "stars": 1,
+          "description": "Game Jam - technologies, setup, tips&tricks"
+        },
+        {
+          "repo": "bogdanrybak/top-10-game-jam-tips",
+          "stars": 0,
+          "description": "Peg Jam 2017"
+        }
+      ]
+    },
+    {
+      "phrase": "game jam time limit",
+      "total": 25,
+      "incomplete": false,
+      "place": null,
+      "ahead": 1,
+      "top": [
+        {
+          "repo": "RottenH20/Game-Jam-UNT-2022",
+          "stars": 0,
+          "description": "Jungle Theme, 1 week time limit."
+        },
+        {
+          "repo": "sloorjuice/limited-space-and-time-game-jam",
+          "stars": 0,
+          "description": ""
+        },
+        {
+          "repo": "NPhaneuf07/GameJam",
+          "stars": 0,
+          "description": "Game Design II Project 4: Game Jam Edition. Prompt words: Circus, Faith, Lone Wolf. Time limit of 3 days."
+        }
+      ]
+    },
+    {
+      "phrase": "game jam theme list",
+      "total": 0,
+      "incomplete": false,
+      "place": null,
+      "ahead": 0,
+      "top": []
+    },
+    {
+      "phrase": "game jam topics",
+      "total": 88,
+      "incomplete": false,
+      "place": null,
+      "ahead": 0,
+      "top": [
+        {
+          "repo": "InaSLew/AutumnGameJam-PumpkinMadness",
+          "stars": 1,
+          "description": "This is the repo for the autumn game jam at Forsbergs skola. The topic is 🎃Pumpkin Madness🎃"
+        },
+        {
+          "repo": "T045T/GPN_GameJam_Project",
+          "stars": 2,
+          "description": "A game about a topic that is not defined yet"
+        },
+        {
+          "repo": "Laucalle/GlobalGameJam-2018",
+          "stars": 2,
+          "description": "Game project created around the topic 'Transmission' for Global Game Jam 2018"
+        }
+      ]
+    },
+    {
+      "phrase": "game jam rules",
+      "total": 84,
+      "incomplete": false,
+      "place": null,
+      "ahead": 0,
+      "top": [
+        {
+          "repo": "cpp-best-practices/game_jam",
+          "stars": 98,
+          "description": "Rules and submissions for the C++ Best Practices game jam(s)"
+        },
+        {
+          "repo": "historicalsource/nba-jam-tournament-edition",
+          "stars": 38,
+          "description": "fast-paced basketball game with new rules"
+        },
+        {
+          "repo": "404-Repo/404-game-jam",
+          "stars": 3,
+          "description": "404 game jam 001: rules, dates, judging, and where entries land"
+        }
+      ]
+    },
+    {
+      "phrase": "game jam contest",
+      "total": 62,
+      "incomplete": false,
+      "place": null,
+      "ahead": 0,
+      "top": [
+        {
+          "repo": "hdmmY/GameJam2018",
+          "stars": 4,
+          "description": "A physic-based 3D ball contest game."
+        },
+        {
+          "repo": "Andezion/GameJam",
+          "stars": 3,
+          "description": "This is our little game for Game-Jam contest (pray for Timur)"
+        },
+        {
+          "repo": "TeamRocket24/Global-Game-Jame",
+          "stars": 2,
+          "description": "Game for the Gobal Game Jame Contest"
+        }
+      ]
+    },
+    {
+      "phrase": "game jam events",
+      "total": 240,
+      "incomplete": false,
+      "place": null,
+      "ahead": 2,
+      "top": [
+        {
+          "repo": "JamBrain/JamBrain",
+          "stars": 506,
+          "description": "The software powering Ludum Dare game jam events"
+        },
+        {
+          "repo": "python-discord/game-jam-2020",
+          "stars": 15,
+          "description": "All the submissions for our annual Game Jam event for 2020"
+        },
+        {
+          "repo": "MrRedShark77/The-Balanced-Game",
+          "stars": 0,
+          "description": "It's game event like JAM"
+        }
+      ]
+    },
+    {
+      "phrase": "game jam beginner",
+      "total": 91,
+      "incomplete": false,
+      "place": null,
+      "ahead": 0,
+      "top": [
+        {
+          "repo": "mdlaras/BeginnersGameJam032021",
+          "stars": 0,
+          "description": ""
+        },
+        {
+          "repo": "shyakachaste/counterspell-kigali",
+          "stars": 3,
+          "description": "Hack club's beginner friendly game jam"
+        },
+        {
+          "repo": "YumNothingSoup/Beginner-Game-Jam",
+          "stars": 2,
+          "description": "This is the main repository for the Beginner's Jam Winter 2024"
+        }
+      ]
+    },
+    {
+      "phrase": "game jam list",
+      "total": 39,
+      "incomplete": false,
+      "place": null,
+      "ahead": 4,
+      "top": [
+        {
+          "repo": "leafo/compohub",
+          "stars": 60,
+          "description": "A website for listing game jams"
+        },
+        {
+          "repo": "kobitoko/Game-Jam-Tools-Resources",
+          "stars": 303,
+          "description": "A list of many game dev/jam tools & resources."
+        },
+        {
+          "repo": "100-Devs-1-Game/Our-Open-Source-Games",
+          "stars": 306,
+          "description": "List of all Godot Collaborative Game Jam releases"
+        }
+      ]
+    },
+    {
+      "phrase": "game jam team",
+      "total": 1898,
+      "incomplete": false,
+      "place": null,
+      "ahead": 3,
+      "top": [
+        {
+          "repo": "lambertjamesd/n64brew2025",
+          "stars": 584,
+          "description": "Our team entry for the 2025 brew game jam"
+        },
+        {
+          "repo": "JollyCompany/teamjollygame2",
+          "stars": 1,
+          "description": "Team Jolly's Game Jam game"
+        },
+        {
+          "repo": "team-plover/warlocks-gambit",
+          "stars": 27,
+          "description": "The Bevy Jam 1 Team Plover game submission"
+        }
+      ]
+    }
+  ]
+}

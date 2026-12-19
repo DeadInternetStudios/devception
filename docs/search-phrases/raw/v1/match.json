@@ -1,0 +1,82 @@
+[
+  {
+    "phrase": "game idea generator",
+    "matches": false
+  },
+  {
+    "phrase": "game ideas generator",
+    "matches": false
+  },
+  {
+    "phrase": "random game idea generator",
+    "matches": false
+  },
+  {
+    "phrase": "video game idea generator",
+    "matches": false
+  },
+  {
+    "phrase": "game jam idea generator",
+    "matches": false
+  },
+  {
+    "phrase": "game design prompt generator",
+    "matches": false
+  },
+  {
+    "phrase": "game concept generator",
+    "matches": false
+  },
+  {
+    "phrase": "vibe coding game ideas",
+    "matches": false
+  },
+  {
+    "phrase": "game idea prompt",
+    "matches": true
+  },
+  {
+    "phrase": "game idea machine",
+    "matches": true
+  },
+  {
+    "phrase": "slot machine game ideas",
+    "matches": true
+  },
+  {
+    "phrase": "game ideas slot machine",
+    "matches": true
+  },
+  {
+    "phrase": "game idea build prompt",
+    "matches": true
+  },
+  {
+    "phrase": "game ideas for coding agents",
+    "matches": true
+  },
+  {
+    "phrase": "game dev ideas",
+    "matches": true
+  },
+  {
+    "phrase": "build prompt for coding agent",
+    "matches": true
+  },
+  {
+    "phrase": "coding agent build prompt",
+    "matches": true
+  },
+  {
+    "phrase": "game prompt for Claude Code",
+    "matches": false
+  },
+  {
+    "phrase": "what game should I make",
+    "matches": false
+  },
+  {
+    "phrase": "game jam generator",
+    "matches": false
+  }
+]

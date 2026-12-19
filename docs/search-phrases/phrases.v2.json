@@ -1,0 +1,427 @@
+{
+  "repo": "DeadInternetStudios/devception",
+  "stars": 140,
+  "measuredAt": "2026-12-19T10:47:42.222Z",
+  "note": "Phrase list v2, measured 2026-12-19 from 10:38 to 10:47 UTC at 140 stars. repos = GitHub repository results for the phrase; ahead = repositories with more stars than this one; place = position in the first 100 (null when absent); matches = repo-qualified search finds the repository today; suggestion = the shorter Google autocomplete prefix and the rank at which Google suggests this phrase. Not applied to GitHub.",
+  "rows": [
+    {
+      "phrase": "game idea generator",
+      "repos": 222,
+      "ahead": 1,
+      "place": null,
+      "matches": false,
+      "suggestion": {
+        "on": "game idea",
+        "rank": 2
+      },
+      "top": [
+        {
+          "repo": "artbohr/game-idea-generator",
+          "stars": 11
+        },
+        {
+          "repo": "emzinnia/fakemon-idea-generator",
+          "stars": 9
+        }
+      ]
+    },
+    {
+      "phrase": "game ideas generator",
+      "repos": 168,
+      "ahead": 1,
+      "place": null,
+      "matches": false,
+      "suggestion": {
+        "on": "game ideas gener",
+        "rank": 1
+      },
+      "top": [
+        {
+          "repo": "artbohr/game-idea-generator",
+          "stars": 11
+        },
+        {
+          "repo": "unhm-programming-team/idea-generator",
+          "stars": 0
+        }
+      ]
+    },
+    {
+      "phrase": "random game idea generator",
+      "repos": 43,
+      "ahead": 1,
+      "place": null,
+      "matches": false,
+      "suggestion": {
+        "on": "random game idea",
+        "rank": 1
+      },
+      "top": [
+        {
+          "repo": "emzinnia/fakemon-idea-generator",
+          "stars": 9
+        },
+        {
+          "repo": "benrosen/random-game-ideas",
+          "stars": 3
+        }
+      ]
+    },
+    {
+      "phrase": "video game idea generator",
+      "repos": 12,
+      "ahead": 1,
+      "place": null,
+      "matches": false,
+      "suggestion": {
+        "on": "video game idea",
+        "rank": 2
+      },
+      "top": [
+        {
+          "repo": "svobodavl/video-game-idea-generator",
+          "stars": 2
+        },
+        {
+          "repo": "CourierLFF/VideoIdeaGenerator",
+          "stars": 0
+        }
+      ]
+    },
+    {
+      "phrase": "game concept generator",
+      "repos": 116,
+      "ahead": 0,
+      "place": null,
+      "matches": false,
+      "suggestion": {
+        "on": "game concept gener",
+        "rank": 1
+      },
+      "top": [
+        {
+          "repo": "canunj/Auto-BoardGame",
+          "stars": 5
+        },
+        {
+          "repo": "RhythrosaLabs/game-maker-public-dev",
+          "stars": 6
+        }
+      ]
+    },
+    {
+      "phrase": "game idea maker",
+      "repos": 46,
+      "ahead": 1,
+      "place": null,
+      "matches": false,
+      "suggestion": {
+        "on": "game idea m",
+        "rank": 1
+      },
+      "top": [
+        {
+          "repo": "eslamarafa-dev/game---IDEA-Makers25",
+          "stars": 0
+        },
+        {
+          "repo": "ambergreensafety733/Game-Makers",
+          "stars": 0
+        }
+      ]
+    },
+    {
+      "phrase": "game idea machine",
+      "repos": 93,
+      "ahead": 1,
+      "place": 2,
+      "matches": true,
+      "suggestion": {
+        "on": "game idea mac",
+        "rank": 1
+      },
+      "top": [
+        {
+          "repo": "beeglebug/game-idea-machine",
+          "stars": 75
+        },
+        {
+          "repo": "DeadInternetStudios/devception",
+          "stars": 140
+        }
+      ]
+    },
+    {
+      "phrase": "game idea prompts",
+      "repos": 53,
+      "ahead": 0,
+      "place": 1,
+      "matches": true,
+      "suggestion": {
+        "on": "game idea pro",
+        "rank": 1
+      },
+      "top": [
+        {
+          "repo": "DeadInternetStudios/devception",
+          "stars": 140
+        },
+        {
+          "repo": "veryCoolTimo/imagegen-skills",
+          "stars": 8
+        }
+      ]
+    },
+    {
+      "phrase": "game prompt generator",
+      "repos": 124,
+      "ahead": 0,
+      "place": null,
+      "matches": false,
+      "suggestion": {
+        "on": "game prompt",
+        "rank": 2
+      },
+      "top": [
+        {
+          "repo": "tnbao91/ai_asset",
+          "stars": 29
+        },
+        {
+          "repo": "alibros/gpt-game-generator",
+          "stars": 7
+        }
+      ]
+    },
+    {
+      "phrase": "game prompt ideas",
+      "repos": 51,
+      "ahead": 0,
+      "place": 1,
+      "matches": true,
+      "suggestion": {
+        "on": "game prompt",
+        "rank": 4
+      },
+      "top": [
+        {
+          "repo": "DeadInternetStudios/devception",
+          "stars": 140
+        },
+        {
+          "repo": "sausi-7/promptplay",
+          "stars": 1
+        }
+      ]
+    },
+    {
+      "phrase": "game prompt for claude",
+      "repos": 76,
+      "ahead": 0,
+      "place": null,
+      "matches": false,
+      "suggestion": {
+        "on": "game prompt for",
+        "rank": 1
+      },
+      "top": [
+        {
+          "repo": "HurtzDonutStudios/ai-forge-mcp",
+          "stars": 104
+        },
+        {
+          "repo": "Rijalmoneyfinder/mcp-game-asset-forge",
+          "stars": 69
+        }
+      ]
+    },
+    {
+      "phrase": "game ideas to code",
+      "repos": 434,
+      "ahead": 2,
+      "place": null,
+      "matches": false,
+      "suggestion": {
+        "on": "game ideas to",
+        "rank": 6
+      },
+      "top": [
+        {
+          "repo": "SyphoDev-yt/roblox-ai-skills",
+          "stars": 395
+        },
+        {
+          "repo": "microsoft/Imagine_stealthbot",
+          "stars": 34
+        }
+      ]
+    },
+    {
+      "phrase": "game dev ideas",
+      "repos": 184,
+      "ahead": 3,
+      "place": 4,
+      "matches": true,
+      "suggestion": {
+        "on": "game dev i",
+        "rank": 2
+      },
+      "top": [
+        {
+          "repo": "alinebastos/dev-practice",
+          "stars": 1577
+        },
+        {
+          "repo": "PacktPublishing/Game-Development-Projects-with-Unreal-Engine",
+          "stars": 183
+        }
+      ]
+    },
+    {
+      "phrase": "vibe coding game ideas",
+      "repos": 33,
+      "ahead": 0,
+      "place": null,
+      "matches": false,
+      "suggestion": {
+        "on": "vibe coding game i",
+        "rank": 1
+      },
+      "top": [
+        {
+          "repo": "AlterLab-IEU/AlterLab_GameForge",
+          "stars": 65
+        },
+        {
+          "repo": "gunnar0022/vibe_coding_magic_game",
+          "stars": 0
+        }
+      ]
+    },
+    {
+      "phrase": "vibe coding games",
+      "repos": 501,
+      "ahead": 2,
+      "place": null,
+      "matches": false,
+      "suggestion": {
+        "on": "vibe coding g",
+        "rank": 1
+      },
+      "top": [
+        {
+          "repo": "liyupi/awesome-vibe-coding-websites",
+          "stars": 544
+        },
+        {
+          "repo": "lappemic/awesome-ai-built-games",
+          "stars": 175
+        }
+      ]
+    },
+    {
+      "phrase": "game jam generator",
+      "repos": 55,
+      "ahead": 0,
+      "place": null,
+      "matches": false,
+      "suggestion": {
+        "on": "game jam gener",
+        "rank": 1
+      },
+      "top": [
+        {
+          "repo": "belen-albeza/generator-gamejam",
+          "stars": 45
+        },
+        {
+          "repo": "Alamantus/fun-word-list",
+          "stars": 13
+        }
+      ]
+    },
+    {
+      "phrase": "game jam idea generator",
+      "repos": 15,
+      "ahead": 0,
+      "place": null,
+      "matches": false,
+      "suggestion": {
+        "on": "game jam idea",
+        "rank": 2
+      },
+      "top": [
+        {
+          "repo": "Alamantus/fun-word-list",
+          "stars": 13
+        },
+        {
+          "repo": "Travh98/GameJamIdeaGenerator",
+          "stars": 2
+        }
+      ]
+    },
+    {
+      "phrase": "game jam ideas",
+      "repos": 350,
+      "ahead": 1,
+      "place": null,
+      "matches": false,
+      "suggestion": {
+        "on": "game jam i",
+        "rank": 2
+      },
+      "top": [
+        {
+          "repo": "Bob-Maximus/Bad-Ideas-Jam",
+          "stars": 0
+        },
+        {
+          "repo": "Joy-of-Coding/Winter_2023_ReactJam",
+          "stars": 2
+        }
+      ]
+    },
+    {
+      "phrase": "game jam prompts",
+      "repos": 49,
+      "ahead": 0,
+      "place": null,
+      "matches": false,
+      "suggestion": {
+        "on": "game jam pro",
+        "rank": 1
+      },
+      "top": [
+        {
+          "repo": "Move38/IndieCadeEast_2018_GameJam",
+          "stars": 7
+        },
+        {
+          "repo": "mhaddy/ElectroHavocV2",
+          "stars": 4
+        }
+      ]
+    },
+    {
+      "phrase": "game jam prompt generator",
+      "repos": 2,
+      "ahead": 0,
+      "place": null,
+      "suggestion": {
+        "on": "game jam prompt",
+        "rank": 2
+      },
+      "top": [
+        {
+          "repo": "DungeonWolf/Any-Jam-Game-Jam-Prompter",
+          "stars": 0
+        },
+        {
+          "repo": "LucaLaine/jam-seed",
+          "stars": 0
+        }
+      ]
+    }
+  ]
+}

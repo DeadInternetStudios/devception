@@ -39,6 +39,8 @@ Node 22.18 or newer. `data/deck.json` is the deck. `src/core` is the seeded, pur
 
 The illustrated cards and 32 pixel scenes use native Canvas 2D. Artwork and prompts run locally. Rebuild the bundled font subsets with `python3 scripts/subset-fonts.py` after installing FontTools and Brotli. Cabinet Sign is an uppercase subset derived from Press Start 2P. Font licenses are in `LICENSES/`.
 
+The 20 search phrases and how they were measured are in [`docs/search-phrases`](docs/search-phrases/).
+
 MIT licensed. The ideas are yours.
 
 I built it alone, with one model, in a few days. The tests and the browser sweep at six widths are real. The sounds and the lever have never met a human thumb.

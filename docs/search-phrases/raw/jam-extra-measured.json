@@ -1,0 +1,183 @@
+{
+  "repo": "DeadInternetStudios/devception",
+  "stars": 140,
+  "measuredAt": "2026-12-19T11:02:51.070Z",
+  "rows": [
+    {
+      "phrase": "game jam name generator",
+      "total": 2,
+      "incomplete": false,
+      "place": null,
+      "ahead": 0,
+      "top": [
+        {
+          "repo": "umilton-git/GemLord",
+          "stars": 0,
+          "description": "Game made for Itch.io RND name generator game jam."
+        },
+        {
+          "repo": "drewmacrae/Orrery",
+          "stars": 1,
+          "description": "a space explorationey/gibberish game built in pygame with some obvious scoring from Gustav Holst that might just be art, and I'm still just referring to it by the name of the game jam.  There's a little linguistic toy that isn't quite developed enough to be anything but a gibberish generator."
+        }
+      ]
+    },
+    {
+      "phrase": "game jam word generator",
+      "total": 1,
+      "incomplete": false,
+      "place": null,
+      "ahead": 0,
+      "top": [
+        {
+          "repo": "Alamantus/fun-word-list",
+          "stars": 13,
+          "description": "A collection of fun and interesting words in English used in the Insanity Jam's Game Idea Generator"
+        }
+      ]
+    },
+    {
+      "phrase": "game jam genre generator",
+      "total": 1,
+      "incomplete": false,
+      "place": null,
+      "ahead": 0,
+      "top": [
+        {
+          "repo": "LucaLaine/jam-seed",
+          "stars": 0,
+          "description": "Random game jam prompt generator: a theme plus an indie-sized genre"
+        }
+      ]
+    },
+    {
+      "phrase": "game jam randomizer",
+      "total": 85,
+      "incomplete": false,
+      "place": null,
+      "ahead": 0,
+      "top": [
+        {
+          "repo": "Travh98/GameJamIdeaGenerator",
+          "stars": 2,
+          "description": "Randomly generate ideas for Game Jam games!"
+        },
+        {
+          "repo": "reakain/GameJamRandomizer",
+          "stars": 0,
+          "description": "QT rebuild of python word randomizer"
+        },
+        {
+          "repo": "EricBlanchard/GameJamRandomizer",
+          "stars": 0,
+          "description": "Gives you way to easily randomly generate a new game idea to work on"
+        }
+      ]
+    },
+    {
+      "phrase": "random game jam theme generator",
+      "total": 2,
+      "incomplete": false,
+      "place": null,
+      "ahead": 0,
+      "top": [
+        {
+          "repo": "LucaLaine/jam-seed",
+          "stars": 0,
+          "description": "Random game jam prompt generator: a theme plus an indie-sized genre"
+        },
+        {
+          "repo": "DungeonWolf/Any-Jam-Game-Jam-Prompter",
+          "stars": 0,
+          "description": "A website that has a random generator for game jam ideas / themes. It will have a lot of customizability with negative prompts, specific prompts and more."
+        }
+      ]
+    },
+    {
+      "phrase": "game jam theme maker",
+      "total": 27,
+      "incomplete": false,
+      "place": null,
+      "ahead": 0,
+      "top": [
+        {
+          "repo": "tapirgamestudios/the-hat-chooses-the-wizard",
+          "stars": 9,
+          "description": "A Game Boy Advance game made for the Game Maker's Tooklkit Game Jam 2021 with the theme Joined Together"
+        },
+        {
+          "repo": "JakeHornerMan/GMTKGameJam2023",
+          "stars": 2,
+          "description": "The GMTK Game Jam is an annual game making marathon, where individuals and teams try to make a game that fits a theme, in just 48 hours.  Thousands of games are submitted as designers improve their skills, flex their creative muscles, and try to get their game featured on Game Maker’s Toolkit."
+        },
+        {
+          "repo": "GiantMushy/SummerJam2026",
+          "stars": 1,
+          "description": "Game Makers Iceland Summer Game Jam 2026 - Theme: Eclips"
+        }
+      ]
+    },
+    {
+      "phrase": "game jam theme picker",
+      "total": 1,
+      "incomplete": false,
+      "place": null,
+      "ahead": 0,
+      "top": [
+        {
+          "repo": "GameDevLou/Game-Jam-Theme-Picker",
+          "stars": 0,
+          "description": ""
+        }
+      ]
+    },
+    {
+      "phrase": "game jam countdown",
+      "total": 76,
+      "incomplete": false,
+      "place": null,
+      "ahead": 0,
+      "top": [
+        {
+          "repo": "Gr8BubbyFish1/CountDown",
+          "stars": 0,
+          "description": "game jam 2026!"
+        },
+        {
+          "repo": "hamshad/GameJam26",
+          "stars": 0,
+          "description": "Countdown"
+        },
+        {
+          "repo": "TheYordanos/Countdown",
+          "stars": 0,
+          "description": "a gmtk jam game"
+        }
+      ]
+    },
+    {
+      "phrase": "game jam themes",
+      "total": 2830,
+      "incomplete": false,
+      "place": null,
+      "ahead": 0,
+      "top": [
+        {
+          "repo": "vijit101/GameJamCodeSubmissions",
+          "stars": 0,
+          "description": "This is a Game Jam Code submission Repo for programming  themes "
+        },
+        {
+          "repo": "JohnnyTurbo/LD53",
+          "stars": 21,
+          "description": "LudumDare 53 Game Jam - Theme: Delivery - Game: Pizza Survivors"
+        },
+        {
+          "repo": "oussamabonnor1/Train_Track_Repair_GGJ2020",
+          "stars": 25,
+          "description": "Train Track Repair is a game made during the Global Game Jam 2020 under the theme \"Repair\"."
+        }
+      ]
+    }
+  ]
+}

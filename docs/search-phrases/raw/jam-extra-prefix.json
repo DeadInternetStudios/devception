@@ -1,0 +1,248 @@
+{
+  "game jam name generator": {
+    "prefixDemand": true,
+    "prefix": "game jam name",
+    "rank": 2,
+    "top": [
+      "game jam names",
+      "game jam name generator",
+      "game jam team names",
+      "game jam list",
+      "game jam events",
+      "game jam rules",
+      "game jam ideas",
+      "what is a game jam"
+    ],
+    "prefixes": [
+      "game jam name",
+      "game jam",
+      "game jam name gener"
+    ]
+  },
+  "game jam word generator": {
+    "prefixDemand": true,
+    "prefix": "game jam word",
+    "rank": 1,
+    "top": [
+      "game jam word generator",
+      "game jam wordwall",
+      "game word jam",
+      "game jam events",
+      "game jam rules",
+      "game jam list",
+      "game jam ideas",
+      "game jam game ideas"
+    ],
+    "prefixes": [
+      "game jam word",
+      "game jam",
+      "game jam word gener"
+    ]
+  },
+  "game jam genre generator": {
+    "prefixDemand": true,
+    "prefix": "game jam genre",
+    "rank": 1,
+    "top": [
+      "game jam genre generator",
+      "game jam genres",
+      "animal jam game genre",
+      "def jam game genre",
+      "game jam events",
+      "game jam list",
+      "game jam game ideas"
+    ],
+    "prefixes": [
+      "game jam genre",
+      "game jam",
+      "game jam genre gener"
+    ]
+  },
+  "game jam pitch generator": {
+    "prefixDemand": false,
+    "prefixes": [
+      "game jam pitch",
+      "game jam",
+      "game jam pitch gener"
+    ]
+  },
+  "game jam names": {
+    "prefixDemand": false,
+    "prefixes": [
+      "game jam",
+      "game",
+      "game jam n"
+    ]
+  },
+  "game jam randomizer": {
+    "prefixDemand": true,
+    "prefix": "game jam random",
+    "rank": 2,
+    "top": [
+      "game jam random theme generator",
+      "game jam randomizer",
+      "game jam theme randomizer",
+      "random game jam generator",
+      "random game jam idea generator",
+      "random game jam prompt",
+      "game jam events",
+      "game jam list"
+    ],
+    "prefixes": [
+      "game jam",
+      "game",
+      "game jam random"
+    ]
+  },
+  "random game jam theme generator": {
+    "prefixDemand": true,
+    "prefix": "random game jam theme",
+    "rank": 1,
+    "top": [
+      "random game jam theme generator",
+      "random game jam theme",
+      "game jam theme ideas",
+      "game jam game ideas",
+      "game jam events"
+    ],
+    "prefixes": [
+      "random game jam theme",
+      "random game jam",
+      "random game jam theme gener"
+    ]
+  },
+  "game jam theme maker": {
+    "prefixDemand": true,
+    "prefix": "game jam theme m",
+    "rank": 2,
+    "top": [
+      "game jam theme mask",
+      "game jam theme maker",
+      "global game jam theme mask",
+      "game jam theme ideas",
+      "game jam game ideas",
+      "game jam events"
+    ],
+    "prefixes": [
+      "game jam theme",
+      "game jam",
+      "game jam theme m"
+    ]
+  },
+  "game jam theme picker": {
+    "prefixDemand": true,
+    "prefix": "game jam theme pi",
+    "rank": 1,
+    "top": [
+      "game jam theme picker",
+      "game jam theme ideas",
+      "game jam events",
+      "game jam ideas"
+    ],
+    "prefixes": [
+      "game jam theme",
+      "game jam",
+      "game jam theme pi"
+    ]
+  },
+  "game jam topic picker": {
+    "prefixDemand": false,
+    "prefixes": [
+      "game jam topic",
+      "game jam",
+      "game jam topic pi"
+    ]
+  },
+  "game jam title generator": {
+    "prefixDemand": false,
+    "prefixes": [
+      "game jam title",
+      "game jam",
+      "game jam title gener"
+    ]
+  },
+  "game jam name ideas": {
+    "prefixDemand": false,
+    "prefixes": [
+      "game jam name",
+      "game jam",
+      "game jam name i"
+    ]
+  },
+  "game jam generator prompt": {
+    "prefixDemand": false,
+    "prefixes": [
+      "game jam generator",
+      "game jam",
+      "game jam generator pr"
+    ]
+  },
+  "game jam prompt generator": {
+    "prefixDemand": true,
+    "prefix": "game jam prompt",
+    "rank": 2,
+    "top": [
+      "game jam prompts",
+      "game jam prompt generator",
+      "past game jam prompts",
+      "gmtk game jam prompts",
+      "global game jam prompts",
+      "best game jam prompts",
+      "random game jam prompt",
+      "game jam rules"
+    ],
+    "prefixes": [
+      "game jam prompt",
+      "game jam",
+      "game jam prompt gener"
+    ]
+  },
+  "game jam idea randomizer": {
+    "prefixDemand": false,
+    "prefixes": [
+      "game jam idea",
+      "game jam",
+      "game jam idea random"
+    ]
+  },
+  "game jam challenge ideas": {
+    "prefixDemand": false,
+    "prefixes": [
+      "game jam challenge",
+      "game jam",
+      "game jam challenge i"
+    ]
+  },
+  "game jam constraint generator": {
+    "prefixDemand": false,
+    "prefixes": [
+      "game jam constraint",
+      "game jam",
+      "game jam constraint gener"
+    ]
+  },
+  "game jam build prompt": {
+    "prefixDemand": false,
+    "prefixes": [
+      "game jam build",
+      "game jam",
+      "game jam build pr"
+    ]
+  },
+  "game jam code prompt": {
+    "prefixDemand": false,
+    "prefixes": [
+      "game jam code",
+      "game jam",
+      "game jam code pr"
+    ]
+  },
+  "game jam prompt for claude": {
+    "prefixDemand": false,
+    "prefixes": [
+      "game jam prompt for",
+      "game jam prompt",
+      "game jam prompt for cl"
+    ]
+  }
+}

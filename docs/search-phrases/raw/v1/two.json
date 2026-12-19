@@ -1,0 +1,59 @@
+{
+  "repo": "DeadInternetStudios/devception",
+  "stars": 139,
+  "measuredAt": "2026-12-17T20:16:47.524Z",
+  "rows": [
+    {
+      "phrase": "game pitch generator",
+      "total": 13,
+      "incomplete": false,
+      "place": null,
+      "pageOne": false,
+      "ahead": 0,
+      "matched": false,
+      "top": [
+        {
+          "repo": "tony-baseball/Pitcher-Report-Generator-using-R-Markdown",
+          "stars": 11,
+          "description": "This code helps you generate post-game pitcher reports in R Markdown from Yakkertech/Trackman Data"
+        },
+        {
+          "repo": "pitchingwrx/pitchingwrx-reports",
+          "stars": 0,
+          "description": "PitchingWRX Game Outing Report Generator"
+        },
+        {
+          "repo": "jflam/pitch-analysis",
+          "stars": 0,
+          "description": "MLB pitch analysis and game recap generator"
+        }
+      ]
+    },
+    {
+      "phrase": "game idea maker",
+      "total": 45,
+      "incomplete": false,
+      "place": null,
+      "pageOne": false,
+      "ahead": 1,
+      "matched": false,
+      "top": [
+        {
+          "repo": "eslamarafa-dev/game---IDEA-Makers25",
+          "stars": 0,
+          "description": ""
+        },
+        {
+          "repo": "ambergreensafety733/Game-Makers",
+          "stars": 0,
+          "description": "Game Test Idea"
+        },
+        {
+          "repo": "JasonAlkain/GDD_Maker",
+          "stars": 2,
+          "description": "A very simple Game Design Document maker to help get started or just quickly draft ideas."
+        }
+      ]
+    }
+  ]
+}

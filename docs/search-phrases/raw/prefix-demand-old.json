@@ -1,0 +1,188 @@
+{
+  "game idea generator": {
+    "prefixDemand": true,
+    "prefix": "game idea",
+    "rank": 2,
+    "top": [
+      "game ideas",
+      "game idea generator",
+      "game ideas for kids",
+      "game ideas for adults",
+      "game ideas for roblox",
+      "game ideas for christmas party",
+      "game ideas with friends",
+      "game ideas for kids birthday party"
+    ]
+  },
+  "game ideas generator": {
+    "prefixDemand": true,
+    "prefix": "game ideas gener",
+    "rank": 1,
+    "top": [
+      "game ideas generator",
+      "game ideas generator ai",
+      "game ideas generator roblox",
+      "game ideas generator for scratch",
+      "game idea generator bafta",
+      "game idea generator itch io",
+      "game idea generator perchance",
+      "game idea generator sebastian lague"
+    ]
+  },
+  "random game idea generator": {
+    "prefixDemand": true,
+    "prefix": "random game idea",
+    "rank": 1,
+    "top": [
+      "random game idea generator",
+      "random game idea",
+      "random game idea generator scratch",
+      "random game idea generator roblox",
+      "random game idea gen",
+      "random game concept generator",
+      "random object game ideas",
+      "random item game ideas"
+    ]
+  },
+  "video game idea generator": {
+    "prefixDemand": true,
+    "prefix": "video game idea",
+    "rank": 2,
+    "top": [
+      "video game ideas",
+      "video game idea generator",
+      "video game ideas to make",
+      "video game ideas reddit",
+      "video game ideas for christmas",
+      "video game idea submission",
+      "video game ideas to play",
+      "video game ideas to draw"
+    ]
+  },
+  "game jam idea generator": {
+    "prefixDemand": true,
+    "prefix": "game jam idea",
+    "rank": 2,
+    "top": [
+      "game jam ideas",
+      "game jam idea generator",
+      "reddit game jam ideas",
+      "game jam concept",
+      "game jam concept generator",
+      "game jam theme ideas",
+      "simple game jam ideas",
+      "random game jam idea generator"
+    ]
+  },
+  "game design prompt generator": {
+    "prefixDemand": false
+  },
+  "game concept generator": {
+    "prefixDemand": true,
+    "prefix": "game concept gener",
+    "rank": 1,
+    "top": [
+      "game concept generator",
+      "game idea generator",
+      "game idea generator ai",
+      "game idea generator roblox",
+      "game idea generator for scratch",
+      "game idea generator bafta",
+      "game idea generator itch io",
+      "game idea generator perchance"
+    ]
+  },
+  "vibe coding game ideas": {
+    "prefixDemand": true,
+    "prefix": "vibe coding game i",
+    "rank": 1,
+    "top": [
+      "vibe coding game ideas",
+      "vibe coding game in godot",
+      "vibe coding in game development",
+      "vibe coding idle game",
+      "vibe coding indie game",
+      "vibe coding in game dev",
+      "vibe coding ios game",
+      "vibe coding incremental game"
+    ]
+  },
+  "game idea prompt": {
+    "prefixDemand": false
+  },
+  "game idea machine": {
+    "prefixDemand": true,
+    "prefix": "game idea mac",
+    "rank": 1,
+    "top": [
+      "game idea machine",
+      "name idea for games"
+    ]
+  },
+  "slot machine game ideas": {
+    "prefixDemand": false
+  },
+  "game ideas slot machine": {
+    "prefixDemand": false
+  },
+  "game idea build prompt": {
+    "prefixDemand": false
+  },
+  "game ideas for coding agents": {
+    "prefixDemand": false
+  },
+  "game dev ideas": {
+    "prefixDemand": true,
+    "prefix": "game dev i",
+    "rank": 2,
+    "top": [
+      "game dev internships",
+      "game dev ideas",
+      "game dev icons",
+      "game dev internships summer 2027",
+      "game dev intern",
+      "game dev india",
+      "game dev ist",
+      "game dev in rust"
+    ]
+  },
+  "build prompt for coding agent": {
+    "prefixDemand": false
+  },
+  "coding agent build prompt": {
+    "prefixDemand": false
+  },
+  "game prompt for Claude Code": {
+    "prefixDemand": false
+  },
+  "what game should I make": {
+    "prefixDemand": true,
+    "prefix": "what game should i",
+    "rank": 5,
+    "top": [
+      "what game should i play",
+      "what game should i play on roblox",
+      "what game should i play next",
+      "what game should i make on roblox",
+      "what game should i make",
+      "what game should i play generator",
+      "what game should i play on ps5",
+      "what game should i download"
+    ]
+  },
+  "game jam generator": {
+    "prefixDemand": true,
+    "prefix": "game jam gener",
+    "rank": 1,
+    "top": [
+      "game jam generator",
+      "game jam theme generator",
+      "game jam idea generator",
+      "game jam prompt generator",
+      "game jam topic generator",
+      "random game jam generator",
+      "game jam genre generator",
+      "game jam word generator"
+    ]
+  }
+}
