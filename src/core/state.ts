@@ -17,6 +17,7 @@ import { ANY, isMechanicId, isVibeId } from './genremix.ts';
 import { LOOK_SLOTS, noLookHeld, pinsFromSettings, rollLooks } from './looks.ts';
 import { mechanicFits, suitedLooks } from './affinity.ts';
 import type { LookHeld, LookSlot } from './looks.ts';
+import { cleanJamMinutes, cleanJamTheme, isJamRuleSetting } from './jam.ts';
 
 export const STORE_KEY = 'dc:v2';
 const RECENT_MAX = 30;
@@ -36,7 +37,7 @@ export type Origin =
 
 export type Held = Record<SlotName, boolean>;
 
-const TICKET_KEYS = ['art', 'vibe', 'mechanic', 'stack', 'view', 'promptType', 'weirdness', 'input'] as const;
+const TICKET_KEYS = ['art', 'vibe', 'mechanic', 'stack', 'view', 'promptType', 'weirdness', 'input', 'jamRule', 'jamTheme', 'jamMinutes'] as const;
 type TicketSettings = Pick<Settings, (typeof TICKET_KEYS)[number]>;
 
 /** The code carries the idea cards. These settings carry the look reels and the rest of the brief. */
@@ -95,6 +96,10 @@ function sanitize(raw: unknown): Settings {
   if (s.vibe !== undefined && isVibeId(s.vibe)) out.vibe = s.vibe;
   if (s.mechanic !== undefined && isMechanicId(s.mechanic)) out.mechanic = s.mechanic;
   if (typeof s.spice === 'boolean') out.spice = s.spice;
+  if (isJamRuleSetting(s.jamRule)) out.jamRule = s.jamRule;
+  out.jamTheme = cleanJamTheme(s.jamTheme);
+  const jamMinutes = cleanJamMinutes(s.jamMinutes);
+  if (jamMinutes !== null) out.jamMinutes = jamMinutes;
   return out;
 }
 
@@ -278,7 +283,7 @@ export class Store {
     return this.bookmarks.some((saved) => ticketKey(saved) === key);
   }
   get unlockedCount(): number {
-    return SLOTS.filter((s) => (s !== 'spice' || this.settings.spice) && !this.held[s]).length;
+    return SLOTS.filter((s) => (s !== 'spice' || this.engine.jamOn(this.settings)) && !this.held[s]).length;
   }
   /** How many look reels a Roll would spin. */
   get lookUnlockedCount(): number { return this.freeLooks().length; }
@@ -383,7 +388,7 @@ export class Store {
     const repairAction = this.lookHeld.mechanic && !mechanicFits(this.idea, mechanic, this.settings.view);
     const order = repairAction ? ['verb' as const, ...MUTATION_SLOTS.filter((slot) => slot !== 'verb')] : MUTATION_SLOTS;
     for (const slot of order) {
-      if (this.held[slot] || (slot === 'spice' && !this.settings.spice)) continue;
+      if (this.held[slot] || (slot === 'spice' && !this.engine.jamOn(this.settings))) continue;
       const next = this.mutationFor(this.idea, slot);
       if (next) {
         const keepGenre = this.lookHeld.mechanic || mechanicFits(next, mechanic, this.settings.view);
@@ -393,11 +398,13 @@ export class Store {
     }
     return this.conflict({
       ok: false, kind: 'no_alternative', message: 'No single card swap fits this idea. Try rolling again.',
-      unlock: SLOTS.filter((slot) => this.held[slot] && (slot !== 'spice' || this.settings.spice)),
+      unlock: SLOTS.filter((slot) => this.held[slot] && (slot !== 'spice' || this.engine.jamOn(this.settings))),
     });
   }
 
   private mutationFor(idea: Idea, slot: SlotName): Idea | null {
+    // A pinned jam rule is not a free card: Mutate must not swap it for another rule.
+    if (slot === 'spice' && this.engine.jamPin(this.settings)) return null;
     const choices = this.engine.picker(slot, idea, this.settings, this.banned)
       .filter(({ ok, banned, current }) => ok && !banned && !current)
       .map(({ card }) => ({ ...idea, [slot]: card }))

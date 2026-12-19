@@ -66,6 +66,16 @@ export function createEngine(deck: Deck) {
 
   const clashSet = new Set(deck.clashes.map(([a, b]) => `${a}|${b}`));
 
+  /** The jam rule pinned in Tune, or null when Any or None is chosen, or the deck has no such card. */
+  function jamPin(settings: Pick<Settings, 'jamRule'>): Spice | null {
+    if (settings.jamRule === 'any' || settings.jamRule === 'none') return null;
+    return (active.spice as Spice[]).find((c) => c.id === settings.jamRule) ?? null;
+  }
+  /** A pinned rule, or the jam-rule switch being on, lets the next roll deal a jam rule. None turns it off; Any uses the switch. */
+  function jamOn(settings: Pick<Settings, 'jamRule' | 'spice'>): boolean {
+    return jamPin(settings) !== null || (settings.jamRule !== 'none' && settings.spice);
+  }
+
   // ---- affordances and fit -------------------------------------------------------------
 
   /** The affordances available to twists and spices: the verb's own, plus what the pressure adds. */
@@ -369,7 +379,7 @@ export function createEngine(deck: Deck) {
   ): Cand[] {
     const blocked = (slot: SlotName, c: AnyCard): boolean => !!(opts.banned?.has(`${slot}:${c.id}`) || opts.exclude?.has(`${slot}:${c.id}`));
     const okCard = (slot: SlotName) => (c: AnyCard): boolean => !blocked(slot, c);
-    const lockedSpice = settings.spice ? locks.spice : null;
+    const lockedSpice = jamPin(settings) ?? (jamOn(settings) ? locks.spice : null);
     const suitsMechanic = (pressure: Pressure, spice: Spice | null): boolean =>
       !mechanic || mechanicFits({ verb, pressure, spice }, mechanic, settings.view);
 
@@ -477,7 +487,10 @@ export function createEngine(deck: Deck) {
   /** Test each locked card against the others and the settings, and name the first failing pair. */
   function explainConflict(locks: Locks, settings: Settings, opts: RollOptions = {}): Conflict {
     const L = locks;
-    const input = inputViolation(L.verb, L.twist, settings.spice ? L.spice : null, settings.input);
+    const pin = jamPin(settings);
+    const on = jamOn(settings);
+    const spiceCard = pin ?? (on ? L.spice : null);
+    const input = inputViolation(L.verb, L.twist, spiceCard, settings.input);
     if (input) return { ok: false, kind: input.kind, message: input.message, unlock: input.slots };
     if (L.verb) {
       if (L.pressure) {
@@ -489,13 +502,13 @@ export function createEngine(deck: Deck) {
         const r = fitReason(L.twist, L.verb, aff);
         if (r) return { ok: false, kind: 'pair', message: r, unlock: ['verb', ...(L.pressure && L.pressure.adds?.length ? ['pressure' as SlotName] : []), 'twist'] };
       }
-      if (L.spice && settings.spice) {
-        const r = fitReason(L.spice, L.verb, aff);
+      if (spiceCard) {
+        const r = fitReason(spiceCard, L.verb, aff);
         if (r) return { ok: false, kind: 'pair', message: r, unlock: ['verb', 'spice'] };
       }
     }
     // Any two locked cards that clash.
-    const locked = lockedCards(L).filter((x) => x.card && (x.slot !== 'spice' || settings.spice));
+    const locked = lockedCards(pin ? { ...L, spice: pin } : L).filter((x) => x.card && (x.slot !== 'spice' || on));
     for (let i = 0; i < locked.length; i++) {
       for (let j = i + 1; j < locked.length; j++) {
         const a = `${locked[i].slot}:${locked[i].card!.id}`;
@@ -518,7 +531,7 @@ export function createEngine(deck: Deck) {
 
   function roll(settings: Settings, locks: Locks, recent: Recent, rng: Rng, opts: RollOptions = {}): RollResult {
     const mechanic = opts.preferredMechanic === ANY ? undefined : opts.preferredMechanic;
-    const input = inputViolation(locks.verb, locks.twist, settings.spice ? locks.spice : null, settings.input);
+    const input = inputViolation(locks.verb, locks.twist, jamPin(settings) ?? (jamOn(settings) ? locks.spice : null), settings.input);
     if (input) return { ok: false, kind: input.kind, message: input.message, unlock: input.slots };
     const allowed = (v: Verb) => !opts.banned?.has(`verb:${v.id}`) && !opts.exclude?.has(`verb:${v.id}`) && supportsInput(v, settings.input);
     let verbs: Verb[];
@@ -567,7 +580,11 @@ export function createEngine(deck: Deck) {
       if (s === slot) continue;
       (locks as Record<string, unknown>)[s] = idea[s];
     }
-    if (slot === 'spice' && !settings.spice) return { ok: false, kind: 'no_alternative', message: 'The Jam rule reel is off.', unlock: [] };
+    const pin = jamPin(settings);
+    if (slot === 'spice' && pin && idea.spice?.id === pin.id) {
+      return { ok: false, kind: 'no_alternative', message: `${pin.name} is pinned in Tune. Choose Any jam rule to roll another.`, unlock: [] };
+    }
+    if (slot === 'spice' && !jamOn(settings)) return { ok: false, kind: 'no_alternative', message: 'The Jam rule reel is off.', unlock: [] };
     const cur = idea[slot];
     const exclude = new Set<string>(cur ? [`${slot}:${cur.id}`] : []);
     // For the spice slot, "no spice" is an answer too, but a reroll always tries to deal a card.
@@ -616,7 +633,7 @@ export function createEngine(deck: Deck) {
     analyze, rarityOf, score,
     encode, decode,
     roll, rollSlot, remixes, picker,
-    supportsInput, supportsFlavorInput,
+    supportsInput, supportsFlavorInput, jamPin, jamOn,
   };
 }
 

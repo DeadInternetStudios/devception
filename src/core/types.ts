@@ -132,6 +132,12 @@ export interface Settings {
   mechanic: string;
   promptType: PromptType;
   spice: boolean;
+  /** Any rule, no rule, or one jam rule pinned by id. Pinning turns rules on for the next roll. */
+  jamRule: string;
+  /** A theme for the jam, written into the prompt. Empty means none. */
+  jamTheme: string;
+  /** How long the jam timer runs, in minutes. Null uses the rule's own limit, else a weekend. */
+  jamMinutes: number | null;
 }
 
 export interface Tuning {
@@ -236,4 +242,7 @@ export const DEFAULT_SETTINGS: Settings = {
   mechanic: 'any',
   promptType: 'agent',
   spice: true,
+  jamRule: 'any',
+  jamTheme: '',
+  jamMinutes: null,
 };

@@ -22,6 +22,8 @@ export interface Pitch {
   /** Why this combo clicks. Empty when no synergy matched. */
   clicks: string;
   howItPlays: string[];
+  /** The jam host's theme, or null when the jam has none. */
+  jamTheme: string | null;
   milestones: string[];
   juice: string[];
   /** Genre ratings for the part of the pair the brief uses. */
@@ -31,7 +33,7 @@ export interface Pitch {
   prompt: string;
 }
 
-export function makePitch(engine: Engine, idea: Idea, settings: Pick<Settings, 'stack' | 'promptType' | 'goal'> & Partial<Pick<Settings, 'art' | 'view' | 'vibe' | 'mechanic' | 'input'>>): Pitch {
+export function makePitch(engine: Engine, idea: Idea, settings: Pick<Settings, 'stack' | 'promptType' | 'goal'> & Partial<Pick<Settings, 'art' | 'view' | 'vibe' | 'mechanic' | 'input' | 'jamTheme'>>): Pitch {
   const code = engine.encode(idea);
   const a = engine.analyze(idea);
   const title = titleFor(idea, code);
@@ -50,6 +52,7 @@ export function makePitch(engine: Engine, idea: Idea, settings: Pick<Settings, '
     tension: tens,
     clicks,
     howItPlays: [plan.controls, plan.rule, plan.loss, plan.goal, ...(plan.constraint ? [`Constraint: ${plan.constraint}`] : [])],
+    jamTheme: plan.jamTheme,
     milestones: plan.milestones,
     juice: plan.juice,
     pair: pair && { ...pair, start: plan.start },

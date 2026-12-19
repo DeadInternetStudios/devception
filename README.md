@@ -8,7 +8,7 @@ A slot machine for game ideas. Roll eight reels to get a name, a pitch and a bui
 
 ![The machine: a dark arcade cabinet with six reels of cards on the left, a printed ticket titled Frostshadow on the right, and a yellow Roll key and red lever](docs/machine.png)
 
-The reels are Action, Twist, Difficulty, World, Jam rule, Art, Vibe and Genre. The optional Jam rule can deal a 20-second gameplay limit, a fixed random seed or a two-hour build. Use **Start a jam** in the Share sheet to start the build timer.
+The reels are Action, Twist, Difficulty, World, Jam rule, Art, Vibe and Genre. The optional Jam rule can deal a 20-second gameplay limit, a fixed random seed or a two-hour build. In **Tune**, set the Jam rule to Any for a different rule each roll, None to leave it off, or pin one rule to every roll; add the jam's **theme** and its **length**. The theme goes into the ticket and the build prompt; the length sets how long **Start a jam** in the Share sheet counts down. By default a jam takes its rule's length, or 48 hours.
 
 Tap a reel to lock it or press and hold for options. A locked Genre guides the next Action and its run rules when those reels are free. Use **Chaos** to set how strange the next idea can get. **Mutate** swaps one unlocked idea card, usually the Twist. **Turbo** rolls ten candidates and keeps the one with the highest spark score. Tap the robot for a second opinion.
 

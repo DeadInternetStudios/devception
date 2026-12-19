@@ -12,7 +12,10 @@ import { ART_STYLES, VIEWS, viewOf } from '../core/art.ts';
 import { STACKS } from '../core/stacks.ts';
 import { looksOf } from '../core/looks.ts';
 import type { LookSlot } from '../core/looks.ts';
-import { BASE_PATH, absolute, ideaPath, scopeMinutes, shareText } from '../core/share.ts';
+import { BASE_PATH, absolute, ideaPath, shareText } from '../core/share.ts';
+import {
+  JAM_LENGTHS, JAM_RULE_ANY, JAM_RULE_NONE, JAM_THEME_MAX, cleanJamMinutes, cleanJamTheme, jamLength, jamLengthLabel, jamRuleCard,
+} from '../core/jam.ts';
 import { SKINS, SKIN_KEY } from '../core/skins.ts';
 import type { SkinId } from '../core/skins.ts';
 import { $, el, icon } from './dom.ts';
@@ -70,6 +73,13 @@ function pick<T extends string>(label: string, items: readonly { id: T; label: s
 
 // ---- Tune ------------------------------------------------------------------------------------------
 
+/** What the Jam rule pick shows: a pinned rule, None, or Any; an older save with rules off reads as None. */
+function jamRuleShown(engine: Engine, s: Settings): string {
+  if (s.jamRule === JAM_RULE_NONE) return JAM_RULE_NONE;
+  if (s.jamRule !== JAM_RULE_ANY && jamRuleCard(engine, s.jamRule)) return s.jamRule;
+  return s.spice ? JAM_RULE_ANY : JAM_RULE_NONE;
+}
+
 export function tuneSheet(store: Store, engine: Engine, changed: () => void): Sheet {
   return openSheet('Tune', (body) => {
     const draw = (): void => {
@@ -90,7 +100,31 @@ export function tuneSheet(store: Store, engine: Engine, changed: () => void): Sh
         pick('View', VIEWS.map((v) => ({ ...v, group: '' })), s.view, set('view'), 'Where the camera is. Any view lets your AI choose what fits the game.'),
         seg<SkinId>('Cabinet', SKINS.map((k) => ({ value: k.id, label: k.id === 'bone' ? 'Violet' : k.label })), currentSkin(), (v) => { wearSkin(v); draw(); }, 'Only changes how the machine looks.'),
         seg('Prompt for', [{ value: 'agent', label: 'An agent' }, { value: 'chat', label: 'A chat AI' }], s.promptType, set('promptType'), 'An agent (Claude Code, Cursor, Codex) works in a folder. A chat AI replies with the code.'),
-        seg('Jam rule', [{ value: 'on', label: 'On' }, { value: 'off', label: 'Off' }], s.spice ? 'on' : 'off', (v) => { store.set('spice', v === 'on'); changed(); draw(); }, 'Deals a technical constraint or a time limit on the next roll.'),
+        pick('Jam rule', [
+          { id: JAM_RULE_ANY, label: 'Any jam rule', group: '' },
+          { id: JAM_RULE_NONE, label: 'No jam rule', group: '' },
+          ...engine.active.spice.map((c) => ({ id: c.id, label: c.name, group: 'Pin one rule' })),
+        ], jamRuleShown(engine, s), (v) => {
+          // Pinning a rule turns rules on, None turns them off, and Any leaves the next roll to pick a rule.
+          store.set('jamRule', v);
+          store.set('spice', v !== JAM_RULE_NONE);
+          changed(); draw();
+        }, 'Pick a technical constraint or time limit to pin it to every roll, or choose Any for a different rule on each roll. A pinned rule has to fit the rest of the idea.'),
+        el('div', { class: 'field' },
+          el('label', { class: 'field__k', for: 'jam-theme' }, 'Jam theme'),
+          el('input', { class: 'pick', id: 'jam-theme', type: 'text', maxlength: JAM_THEME_MAX, value: s.jamTheme, placeholder: 'e.g. Only one colour', 'data-focus': 'Jam theme',
+            // No redraw while typing: the input keeps the space you just typed, and the store gets the clean line.
+            oninput: (e) => { store.set('jamTheme', cleanJamTheme((e.target as HTMLInputElement).value)); changed(); },
+            onblur: (e) => { (e.target as HTMLInputElement).value = store.settings.jamTheme; } }),
+          el('span', { class: 'field__help' }, 'A theme the jam host set, like "Only one colour". It is written into the build prompt and shown on the ticket. Leave it empty when the jam has none.')),
+        pick('Jam length', [
+          { id: 'default', label: 'By default (rule length, else 48 hours)', group: '' },
+          ...JAM_LENGTHS.map((n) => ({ id: String(n), label: jamLengthLabel(n), group: 'The timer runs for' })),
+          ...(s.jamMinutes !== null && !JAM_LENGTHS.includes(s.jamMinutes) ? [{ id: String(s.jamMinutes), label: jamLengthLabel(s.jamMinutes), group: 'The timer runs for' }] : []),
+        ], s.jamMinutes === null ? 'default' : String(s.jamMinutes), (v) => {
+          store.set('jamMinutes', v === 'default' ? null : cleanJamMinutes(Number(v)));
+          changed(); draw();
+        }, 'How long Start a jam counts down. By default a jam takes the length its rule sets, or 48 hours with no rule.'),
         el('div', { class: 'field' },
           el('span', { class: 'field__k' }, 'Cards you banned'),
           banned.length
@@ -209,8 +243,8 @@ export function shareIdeaSheet(engine: Engine, idea: Idea, pitch: Pitch, setting
   if (typeof navigator.share === 'function') {
     items.push({ icon: 'share', label: 'Share link', run: async () => { try { await navigator.share({ title, text: caption, url: link }); onShare(); } catch { /* cancelled */ } } });
   }
-  const minutes = idea.spice?.jamMinutes ?? scopeMinutes('weekend');
-  items.push({ icon: 'timer', label: 'Start a jam', hint: `${minutes / 60} hours`, run: () => { startJam(minutes); toast('Jam started. The timer is at the top.'); } });
+  const minutes = jamLength(settings, idea.spice);
+  items.push({ icon: 'timer', label: 'Start a jam', hint: jamLengthLabel(minutes), run: () => { startJam(minutes); toast('Jam started. The timer is at the top.'); } });
   shareSheet(items, code);
 }
 

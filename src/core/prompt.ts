@@ -48,6 +48,8 @@ export interface PromptInput {
   vibe?: string;
   mechanic?: string;
   input?: Settings['input'];
+  /** A theme written by the jam host, or empty when there is none. */
+  jamTheme?: string;
   promptType: PromptType;
   goal: Goal;
 }
@@ -69,7 +71,7 @@ const SOUND_CUES: Readonly<Record<string, string>> = {
   rival: 'Play a short rattle when the rival is one action away from a scoring streak.',
 };
 
-export function planFor(idea: Idea, settings: Pick<PromptInput, 'input' | 'vibe' | 'mechanic' | 'view'>) {
+export function planFor(idea: Idea, settings: Pick<PromptInput, 'input' | 'vibe' | 'mechanic' | 'view'> & Partial<Pick<PromptInput, 'jamTheme'>>) {
   const { verb, twist, pressure, world, spice } = idea;
   const fillCard = (s: string) => fill(s, verb, world);
   const choice = mechanicOf(settings.mechanic ?? ANY);
@@ -179,9 +181,10 @@ export function planFor(idea: Idea, settings: Pick<PromptInput, 'input' | 'vibe'
     `The twist: ${fillCard(twistStage)}${clockNote}`,
     `Feel and flow: ${[...flow, `${endScreens} (saved locally)`].join(', ')}, and ${control.restart}.${feedback ? ` ${feedback}` : ''}`,
   ];
+  const jamTheme = settings.jamTheme?.trim() || null;
   return {
     controls, genre, mechanic, start: fitted && bossStart ? fillCard(bossStart) : starter || null,
-    rule, pressureRules: [pressureRules, specialPressure].filter(Boolean).join(' '), loss, goal, constraint, milestones, juice,
+    rule, pressureRules: [pressureRules, specialPressure].filter(Boolean).join(' '), loss, goal, constraint, jamTheme, milestones, juice,
     genreNote: viewConflict ? 'Boomer shooter uses a first-person view. Set View to First person or pick another Genre.'
       : choice && !mechanic ? `${choice.label} needs a different Action or rule. Unlock those reels to roll for a fit, or pick another Genre.` : null,
   };
@@ -228,6 +231,7 @@ export function buildPrompt(deck: Deck, idea: Idea, p: PromptInput, plan = planF
     `- Goal: ${plan.goal}`,
     `- Why it's fun: ${why}`,
   ];
+  if (plan.jamTheme) lines.push(`- Jam theme: ${plan.jamTheme}. Make it visible in the look, sound or rules of the game.`);
   if (plan.constraint) lines.push(`- Constraint: ${plan.constraint}`);
   if (plan.genre.length) lines.push('', '## Genre', ...plan.genre);
   lines.push(

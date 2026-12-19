@@ -20,7 +20,7 @@ The weekly idea lives at `/weekly`: this ISO week's idea, at the same scope as e
 
 A link with settings in it (`?stack=unity&art=pixel`) shapes that visit only. It does not overwrite the settings you saved.
 
-The app saves a jam timer on the device as a clock time, so a jam survives a closed tab. Start a jam runs for 48 hours, or two hours when the ticket deals Two-hour build. Forget everything in Tune clears it.
+The app saves a jam timer on the device as a clock time, so a jam survives a closed tab. Start a jam runs for the jam length set in Tune, else the length its rule sets (two hours for Two-hour build), else 48 hours. Forget everything in Tune clears it.
 
 ## The cabinet (the slot machine revamp)
 

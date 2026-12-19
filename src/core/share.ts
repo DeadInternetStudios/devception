@@ -6,6 +6,7 @@ import { DEFAULT_SETTINGS } from './types.ts';
 import { ART_IDS, DEFAULT_ART, DEFAULT_VIEW, VIEW_IDS } from './art.ts';
 import { STACK_IDS } from './stacks.ts';
 import { ANY, isMechanicId, isVibeId } from './genremix.ts';
+import { cleanJamMinutes, cleanJamTheme, isJamRuleSetting } from './jam.ts';
 import { titleFor } from './text.ts';
 
 export const ORIGIN = 'https://deadinternet.com';
@@ -57,6 +58,11 @@ export function ideaPath(code: string, s?: Partial<Settings>, dare?: LinkState['
   if (s?.mechanic && s.mechanic !== ANY && isMechanicId(s.mechanic)) q.set('mech', s.mechanic);
   if (s?.goal && s.goal !== 'practice') q.set('goal', s.goal);
   if (s?.promptType && s.promptType !== 'agent') q.set('prompt', s.promptType);
+  if (s?.jamRule && s.jamRule !== 'any' && isJamRuleSetting(s.jamRule)) q.set('jam', s.jamRule);
+  const theme = cleanJamTheme(s?.jamTheme);
+  if (theme) q.set('theme', theme);
+  const minutes = cleanJamMinutes(s?.jamMinutes);
+  if (minutes !== null) q.set('length', String(minutes));
   if (dare) q.set('dare', dare);
   const qs = q.toString();
   return `/i/${code}${qs ? `?${qs}` : ''}`;
@@ -86,6 +92,13 @@ export function parseSettings(q: URLSearchParams): Partial<Settings> {
   if (prompt) out.promptType = prompt;
   if (vibe && vibe !== ANY && isVibeId(vibe)) out.vibe = vibe;
   if (mech && mech !== ANY && isMechanicId(mech)) out.mechanic = mech;
+  const jam = q.get('jam');
+  if (jam && jam !== 'any' && isJamRuleSetting(jam)) out.jamRule = jam;
+  const theme = cleanJamTheme(q.get('theme'));
+  if (theme) out.jamTheme = theme;
+  const raw = q.get('length');
+  const minutes = raw === null || raw.trim() === '' ? null : cleanJamMinutes(Number(raw));
+  if (minutes !== null) out.jamMinutes = minutes;
   return out;
 }
 

@@ -70,6 +70,7 @@ export function buildKit({ idea, pitch, settings }: BuildKitInput): { mvp: strin
     `- **Win** ${fillCard(win)}`,
     `- **Loss** ${loss}`,
     ...(spice ? [`- **Jam rule** ${pitch.howItPlays.at(-1)?.replace(/^Constraint: /, '')}`] : []),
+    ...(pitch.jamTheme ? [`- **Jam theme** ${pitch.jamTheme}`] : []),
     '- **Test** Use the twist to win once. Deliberately trigger the loss, then restart and check that the room and counters reset.',
   ];
   const palette = world.palette.join(', ');

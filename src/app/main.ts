@@ -12,6 +12,7 @@ import type { Pitch } from '../core/pitch.ts';
 import {
   BASE_PATH, ideaPath, parseDare, parseSettings, scopeMinutes, utcDate,
 } from '../core/share.ts';
+import { jamLength, jamLengthLabel } from '../core/jam.ts';
 import { $, el, icon, reducedMotion, setIcon } from './dom.ts';
 import { Reels, isGenreSlot, isIdeaSlot } from './reels.ts';
 import type { OffFn, ReelCard, ReelSlot } from './reels.ts';
@@ -129,7 +130,7 @@ let busy = false;
 /** True while the spin on screen is a roll. A tray ticket's spin is not, and Roll skips them and rolls. */
 let rollSpin = false;
 
-const reelOff: OffFn = (slot, card) => slot === 'spice' && (store.idea ? !card : !store.settings.spice);
+const reelOff: OffFn = (slot, card) => slot === 'spice' && (store.idea ? !card : !engine.jamOn(store.settings));
 const NO_CARDS: Record<ReelSlot, null> = { verb: null, twist: null, pressure: null, world: null, spice: null, art: null, vibe: null, mechanic: null };
 
 // Play juice: every reel that lands thuds, rocks the cabinet and kicks its own window, so a roll is felt in the machine
@@ -254,6 +255,9 @@ async function render(opts: RenderOpts): Promise<void> {
   const looks = looksOf(s);
   const held: Record<ReelSlot, boolean> = { ...store.held, ...store.lookHeld };
   const cards: Record<ReelSlot, ReelCard | null | undefined> = { ...(idea ?? NO_CARDS), ...looks };
+  // A pinned jam rule waits on its reel before the first roll, so the constraint is visible before it is dealt.
+  const pinned = engine.jamPin(s);
+  if (!idea && pinned) cards.spice = pinned;
   reels.syncHeld(held, cards, reelOff);
   syncSave();
   $('#machine').classList.toggle('is-idle', !idea);
@@ -677,12 +681,12 @@ window.addEventListener('storage', (e) => {
 // ---- boot ----------------------------------------------------------------------------------------------------
 
 function showDare(code: string, limit: NonNullable<ReturnType<typeof parseDare>>): void {
-  const minutes = Math.min(scopeMinutes(limit === '1h' ? 'hour' : 'weekend'), store.idea?.spice?.jamMinutes ?? Infinity);
+  const minutes = Math.min(scopeMinutes(limit === '1h' ? 'hour' : 'weekend'), jamLength(store.settings, store.idea?.spice));
   const dare = $('#dare');
   dare.hidden = false;
   dare.replaceChildren(
     el('span', {}, 'Someone dared you: build this. '),
-    el('button', { class: 'key', type: 'button', style: 'margin-left:8px;min-height:44px', onclick: () => { jam.start(minutes, code); toast('Jam started.'); } }, icon('timer', 20), minutes === 60 ? 'Start 1-hour jam' : `Start ${minutes / 60}-hour jam`),
+    el('button', { class: 'key', type: 'button', style: 'margin-left:8px;min-height:44px', onclick: () => { jam.start(minutes, code); toast('Jam started.'); } }, icon('timer', 20), minutes === 60 ? 'Start 1-hour jam' : `Start ${jamLengthLabel(minutes)} jam`),
   );
 }
 

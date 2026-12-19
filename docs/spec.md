@@ -272,7 +272,7 @@ The whole app is one screen that works with a thumb: a slot machine on top, the 
 
 - **Scope:** fixed at Week. Sets the complexity budget, and the page never names the length anywhere.
 - **Weirdness:** Grounded, Fresh (default), Unhinged. Sets the weirdness target and how much world fit matters. Next to it, Goal: Practice (default), Prototype or Ship, which controls market weighting and the Reality panel (see How the catalogue teaches this).
-- **Tune sheet** (changes rarely): Input (Any, Mouse, Keyboard, One button, Touch), Build with (HTML canvas, Phaser, Three.js, Godot, Pygame), Prompt type (Agent or Chat), Spice on or off.
+- **Tune sheet** (changes rarely): Input (Any, Mouse, Keyboard, One button, Touch), Build with (HTML canvas, Phaser, Three.js, Godot, Pygame), Prompt type (Agent or Chat), Jam rule (Any, None, or one rule pinned to every roll), Jam theme (up to 80 characters, written into the prompt and shown on the ticket), Jam length (from 30 minutes to 7 days, or the default: the rule's own limit, else 48 hours).
 
 **Motion and sound:**
 
@@ -352,6 +352,7 @@ interface World extends Card {
   audience?: ("horror" | "cozy")[]; // small lift in Ship mode
 }
 interface Spice extends Card { rule: string; }
+// Optional on a Spice: the build time its rule sets, in minutes (Two-hour build sets 120).
 
 interface Synergy { a: string; b: string; bonus: number; reason: string }
 // a and b are "verb:stack", "twist:echo", ... or "tag:spam" (matches tags, affordances, tension, genre)
@@ -414,8 +415,8 @@ function buildCandidates(verb, settings, locks, history, rng) {
     idea.pressure = locks.pressure ?? pick(deck.pressures.filter(c => fits(c, verb, verb.aff)), rng)
     aff = union(verb.aff, idea.pressure.adds)          // a chaser adds "foes"
     idea.twist = locks.twist ?? pick(deck.twists.filter(c => fits(c, verb, aff)), rng)
-    idea.spice = !settings.spice ? null
-               : locks.spice ?? pick(deck.spices.filter(c => fits(c, verb, aff)), rng)
+    idea.spice = jamRule(settings) === 'none' ? null
+               : pinnedSpice(settings) ?? locks.spice ?? pick(deck.spices.filter(c => fits(c, verb, aff)), rng)
     idea.world = locks.world ?? pick(deck.worlds, rng)
     if (valid(idea, settings) && !seen(idea)) out.push({ ...idea, ...score(idea, settings, history, rng) })
   }
@@ -553,6 +554,7 @@ Every roll ends in one button: **Copy prompt for my AI.** The prompt is a comple
 - Pressure: {pressure.rule} The run ends when {pressure.lose}.
 - Goal: {pressure.goal} Score: {verb.score}
 - Why it's fun: {tension} {clicks}
+- Jam theme: {jamTheme}. Make it visible in the look, sound or rules of the game.   <- only when a theme is set
 - Constraint: {spice.rule}                       <- only when a spice is dealt
 
 ## Look and feel
@@ -651,7 +653,7 @@ The growth loop is: people build an idea, post it with the idea code, and others
 
 **Idea codes.** Every card has a permanent 2-character code, so an idea is five codes: `DC-STTI-FLSN-MO` is Stack, Time moves, Rising flood, Snow Globe, Mouse only (`00` means no spice). Codes are short enough for a Reddit title and survive deck updates, because codes are never reused.
 
-**Share URLs.** `https://deadinternet.com/vibe-coding-game-ideas/i/STTI-FLSN-MO?scope=hour&stack=html` opens that exact idea with those settings. Visitors land on the pitch card with a big "Roll your own" button.
+**Share URLs.** `https://deadinternet.com/vibe-coding-game-ideas/i/STTI-FLSN-MO?scope=hour&stack=html` opens that exact idea with those settings. Jam settings ride along as `?jam=none`, `?jam=<rule id>`, `?theme=<theme>` and `?length=<minutes>`. Visitors land on the pitch card with a big "Roll your own" button.
 
 **Sharing, in order of impact:**
 

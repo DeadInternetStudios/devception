@@ -168,6 +168,7 @@ export function renderPitch(host: HTMLElement, store: Store, p: Pitch, opts: { p
       p.pair ? readoutEl(p.pair) : null,
       meta ? el('p', { class: 'pitch__meta' }, meta) : null,
       el('p', { class: 'pitch__who' }, pressureLine(idea)),
+      p.jamTheme ? el('div', { class: 'fact' }, el('span', { class: 'fact__k' }, 'Jam theme'), el('p', { class: 'fact__v' }, p.jamTheme)) : null,
       el('div', { class: 'fact' }, el('span', { class: 'fact__k' }, 'The tension'), el('p', { class: 'fact__v' }, p.tension)),
       p.clicks ? el('div', { class: 'fact' }, el('span', { class: 'fact__k' }, 'Why this combo clicks'), el('p', { class: 'fact__v' }, p.clicks)) : null,
       details('How it plays', el('ul', {}, ...p.howItPlays.map((x) => el('li', {}, x)))),
