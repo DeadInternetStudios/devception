@@ -176,7 +176,7 @@ export class Reels {
   }
 
   /** Light the hold lamps, frame the held reels, and dim a reel that is off (Spice, when it is off). */
-  syncHeld(held: Record<ReelSlot, boolean>, cards: Record<ReelSlot, ReelCard | null | undefined>, off: OffFn): void {
+  syncHeld(held: Record<ReelSlot, boolean>, cards: Record<ReelSlot, ReelCard | null | undefined>, off: OffFn, example = false): void {
     for (const slot of REEL_SLOTS) {
       const on = !!held[slot];
       const card = cards[slot] ?? null;
@@ -185,14 +185,17 @@ export class Reels {
       const name = card ? `: ${card.name}` : '';
       const li = this.reel(slot);
       const key = $<HTMLButtonElement>('.hold', li);
-      key.setAttribute('aria-pressed', String(on));
-      key.setAttribute('aria-label', `${on ? 'Unlock' : 'Lock'} ${label}${name}`);
-      key.disabled = dim || (!card && isIdeaSlot(slot));
+      const choose = example && isIdeaSlot(slot);
+      if (choose) key.removeAttribute('aria-pressed');
+      else key.setAttribute('aria-pressed', String(on));
+      key.setAttribute('aria-label', `${choose ? 'Choose' : on ? 'Unlock' : 'Lock'} ${label}${name}`);
+      // An explicit “No jam rule” selection is a lock too. It must remain releasable.
+      key.disabled = !on && (dim || (!card && isIdeaSlot(slot)));
       setIcon(key, on ? 'lock' : 'unlock');
       li.classList.toggle('is-held', on);
       li.classList.toggle('is-off', dim);
       const body = $<HTMLButtonElement>('.reel__body', li);
-      body.setAttribute('aria-label', `${label}${name}. ${on ? 'Locked, tap to unlock.' : 'Tap to lock.'}`);
+      body.setAttribute('aria-label', `${label}${name}. ${choose ? 'Example. Tap to find ideas.' : on ? 'Locked, tap to unlock.' : 'Tap to lock.'}`);
       body.disabled = key.disabled;
     }
   }

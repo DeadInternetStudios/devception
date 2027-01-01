@@ -6,7 +6,7 @@ import type { Idea, Rarity, Settings } from './types.ts';
 import { buildPrompt, planFor } from './prompt.ts';
 import { ANY, readPair } from './genremix.ts';
 import type { Reading } from './genremix.ts';
-import { hook, logline, tension, titleFor } from './text.ts';
+import { hook, logline, tension, roomTitle, titleFor, who } from './text.ts';
 import { themeFor } from './theme.ts';
 import type { Theme } from './theme.ts';
 
@@ -16,8 +16,12 @@ export interface Pitch {
   rarity: Rarity;
   spark: number;
   logline: string;
-  /** The second sentence of the logline: what you do and the twist. The page shows only this before the fold. */
+  /** The short version printed above the fold, followed in the full brief by the pressure. */
+  scene: string;
   hook: string;
+  room: string;
+  roomTitle: string;
+  question: string;
   tension: string;
   /** Why this combo clicks. Empty when no synergy matched. */
   clicks: string;
@@ -48,7 +52,11 @@ export function makePitch(engine: Engine, idea: Idea, settings: Pick<Settings, '
     rarity: a.rarity,
     spark: a.spark,
     logline: lead,
+    scene: who(idea),
     hook: hook(idea),
+    room: plan.room,
+    roomTitle: roomTitle(idea) === title ? '' : roomTitle(idea),
+    question: plan.question,
     tension: tens,
     clicks,
     howItPlays: [plan.controls, plan.rule, plan.loss, plan.goal, ...(plan.constraint ? [`Constraint: ${plan.constraint}`] : [])],

@@ -8,6 +8,7 @@ import type { Idea, Locks, Recent, Settings, SlotName } from '../src/core/types.
 import { lintText } from '../src/core/text.ts';
 import { makePitch } from '../src/core/pitch.ts';
 import { STACK_IDS } from '../src/core/stacks.ts';
+import { rememberDeal } from '../src/core/variety.ts';
 
 const SCOPES = ['hour', 'weekend', 'week'] as const;
 const WEIRDS = ['grounded', 'fresh', 'unhinged'] as const;
@@ -17,13 +18,7 @@ const COMBOS: Settings[] = SCOPES.flatMap((scope) => WEIRDS.flatMap((weirdness) 
 const ids = (i: Idea): string => SLOTS.map((s) => i[s]?.id ?? 'none').join('|');
 
 function push(recent: Recent, idea: Idea): void {
-  for (const s of SLOTS) {
-    const c = idea[s];
-    if (c) recent[s].unshift(c.id);
-    recent[s].length = Math.min(recent[s].length, 30);
-  }
-  recent.codes.unshift(engine.encode(idea));
-  recent.codes.length = Math.min(recent.codes.length, 50);
+  rememberDeal(recent, idea, engine.encode(idea));
 }
 
 test('the deck has the cards the spec says', () => {
@@ -217,7 +212,8 @@ test('50 fresh pitches read cleanly in every part', () => {
       ['prompt', p.prompt],
     ];
     for (const [name, text] of parts) assert.deepEqual(lintText(text), [], `${p.code} ${name}: ${text.slice(0, 160)}`);
-    assert.match(p.logline, /^You're .+\. [A-Z].+, but .+\./);
+    assert.ok(p.logline.startsWith(`${p.scene} ${p.hook} `), 'the brief starts with the same two lines as the printed ticket');
+    assert.ok(p.prompt.includes(p.room) && p.prompt.includes(p.question), 'the scenario and playtest are carried into the prompt');
     assert.ok(p.title.length >= 3 && p.title.length <= 28, p.title);
     push(recent, r.idea);
   }

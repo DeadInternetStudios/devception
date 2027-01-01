@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 import { createEngine } from '../src/core/engine.ts';
 import { rngFromString } from '../src/core/rng.ts';
 import { DEFAULT_SETTINGS, SLOTS, emptyRecent } from '../src/core/types.ts';
+import { rememberDeal } from '../src/core/variety.ts';
 
 const rolls = Number(process.argv.find((a) => /^\d+$/.test(a)) ?? 6000);
 const asJson = process.argv.includes('--json');
@@ -28,13 +29,7 @@ function run(settings, label) {
     const code = engine.encode(idea);
     if (codes.has(code)) repeats++;
     codes.add(code);
-    for (const s of SLOTS) {
-      const c = idea[s];
-      if (c) recent[s].unshift(c.id);
-      recent[s].length = Math.min(recent[s].length, 30);
-    }
-    recent.codes.unshift(code);
-    recent.codes.length = Math.min(recent.codes.length, 50);
+    rememberDeal(recent, idea, code);
   }
   const pct = (x) => Math.round((x / rolls) * 1000) / 10;
   const split = Object.fromEntries(Object.entries(rarity).map(([k, v]) => [k, pct(v)]));

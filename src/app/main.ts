@@ -4,14 +4,13 @@
 
 import deckJson from '../../data/deck.json';
 import { createEngine } from '../core/engine.ts';
-import type { Deck, Rarity, RolledIdea, SlotName } from '../core/types.ts';
+import type { Deck, Idea, Locks, Rarity, RolledIdea, SlotName } from '../core/types.ts';
 import { DEFAULT_SETTINGS, SLOTS } from '../core/types.ts';
 import { STORE_KEY, Store, ticketSettings } from '../core/state.ts';
-import { makePitch } from '../core/pitch.ts';
 import type { Pitch } from '../core/pitch.ts';
 import {
-  BASE_PATH, ideaPath, parseDare, parseSettings, scopeMinutes, utcDate,
-} from '../core/share.ts';
+  APP_URL, BASE_PATH, ideaPath, parseDare, parseSettings, scopeMinutes, utcDate,
+} from '../core/links.ts';
 import { jamLength, jamLengthLabel } from '../core/jam.ts';
 import { $, el, icon, reducedMotion, setIcon } from './dom.ts';
 import { Reels, isGenreSlot, isIdeaSlot } from './reels.ts';
@@ -30,10 +29,16 @@ import { Jam } from './jam.ts';
 import { beacon } from './analytics.ts';
 import { signage } from './pixels.ts';
 import { skyline } from './skyline.ts';
+import { mountShelf } from '../playables/shelf.ts';
+import { gameById } from '../playables/catalog.ts';
+import type { Game, Mode } from '../playables/catalog.ts';
 
 signage();
 skyline();
 const engine = createEngine(deckJson as unknown as Deck);
+const sample = engine.decode('SNEC-SRAR-CO');
+if (!sample.ok) throw new Error(sample.error);
+const example = sample.idea;
 
 let storage: Storage | null = null;
 try {
@@ -44,6 +49,55 @@ try {
 
 const store = new Store(engine, { storage });
 setMuted(store.muted);
+
+// A downloaded cabinet can only write the fragment of its own file URL.
+// Present the same virtual paths to the rest of the app on both platforms.
+const portable = import.meta.env.MODE === 'portable';
+const address = () => portable
+  ? new URL(APP_URL + (location.hash.startsWith('#/') ? location.hash.slice(1) : ''))
+  : new URL(location.href);
+function visit(page: URL, mode: 'push' | 'replace'): void {
+  const href = portable ? '#' + page.pathname.slice(BASE_PATH.length) + page.search : page.href;
+  try {
+    if (mode === 'push') history.pushState(null, '', href);
+    else history.replaceState(null, '', href);
+    ticketLocation = page.pathname + page.search;
+  } catch { /* The ticket stays playable if the browser blocks history writes. */ }
+}
+if (portable) {
+  for (const jump of document.querySelectorAll('a[href="#machine"]')) {
+    jump.addEventListener('click', (event) => {
+      event.preventDefault();
+      $('#machine').scrollIntoView();
+      $('#btn-roll').focus({ preventScroll: true });
+    });
+  }
+}
+
+let selectGame: ReturnType<typeof mountShelf> | undefined;
+async function openGames(game?: Game, mode: Mode = 'play', variant = false): Promise<void> {
+  const { library } = await import('../playables/library.ts');
+  if (document.querySelector('dialog[open]')) return;
+  library({
+    copyText, deck: engine.deck, settings: store.nextSettings,
+    select: (chosen) => selectGame?.(chosen),
+    find: (id) => {
+      const verb = engine.deck.verbs.find((v) => v.id === id);
+      openFinder('verb', { verb });
+    },
+    close: () => {
+      const page = address();
+      if (!page.searchParams.has('play')) return;
+      page.searchParams.delete('play');
+      page.searchParams.delete('variant');
+      visit(page, 'replace');
+    },
+  }, game, mode, variant);
+}
+function browseGames(game?: Game, mode?: Mode, variant = false): void {
+  void openGames(game, mode, variant).catch(() => toast('Could not load the games. Try again.'));
+}
+$('#btn-games').addEventListener('click', () => browseGames());
 
 // A visitor who turned sound on last time still hears nothing until they touch the page: that is what browsers allow,
 // and it keeps the first visit quiet. The first gesture gives permission.
@@ -100,6 +154,7 @@ function comment(): void {
 
 $('#operator').addEventListener('click', () => {
   if (busy) return;
+  if (!store.idea) { openFinder(); return; }
   turn++;
   comment();
   blip();
@@ -131,7 +186,15 @@ let busy = false;
 let rollSpin = false;
 
 const reelOff: OffFn = (slot, card) => slot === 'spice' && (store.idea ? !card : !engine.jamOn(store.settings));
-const NO_CARDS: Record<ReelSlot, null> = { verb: null, twist: null, pressure: null, world: null, spice: null, art: null, vibe: null, mechanic: null };
+
+// Keep the card printed on the idle machine and the one selected by a tap in sync.
+function sampleCard(slot: SlotName) {
+  const pinned = slot === 'spice' && engine.jamPin(store.settings);
+  if (pinned) return pinned;
+  const card = example[slot];
+  if (card && !store.banned.has(`${slot}:${card.id}`)) return card;
+  return engine.active[slot].find((item) => !store.banned.has(`${slot}:${item.id}`)) ?? null;
+}
 
 // Play juice: every reel that lands thuds, rocks the cabinet and kicks its own window, so a roll is felt in the machine
 // and not only heard. Reduced motion keeps the sound and drops the motion.
@@ -160,6 +223,8 @@ function thudReel(slot: ReelSlot): void {
 // Tune for the Art reel, or the list for a genre reel, where a vibe or a mechanic can be picked by name.
 const reels = new Reels($('#window'), engine, {
   hold: (slot) => {
+    if (busy) return;
+    if (!store.idea && isIdeaSlot(slot)) { openFinder(slot); return; }
     if (isIdeaSlot(slot)) { store.toggleHold(slot); holdClick(!!store.held[slot]); } else { store.toggleLookHold(slot); holdClick(store.lookHeld[slot]); }
     haptic(8);
     void render({ animate: false });
@@ -215,15 +280,11 @@ const beaconBase = (t: 'copy' | 'share' | 'post') => ({
 function updateAddress(mode: 'push' | 'replace'): void {
   const code = store.code;
   if (!code) return;
-  const current = new URL(location.href);
+  const current = address();
   const dare = mode === 'replace' ? parseDare(current.searchParams) : null;
   const next = BASE_PATH + addressForIdea(code, dare) + (mode === 'replace' ? current.hash : '');
   if (next === current.pathname + current.search + current.hash) return;
-  try {
-    if (mode === 'push') history.pushState(null, '', next);
-    else history.replaceState(null, '', next);
-    ticketLocation = location.pathname + location.search;
-  } catch { /* The ticket stays playable if the browser blocks history writes. */ }
+  visit(new URL(next, current), mode);
 }
 
 // ---- rendering --------------------------------------------------------------------------------------------
@@ -231,6 +292,13 @@ function updateAddress(mode: 'push' | 'replace'): void {
 interface RenderOpts { candidates?: RolledIdea[]; animate: boolean; celebrate?: boolean; /** The spin is a roll (Roll or a remix chip). Only a roll's spin turns the Roll key into Stop. */ roll?: boolean }
 
 const WAITING = 'Printing your next project…';
+// One local book for the entire session, also in the service worker's offline cache.
+// The cabinet and Playables can start before the ticket copy has been unpacked.
+let makePitch: typeof import('../core/pitch.ts').makePitch | undefined;
+async function preparePrinter(): Promise<void> {
+  makePitch = (await import('../core/pitch.ts')).makePitch;
+}
+
 let sceneModule: typeof import('./preview.ts') | undefined;
 function lightScene(): void {
   const idea = store.idea;
@@ -254,15 +322,16 @@ async function render(opts: RenderOpts): Promise<void> {
   renderControls();
   const looks = looksOf(s);
   const held: Record<ReelSlot, boolean> = { ...store.held, ...store.lookHeld };
-  const cards: Record<ReelSlot, ReelCard | null | undefined> = { ...(idea ?? NO_CARDS), ...looks };
-  // A pinned jam rule waits on its reel before the first roll, so the constraint is visible before it is dealt.
-  const pinned = engine.jamPin(s);
-  if (!idea && pinned) cards.spice = pinned;
-  reels.syncHeld(held, cards, reelOff);
+  const cards: Record<ReelSlot, ReelCard | null | undefined> = { ...(idea ?? example), ...looks };
+  if (!idea) for (const slot of SLOTS) cards[slot] = sampleCard(slot);
+  reels.syncHeld(held, cards, reelOff, !idea);
   syncSave();
   $('#machine').classList.toggle('is-idle', !idea);
+  $('.reel-help').textContent = idea ? 'Tap to lock · Hold for options' : 'Tap a reel to choose';
+  $('#operator').title = idea ? 'Ask the operator for another comment' : 'Find an idea';
   if (!idea) {
     current = null;
+    selectGame ??= mountShelf($('#playables'), browseGames);
     busy = rollSpin = false;
     sceneModule?.stopPreview();
     endShow();
@@ -277,13 +346,27 @@ async function render(opts: RenderOpts): Promise<void> {
     pitchEl.setAttribute('aria-busy', 'false');
     copyBtn.disabled = shareBtn.disabled = promptBtn.disabled = true;
     document.title = homeTitle;
-    speech.textContent = 'Pull the lever to start!';
+    speech.textContent = 'Pick a reel or roll an idea!';
     renderControls();
     await reels.show(cards, [], false, reelOff);
+    if (!makePitch) void preparePrinter().catch(() => undefined);
     return;
   }
 
-  const pitch = makePitch(engine, idea, s);
+  if (!makePitch) {
+    copyBtn.disabled = shareBtn.disabled = promptBtn.disabled = true;
+    renderWaiting(pitchEl, WAITING);
+    try { await preparePrinter(); }
+    catch {
+      if (token !== seq) return;
+      pitchEl.setAttribute('aria-busy', 'false');
+      pitchEl.replaceChildren(el('p', { class: 'pitch__wait' }, 'The ticket book didn’t load. ',
+        el('button', { type: 'button', class: 'key', onclick: () => void render({ animate: false }) }, 'Try again')));
+      return;
+    }
+    if (token !== seq) return;
+  }
+  const pitch = makePitch!(engine, idea, s);
   current = pitch;
 
   const spinIdeas = !!opts.animate && store.changed.length > 0;
@@ -404,6 +487,7 @@ function renderControls(): void {
   chaos.value = store.settings.weirdness;
   cabinet.dataset.chaos = chaos.value;
   chaos.disabled = busy;
+  $<HTMLButtonElement>('#btn-find').disabled = busy;
   saveBtn.disabled = busy || !store.code;
   mutate.disabled = !store.idea || busy || n === 0;
   turbo.disabled = busy || store.unlockedCount === 0;
@@ -450,10 +534,32 @@ function showSheet(open: (sheets: typeof import('./sheets.ts')) => void): void {
   }).catch(() => toast('Could not open this menu. Try again.'));
 }
 
+function openFinder(slot?: SlotName, initial?: Locks): void {
+  if (busy) return;
+  const code = store.code;
+  void import('./finder.ts').then(({ finderSheet }) => {
+    if (busy || store.code !== code || document.querySelector('dialog[open]')) return;
+    const filters = initial ?? store.locks();
+    if (slot && !store.idea && initial === undefined) {
+      const card = sampleCard(slot);
+      if (card && !store.banned.has(`${slot}:${card.id}`)) Object.assign(filters, { [slot]: card });
+    }
+    finderSheet(store, filters, slot, (idea: Idea, locks: Locks) => {
+      if (!store.dealChoice(idea, locks)) return false;
+      blip();
+      showTicketAddress();
+      cabinet.dataset.mode = 'normal';
+      void render({ animate: true, roll: true }).then(() => { if (!busy) pointAtTicket(); });
+      return true;
+    });
+  }).catch(() => toast('Could not open the idea finder. Try again.'));
+}
+
 function openCardSheet(slot: SlotName): void {
+  if (!store.idea) { openFinder(slot); return; }
   const code = store.code;
   showSheet(({ cardSheet }) => {
-    if (store.code === code) cardSheet(store, slot, () => { toast('Banned. Allow it again in Tune.'); void render({ animate: false }); });
+    if (store.code === code) cardSheet(store, slot, () => { toast('Banned. Allow it again in Tune.'); void render({ animate: false }); }, () => openFinder(slot));
   });
 }
 
@@ -464,7 +570,7 @@ async function openKit(pitch: Pitch, failed = false): Promise<void> {
   try {
     const { promptSheet } = await import('./prompt-sheet.ts');
     if (current === pitch && !document.querySelector('dialog[open]')) {
-      promptSheet(pitch.prompt, { failed, kit: { idea, pitch, settings }, copy: copyText });
+      promptSheet(pitch.prompt, { failed, kit: { idea, pitch, settings }, copy: copyText, storage });
     }
   } catch {
     toast('Could not load the prompt kit. Try again.');
@@ -623,14 +729,20 @@ function openRecent(i: number): void {
 }
 
 $('#btn-tune').addEventListener('click', openTune);
-$('#btn-saved').addEventListener('click', () => showSheet(({ savedSheet }) => savedSheet(store, engine, {
-  roll: openRecent,
-  bookmark: (ticket) => {
-    if (!store.openBookmark(ticket)) return;
-    showTicketAddress();
-    void render({ animate: true });
-  },
-})));
+$('#btn-find').addEventListener('click', () => openFinder());
+$('#btn-saved').addEventListener('click', () => {
+  void import('./saved.ts').then(({ savedSheet }) => {
+    if (document.querySelector('dialog[open]')) return;
+    savedSheet(store, {
+      storage, roll: openRecent,
+      bookmark: (ticket) => {
+        if (!store.openBookmark(ticket)) return;
+        showTicketAddress();
+        void render({ animate: true });
+      },
+    });
+  }).catch(() => toast('Could not open saved ideas. Try again.'));
+});
 soundBtn.addEventListener('click', () => { store.setMuted(!store.muted); setMuted(store.muted); syncSound(); blip(); });
 
 pitchEl.addEventListener('click', (e) => {
@@ -658,6 +770,7 @@ document.addEventListener('keydown', (e) => {
   switch (a.kind) {
     case 'roll': doRoll(); break;
     case 'hold':
+      if (!store.idea && a.slot < SLOTS.length) { openFinder(SLOTS[a.slot]); break; }
       if (a.slot < SLOTS.length) store.toggleHold(SLOTS[a.slot]); else store.toggleLookHold(LOOK_SLOTS[a.slot - SLOTS.length]);
       void render({ animate: false });
       break;
@@ -666,7 +779,13 @@ document.addEventListener('keydown', (e) => {
     case 'copy': void copyPrompt(); break;
     case 'prompt': showPrompt(); break;
     case 'share': if (!busy) openShare(); break;
-    case 'ban': if (store.idea?.[focusSlot]) { toast(`Banned ${store.idea[focusSlot]!.name}. Allow it again in Tune.`); store.ban(focusSlot); } break;
+    case 'ban':
+      if (!busy && store.idea?.[focusSlot]) {
+        toast(`Banned ${store.idea[focusSlot]!.name}. Allow it again in Tune.`);
+        store.ban(focusSlot);
+        void render({ animate: false });
+      }
+      break;
   }
 });
 
@@ -691,11 +810,12 @@ function showDare(code: string, limit: NonNullable<ReturnType<typeof parseDare>>
 }
 
 async function boot(): Promise<void> {
-  ticketLocation = location.pathname + location.search;
+  const page = address();
+  ticketLocation = page.pathname + page.search;
   store.clearTicket();
   $('#dare').hidden = true;
-  const q = new URLSearchParams(location.search);
-  const pathname = location.pathname.replace(/\/+$/, '');
+  const q = page.searchParams;
+  const pathname = page.pathname.replace(/\/+$/, '');
   const path = pathname.startsWith(`${BASE_PATH}/`) ? pathname.slice(BASE_PATH.length) : '/';
   const idMatch = /^\/i\/([A-Za-z0-9-]+)$/.exec(path);
   if (idMatch) {
@@ -710,19 +830,23 @@ async function boot(): Promise<void> {
     }
   } else if (path === '/weekly') {
     store.openWeekly(utcDate());
-  }
+  } else store.openingLooks();
   await render({ animate: false });
+  const game = gameById(q.get('play'));
+  if (game) browseGames(game, 'play', q.get('variant') === '1');
 }
 
 window.addEventListener('popstate', () => {
-  if (ticketLocation === location.pathname + location.search) return;
+  const page = address();
+  if (ticketLocation === page.pathname + page.search) return;
   document.querySelector<HTMLDialogElement>('dialog[open]')?.close();
   void boot();
 });
 
 // Register the offline copy once the page has loaded.
-if ('serviceWorker' in navigator && import.meta.env.PROD) {
-  const register = (): void => { navigator.serviceWorker.register(`${BASE_PATH}/sw.js`).catch(() => undefined); };
+if ('serviceWorker' in navigator && import.meta.env.PROD && !portable) {
+  // The canonical cabinet address has no trailing slash. The default worker scope would miss it.
+  const register = (): void => { navigator.serviceWorker.register(`${BASE_PATH}/sw.js`, { scope: BASE_PATH }).catch(() => undefined); };
   if (document.readyState === 'complete') register(); else window.addEventListener('load', register, { once: true });
 }
 

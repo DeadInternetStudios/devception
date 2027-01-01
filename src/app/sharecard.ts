@@ -5,7 +5,6 @@ import { looksOf } from '../core/looks.ts';
 import { SLOT_LABEL } from './reels.ts';
 import { symbol } from './symbols.ts';
 import { scene } from './preview.ts';
-import { who } from '../core/text.ts';
 
 const DISPLAY = '"Bricolage Grotesque", system-ui, sans-serif';
 const MONO = '"DM Mono", ui-monospace, monospace';
@@ -68,7 +67,7 @@ export async function drawShareCard(
   const picture = scene(idea, pitch.code);
   picture.frame(.38);
   g.drawImage(picture.canvas,80,305,920,347);
-  paragraph(who(idea) + ' ' + pitch.hook,670,939);
+  paragraph(pitch.scene + ' ' + pitch.hook,670,939);
   box(76,952,928,184,15,ink);
   const reels = ['verb','twist','pressure','world','spice','art'] as const;
   reels.forEach((slot,i) => {

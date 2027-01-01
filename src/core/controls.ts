@@ -1,4 +1,4 @@
-import { fill } from './text.ts';
+import { fill } from './words.ts';
 import type { Idea, Input, Settings } from './types.ts';
 
 type ControlCopy = Partial<Record<Input, string>>;
@@ -18,7 +18,7 @@ const ACTION_CONTROLS: Partial<Record<string, ControlCopy>> = {
   jump: {
     keys: 'Move with the left and right arrow keys. Press Space to jump and hold it to jump higher.',
     touch: 'Drag left or right to set a running direction. Tap the jump button to jump and hold it to go higher.',
-    onebutton: 'Run forward automatically. Press to jump and hold to jump higher.',
+    onebutton: 'Run automatically and turn at walls. Press to jump and hold to jump higher. A short hop hits a low wall and turns you back, a high jump clears it.',
   },
   shoot: {
     keys: 'Move with the arrow keys. Press Space to fire at the {foes} in the direction you last moved.',
@@ -84,7 +84,8 @@ const ACTION_CONTROLS: Partial<Record<string, ControlCopy>> = {
   trade: { touch: 'Tap a market to travel there. Tap the buy or sell controls to trade the {objects} one at a time.' },
   cook: {
     keys: 'Move between stations with the arrow keys. Press Space at a station to grab or combine ingredients and at a customer to serve.',
-    touch: 'Tap one station to grab an ingredient, tap another to combine it and tap a customer to serve.',
+    mouse: 'Click a floor tile, station or customer to walk there. On arrival, take an ingredient, combine it at a second station or serve a customer.',
+    touch: 'Tap a floor tile, station or customer to walk there. On arrival, take an ingredient, combine it at a second station or serve a customer.',
   },
   sort: {
     keys: 'Press the left or right arrow key to send the next item to that bin.',
@@ -239,11 +240,17 @@ export function controlsFor(idea: Idea, input?: Settings['input'], mechanic?: st
   let firstPlayable = (scheme && ADAPTED_START[verb.id]) ?? verb.m1;
   let restart = scheme ? RESTART[scheme] : DEFAULT_RESTART;
 
+  if (verb.id === 'cook' && !scheme) {
+    controls = ACTION_CONTROLS.cook!.mouse!;
+    firstPlayable = ADAPTED_START.cook!;
+  }
+  if (verb.id === 'reel') controls += ' The first hold casts the line. Reeling again after giving slack continues that cast until the catch lands or the line snaps.';
+  if (verb.id === 'swap' && spice?.id === 'no_killing') firstPlayable = 'Swap a roaming foe onto a spring trap. Score when the spring sends it across the gap to a safe ledge.';
   if (verb.id === 'stack' && scheme === 'mouse') firstPlayable = verb.m1;
   if (scheme === 'onebutton') {
     controls = `Use Space, a click or a tap as the same single button. ${controls}`;
     if (verb.id === 'jump') {
-      firstPlayable = 'Run automatically across a few ledges above the {objects}. Use the single button to time each jump and give the player a short grace period after leaving a ledge.';
+      firstPlayable = 'Run automatically across a few ledges above the {objects}. Put a low turnaround wall at each end. Give the player a short grace period after leaving a ledge.';
     }
   }
   if (coop) {
@@ -265,14 +272,7 @@ export function controlsFor(idea: Idea, input?: Settings['input'], mechanic?: st
       ? `${weapon} automatically fires decoys as you move to divert the {foes}.`
       : `${weapon} automatically fires at the nearest of the {foes} while you move.`;
     controls = `${controls} ${autoFire}`;
-    firstPlayable = [
-      dash ? 'Dodge the {foes} in one arena and use a short invincible dash to get through gaps.'
-        : 'Move around one arena while the {foes} approach.',
-      autoFire,
-      twist.id === 'pacifist' || spice?.id === 'no_killing'
-        ? 'After driving off three enemies, let the player upgrade the weapon’s fire rate once.'
-        : 'After stopping three enemies, let the player upgrade the weapon’s fire rate once.',
-    ].join(' ');
+    firstPlayable = autoFire;
   }
 
   if (coop) firstPlayable = `${firstPlayable} Give each player a character and a shared goal.`;

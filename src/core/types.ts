@@ -145,6 +145,7 @@ export interface Tuning {
   weirdTarget: Record<Weirdness, number>;
   fitBonus: Record<Weirdness, number>;
   synergyWeight: number;
+  rotationSynergyWeight: number;
   synergyCap: number;
   clonePenalty: number;
   weirdPenalty: number;
@@ -208,6 +209,8 @@ export interface Locks {
 
 /** Recently dealt card ids per slot (newest first) and recently dealt idea codes (newest first). */
 export interface Recent {
+  /** Distinct Action + Twist prefixes, most recent first. Older saves can recover them from codes. */
+  openings: string[];
   verb: string[];
   twist: string[];
   pressure: string[];
@@ -228,7 +231,7 @@ export type RollResult = { ok: true; idea: RolledIdea } | Conflict;
 
 export type Rng = () => number;
 
-export const emptyRecent = (): Recent => ({ verb: [], twist: [], pressure: [], world: [], spice: [], codes: [] });
+export const emptyRecent = (): Recent => ({ verb: [], twist: [], pressure: [], world: [], spice: [], codes: [], openings: [] });
 
 export const DEFAULT_SETTINGS: Settings = {
   scope: 'week',

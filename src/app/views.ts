@@ -11,7 +11,7 @@ import { looksOf } from '../core/looks.ts';
 import { STACKS } from '../core/stacks.ts';
 import type { Pitch } from '../core/pitch.ts';
 import type { Notice, Origin, Store } from '../core/state.ts';
-import { pressureLine, who } from '../core/text.ts';
+import { pressureLine } from '../core/words.ts';
 import { el } from './dom.ts';
 
 /** The prompt in a text box to copy by hand, for a browser that refuses the clipboard: read only, and selected when it takes focus. */
@@ -164,8 +164,9 @@ export function renderPitch(host: HTMLElement, store: Store, p: Pitch, opts: { p
     el('summary', {}, 'Build plan & stats'),
     el('div', { class: 'more__body' },
       el('p', { class: 'pitch__who' }, el('strong', {}, 'Start here: '), p.milestones[0].replace(/^The verb (?:in grey boxes|with circles): /, '')),
+      el('div', { class: 'fact first-room' }, el('span', { class: 'fact__k' }, 'First room' + (p.roomTitle ? ' · ' + p.roomTitle : '')), el('p', { class: 'fact__v' }, p.room),
+        el('p', { class: 'pitch__note' }, el('strong', {}, 'Watch someone play twice. '), p.question)),
       p.genreNote ? el('p', { class: 'pitch__note' }, p.genreNote) : null,
-      p.pair ? readoutEl(p.pair) : null,
       meta ? el('p', { class: 'pitch__meta' }, meta) : null,
       el('p', { class: 'pitch__who' }, pressureLine(idea)),
       p.jamTheme ? el('div', { class: 'fact' }, el('span', { class: 'fact__k' }, 'Jam theme'), el('p', { class: 'fact__v' }, p.jamTheme)) : null,
@@ -175,6 +176,7 @@ export function renderPitch(host: HTMLElement, store: Store, p: Pitch, opts: { p
       details('First playable in 4 steps', el('ol', {}, ...p.milestones.map((x) => el('li', {}, x)))),
       details('Juice list', el('ul', {}, ...p.juice.map((x) => el('li', {}, x)))),
       remixBlock(store),
+      p.pair ? readoutEl(p.pair, p.milestones[0]) : null,
     ),
   );
   host.replaceChildren(
@@ -184,7 +186,7 @@ export function renderPitch(host: HTMLElement, store: Store, p: Pitch, opts: { p
       fitTitle(el('h2', { class: 'pitch__title', style: `--n:${Math.max(...p.title.split(/\s+/).map((w) => w.length))}` }, p.title))),
     el('div', { class: 'ticket__paper' },
       el('div', { class: 'scene', role: 'group', 'aria-label': `Pixel scene in ${idea.world.name}` }),
-      el('p', { class: 'pitch__lede' }, el('strong', {}, who(idea)), ' ', p.hook),
+      el('p', { class: 'pitch__lede' }, el('strong', {}, p.scene), ' ', p.hook),
       genre,
       fold),
   );
@@ -205,7 +207,7 @@ function gauge(k: string, m: Meter, basis: string): HTMLElement {
 const link = (l: Link, text: string): HTMLElement => el('a', { href: l.url, rel: 'noopener', target: '_blank', 'aria-label': `${text}: ${l.name}. Opens in a new tab.` }, text);
 
 /** The genre pair's readout leads with Steam Viable, followed by Hard to build, Sellable and the method. */
-export function readoutEl(r: Reading): HTMLElement {
+export function readoutEl(r: Reading, firstStep = ''): HTMLElement {
   const name = [r.vibe?.label, r.mechanic?.label].filter(Boolean).join(' + ');
   const sell = r.sellable.step === null ? '' : r.sellable.ours ? 'our estimate' : 'Steam figure';
   return el('section', { class: 'gx', 'aria-label': `Genre readout: ${name}` },
@@ -218,7 +220,7 @@ export function readoutEl(r: Reading): HTMLElement {
       el('span', { class: 'gauge__b' }, BASIS.viable)),
     el('div', { class: 'gx__grid' }, gauge('Hard to build', r.build, BASIS.build), gauge('Sellable', r.sellable, sell)),
     el('p', { class: 'gx__line' }, r.viable.line),
-    r.start ? el('p', { class: 'gx__line' }, el('b', {}, 'Start with: '), r.start) : null,
+    r.start && !firstStep.includes(r.start) ? el('p', { class: 'gx__line' }, el('b', {}, 'Start with: '), r.start) : null,
     details('How we worked it out', el('div', { class: 'gx__how' },
       el('ul', {},
         el('li', {}, r.build.line),

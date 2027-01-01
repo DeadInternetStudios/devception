@@ -1,6 +1,7 @@
 import type { Idea } from '../core/types.ts';
 import { el, reducedMotion } from './dom.ts';
 import { paint, inks } from './pixels.ts';
+import { giant } from './giants.ts';
 import { scenery, WIDTH, HEIGHT } from './scenery.ts';
 import { places } from './places.ts';
 import { oddities } from './oddities.ts';
@@ -106,6 +107,7 @@ export function scene(idea: Idea, seed: string) {
   const blockSize = block.split('/').length;
   const canvas = el('canvas', { width: WIDTH, height: HEIGHT, 'aria-hidden': 'true' });
   const g = canvas.getContext('2d')!;
+  const boss = idea.spice?.id === 'boss_only' ? giant(g, foe, verb.id) : null;
   const rect = (x:number,y:number,w:number,h:number,color:string) => {
     g.fillStyle = color;
     g.fillRect(Math.round(x),Math.round(y),w,h);
@@ -130,7 +132,7 @@ export function scene(idea: Idea, seed: string) {
     if (verb.id === 'steer' || verb.id === 'dash') {
       for (let j=0;j<4;j++) rect(x-4-(t*32+j*4)%18,y+7+j*2,4+j,1,inks.W);
     }
-    if (verb.id === 'sneak') {
+    if (verb.id === 'sneak' && !boss) {
       const beam = Math.round(94+Math.sin(t*2)*16);
       for (let j=-11;j<=11;j++) line(110,0,beam+j,58,'#fffaae12');
       rect(beam-11,59,23,1,inks.Y);
@@ -150,10 +152,12 @@ export function scene(idea: Idea, seed: string) {
       paint(g, 'KKK..KKKK/RRRKKRRRK/KRRRRRKK/.KKKKK', x-5,y+9+Math.round(Math.sin(t*8)));
     }
     paint(g, actor,x,y,tint);
-    const fx = Math.round(137+Math.sin(t*2)*9), fy = foot ?? Math.round(31+Math.sin(t*3.3)*5);
-    rect(fx,59,13,1,'#170e37a6');
-    paint(g,foe,fx,fy);
-    if (foe === bat && Math.sin(t*11)>0) {
+    const [fx, fy] = boss ? boss(t) : [Math.round(137+Math.sin(t*2)*9), foot ?? Math.round(31+Math.sin(t*3.3)*5)];
+    if (!boss) {
+      rect(fx,59,13,1,'#170e37a6');
+      paint(g,foe,fx,fy);
+    }
+    if (!boss && foe === bat && Math.sin(t*11)>0) {
       paint(g,'K..K/KPKK/KVPK/.KVK/..KK',fx-1,fy-3);
       paint(g,'K..K/KKPK/KPVK/KVK./KK..',fx+13,fy-3);
     }

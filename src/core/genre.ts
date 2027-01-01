@@ -3,7 +3,7 @@
 // a half's figure is the source's own, and anything about a pair is called our estimate there.
 
 import type { Market } from './types.ts';
-import { nicheName } from './text.ts';
+import { nicheName } from './words.ts';
 import { DECK_SOURCE, SOURCES } from '../reality/data.ts';
 
 export interface Link { name: string; url: string }

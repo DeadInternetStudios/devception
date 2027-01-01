@@ -5,6 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
+import { BASE_PATH } from '../src/core/share.ts';
 
 const source = readFileSync(new URL('../src/app/sw.template.js', import.meta.url), 'utf8').replace('__BASE_PATH__', '/vibe-coding-game-ideas').replace('__VERSION__', 'test').replace('__PRECACHE__', '["/vibe-coding-game-ideas","/vibe-coding-game-ideas/reality/","/vibe-coding-game-ideas/assets/main.js"]');
 
@@ -42,6 +43,23 @@ test('a page the network answers is the network\'s page', async () => {
   const p = w.navigate('/vibe-coding-game-ideas/i/STTI-FLSN-MO');
   w.net.resolve({ body: 'fresh' });
   assert.equal((await p).body, 'fresh');
+});
+
+test('the installed app, the saved home page and play links all use the canonical mount', async () => {
+  const manifest = JSON.parse(readFileSync(new URL('../public/manifest.webmanifest', import.meta.url), 'utf8'));
+  for (const key of ['id', 'start_url', 'scope']) assert.equal(manifest[key], BASE_PATH);
+  const headers = readFileSync(new URL('../public/_headers', import.meta.url), 'utf8');
+  assert.ok(headers.includes('Service-Worker-Allowed: ' + BASE_PATH));
+  for (const { src } of manifest.icons) {
+    const url = new URL(src, 'https://x.test' + BASE_PATH + '/manifest.webmanifest');
+    assert.ok(url.pathname.startsWith(BASE_PATH + '/'));
+    assert.ok(readFileSync(new URL('../public/' + src, import.meta.url)).length > 0);
+  }
+  const w = worker({ [BASE_PATH]: 'shell' });
+  const p = w.navigate(BASE_PATH + '?play=last-ferry');
+  w.net.reject(new Error('offline'));
+  assert.equal((await p).body, 'shell');
+  assert.equal(w.navigate(BASE_PATH + '-elsewhere'), undefined);
 });
 
 test('a network that fails shows the saved app shell, and /reality/ shows its own saved page', async () => {

@@ -1,4 +1,4 @@
-import { defineConfig } from 'vite';
+import { defineConfig, transformWithOxc } from 'vite';
 import type { Plugin } from 'vite';
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, renameSync, mkdirSync, statSync, writeFileSync } from 'node:fs';
@@ -14,6 +14,22 @@ const sprite = () => readFileSync(new URL('./src/styles/sprite.html', import.met
 const inlineSprite = (): Plugin => ({
   name: 'devception-sprite',
   transformIndexHtml: { order: 'pre', handler: (html) => html.replace('<!--sprite-->', sprite()) },
+});
+
+/** Ship the readable source of the very same game the player ran. Keep the comments and
+ * erase only build-time syntax. Cartridges have no runtime imports, even in a file:// tab. */
+export const cartridgeSource = (): Plugin => ({
+  name: 'devception-editable-source',
+  enforce: 'pre',
+  async load(id) {
+    if (!id.endsWith('.ts?cartridge-js')) return;
+    const file = id.split('?')[0];
+    this.addWatchFile(file);
+    const result = await transformWithOxc(readFileSync(file, 'utf8'), file, { target: 'es2022', sourcemap: false });
+    const source = result.code.replace(/^export (?:default )?function /gm, 'function ');
+    if (/^(import|export)\b/m.test(source)) throw new Error('A standalone game cannot rely on other modules: ' + file);
+    return 'export default ' + JSON.stringify(source);
+  },
 });
 
 /** `virtual:market` is the deck's market numbers alone, so the Reality page does not download the 126 KB deck for them. */
@@ -45,6 +61,12 @@ const walk = (dir: string): string[] =>
 const serviceWorker = (): Plugin => ({
   name: 'devception-mount',
   apply: 'build',
+  // The cabinet itself has a slashless address. Home links should also work
+  // without the network or a redirect to the production domain in a preview.
+  transformIndexHtml: {
+    order: 'post',
+    handler: (html) => html.replaceAll(`href="${BASE_PATH}/"`, `href="${BASE_PATH}"`),
+  },
   closeBundle() {
     const dist = new URL('./dist', import.meta.url).pathname;
     // The old photographic marquee remains available by URL but no longer belongs in the offline cabinet.
@@ -68,7 +90,7 @@ const serviceWorker = (): Plugin => ({
 
 export default defineConfig({
   base: `${BASE_PATH}/`,
-  plugins: [inlineSprite(), marketModule(), realityPage(), serviceWorker()],
+  plugins: [inlineSprite(), marketModule(), realityPage(), cartridgeSource(), serviceWorker()],
   build: {
     target: 'es2022',
     cssCodeSplit: true,

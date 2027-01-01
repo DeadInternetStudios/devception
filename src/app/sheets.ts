@@ -4,13 +4,11 @@
 import type { Engine } from '../core/engine.ts';
 import type { Idea, Settings, SlotName } from '../core/types.ts';
 import type { Pitch } from '../core/pitch.ts';
-import { DEFAULT_SETTINGS } from '../core/types.ts';
-import type { Store, Ticket } from '../core/state.ts';
+import type { Store } from '../core/state.ts';
 import { STORE_KEY, ticketSettings } from '../core/state.ts';
-import { titleFor } from '../core/text.ts';
-import { ART_STYLES, VIEWS, viewOf } from '../core/art.ts';
+import { NOTEBOOK_PREFIX } from '../core/notebook.ts';
+import { ART_STYLES, VIEWS } from '../core/art.ts';
 import { STACKS } from '../core/stacks.ts';
-import { looksOf } from '../core/looks.ts';
 import type { LookSlot } from '../core/looks.ts';
 import { BASE_PATH, absolute, ideaPath, shareText } from '../core/share.ts';
 import {
@@ -135,11 +133,22 @@ export function tuneSheet(store: Store, engine: Engine, changed: () => void): Sh
             : el('span', { class: 'empty' }, 'None. Long-press a card to ban it.')),
         el('div', { class: 'field' },
           el('span', { class: 'field__k' }, 'On this device'),
-          el('span', { class: 'field__help' }, 'Your recent rolls, saved ideas, bans and settings live in this browser and nowhere else.'),
+          el('span', { class: 'field__help' }, 'Recent rolls, saved ideas, playtest notes, bans and settings stay in this browser.'),
           el('div', { class: 'seg' }, el('button', { type: 'button', onclick: () => {
-            if (!confirm('Forget your recent rolls, saved ideas, bans and settings on this device?')) return;
-            try { localStorage.removeItem(STORE_KEY); localStorage.removeItem(JAM_KEY); localStorage.removeItem(SKIN_KEY); } catch { /* ignore */ }
-            location.href = BASE_PATH;
+            if (!confirm('Forget your recent rolls, saved ideas, playtest notes, bans and settings on this device?')) return;
+            try {
+              for (let i = localStorage.length - 1; i >= 0; i--) {
+                const key = localStorage.key(i);
+                if (key?.startsWith(NOTEBOOK_PREFIX)) localStorage.removeItem(key);
+              }
+              localStorage.removeItem(STORE_KEY);
+              localStorage.removeItem(JAM_KEY);
+              localStorage.removeItem(SKIN_KEY);
+            } catch { /* Storage may be disabled. */ }
+            if (import.meta.env.MODE === 'portable') {
+              history.replaceState(null, '', '#');
+              location.reload();
+            } else location.href = BASE_PATH + (import.meta.env.DEV ? '/' : '');
           } }, 'Forget everything'))),
       );
       if (focused) body.querySelector<HTMLElement>(`[data-focus="${focused}"]`)?.focus({ preventScroll: true });
@@ -150,7 +159,7 @@ export function tuneSheet(store: Store, engine: Engine, changed: () => void): Sh
 
 // ---- A card's own sheet --------------------------------------------------------------------------
 
-export function cardSheet(store: Store, slot: SlotName, onBanned: () => void): Sheet | null {
+export function cardSheet(store: Store, slot: SlotName, onBanned: () => void, choose: () => void): Sheet | null {
   const card = store.idea?.[slot];
   if (!card) return null;
   return openSheet(card.name, (body, sheet) => {
@@ -159,39 +168,10 @@ export function cardSheet(store: Store, slot: SlotName, onBanned: () => void): S
         el('div', { class: 'list__item', style: 'grid-template-columns:auto 1fr' },
           el('span', { class: 'reel__tile', 'aria-hidden': 'true' }, tileImage(card)),
           el('span', {}, el('span', { class: 'list__name' }, card.name), el('br'), el('span', { class: 'list__why' }, SLOT_LABEL[slot])))),
+      el('button', { type: 'button', class: 'key key--primary', onclick: () => { sheet.close(); choose(); } }, icon('search', 20), `Choose another ${SLOT_LABEL[slot].toLowerCase()}`),
       el('span', { class: 'field__help' }, 'Banning keeps this card out of every roll you make from now on. The idea on screen stays as it is. You can allow it again in Tune.'),
       el('button', { class: 'key', type: 'button', style: 'justify-content:flex-start;min-height:52px', onclick: () => { store.ban(slot); sheet.close(); onBanned(); } },
         icon('ban'), `Never deal ${card.name} again`),
-    );
-  });
-}
-
-// ---- Saved ideas --------------------------------------------------------------------------------------
-
-export function savedSheet(store: Store, engine: Engine, open: { roll: (i: number) => void; bookmark: (ticket: Ticket) => void }): Sheet {
-  return openSheet('Saved ideas', (body, sheet) => {
-    const row = ({ code, settings }: Ticket, right: string, go: () => void): HTMLElement => {
-      const d = engine.decode(code);
-      if (!d.ok) return el('span');
-      const { art, vibe, mechanic } = looksOf(settings);
-      const details = [art.name, vibe.name, mechanic.name,
-        settings.stack !== DEFAULT_SETTINGS.stack ? STACKS.find((stack) => stack.id === settings.stack)?.label : null,
-        settings.view !== DEFAULT_SETTINGS.view ? viewOf(settings.view).label : null,
-        settings.promptType === 'chat' ? 'Chat prompt' : null,
-      ].filter(Boolean).join(' · ');
-      return el('button', { class: 'list__item', type: 'button', style: 'grid-template-columns:minmax(0,1fr) auto', onclick: () => { sheet.close(); go(); } },
-        el('span', {}, el('span', { class: 'list__name' }, titleFor(d.idea, code)), el('br'), stampEl(code),
-          el('br'), el('span', { class: 'list__why' }, details)),
-        el('span', { class: 'list__go' }, right));
-    };
-    body.append(
-      store.bookmarks.length
-        ? el('div', { class: 'list' }, ...store.bookmarks.map((ticket) => row(ticket, 'Open', () => open.bookmark(ticket))))
-        : el('p', { class: 'empty' }, 'Use Save on any idea to keep it here.'),
-      el('div', { class: 'field' }, el('span', { class: 'field__k' }, 'Recent rolls'),
-        store.rolls.length
-          ? el('div', { class: 'list' }, ...store.rolls.map((ticket, i) => row(ticket, store.hasBookmark(ticket) ? 'Saved' : 'Open', () => open.roll(i))).reverse())
-          : el('span', { class: 'empty' }, 'No recent rolls.')),
     );
   });
 }

@@ -351,12 +351,13 @@ test('a show never flashes more than three times a second, and no repeating anim
 
 const words = (s: string): number => s.split(/\s+/).filter(Boolean).length;
 
-test('the logline is who you are, the hook and the pressure line, and the hook is the one sentence the pitch shows', () => {
+test('the logline carries the scene, authored hook and pressure in that order', () => {
   for (const idea of ideas(60)) {
     const parts = [who(idea), hook(idea), pressureLine(idea)];
     assert.equal(logline(idea), parts.join(' '), 'the copied prompt and the share card keep the full logline');
-    assert.match(parts[0], /^You're .+\.$/);
-    assert.match(parts[1], /^[A-Z].+, but .+\.$/);
+    assert.match(parts[0], /^[A-Z].+[.!?]$/);
+    assert.match(parts[1], /^[A-Z].+[.!?]$/);
+    assert.equal(makePitch(engine, idea, DEFAULT_SETTINGS).scene, parts[0]);
     assert.ok(parts[2].length > 0);
     assert.equal(makePitch(engine, idea, DEFAULT_SETTINGS).hook, parts[1], 'the pitch carries the hook');
     assert.equal(makePitch(engine, idea, DEFAULT_SETTINGS).logline, logline(idea));

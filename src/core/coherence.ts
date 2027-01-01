@@ -39,6 +39,27 @@ export const textOf = (card: Card): string => JSON.stringify(card);
 
 export const DISAGREEMENTS: readonly Disagreement[] = [
   {
+    a: 'spice:no_killing',
+    quoteA: 'Nothing in the game can be killed or destroyed by the player.',
+    b: 'twist:wrecking_ball',
+    quoteB: 'it smashes whatever it hits',
+    why: 'the ball breaks walls on contact in a game where the player cannot destroy anything',
+  },
+  {
+    a: 'spice:ten_levels',
+    quoteA: 'Ten hand-made levels under 20 seconds each',
+    b: 'twist:loop_30',
+    quoteB: 'Every 30 seconds the level resets to its start state.',
+    why: 'the level ends at least ten seconds before it could loop',
+  },
+  {
+    a: 'spice:ten_levels',
+    quoteA: 'Ten hand-made levels under 20 seconds each',
+    b: 'twist:rule_shift',
+    quoteB: 'a new random rule kicks in every 20 seconds',
+    why: 'the first change would arrive after the player left the room',
+  },
+  {
     a: 'spice:one_screen',
     quoteA: 'Everything happens on one screen. No scrolling, no moving camera.',
     b: 'pressure:auto_scroll',

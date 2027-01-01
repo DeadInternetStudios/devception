@@ -2,7 +2,7 @@
 // and is skipped when the browser says Do Not Track. The Worker writes one data point per beacon and nothing else.
 // Rolls are never sent anywhere: a roll happens in the browser and leaves no trace on the server.
 
-import { BASE_PATH } from '../core/share.ts';
+import { BASE_PATH } from '../core/links.ts';
 
 const MAX = 3;
 let sent = 0;
@@ -17,7 +17,7 @@ export type Beacon = {
 };
 
 export function beacon(b: Beacon): void {
-  if (import.meta.env.DEV) return;
+  if (import.meta.env.DEV || import.meta.env.MODE === 'portable') return;
   if (sent >= MAX || seen.has(b.t)) return;
   if (navigator.doNotTrack === '1') return;
   seen.add(b.t);

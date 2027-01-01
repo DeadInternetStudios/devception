@@ -2,6 +2,8 @@
 
 Dec 3, 2026 · @David
 
+The [current cabinet guide](playables.md) describes the authored openings, game library, search, roll history and build tools that extend this original design.
+
 ## TL;DR
 
 An Infinite and Utterly Unnecessary Catalogue of Games You Will Never Finish Building (deadinternet.com/vibe-coding-game-ideas) is a one-tap slot machine for game ideas strange enough to be worth building. Each roll deals five cards (Verb, Twist, Pressure, World, Spice), checks that they fit, scores the combo, and turns it into a pitch plus a copy-paste build prompt.
@@ -489,7 +491,7 @@ function softPick(items, top, temp, rng) {
 
 ## Text templates
 
-All text is assembled from short card fields, so it stays grammatical and short. The secret is that twist text is written against the verb's grammar forms, never against a specific verb.
+The first line sets the scene. Each dealable action and twist has its own pitch and first-room experiment in `data/openings/`. Only old links to combinations the engine no longer deals need the fallback wording on the cards. The first room travels with the brief, alongside an observation to make in the first two attempts.
 
 ```js
 title    = pick([ `${W} ${V}`,                  // "Frost Tower"
@@ -497,9 +499,7 @@ title    = pick([ `${W} ${V}`,                  // "Frost Tower"
                   `${W}${V.toLowerCase()}` ])   // "Froststack", only if both are one word and <= 11 letters
            // W = world.title, V = verb.title, T = twist.title (one random word from each)
 
-logline  = `You're ${world.hero} ${world.place}. ` +
-           `${cap(fill(verb.phrase))}, but ${fill(twist.clause)}. ` +
-           fill(pressure.line)
+logline  = [who(idea), hook(idea), fill(pressure.line)].join(" ")
 
 tension  = fill(twist.why)                       // "You'll want to {greed}, but every {noun} ..."
 clicks   = matchedSynergies[0]?.reason           // shown only when a synergy matched
@@ -615,7 +615,7 @@ GENRE_ABSENT is the sentence that runs when neither reel dealt anything: " No ge
 You're building a small, complete, playable game from scratch in this folder. Work in small steps and keep the game runnable after every step.
 
 # Frost Still
-You're a tiny ice skater inside a snow globe on a kid's shelf. Stack snowballs into a tower as tall as you dare, but time crawls whenever you stop stacking. The water is rising. Stay above it.
+Three lopsided snowballs count as a skyscraper to the villagers. The next piece barely sways until you drop it. The instant you let go, the tower's slow lean becomes a real wobble. The water is rising. Stay above it.
 
 ## Core loop
 - Verb (what the player does every few seconds): Stack. Stack snowballs into a tower as tall as you dare.
@@ -625,6 +625,13 @@ You're a tiny ice skater inside a snow globe on a kid's shelf. Stack snowballs i
 - Goal: Get as high as you can. Score: Height of the tower.
 - Why it's fun: You get a moment to plan while danger creeps forward. Every drop brings it back to full speed. The tower you're building is also your only way out of the water.
 - Constraint: The whole game is played with the mouse alone.
+
+## First room
+**Hold That Lean**
+
+Set a top piece off-center so the stack is already tipping. Pause to read the lean, then drop on either side in separate tries while the whole thing speeds up.
+Fit this experiment into the opening layout using the controls and constraints above.
+Watch a new player try it twice. Can a new player point to the piece that made the tower unstable?
 
 ## Look and feel
 - Setting: a tiny ice skater inside a snow globe on a kid's shelf. Cast: snowballs, panicking penguins, snowmen with bad intentions (use what fits the verb).
@@ -684,18 +691,18 @@ The starter deck ships 144 hand-written cards, 85 synergies and 48 clashes, enou
 | Worlds | 32 | Night Bakery, Sunken Liner, Snow Globe, Haunted Laundromat, Orbital Junkyard, Under the Picnic, Volcano Spa, Worst Wedding, Moth Dream, Library After Hours, Lily Pond, Neon Noodle Stand, Last Castle, Desert Caravan, Petri Dish, Arctic Station, Toy Box at Night, Underworld Ferry, Closing Time, Sky Pastures, Beehive, Mars Greenhouse, Inside the Cabinet, Jungle Temple, Tea Garden, Post Office of the Gods, Bathtub Seas, Mushroom Hollow, Robot Factory, 4:59 PM, Rainy Rooftops, Museum After Dark |
 | Jam rules | 20 | One button, Mouse only, Four colors, No words, 60-second runs, One screen, Only circles, No HUD, Under 300 lines, Play by ear, Phone first, No killing, Boss only, Max juice, Ten tiny levels, Fail funny, Couch co-op, 20-second runs, Fixed seed, Two-hour build |
 
-**Real rolls from the prototype** (rarity scored at Fresh):
+**Eight tickets from the current deck** (rarity scored at Fresh):
 
 | Title | Cards | Rarity | Pitch |
 | --- | --- | --- | --- |
-| Overtime Noise | Sneak, Loud is fast, Dying light, 4:59 PM, Max juice | Legendary | You're an intern on their last day in an office one minute before the weekend. Sneak past patrolling possessed printers without being seen, but every step makes noise that brings the possessed printers running. Your light is burning out, and the dark is full of possessed printers. |
-| Frost Still | Stack, Time moves when you do, Rising flood, Snow Globe, Mouse only | Legendary | You're a tiny ice skater inside a snow globe on a kid's shelf. Stack snowballs into a tower as tall as you dare, but time crawls whenever you stop stacking. The water is rising. Stay above it. |
-| Lint Riddle | Sort, Secret rule, Ever faster, Haunted Laundromat, No HUD | Epic | You're a night-shift laundromat attendant in a 24-hour laundromat after midnight. Sort incoming baskets of warm laundry into the right bins, but nobody tells you what scores points; you have to work it out. Everything speeds up every 15 seconds. |
-| Cart Beat | Parry, On the beat, One mistake, Closing Time, Under 300 lines | Epic | You're a runaway shopping cart in a supermarket at closing time. Parry attacks from security bots straight back at them, but you can only parry on the beat of the music. One mistake and it's over. |
-| Glitch Lifeblood | Shoot, Health is ammo, Ever faster, Inside the Cabinet, 60-second runs | Epic | You're a forgotten sprite from an old arcade game inside a dusty arcade cabinet. Blast glitches with a single weapon, but every shot costs you health. Everything speeds up every 15 seconds. |
-| Toast Planet | Sling, Tiny planet, Relentless chaser, Worst Wedding, Mouse only | Rare | You're a wedding planner having the worst day of their life at a garden wedding that's going wrong. Slingshot yourself from anchor to anchor, but the whole level wraps around a planet you can circle in eight seconds. A pack of cake-stealing seagulls is always right behind you. |
-| Obol Legs | Route, Restless pieces, Breaking point, Underworld Ferry, Four colors | Rare | You're the ferryman's new intern on the river of the underworld. Connect stops with routes that can't cross, so lost souls get where they're going, but everything you place grows legs and wanders off after five seconds. The more you build, the closer it all comes to collapse. |
-| Mirage Twin | Steer, Mirrored twin, One mistake, Desert Caravan, Ten tiny levels | Rare | You're a camel courier at the edge of a desert sandstorm. Steer a vehicle that never stops moving, but your controls also move a mirrored twin on the other side of the screen. One mistake and it's over. |
+| Memo Shadow | Sneak, Loud is fast, Dying light, 4:59 PM, Max juice | Legendary | Only the printer’s scanner bar lights the way under your desk. A quick step past cover can draw the patrol right to it. Go quietly or leave that noise where you want the guards to look. Your light is burning out, and the dark is full of possessed printers. |
+| Glitter Tower | Stack, Time moves when you do, Rising flood, Snow Globe, Mouse only | Legendary | Three lopsided snowballs count as a skyscraper to the villagers. The next piece barely sways until you drop it. The instant you let go, the tower's slow lean becomes a real wobble. The water is rising. Stay above it. |
+| Wrong Time Right Bin | Sort, Secret rule, Ever faster, Haunted Laundromat, No HUD | Epic | Christening whites have a red sock hiding in their basket. The right bin can swallow a piece without scoring. Try changing when you flick to learn what makes a good sort count. Everything speeds up every 15 seconds. |
+| Cart Tempo | Parry, On the beat, One mistake, Closing Time, Under 300 lines | Epic | The bot raises its scanner arm for a swipe at your basket. You can hear exactly when your guard will work. The hard part is catching a blow that lands just after that beat. One mistake and it's over. |
+| Pixel Blast | Shoot, Health is ammo, Ever faster, Inside the Cabinet, 60-second runs | Epic | Your old blaster lights up, and the glitches finally recognize you. Your gun takes a bite out of you with every shot. Hit a foe and you get back more than you spent. Everything speeds up every 15 seconds. |
+| Toast Globe | Sling, Tiny planet, Relentless chaser, Worst Wedding, Mouse only | Rare | The bridal tent's elastic ribbons are looped over tall stakes. Sling along the curve and the little world pulls your arc around its belly. The anchor you skipped can come back into reach. A pack of cake-stealing seagulls is always right behind you. |
+| Shade Legs | Route, Restless pieces, Breaking point, Underworld Ferry, Four colors | Epic | The souls missed their transfer and are drifting toward separate docks. The routes sprout legs and start wandering. Get the lost souls there before their line walks away from the destination. The more you build, the closer it all comes to collapse. |
+| Caravan Drift | Steer, Mirrored twin, One mistake, Desert Caravan, Ten tiny levels | Rare | One wheel of your mail cart follows the storm's deep ruts. Your twin steers the other way at every bend, so a wide line can put their car straight into a roadside post. One mistake and it's over. |
 
 ## Writing new cards
 

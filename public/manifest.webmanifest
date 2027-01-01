@@ -1,17 +1,17 @@
 {
-  "name": "An Infinite and Utterly Unnecessary Catalogue of Games You Will Never Finish Building",
-  "short_name": "Games You Will Never Finish Building",
-  "description": "A one-tap slot machine for game ideas strange enough to be worth building.",
-  "id": "/",
-  "start_url": "/",
-  "scope": "/",
+  "name": "Game Idea Machine",
+  "short_name": "Game Ideas",
+  "description": "Find a game idea, play a short prototype and take the code with you.",
+  "id": "/vibe-coding-game-ideas",
+  "start_url": "/vibe-coding-game-ideas",
+  "scope": "/vibe-coding-game-ideas",
   "display": "standalone",
   "background_color": "#0f0e13",
   "theme_color": "#0f0e13",
   "categories": ["games", "productivity"],
   "icons": [
-    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }

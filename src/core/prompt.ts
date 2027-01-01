@@ -1,5 +1,8 @@
 import type { Deck, Goal, Idea, PromptType, Settings, StackId } from './types.ts';
-import { cap, fill, juiceList } from './text.ts';
+import { cap, fill, firstRoom, roomTitle, juiceList } from './text.ts';
+import { PLAYTEST as QUESTIONS } from './scenes.ts';
+import { BOSS_TESTS } from './encounters.ts';
+import { banking, gentleRule, gentleTwist, timeRule } from './trials.ts';
 import { artOf, isSpatialArt, lookLines, viewOf } from './art.ts';
 import { stackNote } from './stacks.ts';
 import { ANY, genreLines, genreStart, mechanicOf } from './genremix.ts';
@@ -79,31 +82,28 @@ export function planFor(idea: Idea, settings: Pick<PromptInput, 'input' | 'vibe'
   const mechanic = choice && mechanicFits(idea, choice.id, settings.view) ? choice : null;
   const control = controlsFor(idea, settings.input, mechanic?.id);
   const genre = genreLines(settings.vibe ?? ANY, mechanic?.id ?? ANY);
-  if (mechanic?.id === 'bullet' && spice?.id === 'no_killing') {
+  if (mechanic?.id === 'bullet' && (spice?.id === 'no_killing' || twist.id === 'pacifist')) {
     const line = genre.findIndex((entry) => entry.includes('Bullet heaven.'));
-    genre[line] = '- Mechanic: Bullet heaven. The player moves and dodges while the weapon automatically fires decoys. Driving off enough enemies earns an upgrade.';
+    genre[line] = '- Mechanic: Bullet heaven. The player moves and dodges while the weapon automatically fires decoys. Outsmarting the pursuers earns an upgrade.';
   }
   const fitted = mechanic ? genreStart(idea, mechanic) : null;
-  const bossStart = spice?.id === 'boss_only' ? (verb.id === 'grow'
-    ? 'Face one large boss. It sheds small pieces you can eat to grow. Avoid its body until you are large enough to eat the boss.'
-    : 'Give one large boss a defense. A successful {noun} exposes it long enough to make progress toward defeating it.') : '';
+  const boss = spice?.id === 'boss_only' ? BOSS_TESTS[verb.id] : undefined;
+  const bossStart = boss && fillCard(boss[0]);
   const routeCheck = verb.id === 'connect' ? ' Reject a new route if it crosses an existing one.' : '';
-  const starter = mechanic?.id === 'bullet' ? control.firstPlayable : fitted?.text ?? '';
-  const opening = fitted?.includesAction || mechanic?.id === 'bullet' ? starter : [control.firstPlayable, starter].filter(Boolean).join(' ');
-  const start = `${bossStart ? fillCard(bossStart) : opening}${routeCheck}`;
+  const starter = fitted?.text ?? '';
+  const opening = fitted?.includesAction ? starter : [control.firstPlayable, starter].filter(Boolean).join(' ');
+  const start = `${bossStart ?? opening}${routeCheck}`;
   const split = twist.id === 'split';
   const splitPressure = split ? SPLIT_PRESSURES[pressure.id] : undefined;
   const bumper = 'Put a striped bumper away from the objectives. Contact with it counts as a nonfatal hit until a copy runs out of size.';
   const splitBumper = ['chaser', 'spreading', 'waves', 'storm'].includes(pressure.id) ? '' : ` ${bumper}`;
-  const selectBank = verb.aff.includes('moves') ? 'Moving to a marked bank spot locks the pot into your safe score.'
-    : 'Give the player a marked bank target. Performing one successful {noun} on it locks the pot into safe score.';
   const screenInput = settings.input === 'touch' || settings.input === 'mouse' || spice?.id === 'phone_first' || spice?.id === 'mouse_only';
   const extraClocks = twist.id === 'time_is_money' || twist.id === 'rule_shift';
   const readableMapping = spice?.id === 'no_words' || spice?.id === 'no_hud'
     ? 'Show the direction mapping with arrows on floor tiles in the playfield.'
     : null;
   const ruleOverrides: Record<string, string> = {
-    bank_it: `Score goes into an at-risk pot with a multiplier that grows while you wait. ${selectBank} Failing empties the pot.`,
+    sticky: 'When two loose bodies touch, weld them together permanently. Keep fixed floors, ramps and walls separate. Clumps gain the combined weight of their parts.',
     split: `A hit splits a copy into two at half its size. At quarter size a hit removes the copy. All copies share the same controls and merge on contact. Losing the last copy ends the run.${splitBumper}`,
     time_is_money: `Start with 60 seconds of spendable time. A successful {noun} earns time. ${screenInput ? 'Choose an upgrade with an on-screen control' : 'Press 1, 2 or 3'} to spend 10, 20 or 30 seconds. When the clock reaches zero, the run ends.`,
     rewind_statue: `Hold ${screenInput ? 'the on-screen rewind control' : 'R'} for 0.3 seconds to rewind three seconds and leave a solid statue at your former position. Release the control before rewinding again.`,
@@ -111,13 +111,38 @@ export function planFor(idea: Idea, settings: Pick<PromptInput, 'input' | 'vibe'
   };
   const stages: Record<string, string> = {
     exactly_one: twist.m.replace(' R restarts instantly.', ''),
-    bank_it: `Split the score into pot and banked. Increase the multiplier by 0.1 every 5 seconds without banking. ${selectBank}`,
+    sticky: 'Weld touching movable pieces into one compound body. Check that a clump can still travel along fixed scenery.',
+    hud_solid: `${twist.m} Give the health bar a matching collider. Shorten both by the same amount on a hit.`,
     split: `Give each copy a size and route the same input to all of them. On a hit, separate the new copies and briefly disable merging to let them move apart.${splitBumper}`,
     two_heroes: `${twist.m} Put the idle hero in a hazard’s path. A hit counts as a mistake and briefly stuns that hero if play continues.`,
     time_is_money: `Make one spendable clock tick down from 60 seconds. A success adds time. ${screenInput ? 'Show controls for the three upgrades.' : 'Bind the three upgrades to keys 1, 2 and 3.'} Charge the shown time cost and end the run at zero.`,
     rewind_statue: `${twist.m} Create one statue per hold and rearm only after release.`,
     shuffle_controls: readableMapping ? `On each hit, shuffle the direction map. ${readableMapping}` : twist.m,
   };
+  if (twist.id === 'bank_it') {
+    const bank = banking(idea);
+    ruleOverrides.bank_it = bank.rule;
+    stages.bank_it = bank.step;
+  }
+  if (twist.id === 'time_moves') {
+    const timing = timeRule(idea);
+    if (timing) {
+      ruleOverrides.time_moves = timing;
+      stages.time_moves = 'Apply the same clock to every moving part. Run the trial at both speeds and compare the landing or arrival times.';
+    }
+  }
+  if (twist.id === 'speed_power' && verb.id === 'glide') {
+    ruleOverrides.speed_power = 'A dive builds speed. A flap turns the flight sharply upward, trading speed for lift. Faster approaches buy a stronger climb.';
+    stages.speed_power = 'Transfer forward speed into height on a flap. Use the same opening to compare a slow flap with one after a dive.';
+  }
+  if (twist.id === 'bullets_bounce' && verb.id === 'swap') {
+    ruleOverrides.bullets_bounce = 'Each orb keeps bouncing after a swap. Ignore contact until the player and orb separate. A returning orb hurts the player. A rare pickup clears all orbs.';
+    stages.bullets_bounce = 'Swap once per contact with a target and keep the orb moving. Let the player dodge an earlier throw after a new swap.';
+  }
+  if (twist.id === 'pacifist' && ['swap', 'possess'].includes(verb.id)) {
+    ruleOverrides.pacifist = 'Keep the player’s ability harmless. Use it to put foes on a collision course. Only contact between foes or with hazards can cause damage.';
+    stages.pacifist = 'Use the ability to arrange a collision. Check that the ability itself deals zero damage.';
+  }
   if (twist.id === 'shuffle_controls') stages.shuffle_controls += ' If all existing hazards end the run, add one visible bump that changes the directions and leaves you in play.';
   if (twist.id === 'loop_30') stages.loop_30 = `${twist.m} Restart world events on each loop and keep any run-wide loss counters active.`;
   if (twist.id === 'rewind_statue' && verb.id === 'parry') stages.rewind_statue += ' The statue can block one incoming attack when it stands between you and the attacker.';
@@ -138,22 +163,33 @@ export function planFor(idea: Idea, settings: Pick<PromptInput, 'input' | 'vibe'
     ruleOverrides.rule_shift = twist.rule.replace('a big banner', 'a distinctive icon and sound');
     stages.rule_shift = twist.m.replace('show a banner', 'show the modifier’s icon and play its sound');
   }
-  const twistStage = stages[twist.id] ?? twist.m;
+  if (twist.id === 'rule_shift') stages.rule_shift = `${stages.rule_shift ?? twist.m} Force the first room’s modifier during testing and restore random draws afterward.`;
+  const gentle = spice?.id === 'no_killing' ? gentleTwist(idea) : undefined;
+  const twistStage = gentle?.step ?? stages[twist.id] ?? twist.m;
   const endScreens = spice?.id === 'no_words'
     ? 'icon-only start and results screens, graphical feedback for score and personal best'
     : spice?.id === 'no_hud'
       ? 'start and results states with score and record shown on objects in the scene'
       : 'a title screen, game over with score and best score';
-  const loss = splitPressure ? 'The run ends when you lose the last copy.' : `The run ends when ${fillCard(pressure.lose)}.`;
-  const goal = `${fillCard(pressure.goal)} Score: ${verb.score}`;
+  const chasingBoss = boss && pressure.id === 'chaser';
+  const rivalBoss = boss && pressure.id === 'rival';
+  const loss = splitPressure ? 'The run ends when you lose the last copy.'
+    : chasingBoss ? 'The run ends when the giant catches you.'
+    : rivalBoss ? 'The run ends if the giant wins a round.'
+    : `The run ends when ${fillCard(pressure.lose)}.`;
+  const objective = rivalBoss ? 'Beat the giant three rounds in a row.' : fillCard(pressure.goal);
+  const bossScore = boss && ['shoot', 'defend', 'swap', 'orbit'].includes(verb.id) ? 'Boss parts overcome before the encounter ends.' : '';
+  const goal = `${objective} Score: ${bossScore || verb.score}`;
   const earCue = SOUND_CUES[pressure.id] ?? (verb.id === 'trade'
     ? 'Play a two-note chime when a new profitable offer appears, before showing it at the counter.'
     : 'Play a short sound in the direction of the next hazard just before it appears.');
-  const constraint = spice ? fillCard(spice.rule + (spice.id === 'by_ear' ? ` ${earCue}` : '')) : null;
-  const rule = fillCard(ruleOverrides[twist.id] ?? twist.rule);
+  const adjustment = boss ? ' Treat every foe in the rules as a part of that giant. Its parts can act independently. End the fight when the first room’s objective is secure.'
+    : spice?.id === 'no_killing' ? ' ' + gentleRule(idea)
+    : spice?.id === 'by_ear' ? ` ${earCue}` : '';
+  const constraint = spice ? fillCard(spice.rule + adjustment) : null;
+  const rule = fillCard(gentle?.rule ?? ruleOverrides[twist.id] ?? twist.rule);
   const controls = [control.controls,
     mechanic?.id === 'deck' ? 'Select a card with the same input before drawing its ramp.' : '',
-    twist.id === 'paint_floor' && verb.id === 'cook' ? 'Let the player walk one tile at a time between stations using the same input.' : '',
     pressure.id === 'limited_moves' && verb.id === 'push' ? 'Undo restores position and keeps the move counter.' : '',
   ].filter(Boolean).join(' ');
   const fixedCamera = spice?.id === 'one_screen';
@@ -165,8 +201,10 @@ export function planFor(idea: Idea, settings: Pick<PromptInput, 'input' | 'vibe'
       : '';
   const radialFlood = pressure.id === 'flood' && twist.id === 'tiny_planet'
     ? 'Center a ring of water on the planet. Expand the ring in world space at 10 px/s so the surface rises away from the center regardless of camera rotation.' : null;
-  const pressureRules = splitPressure ?? radialFlood ?? fillCard(pressure.rule);
-  const pressureStage = splitPressure ?? radialFlood ?? fillCard(pressure.m);
+  const bossPressure = chasingBoss ? 'Have the giant pursue at 90% of the player’s top speed. Add 1% every 10 seconds. Only the marked grab ends the chase.'
+    : rivalBoss ? 'Let one limb perform the same action as the player on the opposite side. Improve its accuracy by 10% each round.' : null;
+  const pressureRules = splitPressure ?? bossPressure ?? radialFlood ?? fillCard(pressure.rule);
+  const pressureStage = splitPressure ?? bossPressure ?? radialFlood ?? fillCard(pressure.m);
   const specialPressure = pressure.id === 'waves' && ['catch', 'reel', 'sort'].includes(verb.id)
     ? fillCard('The first wave is already on screen. Every successful {noun} deflects one foe. Lose if three foes reach your station.')
     : pressure.id === 'countdown' && verb.id === 'steer' ? 'Place gates along the route. Reaching the next gate in order is a success.'
@@ -176,14 +214,16 @@ export function planFor(idea: Idea, settings: Pick<PromptInput, 'input' | 'vibe'
     : twist.id === 'time_is_money' && spice?.id === 'ten_levels' ? ' Carry the spendable clock from level to level. Give each layout a route you can finish in under 20 seconds.'
       : '';
   const milestones = [
-    `${spice?.id === 'only_circles' ? 'The verb with circles' : 'The verb in grey boxes'}: ${start}${verb.id === 'sneak' && pressure.id !== 'one_hit' ? ' A guard gives chase on sight. If caught, return the player to their last safe position.' : ''}`,
+    `${spice?.id === 'only_circles' ? 'The verb with circles' : 'The verb in grey boxes'}: ${start}${verb.id === 'sneak' && !boss && !['one_hit', 'chaser'].includes(pressure.id) ? ' A guard gives chase on sight. If caught, return the player to their last safe position.' : ''}`,
     `The pressure: ${[pressureStage, specialPressure].filter(Boolean).join(' ')}`,
     `The twist: ${fillCard(twistStage)}${clockNote}`,
     `Feel and flow: ${[...flow, `${endScreens} (saved locally)`].join(', ')}, and ${control.restart}.${feedback ? ` ${feedback}` : ''}`,
   ];
   const jamTheme = settings.jamTheme?.trim() || null;
   return {
-    controls, genre, mechanic, start: fitted && bossStart ? fillCard(bossStart) : starter || null,
+    room: firstRoom(idea),
+    question: boss?.[1] ?? QUESTIONS[verb.id] ?? 'Can someone use the twist deliberately on a second attempt?',
+    controls, genre, mechanic, start: fitted && bossStart ? bossStart : starter || null,
     rule, pressureRules: [pressureRules, specialPressure].filter(Boolean).join(' '), loss, goal, constraint, jamTheme, milestones, juice,
     genreNote: viewConflict ? 'Boomer shooter uses a first-person view. Set View to First person or pick another Genre.'
       : choice && !mechanic ? `${choice.label} needs a different Action or rule. Unlock those reels to roll for a fit, or pick another Genre.` : null,
@@ -217,6 +257,7 @@ export function buildPrompt(deck: Deck, idea: Idea, p: PromptInput, plan = planF
     ? 'Group the tuning values (speeds, timings, sizes, costs) as typed @export variables on the main GDScript so they can be changed in the Inspector.'
     : 'Put every tuning number (speeds, timings, sizes, costs) in one CONFIG object at the top.';
 
+  const roomName = roomTitle(idea);
   const lines: string[] = [
     INTRO[p.promptType],
     '',
@@ -235,6 +276,12 @@ export function buildPrompt(deck: Deck, idea: Idea, p: PromptInput, plan = planF
   if (plan.constraint) lines.push(`- Constraint: ${plan.constraint}`);
   if (plan.genre.length) lines.push('', '## Genre', ...plan.genre);
   lines.push(
+    '',
+    '## First room',
+    ...(roomName && roomName !== p.title ? [`**${roomName}**`, ''] : []),
+    plan.room,
+    'Fit this experiment into the opening layout using the controls and constraints above.',
+    `Watch a new player try it twice. ${plan.question}`,
     '',
     '## Look and feel',
     `- Setting: ${world.hero} ${world.place}. Cast: ${world.objects}, ${world.critters}, ${world.foes} (use what fits the verb).`,

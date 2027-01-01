@@ -6,11 +6,13 @@
 // No source counts pairs. A pair's Sellable is the geometric midpoint of its two halves' figures and is called our estimate.
 // A half with no figure is left out and the readout says so. Nothing is printed without its source or the words "our rating".
 
-import type { Idea, Market } from './types.ts';
+import type { Market } from './types.ts';
 import { GENRE_KINDS, GROWTH, SOURCES } from '../reality/data.ts';
 import { detail } from './genre.ts';
 import type { Link } from './genre.ts';
-import { fill, nicheName } from './text.ts';
+import { nicheName } from './words.ts';
+
+export { genreStart } from './genre-starts.ts';
 
 export const ANY = 'any';
 
@@ -98,88 +100,6 @@ export const vibeOf = (id: string): Vibe | null => VIBES.find((v) => v.id === id
 export const mechanicOf = (id: string): Mechanic | null => MECHANICS.find((m) => m.id === id) ?? null;
 export const isVibeId = (id: string): boolean => id === ANY || vibeOf(id) !== null;
 export const isMechanicId = (id: string): boolean => id === ANY || mechanicOf(id) !== null;
-
-const STARTS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
-  action: {
-    swap: 'Swap a foe onto a pulsing trap to clear one room. After the encounter, increase the orb’s range for the next room.',
-  },
-  shop: {
-    reel: 'Place one counter beside the fishing spot. A customer orders one of the {critters}. Reel it in, put it on the counter and collect the payment.',
-    trade: 'Put one good on the counter. Buy that stock from one supplier, set its price and sell one unit to a customer.',
-    cook: 'Take one order at a counter, combine two ingredients and sell the finished item to the customer who ordered it.',
-  },
-  deck: {
-    draw: 'Give the player two cards, a straight ramp and a curved ramp. Play a card to draw that kind of ramp, then guide one rolling object to the goal. Let the player pick one new ramp card on success.',
-  },
-  idler: {
-    stack: 'Build a short stack. Make it earn income between runs in proportion to its height, then spend that income on a slower, easier-to-time dropper.',
-    merge: 'Merge two matching pieces to unlock one passive producer. Show its income between runs and let the player spend it on a dropper upgrade.',
-    sort: 'Sort a short belt of objects to restock one producer. Let it earn income between runs and use that income to unlock a second bin slot.',
-  },
-  city: {
-    connect: 'Connect a home stop to a work stop. Run one rider along the route and show when the home gets service.',
-    enclose: 'Claim a small block of tiles by completing a loop. Place one home and one service building inside it. Give the home service when its street connects to the other building.',
-  },
-  colony: {
-    herd: 'Use the pen as the colony’s food source. Herd a small flock of {critters} into it, then have one settler collect food for another.',
-    connect: 'Draw one route between the settlers and a resource. Watch one settler bring a load back to meet a shared need.',
-    enclose: 'Claim a loop of safe ground so two settlers can gather materials inside it. Show whether their one shared need is met.',
-  },
-  factory: {
-    connect: 'Draw a route from a source to one machine and on to a drop-off. Once connected, let carriers move parts through both legs automatically.',
-    dig: 'Dig out a raw material and open a path to a processor. Let the processor automatically turn any material delivered through that path into one product.',
-    draw: 'Draw a ramp that carries raw materials from a hopper to a processor. Once it is set up, run one piece through to the output automatically.',
-    merge: 'Merge two raw pieces into one product. Route the product through a simple feeder that supplies the next matching piece automatically.',
-    push: 'Push one input crate onto the marked intake tile. Let a machine process it automatically and deliver the result to the output.',
-    sort: 'Send an incoming object to the right machine. Watch it process the object and send the product to the finished bin.',
-  },
-  farming: {
-    herd: 'Herd a small flock into one pen. Claim one product when the flock settles, then use it to expand the pen.',
-    deliver: 'Carry water to one crop plot. Pick up its harvest when ready and deliver it to the farm shed.',
-  },
-  cooking: {
-    cook: 'Show one order, combine two ingredients at a station and serve that dish to the waiting customer.',
-  },
-  life: {
-    trade: 'A neighbor needs one item for their daily routine. Buy it from a supplier, then sell it to the neighbor. Show the neighbor becoming more willing to trade with you after getting what they need.',
-    deliver: 'Deliver one item to a neighbor who needs it that day. Show their routine change when the item arrives.',
-  },
-  metroidvania: {
-    jump: 'Put a high ledge in the first room and teach a longer held jump in the second. Return to the first room to reach its ledge.',
-    grapple: 'Put one ledge beyond the starter rope’s reach. Swing to a nearby room for a longer rope, then use it to reach the original ledge.',
-  },
-  precision: {
-    dash: 'Build a short crossing with two narrow platforms. Dash across the gap between them while a foe crosses the route. Put the retry point on the first platform.',
-  },
-  platformer: {
-    dash: 'Put a foe between two low platforms. Let the player dash across the gap to land safely on the second platform.',
-  },
-  collector: {
-    catch: 'Catch a falling object to rescue the creature inside it. Give the rescued creature one trait that helps with the next catch.',
-    herd: 'Herd one creature into a holding pen to catch it. Let that creature help guide the next one in.',
-    possess: 'Possess one creature to learn its ability. Use that ability to reach a second creature, then let the player add it to their collection.',
-  },
-  tactics: {
-    push: 'Take turns on a small grid. Let the player shove one crate onto a marked tile to block an opposing unit’s route, then let the unit respond.',
-  },
-  novel: {
-    sneak: 'Have one character ask for an object from a patrolled room. Let the player accept or refuse, then give the conversation a different ending if they return unseen.',
-    trade: 'A customer asks for a particular item. Let the player decide which merchant to risk approaching, then branch the conversation based on what they bring back.',
-  },
-  pointclick: {
-    trade: 'Let a customer hint at what item they need. Check the supplier’s stock, pick the item and sell it to the customer to get a new clue.',
-    swap: 'Use the swap orb on an object that blocks a doorway. Select where to stand, swap places with the object and click the doorway to inspect what it was hiding.',
-  },
-  walking: {
-    deliver: 'Carry an object to its marked destination. Let picking it up and delivering it reveal two short details about who lives here.',
-    sneak: 'Walk past one patrol to reach an object that explains why it is guarded. Let the place and that clue tell the story.',
-  },
-};
-
-export function genreStart(idea: Idea, mechanic: Mechanic): { text: string; includesAction: boolean } {
-  const start = STARTS[mechanic.id]?.[idea.verb.id];
-  return { text: start ? fill(start, idea.verb, idea.world) : mechanic.slice, includesAction: start !== undefined };
-}
 
 /** Every pair, Vibe first. */
 export function* allPairs(): Generator<[Vibe, Mechanic]> {

@@ -18,6 +18,7 @@
    "unhinged": 0.5
   },
   "synergyWeight": 0.5,
+  "rotationSynergyWeight": 1.8,
   "synergyCap": 4,
   "clonePenalty": 2,
   "weirdPenalty": 0.6,
@@ -5726,6 +5727,10 @@
    "twist:pacifist"
   ],
   [
+   "spice:no_killing",
+   "twist:wrecking_ball"
+  ],
+  [
    "spice:no_words",
    "twist:hidden_rule"
   ],
@@ -5792,6 +5797,14 @@
   [
    "spice:twenty_seconds",
    "twist:time_is_money"
+  ],
+  [
+   "spice:ten_levels",
+   "twist:loop_30"
+  ],
+  [
+   "spice:ten_levels",
+   "twist:rule_shift"
   ]
  ],
  "stacks": {

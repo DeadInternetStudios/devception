@@ -10,6 +10,7 @@ import { SLOTS } from './types.ts';
 import { pick, shuffle, weightedPick } from './rng.ts';
 import { mechanicFits, pressureFavors } from './affinity.ts';
 import { ANY } from './genremix.ts';
+import { rotateActions, rotateRooms } from './variety.ts';
 
 const AUDIENCE_LIFT = 0.4;
 
@@ -321,7 +322,10 @@ export function createEngine(deck: Deck) {
     const a = analyze(idea);
     const w = weirds(idea);
     const off = Math.abs(w - T.weirdTarget[settings.weirdness]);
-    let s = T.synergyWeight * Math.min(a.syn, T.synergyCap);
+    // Rotating out played rooms leaves fewer authored pairings in the pool.
+    // Favor the remaining ones without changing first rolls, weekly seeds or rarity.
+    const weight = recent.openings.length ? T.rotationSynergyWeight : T.synergyWeight;
+    let s = weight * Math.min(a.syn, T.synergyCap);
     s += a.fit ? T.fitBonus[settings.weirdness] : 0;
     s -= a.clone ? T.clonePenalty : 0;
     s -= T.weirdPenalty * off;
@@ -456,7 +460,7 @@ export function createEngine(deck: Deck) {
       if (candidate) out.push(candidate);
     }
     const unseen = out.filter((c) => !recent.codes.includes(c._code));
-    return unseen.length ? unseen : out;
+    return rotateRooms(unseen.length ? unseen : out, recent);
   }
 
   const bestPer = (cands: Cand[], slot: SlotName): Cand[] => {
@@ -530,6 +534,19 @@ export function createEngine(deck: Deck) {
   }
 
   function roll(settings: Settings, locks: Locks, recent: Recent, rng: Rng, opts: RollOptions = {}): RollResult {
+    if (opts.banned?.size) {
+      const pin = jamPin(settings);
+      if (pin && opts.banned.has('spice:' + pin.id)) {
+        return { ok: false, kind: 'pair', message: pin.name + ' is both pinned and banned. Allow it or pick another jam rule in Tune.', unlock: [] };
+      }
+      for (const slot of SLOTS) {
+        const card = locks[slot];
+        if (slot === 'spice' && (pin || !jamOn(settings))) continue;
+        if (card && opts.banned.has(slot + ':' + card.id)) {
+          return { ok: false, kind: 'pair', message: card.name + ' is banned. Unlock it or allow it in Tune.', unlock: [slot] };
+        }
+      }
+    }
     const mechanic = opts.preferredMechanic === ANY ? undefined : opts.preferredMechanic;
     const input = inputViolation(locks.verb, locks.twist, jamPin(settings) ?? (jamOn(settings) ? locks.spice : null), settings.input);
     if (input) return { ok: false, kind: input.kind, message: input.message, unlock: input.slots };
@@ -538,9 +555,7 @@ export function createEngine(deck: Deck) {
     if (locks.verb) verbs = [locks.verb];
     else {
       const base = (active.verb as Verb[]).filter(allowed);
-      const fresh = base.filter((v) => !recent.verb.slice(0, 3).includes(v.id));
-      verbs = shuffle(fresh.length ? fresh : base, rng);
-      if (fresh.length && fresh.length < base.length) verbs.push(...shuffle(base.filter((v) => !fresh.includes(v)), rng));
+      verbs = rotateActions(shuffle(base, rng), recent);
     }
     if (!verbs.length) {
       return { ok: false, kind: 'input', message: 'No action works with that input. Change it in Tune.', unlock: [] };

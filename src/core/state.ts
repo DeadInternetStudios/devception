@@ -9,7 +9,7 @@ import type { Conflict, Idea, Locks, Recent, Rng, RolledIdea, Settings, SlotName
 import { DEFAULT_SETTINGS, SLOTS, emptyRecent } from './types.ts';
 import { pick, randomSeed, rngFromString } from './rng.ts';
 import { weeklyCodeFor } from './weekly.ts';
-import { WEIRDS, weeklySeed } from './share.ts';
+import { WEIRDS, weeklySeed } from './links.ts';
 import { addToTray } from './rolls.ts';
 import { ART_IDS, VIEW_IDS } from './art.ts';
 import { STACK_IDS } from './stacks.ts';
@@ -18,10 +18,9 @@ import { LOOK_SLOTS, noLookHeld, pinsFromSettings, rollLooks } from './looks.ts'
 import { mechanicFits, suitedLooks } from './affinity.ts';
 import type { LookHeld, LookSlot } from './looks.ts';
 import { cleanJamMinutes, cleanJamTheme, isJamRuleSetting } from './jam.ts';
+import { rememberDeal, rotateRooms } from './variety.ts';
 
 export const STORE_KEY = 'dc:v2';
-const RECENT_MAX = 30;
-const CODES_MAX = 50;
 const OVERDRIVE_ROLLS = 10;
 const MUTATION_SLOTS: readonly SlotName[] = ['twist', ...SLOTS.filter((slot) => slot !== 'twist')];
 export const BOOKMARKS_MAX = 60;
@@ -48,7 +47,7 @@ export interface Ticket {
 
 export const ticketSettings = (settings: Settings): TicketSettings =>
   Object.fromEntries(TICKET_KEYS.map((key) => [key, settings[key]])) as TicketSettings;
-const ticketKey = ({ code, settings }: Ticket): string => JSON.stringify([code, ...TICKET_KEYS.map((key) => settings[key])]);
+export const ticketKey = ({ code, settings }: Ticket): string => JSON.stringify([code, ...TICKET_KEYS.map((key) => settings[key])]);
 
 export interface Saved {
   v: 2;
@@ -194,6 +193,8 @@ export class Store {
     const recent = emptyRecent();
     const savedRecent = saved.recent && typeof saved.recent === 'object' ? (saved.recent as unknown as Record<string, unknown>) : {};
     for (const k of Object.keys(recent) as (keyof Recent)[]) recent[k] = list(savedRecent[k]).filter((x): x is string => typeof x === 'string');
+    const rooms = recent.openings.length ? recent.openings : recent.codes.map((code) => code.slice(0, 4));
+    recent.openings = [...new Set(rooms.filter((key) => /^[A-Z0-9]{4}$/.test(key)))].slice(0, 768);
     this.recent = recent;
     const seen = saved.seen && typeof saved.seen === 'object' ? saved.seen : { hint: false, firstRun: false };
     this.seen = { hint: !!seen.hint, firstRun: !!seen.firstRun };
@@ -283,7 +284,10 @@ export class Store {
     return this.bookmarks.some((saved) => ticketKey(saved) === key);
   }
   get unlockedCount(): number {
-    return SLOTS.filter((s) => (s !== 'spice' || this.engine.jamOn(this.settings)) && !this.held[s]).length;
+    const settings = this.nextSettings;
+    const pin = this.engine.jamPin(settings);
+    const freeSpice = pin ? pin.id !== this.idea?.spice?.id : this.engine.jamOn(settings);
+    return SLOTS.filter((s) => !this.held[s] && (s !== 'spice' || freeSpice)).length;
   }
   /** How many look reels a Roll would spin. */
   get lookUnlockedCount(): number { return this.freeLooks().length; }
@@ -297,7 +301,9 @@ export class Store {
       : this.settings[slot] !== ANY));
   }
 
-  private locks(): Locks {
+  get nextSettings(): Settings { return { ...this.preferences, ...this.linked }; }
+
+  locks(): Locks {
     const out: Locks = {};
     if (!this.idea) return out;
     for (const s of SLOTS) {
@@ -314,17 +320,6 @@ export class Store {
 
   // ---- dealing -------------------------------------------------------------------------------
 
-  private remember(idea: Idea): void {
-    for (const s of SLOTS) {
-      const c = idea[s];
-      if (!c) continue;
-      this.recent[s].unshift(c.id);
-      this.recent[s].length = Math.min(this.recent[s].length, RECENT_MAX);
-    }
-    this.recent.codes.unshift(this.engine.encode(idea));
-    this.recent.codes.length = Math.min(this.recent.codes.length, CODES_MAX);
-  }
-
   /** Put a new roll at the end of the tray and drop any beyond the limit. */
   private rememberRoll(idea: Idea, settings = this.settings): void {
     const ticket = { code: this.engine.encode(idea), settings: ticketSettings(settings) };
@@ -338,7 +333,7 @@ export class Store {
     const prev = this.idea;
     this.show(next);
     this.rememberRoll(next, settings);
-    this.remember(next);
+    rememberDeal(this.recent, next, this.engine.encode(next));
     const moved = SLOTS.filter((s) => !this.held[s] && (!prev || prev[s]?.id !== next[s]?.id));
     this.changed = moved.length ? moved : SLOTS.filter((s) => !this.held[s]);
     this.lookChanged = lookMoved;
@@ -350,14 +345,34 @@ export class Store {
   /** Roll every unlocked idea and look reel. With the idea reels held, the tray keeps the idea in its new look. */
   rollAll(): boolean { return this.rollBest(1); }
 
+  /** A choice from the finder is a real roll. Only the filters the player picked stay locked.
+   * Recheck the deal because bans and Tune can change in a second tab while the list is open. */
+  dealChoice(next: Idea, filters: Locks): boolean {
+    const settings = this.nextSettings;
+    const pin = this.engine.jamPin(settings);
+    if (pin && pin.id !== next.spice?.id || !this.engine.jamOn(settings) && next.spice) return false;
+    if (!this.engine.valid(next, settings)) return false;
+    if (this.lookHeld.mechanic && !mechanicFits(next, settings.mechanic, settings.view)) return false;
+    const held = noHeld();
+    for (const slot of SLOTS) {
+      const card = next[slot];
+      if (card && (!this.engine.active[slot].includes(card) || this.banned.has(`${slot}:${card.id}`))) return false;
+      if (filters[slot] === undefined) continue;
+      if (filters[slot]?.id !== card?.id) return false;
+      held[slot] = slot !== 'spice' || this.engine.jamOn(settings);
+    }
+    this.held = held;
+    return this.dealWithLooks(next, settings);
+  }
+
   /** Sample ten rolls and deal the one with the highest spark. Use the roll score as the tiebreaker. */
   overdrive(candidates?: RolledIdea[]): boolean { return this.rollBest(OVERDRIVE_ROLLS, candidates); }
 
   private rollBest(attempts: number, candidates?: RolledIdea[]): boolean {
     if (this.unlockedCount === 0) return this.rollLooksOnly();
-    const settings = { ...this.preferences, ...this.linked };
+    const settings = this.nextSettings;
     const locks = this.locks();
-    const preferredMechanic = this.lookHeld.mechanic ? this.settings.mechanic : undefined;
+    const preferredMechanic = this.lookHeld.mechanic ? settings.mechanic : undefined;
     const opts = { banned: this.banned, preferredMechanic };
     let best = this.engine.roll(settings, locks, this.recent, this.rng, opts);
     if (best.ok) candidates?.push(best.idea);
@@ -369,9 +384,14 @@ export class Store {
           (next.idea.spark === best.idea.spark && next.idea.score > best.idea.score)) best = next;
     }
     if (!best.ok) return this.conflict(best);
-    const moves = this.shuffleLooks(best.idea, this.lookHeld, settings.view);
-    const { art, vibe, mechanic } = this.settings;
-    return this.deal(best.idea, moves, { ...settings, art, vibe, mechanic });
+    return this.dealWithLooks(best.idea, settings);
+  }
+
+  private dealWithLooks(idea: Idea, settings: Settings): boolean {
+    // The local view may be an older ticket. A new deal uses the current pins, including changes in another tab.
+    const moves = this.shuffleLooks(idea, this.lookHeld, settings);
+    const { art, vibe, mechanic } = this.nextSettings;
+    return this.deal(idea, moves, { ...settings, art, vibe, mechanic });
   }
 
   /** Change one free card, trying the twist first. If every idea card is held, turn one free look reel. */
@@ -386,7 +406,10 @@ export class Store {
 
     const mechanic = this.settings.mechanic;
     const repairAction = this.lookHeld.mechanic && !mechanicFits(this.idea, mechanic, this.settings.view);
-    const order = repairAction ? ['verb' as const, ...MUTATION_SLOTS.filter((slot) => slot !== 'verb')] : MUTATION_SLOTS;
+    // Break out of a short list of twists instead of cycling the same action indefinitely.
+    const repeated = this.recent.verb.slice(0, 3);
+    const switchAction = repeated.length === 3 && repeated.every((id) => id === this.idea!.verb.id);
+    const order = repairAction || switchAction ? ['verb' as const, ...MUTATION_SLOTS.filter((slot) => slot !== 'verb')] : MUTATION_SLOTS;
     for (const slot of order) {
       if (this.held[slot] || (slot === 'spice' && !this.engine.jamOn(this.settings))) continue;
       const next = this.mutationFor(this.idea, slot);
@@ -413,7 +436,7 @@ export class Store {
     const pool = matching.length ? matching : choices;
     const unseen = pool.filter((next) => !this.recent.codes.includes(this.engine.encode(next)));
     let best: { idea: Idea; score: number } | null = null;
-    for (const next of unseen.length ? unseen : pool) {
+    for (const next of rotateRooms(unseen.length ? unseen : pool, this.recent)) {
       const { score } = this.engine.score(next, this.settings, this.recent, this.rng);
       if (!best || score > best.score) best = { idea: next, score };
     }
@@ -435,8 +458,8 @@ export class Store {
    * When the idea is known, the free Vibe and Genre reels are dealt from the ones that suit it, so the ticket never says
    * "Post-apocalypse + Soulslike" about a library. A held reel and a link's pair still win: only free reels are steered.
    */
-  private shuffleLooks(idea: Idea | null = null, held: Readonly<LookHeld> = this.lookHeld, view = this.settings.view): LookSlot[] {
-    const next = rollLooks(this.settings, held, this.lookRng, idea ? suitedLooks(idea, view) : undefined);
+  private shuffleLooks(idea: Idea | null = null, held: Readonly<LookHeld> = this.lookHeld, settings = this.settings): LookSlot[] {
+    const next = rollLooks(settings, held, this.lookRng, idea ? suitedLooks(idea, settings.view) : undefined);
     const moved = LOOK_SLOTS.filter((k) => next[k] !== undefined);
     if (!moved.length) return [];
     this.preferences = { ...this.preferences, ...next };
@@ -446,13 +469,12 @@ export class Store {
   }
 
   /**
-   * A device that has never had an art style opens with a rolled one, so its first screen is not Plain shapes.
+   * A device that has never picked a look opens on the example shown in the cabinet.
    * Every other visit opens on the looks it had. Not a roll: no ticket, and the idea does not change.
    */
   openingLooks(): void {
-    if (this.idea || LOOK_SLOTS.some((k) => this.settings[k] !== DEFAULT_SETTINGS[k])) return;
-    if (!this.shuffleLooks().length) return;
-    this.save();
+    if (this.idea || this.rolls.length || LOOK_SLOTS.some((k) => this.lookHeld[k] || this.settings[k] !== DEFAULT_SETTINGS[k])) return;
+    this.preferences = { ...this.preferences, art: 'pixel', vibe: 'horror', mechanic: 'walking' };
   }
 
   /** Hold a look reel, or let it go. A held look keeps its card on every Roll and across visits. */
@@ -651,6 +673,7 @@ export class Store {
     const c = this.idea?.[slot];
     if (!c) return;
     this.banned.add(`${slot}:${c.id}`);
+    this.held[slot] = false;
     this.emit();
   }
 

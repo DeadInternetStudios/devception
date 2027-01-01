@@ -28,15 +28,16 @@
 <a class="skip" href="#machine">Skip to the machine</a>
 
 <header class="bar">
-  <a class="brand" href="https://deadinternet.com/vibe-coding-game-ideas" aria-label="Game Idea Machine, home">
+  <a class="brand" href="%BASE_URL%" aria-label="Game Idea Machine, home">
     <canvas class="brand__mark" id="logo" width="24" height="24" aria-hidden="true"></canvas>
     <span class="brand__word"><span class="brand__title">Game Idea <b>Machine</b></span><span class="brand__kicker">Games you will never finish building</span></span>
   </a>
   <div class="jam" id="jam" hidden></div>
   <nav class="bar__tools" aria-label="Tools">
-    <button class="icon" id="btn-sound" type="button" aria-pressed="false" aria-label="Sound is off. Turn on."><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-mute"/></svg></button>
+    <button class="icon" id="btn-games" type="button" aria-label="Playables, browse 12 games" title="Playables"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-gamepad"/></svg><span>Playables</span></button>
     <button class="icon" id="btn-saved" type="button" aria-label="Saved ideas and recent rolls"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-cards"/></svg><span>Saved</span></button>
     <button class="icon" id="btn-tune" type="button" aria-label="Tune: input, build with, art style, view, prompt type, jam rule"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-tune"/></svg><span>Tune</span></button>
+    <button class="icon" id="btn-sound" type="button" aria-pressed="false" aria-label="Sound is off. Turn on."><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-mute"/></svg></button>
   </nav>
 </header>
 
@@ -104,9 +105,13 @@
       </div>
       <i class="slot" aria-hidden="true"></i>
     </section>
-    <p class="legend"><span>Tap a reel to lock</span><span>Hold for options</span><span class="space"><kbd>Space</kbd> to roll</span></p>
+    <div class="legend">
+      <button id="btn-find" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-search"/></svg>Find an idea</button>
+      <span class="reel-help">Tap a reel to choose</span><span class="space"><kbd>Space</kbd> to roll</span>
+    </div>
   </div>
 
+  <section id="playables" aria-label="Playables"></section>
   <div class="pitch-col">
     <article class="pitch" id="pitch" aria-live="polite" aria-busy="false"></article>
 

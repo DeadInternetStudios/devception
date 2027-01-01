@@ -84,7 +84,7 @@ test('everything else sits in the one closed fold: a rendered ticket shows the s
       const [head, title] = band.elements;
       assert.equal(title.textContent, p.title);
       assert.equal(paper.elements[0].attrs.get('aria-label'), 'Pixel scene in ' + rolled.idea.world.name);
-      assert.equal(paper.elements[1].textContent, `You're ${rolled.idea.world.hero} ${rolled.idea.world.place}. ${p.hook}`);
+      assert.equal(paper.elements[1].textContent, `${p.scene} ${p.hook}`);
       assert.equal(head.querySelector('.stamp')?.attrs.get('aria-label'), `Idea code DC-${p.code}`);
       assert.equal(head.querySelector('.rarity-tag')?.textContent, p.rarity);
       assert.equal(head.querySelector('.pitch__from')?.textContent ?? null, FROM_TAG[origin.kind] ?? null, 'a Weekly or shared idea says so, and a plain roll does not');
@@ -103,14 +103,14 @@ test('everything else sits in the one closed fold: a rendered ticket shows the s
       assert.equal(inner.elements.find((node) => node.has('pitch__note'))?.textContent ?? null, p.genreNote, 'a Genre conflict appears inside the fold when present');
       const shown = readWords(host, (el) => el.has('more__body'));
       longest = Math.max(longest, shown);
-      const inFold = [p.tension, ...p.howItPlays, ...p.milestones, ...p.juice, ...(p.clicks ? [p.clicks] : [])];
+      const inFold = [p.room, p.question, p.tension, ...p.howItPlays, ...p.milestones, ...p.juice, ...(p.clicks ? [p.clicks] : [])];
       for (const part of inFold) {
         assert.ok(inner.textContent.includes(part), `"${part.slice(0, 30)}" is in the fold`);
         if (part !== p.milestones[0]) assert.equal(closed.includes(part), false, `"${part.slice(0, 30)}" is not shown with the fold closed`);
       }
       assert.equal('goalNote' in p || 'market' in p, false, 'the goal note and the old market signal are gone from the pitch: the readout is the market now');
       assert.equal(closed.includes(p.logline), false, 'the page never shows the whole logline before the fold');
-      assert.deepEqual(inner.querySelectorAll('details').map((d) => [d.elements[0].textContent, d.open]), [...(hasReadout ? [['How we worked it out', false]] : []), ['How it plays', false], ['First playable in 4 steps', false], ['Juice list', false]], 'secondary detail stays closed');
+      assert.deepEqual(inner.querySelectorAll('details').map((d) => [d.elements[0].textContent, d.open]), [['How it plays', false], ['First playable in 4 steps', false], ['Juice list', false], ...(hasReadout ? [['How we worked it out', false]] : [])], 'secondary detail stays closed and market stats follow the game design');
 
       if (hasReadout) {
         const gx = inner.querySelector('.gx')!;
@@ -194,7 +194,7 @@ test('the offline copy is asked for outside boot, which leaves the machine idle,
   const after = main.slice(main.indexOf("'serviceWorker' in navigator"));
   assert.ok(/document\.readyState === 'complete'\) register\(\)/.test(after), 'a page that has loaded registers at once');
   assert.ok(/addEventListener\('load', register/.test(after), 'a page that is still loading registers when it has');
-  assert.ok(after.includes('register(`${BASE_PATH}/sw.js`)') && after.includes('import.meta.env.PROD'));
+  assert.ok(after.includes('register(`${BASE_PATH}/sw.js`, { scope: BASE_PATH })') && after.includes('import.meta.env.PROD'));
 });
 
 test('when the clipboard is refused, the prompt comes up whole in a read-only box that has a name', () => {

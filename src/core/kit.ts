@@ -1,7 +1,7 @@
 import type { Pitch } from './pitch.ts';
-import { fullCode } from './share.ts';
+import { fullCode } from './links.ts';
 import { STACKS } from './stacks.ts';
-import { cap, fill } from './text.ts';
+import { cap, fill } from './words.ts';
 import type { Idea, Settings } from './types.ts';
 
 export interface BuildKitInput {
@@ -23,8 +23,7 @@ const SHORT_LOOPS: Partial<Record<string, string>> = {
 // Some twists need one representative case to prove in the first layout.
 const SHORT_TWISTS: Partial<Record<string, string>> = {
   hidden_rule: 'Start with one hidden condition for awarding the normal score. Make the score cue visible when that condition is met.',
-  rule_shift: 'Use a change in action speed as the first modifier at 20 seconds. Give a clear cue when it changes.',
-  time_moves: 'Run the scene at full speed while the player is {ing} and at 5% otherwise. Use a 0.75-second full-speed burst after a single press.',
+  rule_shift: 'At 20 seconds, trigger the modifier described in the first room. Give one clear cue as it takes effect.',
 };
 
 const FIRST_GOAL: Partial<Record<string, string>> = {
@@ -54,7 +53,14 @@ export function buildKit({ idea, pitch, settings }: BuildKitInput): { mvp: strin
   const stack = STACKS.find((item) => item.id === settings.stack)?.label ?? STACKS[0].label;
   const chat = settings.promptType === 'chat';
   const code = fullCode(pitch.code);
-  const win = FIRST_GOAL[pressure.id] ?? pressure.goal;
+  const win = spice?.id === 'boss_only' && pressure.id === 'chaser'
+    ? 'Complete the first room before the giant catches you.'
+    : spice?.id === 'boss_only' && pressure.id === 'rival'
+      ? 'Win three rounds against the giant.'
+      : FIRST_GOAL[pressure.id] ?? pressure.goal;
+  const trial = twist.id === 'time_moves' && verb.id === 'stack'
+    ? 'Run the scene at full speed while the player is stacking and at 5% otherwise. Use a 0.75-second full-speed burst after each drop.'
+    : SHORT_TWISTS[twist.id] ? fillCard(SHORT_TWISTS[twist.id]!) : pitch.howItPlays[1];
   const loss = pressure.id === 'flood' && twist.id !== 'split' ? 'The waterline reaches the player.' : pitch.howItPlays[2];
   const loop = pitch.pair?.mechanic || spice?.id === 'boss_only' || verb.id === 'connect'
     ? pitch.milestones[0].replace(/^The verb (?:in grey boxes|with circles): /, '')
@@ -64,8 +70,9 @@ export function buildKit({ idea, pitch, settings }: BuildKitInput): { mvp: strin
     'Prove the loop in one small layout with placeholder shapes. Let the rolled Twist happen before ending the playtest.',
     '',
     `- **Loop** ${loop}`,
+    `- **First room** ${pitch.roomTitle ? pitch.roomTitle + '. ' : ''}${pitch.room}`,
     `- **Controls** ${pitch.howItPlays[0]}`,
-    `- **Twist** ${SHORT_TWISTS[twist.id] ? fillCard(SHORT_TWISTS[twist.id]!) : pitch.howItPlays[1]}`,
+    `- **Twist** ${trial}`,
     ...(pressure.id === 'waves' ? [`- **Pressure** ${pitch.milestones[1].replace(/^The pressure: /, '')}`] : []),
     `- **Win** ${fillCard(win)}`,
     `- **Loss** ${loss}`,
@@ -82,6 +89,7 @@ export function buildKit({ idea, pitch, settings }: BuildKitInput): { mvp: strin
     `- **World cue** ${cap(fillCard(world.juice))}. Use the ${world.name} palette (${palette}).`,
     '',
     '### Playtest',
+    `- [ ] Give someone two tries. ${pitch.question}`,
     `- [ ] Trigger “${twist.name}” at play speed. Check that a player can tell when it changes the rules.`,
     spice?.id === 'by_ear'
       ? '- [ ] Check that the sound-only cue is distinct from the other sounds.'

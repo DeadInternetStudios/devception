@@ -1,0 +1,71 @@
+/* Self-contained, also shipped in each editable HTML file. */
+.playbox {
+  --bright: #dcff78;
+  font: 520 16px/1.35 var(--font-ui, ui-rounded, system-ui, sans-serif);
+  color: #fff7eb;
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  gap: 10px;
+  min-width: 0;
+}
+.playbox *, .playbox *::before, .playbox *::after { box-sizing: border-box; }
+.playbox p { margin: 0; }
+.playbox__help { color: #e6dcfc; }
+.playbox__board { background: #100820; border-radius: 12px; border: 2px solid #060415; box-shadow: 0 2px #705290; overflow: hidden; }
+.playbox__screen { display: block; width: 100%; aspect-ratio: 2.5; image-rendering: pixelated; }
+.playbox__bar, .playbox__actions, .playbox__stats { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 11px; }
+.playbox__bar { justify-content: space-between; }
+.playbox__stats { flex: 1 1 0; }
+.playbox__stat { color: #94f5d6; font: 600 14px/1.3 var(--font-mono,ui-monospace,monospace); }
+.playbox__actions { gap: 8px; }
+.playbox__rules {
+  font: 650 14px/1.2 var(--font-ui, system-ui, sans-serif); color: #a7f4e3;
+  background: #261b40; border: 1px solid #786395; border-radius: 9px;
+  min-height: 44px; padding: 5px 8px; min-width: 0; cursor: pointer; color-scheme: dark;
+}
+.playbox button {
+  min-height: 44px; cursor: pointer; touch-action: manipulation;
+  color: #fff5eb; background: #413065; border: 2px solid #120a24;
+  border-radius: 9px; box-shadow: inset 0 2px #fff3, 0 2px #0e0720;
+  font: inherit; font-weight: 720; line-height: 1.17; padding: 8px;
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+}
+.playbox [hidden] { display: none; }
+.playbox button:focus-visible, .playbox canvas:focus-visible, .playbox__rules:focus-visible { outline: 3px solid #ffec91; outline-offset: 2px; }
+.playbox__actions button { padding: 5px 11px; font-size: 14px; background: #2d204d; border: 1px solid #6f5495; box-shadow: none; }
+.playbox__status { color: #fff3d4; font-weight: 600; min-height: 2.65em; display: flex; align-items: center; }
+.playbox[data-state="won"] .playbox__status { color: var(--bright); }
+.playbox[data-state="lost"] .playbox__status { color: #ffafb9; }
+.playbox__controls { display: grid; gap: 8px; }
+.playbox__row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0,1fr); gap: 8px; }
+.playbox .playbox__choice { overflow-wrap: anywhere; min-height: 48px; }
+.playbox__hint { margin-top: 3px; display: block; font-size: 14px; font-weight: 500; line-height: 1.24; }
+.playbox button[data-tone="go"] { color: #19112c; background: linear-gradient(#e4ff91,#b9eb4d); box-shadow: inset 0 2px #fff9,0 3px #567a19; }
+.playbox button[data-tone="selected"] { color: #140f2a; background: #8eefdb; box-shadow: inset 0 2px #e6ffff,0 3px #2c867c; }
+.playbox button[data-tone="warn"] { background: #973d5b; }
+.playbox button[data-tone="muted"] { background: #30214f; }
+.playbox button:active:not(:disabled) { box-shadow: inset 0 2px #1f113244; transform: translateY(2px); }
+.playbox button:disabled { background: #291f3f; color: #aaa1bf; cursor: default; box-shadow: none; }
+@media (hover: hover) and (pointer: fine) {
+  .playbox button:hover:not(:disabled) { filter: brightness(1.17); }
+}
+@media (max-width: 34em) {
+  .playbox { font-size: 15px; gap: 7px; }
+  .playbox__stat { font-size: 12px; }
+  .playbox__stats { gap: 2px 8px; flex-basis: 100%; }
+  .playbox__actions { gap: 6px; flex: 1; }
+  .playbox__rules { flex: 1; font-size: 13px; padding-inline: 5px; }
+  .playbox__actions button { font-size: 13px; padding: 6px; }
+  .playbox__row { gap: 5px; }
+  .playbox .playbox__choice { font-size: 14px; padding: 6px 4px; min-height: 48px; }
+  .playbox__hint { font-size: 13px; }
+  .playbox__status { min-height: 3.9em; }
+}
+@media (orientation: landscape) and (max-height: 520px) and (min-width: 650px) {
+  .playbox { grid-template-columns: minmax(0,1.22fr) minmax(0,1fr); align-content: start; font-size: 14px; }
+  .playbox__help, .playbox__bar { grid-column: 1 / -1; }
+  .playbox__board { grid-column: 1; align-self: start; }
+  .playbox__status { grid-column: 1; }
+  .playbox__controls { grid-column: 2; grid-row: 3 / 5; align-content: start; }
+  .playbox .playbox__choice { font-size: 14px; padding: 6px; }
+}

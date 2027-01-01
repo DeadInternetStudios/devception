@@ -26,7 +26,7 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  if (url.origin !== self.location.origin || !url.pathname.startsWith(`${BASE_PATH}/`)) return;
+  if (url.origin !== self.location.origin || (url.pathname !== HOME && !url.pathname.startsWith(`${BASE_PATH}/`))) return;
   // Never cache the beacon or the preview images. They are dynamic and not needed offline.
   if (url.pathname === `${BASE_PATH}/e` || url.pathname.startsWith(`${BASE_PATH}/og/`)) return;
 
